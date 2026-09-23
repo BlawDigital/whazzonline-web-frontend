@@ -9,5 +9,11 @@ export function getApiErrorMessage(error: unknown, fallback: string) {
   const candidate = error as ErrorShape;
   const message = candidate.data?.message;
   if (Array.isArray(message)) return message.join(" ");
-  return message ?? candidate.data?.error ?? candidate.message ?? candidate.error ?? fallback;
+  return (
+    message ??
+    candidate.data?.error ??
+    candidate.message ??
+    candidate.error ??
+    fallback
+  );
 }

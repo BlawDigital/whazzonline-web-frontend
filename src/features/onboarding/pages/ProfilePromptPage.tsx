@@ -26,18 +26,35 @@ export function ProfilePromptPage({ onRestart }: ProfilePromptPageProps) {
         <div className="flex flex-col justify-center p-8 sm:p-10">
           {finished ? (
             <>
-              <h1 className="text-[22px] font-medium leading-none tracking-[-0.04em] text-ink">You&apos;re all set.</h1>
-              <p className="mt-3 text-[10px] leading-relaxed text-ink-muted">Your choice has been saved and the main experience can take over from here.</p>
-              <Button className="mt-6" onClick={onRestart}>Return to start</Button>
+              <h1 className="text-[22px] font-medium leading-none tracking-[-0.04em] text-ink">
+                You&apos;re all set.
+              </h1>
+              <p className="mt-3 text-[10px] leading-relaxed text-ink-muted">
+                Your choice has been saved and the main experience can take over
+                from here.
+              </p>
+              <Button className="mt-6" onClick={onRestart}>
+                Return to start
+              </Button>
             </>
           ) : (
             <>
-              <h1 className="text-[22px] font-medium leading-none tracking-[-0.04em] text-ink">Complete your profile.</h1>
+              <h1 className="text-[22px] font-medium leading-none tracking-[-0.04em] text-ink">
+                Complete your profile.
+              </h1>
               <p className="mt-3 text-[10px] leading-relaxed text-ink-muted">
-                Tell us a little about yourself in 4 steps so we can personalise your experience.
+                Tell us a little about yourself in 4 steps so we can personalise
+                your experience.
               </p>
-              <Button className="mt-6" onClick={() => finish("profile")}>Complete profile</Button>
-              <TextLink className="mt-4 text-center text-[9px] text-ink" onClick={() => finish("skip")}>Skip for now</TextLink>
+              <Button className="mt-6" onClick={() => finish("profile")}>
+                Complete profile
+              </Button>
+              <TextLink
+                className="mt-4 text-center text-[9px] text-ink"
+                onClick={() => finish("skip")}
+              >
+                Skip for now
+              </TextLink>
             </>
           )}
         </div>

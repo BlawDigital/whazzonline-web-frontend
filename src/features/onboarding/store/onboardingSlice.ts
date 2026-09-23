@@ -39,6 +39,12 @@ const onboardingSlice = createSlice({
   },
 });
 
-export const { previousStep, resetOnboarding, selectRole, setAuthMode, setPhone, setStep } =
-  onboardingSlice.actions;
+export const {
+  previousStep,
+  resetOnboarding,
+  selectRole,
+  setAuthMode,
+  setPhone,
+  setStep,
+} = onboardingSlice.actions;
 export default onboardingSlice.reducer;

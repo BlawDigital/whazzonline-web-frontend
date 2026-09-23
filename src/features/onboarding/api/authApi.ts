@@ -23,9 +23,17 @@ export const authApi = baseApi.injectEndpoints({
       VerifyPhoneOtpResponse,
       { phone: string; code: string }
     >({
-      query: (body) => ({ url: "/auth/phone/verify-otp", method: "POST", body }),
+      query: (body) => ({
+        url: "/auth/phone/verify-otp",
+        method: "POST",
+        body,
+      }),
       transformResponse: (response: VerifyPhoneOtpResponse) => {
-        if (response.accessToken) localStorage.setItem("whazzonline_access_token", response.accessToken);
+        if (response.accessToken)
+          localStorage.setItem(
+            "whazzonline_access_token",
+            response.accessToken,
+          );
         return response;
       },
     }),

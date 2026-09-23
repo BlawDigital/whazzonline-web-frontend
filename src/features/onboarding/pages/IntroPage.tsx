@@ -19,7 +19,13 @@ const visuals = {
   "chat-commerce": ChatShoppingVisual,
 };
 
-export function IntroPage({ index, onNext, onSignIn, onSkip, step }: IntroPageProps) {
+export function IntroPage({
+  index,
+  onNext,
+  onSignIn,
+  onSkip,
+  step,
+}: IntroPageProps) {
   const Visual = visuals[step.id];
   return (
     <div className="grid min-h-[100dvh] flex-1 items-center gap-10 px-7 pb-10 pt-28 sm:min-h-[calc(100dvh-24px)] sm:grid-cols-[minmax(280px,520px)_minmax(280px,430px)] sm:justify-center sm:gap-[8vw] sm:px-[7vw] sm:pb-16 sm:pt-24">
@@ -52,7 +58,10 @@ export function IntroPage({ index, onNext, onSignIn, onSkip, step }: IntroPagePr
             <TextLink onClick={onSignIn}>Sign In</TextLink>
           </p>
         ) : (
-          <TextLink className="mt-4 block w-full text-center text-[10px] text-ink" onClick={onSkip}>
+          <TextLink
+            className="mt-4 block w-full text-center text-[10px] text-ink"
+            onClick={onSkip}
+          >
             Skip
           </TextLink>
         )}

@@ -25,7 +25,9 @@ export function OnboardingShell({
         {showHeader ? (
           <header className="absolute inset-x-0 top-0 z-10 flex h-20 items-start justify-between px-7 pt-6 sm:px-12 sm:pt-7">
             <BrandMark />
-            {typeof progress === "number" ? <ProgressDots active={progress} /> : null}
+            {typeof progress === "number" ? (
+              <ProgressDots active={progress} />
+            ) : null}
           </header>
         ) : null}
         {children}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhoneInput, isValidPhone, maskPhone, toInternationalPhone } from "./phone";
+import {
+  formatPhoneInput,
+  isValidPhone,
+  maskPhone,
+  toInternationalPhone,
+} from "./phone";
 
 describe("phone utilities", () => {
   it("formats and normalises a Nigerian national number", () => {

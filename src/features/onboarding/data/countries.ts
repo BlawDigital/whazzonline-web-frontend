@@ -1,4 +1,8 @@
-import { getCountries, getCountryCallingCode, type CountryCode } from "libphonenumber-js/min";
+import {
+  getCountries,
+  getCountryCallingCode,
+  type CountryCode,
+} from "libphonenumber-js/min";
 
 export type CountryOption = {
   dialCode: string;
@@ -17,7 +21,10 @@ export const COUNTRY_OPTIONS: CountryOption[] = getCountries()
   .sort((a, b) => a.name.localeCompare(b.name));
 
 export function getCountryByIso(iso: CountryCode) {
-  return COUNTRY_OPTIONS.find((country) => country.iso === iso) ?? COUNTRY_OPTIONS[0]!;
+  return (
+    COUNTRY_OPTIONS.find((country) => country.iso === iso) ??
+    COUNTRY_OPTIONS[0]!
+  );
 }
 
 export function getFlagUrl(iso: CountryCode) {

@@ -2,7 +2,13 @@ import { useEffect } from "react";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { INTRO_STEPS } from "../constants/onboarding";
-import { resetOnboarding, selectRole, setAuthMode, setPhone, setStep } from "../store/onboardingSlice";
+import {
+  resetOnboarding,
+  selectRole,
+  setAuthMode,
+  setPhone,
+  setStep,
+} from "../store/onboardingSlice";
 import { OnboardingShell } from "../components/layout/OnboardingShell";
 import { AccountMethodPage } from "./AccountMethodPage";
 import { AuthSuccessPage } from "./AuthSuccessPage";
@@ -15,13 +21,16 @@ import { VerificationPage } from "./VerificationPage";
 
 export function OnboardingFlow() {
   const dispatch = useAppDispatch();
-  const { authMode, phone, role, step } = useAppSelector((state) => state.onboarding);
+  const { authMode, phone, role, step } = useAppSelector(
+    (state) => state.onboarding,
+  );
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
     const requestedStep = search.get("screen");
     if (search.get("mode") === "signin") dispatch(setAuthMode("signin"));
-    if (requestedStep && /^\d$/.test(requestedStep)) dispatch(setStep(Number(requestedStep) - 1));
+    if (requestedStep && /^\d$/.test(requestedStep))
+      dispatch(setStep(Number(requestedStep) - 1));
   }, [dispatch]);
 
   useEffect(() => {
@@ -108,8 +117,12 @@ export function OnboardingFlow() {
           role={role}
         />
       ) : null}
-      {step === 7 && authMode === "signup" ? <ProfilePromptPage onRestart={() => dispatch(resetOnboarding())} /> : null}
-      {step === 7 && authMode === "signin" ? <AuthSuccessPage onRestart={() => dispatch(resetOnboarding())} /> : null}
+      {step === 7 && authMode === "signup" ? (
+        <ProfilePromptPage onRestart={() => dispatch(resetOnboarding())} />
+      ) : null}
+      {step === 7 && authMode === "signin" ? (
+        <AuthSuccessPage onRestart={() => dispatch(resetOnboarding())} />
+      ) : null}
     </OnboardingShell>
   );
 }

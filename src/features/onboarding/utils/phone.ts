@@ -1,4 +1,8 @@
-import { AsYouType, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/min";
+import {
+  AsYouType,
+  parsePhoneNumberFromString,
+  type CountryCode,
+} from "libphonenumber-js/min";
 
 export function formatPhoneInput(value: string, country: CountryCode) {
   const input = value.replace(/[^\d+]/g, "").slice(0, 18);

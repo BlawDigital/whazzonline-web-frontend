@@ -4,7 +4,11 @@ import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
 import { SocialAuthButton } from "../components/auth/SocialAuthButton";
-import { AppleIcon, FacebookIcon, GoogleIcon } from "../components/auth/SocialIcons";
+import {
+  AppleIcon,
+  FacebookIcon,
+  GoogleIcon,
+} from "../components/auth/SocialIcons";
 
 type AccountMethodPageProps = {
   onGuest: () => void;
@@ -12,15 +16,26 @@ type AccountMethodPageProps = {
   onSignIn: () => void;
 };
 
-export function AccountMethodPage({ onGuest, onPhone, onSignIn }: AccountMethodPageProps) {
+export function AccountMethodPage({
+  onGuest,
+  onPhone,
+  onSignIn,
+}: AccountMethodPageProps) {
   const [message, setMessage] = useState<string | null>(null);
-  const unavailable = () => setMessage("Social sign-up will be available soon. Please use your phone for now.");
+  const unavailable = () =>
+    setMessage(
+      "Social sign-up will be available soon. Please use your phone for now.",
+    );
 
   return (
     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-[410px] rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">
-        <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">Create your account</h1>
-        <p className="mt-2 text-[10px] text-ink-muted">How would you like to sign up?</p>
+        <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
+          Create your account
+        </h1>
+        <p className="mt-2 text-[10px] text-ink-muted">
+          How would you like to sign up?
+        </p>
 
         <div className="mt-5 space-y-3">
           <SocialAuthButton
@@ -28,7 +43,11 @@ export function AccountMethodPage({ onGuest, onPhone, onSignIn }: AccountMethodP
             label="Google"
             onClick={unavailable}
           />
-          <SocialAuthButton icon={<AppleIcon />} label="Apple" onClick={unavailable} />
+          <SocialAuthButton
+            icon={<AppleIcon />}
+            label="Apple"
+            onClick={unavailable}
+          />
           <SocialAuthButton
             icon={<FacebookIcon />}
             label="Facebook"
@@ -37,7 +56,9 @@ export function AccountMethodPage({ onGuest, onPhone, onSignIn }: AccountMethodP
         </div>
 
         <div className="my-4 flex items-center gap-3 text-[9px] text-ink-muted">
-          <span className="h-px flex-1 bg-surface-muted" />Or<span className="h-px flex-1 bg-surface-muted" />
+          <span className="h-px flex-1 bg-surface-muted" />
+          Or
+          <span className="h-px flex-1 bg-surface-muted" />
         </div>
 
         <Button onClick={onPhone}>Phone</Button>
@@ -51,7 +72,8 @@ export function AccountMethodPage({ onGuest, onPhone, onSignIn }: AccountMethodP
           <TextLink>Privacy Policy</TextLink>.
         </p>
         <p className="mt-5 text-center text-[9px] text-ink">
-          Already have an account? <TextLink onClick={onSignIn}>Sign In</TextLink>
+          Already have an account?{" "}
+          <TextLink onClick={onSignIn}>Sign In</TextLink>
         </p>
       </section>
     </div>
