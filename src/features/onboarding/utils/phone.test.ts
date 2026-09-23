@@ -4,13 +4,18 @@ import { formatPhoneInput, isValidPhone, maskPhone, toInternationalPhone } from 
 
 describe("phone utilities", () => {
   it("formats and normalises a Nigerian national number", () => {
-    expect(formatPhoneInput("08012345678")).toBe("080 123 456 78");
-    expect(toInternationalPhone("080 123 456 78")).toBe("+2348012345678");
+    expect(formatPhoneInput("08012345678", "NG")).toBe("0801 234 5678");
+    expect(toInternationalPhone("0801 234 5678", "NG")).toBe("+2348012345678");
   });
 
   it("validates complete national numbers", () => {
-    expect(isValidPhone("080 123 456 78")).toBe(true);
-    expect(isValidPhone("080 123")).toBe(false);
+    expect(isValidPhone("0801 234 5678", "NG")).toBe(true);
+    expect(isValidPhone("080 123", "NG")).toBe(false);
+  });
+
+  it("normalises Nigerian numbers with or without the leading zero identically", () => {
+    expect(toInternationalPhone("09054531822", "NG")).toBe("+2349054531822");
+    expect(toInternationalPhone("9054531822", "NG")).toBe("+2349054531822");
   });
 
   it("masks a phone number for the verification screen", () => {

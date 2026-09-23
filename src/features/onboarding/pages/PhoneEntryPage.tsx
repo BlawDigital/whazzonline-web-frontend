@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
@@ -5,7 +6,9 @@ import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
 import { useSendPhoneOtpMutation } from "../api/authApi";
-import { formatPhoneInput, isValidPhone, NIGERIA_DIAL_CODE, toInternationalPhone } from "../utils/phone";
+import { CountryPicker } from "../components/auth/CountryPicker";
+import { getCountryByIso, getFlagUrl } from "../data/countries";
+import { formatPhoneInput, isValidPhone, toInternationalPhone } from "../utils/phone";
 
 type PhoneEntryPageProps = {
   initialPhone: string;
@@ -15,11 +18,14 @@ type PhoneEntryPageProps = {
 
 export function PhoneEntryPage({ initialPhone, onContinue, onSignIn }: PhoneEntryPageProps) {
   const [phone, setPhone] = useState(initialPhone);
+  const [country, setCountry] = useState(() => getCountryByIso("NG"));
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [hasBlurred, setHasBlurred] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sendOtp, { isLoading }] = useSendPhoneOtpMutation();
 
   const submit = async () => {
-    const internationalPhone = toInternationalPhone(phone);
+    const internationalPhone = toInternationalPhone(phone, country.iso);
     try {
       await sendOtp({ phone: internationalPhone }).unwrap();
       onContinue(internationalPhone);
@@ -38,8 +44,11 @@ export function PhoneEntryPage({ initialPhone, onContinue, onSignIn }: PhoneEntr
 
         <label className="mt-6 block text-[9px] text-ink" htmlFor="phone">Work Phone</label>
         <div className="mt-2 flex h-12 items-center rounded-control bg-surface-subtle px-3 focus-within:ring-2 focus-within:ring-brand">
-          <span aria-hidden="true" className="text-sm">🇳🇬</span>
-          <span className="ml-2 border-r border-surface-muted pr-3 text-[10px] text-ink-muted">{NIGERIA_DIAL_CODE}</span>
+          <button aria-label={`Change country, currently ${country.name}`} className="flex h-9 items-center gap-2 border-r border-surface-muted pr-3" onClick={() => setPickerVisible(true)} type="button">
+            <img alt="" className="h-[16px] w-6 rounded-[2px] object-cover" src={getFlagUrl(country.iso)} />
+            <span className="text-[10px] text-ink-muted">{country.dialCode}</span>
+            <ChevronDown className="h-3 w-3 text-ink-muted" />
+          </button>
           <input
             autoComplete="tel-national"
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[11px] text-ink outline-none placeholder:text-ink-subtle"
@@ -47,24 +56,42 @@ export function PhoneEntryPage({ initialPhone, onContinue, onSignIn }: PhoneEntr
             inputMode="tel"
             onChange={(event) => {
               setError(null);
-              setPhone(formatPhoneInput(event.target.value));
+              setPhone(formatPhoneInput(event.target.value, country.iso));
             }}
+            onBlur={() => setHasBlurred(true)}
             placeholder="0122 287 455"
             value={phone}
           />
         </div>
 
+        {hasBlurred && phone && !isValidPhone(phone, country.iso) ? (
+          <p className="mt-2 text-[9px] text-red-600" role="alert">Enter a valid {country.name} phone number.</p>
+        ) : null}
+
         <div className="mt-3 rounded-control bg-surface-subtle px-4 py-3 text-[9px] leading-relaxed text-ink-muted">
           We will never share your number with vendors or third parties without your consent.
         </div>
         <ErrorMessage message={error} />
-        <Button className="mt-6" disabled={!isValidPhone(phone) || isLoading} onClick={() => void submit()}>
+        <Button className="mt-6" disabled={!isValidPhone(phone, country.iso) || isLoading} onClick={() => void submit()}>
           {isLoading ? "Sending..." : "Continue"}
         </Button>
         <p className="mt-5 text-center text-[9px] text-ink">
           Already have an account? <TextLink onClick={onSignIn}>Sign In</TextLink>
         </p>
       </section>
+      {pickerVisible ? (
+        <CountryPicker
+          onClose={() => setPickerVisible(false)}
+          onSelect={(nextCountry) => {
+            setCountry(nextCountry);
+            setPhone("");
+            setHasBlurred(false);
+            setError(null);
+            setPickerVisible(false);
+          }}
+          selectedCountry={country}
+        />
+      ) : null}
     </div>
   );
 }

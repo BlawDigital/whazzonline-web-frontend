@@ -1,10 +1,10 @@
-import { Apple } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
 import { SocialAuthButton } from "../components/auth/SocialAuthButton";
+import { AppleIcon, FacebookIcon, GoogleIcon } from "../components/auth/SocialIcons";
 
 type AccountMethodPageProps = {
   onGuest: () => void;
@@ -24,13 +24,13 @@ export function AccountMethodPage({ onGuest, onPhone, onSignIn }: AccountMethodP
 
         <div className="mt-5 space-y-3">
           <SocialAuthButton
-            icon={<span className="font-semibold text-blue-500">G</span>}
+            icon={<GoogleIcon />}
             label="Google"
             onClick={unavailable}
           />
-          <SocialAuthButton icon={<Apple className="h-4 w-4 fill-ink" />} label="Apple" onClick={unavailable} />
+          <SocialAuthButton icon={<AppleIcon />} label="Apple" onClick={unavailable} />
           <SocialAuthButton
-            icon={<span className="grid h-4 w-4 place-items-center rounded-full bg-blue-600 text-[10px] font-semibold text-white">f</span>}
+            icon={<FacebookIcon />}
             label="Facebook"
             onClick={unavailable}
           />

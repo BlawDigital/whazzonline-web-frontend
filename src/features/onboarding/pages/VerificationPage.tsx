@@ -4,24 +4,41 @@ import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
-import { useSendPhoneOtpMutation, useVerifyPhoneOtpMutation } from "../api/authApi";
+import {
+  useRegisterPhoneAccountMutation,
+  useSendPhoneOtpMutation,
+  useVerifyPhoneOtpMutation,
+} from "../api/authApi";
+import type { OnboardingRole } from "../types/onboarding";
 import { maskPhone } from "../utils/phone";
 
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 120;
 
-type VerificationPageProps = { phone: string; onVerified: () => void };
+type VerificationPageProps = {
+  authMode: "signup" | "signin";
+  phone: string;
+  role: OnboardingRole | null;
+  onVerified: () => void;
+};
+
+const registrationTypes = {
+  buyer: "BUYER",
+  seller: "SELLER",
+  business: "BUSINESS",
+} as const;
 
 function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export function VerificationPage({ phone, onVerified }: VerificationPageProps) {
+export function VerificationPage({ authMode, phone, role, onVerified }: VerificationPageProps) {
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [error, setError] = useState<string | null>(null);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const [verifyOtp, { isLoading }] = useVerifyPhoneOtpMutation();
+  const [registerPhoneAccount, { isLoading: isRegistering }] = useRegisterPhoneAccountMutation();
   const [resendOtp, { isLoading: isResending }] = useSendPhoneOtpMutation();
 
   useEffect(() => {
@@ -47,6 +64,17 @@ export function VerificationPage({ phone, onVerified }: VerificationPageProps) {
     try {
       const response = await verifyOtp({ phone, code: digits.join("") }).unwrap();
       if (!response.verified) throw new Error("That code could not be verified.");
+      if (authMode === "signin") {
+        if (!response.user || !response.accessToken) {
+          throw new Error("No account was found for this phone number. Please sign up first.");
+        }
+      } else {
+        if (response.user) {
+          throw new Error("An account with this phone number already exists. Please sign in instead.");
+        }
+        if (!role) throw new Error("Choose how you want to use Whazzonline before creating your account.");
+        await registerPhoneAccount({ phone, registrationType: registrationTypes[role] }).unwrap();
+      }
       onVerified();
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, "That code is invalid or has expired."));
@@ -98,8 +126,8 @@ export function VerificationPage({ phone, onVerified }: VerificationPageProps) {
           </TextLink>
         </p>
         <ErrorMessage message={error} />
-        <Button className="mt-6" disabled={digits.some((digit) => !digit) || isLoading} onClick={() => void verify()}>
-          {isLoading ? "Verifying..." : "Verify"}
+        <Button className="mt-6" disabled={digits.some((digit) => !digit) || isLoading || isRegistering} onClick={() => void verify()}>
+          {isLoading || isRegistering ? "Verifying..." : "Verify"}
         </Button>
       </section>
     </div>

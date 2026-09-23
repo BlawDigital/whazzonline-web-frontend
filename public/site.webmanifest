@@ -1,0 +1,17 @@
+{
+  "name": "Whazzonline",
+  "short_name": "Whazzonline",
+  "description": "Every side of commerce in one place.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#20b15a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
