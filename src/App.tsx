@@ -3,7 +3,6 @@ import { CartProvider } from "./context/CartContext";
 import VendorsPage from "./pages/Vendors/VendorsPage";
 import VendorDetailsPage from "./pages/VendorDetails/VendorDetailsPage";
 import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
-import AuthPage from "./pages/Auth/AuthPage";
 import RegistrationMethodPage from "./pages/Auth/RegistrationMethodPage";
 import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
@@ -16,21 +15,18 @@ import CompleteProfileStep3 from "./pages/Profile/CompleteProfileStep3";
 import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
+import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
 export default function App() {
     return (
         <CartProvider>
             <BrowserRouter>
                 <Routes>
-                    {/* Default page */}
                     <Route
                         path="/"
-                        element={
-                            <Navigate
-                                to="/vendors"
-                                replace
-                            />
-                        }
+                        element={<OnboardingFlow />}
                     />
+
+                    <Route path="/onboarding" element={<OnboardingFlow />} />
 
                     {/* Vendors */}
                     <Route
@@ -57,12 +53,12 @@ export default function App() {
 
                     <Route
                         path="/auth/login"
-                        element={<AuthPage />}
+                        element={<OnboardingFlow entry="signin" />}
                     />
 
                     <Route
                         path="/auth/register"
-                        element={<AuthPage />}
+                        element={<OnboardingFlow entry="signup" />}
                     />
 
                     <Route
