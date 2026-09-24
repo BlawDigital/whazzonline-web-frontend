@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { INTRO_STEPS } from "../constants/onboarding";
@@ -12,6 +12,9 @@ import {
 import { OnboardingShell } from "../components/layout/OnboardingShell";
 import { AccountMethodPage } from "./AccountMethodPage";
 import { AuthSuccessPage } from "./AuthSuccessPage";
+import { EmailLoginPage } from "./EmailLoginPage";
+import { EmailSignupPage } from "./EmailSignupPage";
+import { EmailVerificationPage } from "./EmailVerificationPage";
 import { IntroPage } from "./IntroPage";
 import { PhoneEntryPage } from "./PhoneEntryPage";
 import { ProfilePromptPage } from "./ProfilePromptPage";
@@ -21,6 +24,12 @@ import { VerificationPage } from "./VerificationPage";
 
 export function OnboardingFlow() {
   const dispatch = useAppDispatch();
+  const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
+    new URLSearchParams(window.location.search).get("method") === "email"
+      ? "email"
+      : "phone",
+  );
+  const [emailDraft, setEmailDraft] = useState({ email: "", password: "" });
   const { authMode, phone, role, step } = useAppSelector(
     (state) => state.onboarding,
   );
@@ -42,12 +51,16 @@ export function OnboardingFlow() {
   }, [dispatch, step]);
 
   const signIn = () => {
+    setAuthMethod("phone");
+    setEmailDraft({ email: "", password: "" });
     dispatch(setAuthMode("signin"));
     dispatch(setPhone(""));
     dispatch(setStep(4));
   };
 
   const signUp = () => {
+    setAuthMethod("phone");
+    setEmailDraft({ email: "", password: "" });
     dispatch(resetOnboarding());
     dispatch(setAuthMode("signup"));
     dispatch(setStep(3));
@@ -87,19 +100,34 @@ export function OnboardingFlow() {
     <OnboardingShell compact showHeader={false}>
       {step === 4 && authMode === "signup" ? (
         <AccountMethodPage
+          allowEmail={role === "buyer"}
+          onEmail={() => {
+            setAuthMethod("email");
+            dispatch(setStep(5));
+          }}
           onGuest={() => dispatch(setStep(7))}
-          onPhone={() => dispatch(setStep(5))}
+          onPhone={() => {
+            setAuthMethod("phone");
+            dispatch(setStep(5));
+          }}
           onSignIn={signIn}
         />
       ) : null}
       {step === 4 && authMode === "signin" ? (
         <SignInMethodPage
+          onEmail={() => {
+            setAuthMethod("email");
+            dispatch(setStep(5));
+          }}
           onGuest={() => dispatch(setStep(7))}
-          onPhone={() => dispatch(setStep(5))}
+          onPhone={() => {
+            setAuthMethod("phone");
+            dispatch(setStep(5));
+          }}
           onSignUp={signUp}
         />
       ) : null}
-      {step === 5 ? (
+      {step === 5 && authMethod === "phone" ? (
         <PhoneEntryPage
           initialPhone={phone}
           onContinue={(value) => {
@@ -109,12 +137,30 @@ export function OnboardingFlow() {
           onSignIn={signIn}
         />
       ) : null}
-      {step === 6 ? (
+      {step === 5 && authMethod === "email" && authMode === "signup" ? (
+        <EmailSignupPage
+          onContinue={(email, password) => {
+            setEmailDraft({ email, password });
+            dispatch(setStep(6));
+          }}
+        />
+      ) : null}
+      {step === 5 && authMethod === "email" && authMode === "signin" ? (
+        <EmailLoginPage onComplete={() => dispatch(setStep(7))} />
+      ) : null}
+      {step === 6 && authMethod === "phone" ? (
         <VerificationPage
           authMode={authMode}
           onVerified={() => dispatch(setStep(7))}
           phone={phone}
           role={role}
+        />
+      ) : null}
+      {step === 6 && authMethod === "email" && authMode === "signup" ? (
+        <EmailVerificationPage
+          email={emailDraft.email}
+          onVerified={() => dispatch(setStep(7))}
+          password={emailDraft.password}
         />
       ) : null}
       {step === 7 && authMode === "signup" ? (

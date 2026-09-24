@@ -13,12 +13,14 @@ import {
 
 type SignInMethodPageProps = {
   onGuest: () => void;
+  onEmail: () => void;
   onPhone: () => void;
   onSignUp: () => void;
 };
 
 export function SignInMethodPage({
   onGuest,
+  onEmail,
   onPhone,
   onSignUp,
 }: SignInMethodPageProps) {
@@ -62,7 +64,7 @@ export function SignInMethodPage({
           <span className="h-px flex-1 bg-surface-muted" />
         </div>
 
-        <Button onClick={unavailable}>
+        <Button onClick={onEmail}>
           <Mail className="mr-2 h-3.5 w-3.5" /> Email
         </Button>
         <Button className="mt-3" onClick={onPhone}>

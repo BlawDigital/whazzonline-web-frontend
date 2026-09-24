@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "../../../shared/components/Button";
@@ -11,12 +12,16 @@ import {
 } from "../components/auth/SocialIcons";
 
 type AccountMethodPageProps = {
+  allowEmail: boolean;
+  onEmail: () => void;
   onGuest: () => void;
   onPhone: () => void;
   onSignIn: () => void;
 };
 
 export function AccountMethodPage({
+  allowEmail,
+  onEmail,
   onGuest,
   onPhone,
   onSignIn,
@@ -61,7 +66,12 @@ export function AccountMethodPage({
           <span className="h-px flex-1 bg-surface-muted" />
         </div>
 
-        <Button onClick={onPhone}>Phone</Button>
+        {allowEmail ? (
+          <Button onClick={onEmail}>
+            <Mail className="mr-2 h-3.5 w-3.5" /> Email
+          </Button>
+        ) : null}
+        <Button className={allowEmail ? "mt-3" : ""} onClick={onPhone}>Phone</Button>
         <Button className="mt-3" onClick={onGuest} variant="brand">
           Continue as a guest
         </Button>

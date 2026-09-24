@@ -41,7 +41,7 @@ export function PhoneEntryPage({
       setError(
         getApiErrorMessage(
           requestError,
-          "Unable to send the verification code. Please try again.",
+          "We could not send the verification code. Check the number and try again.",
         ),
       );
     }
