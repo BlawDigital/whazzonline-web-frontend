@@ -11,12 +11,18 @@ export interface OtpResponse {
     message: string;
 }
 
+export interface VerifyPhoneOtpResponse extends OtpResponse {
+    accessToken: string | null;
+    user: AuthUser | null;
+    verified: boolean;
+}
+
 export interface RegisterRequest {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    password: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string;
+    password?: string;
     registrationType: "BUYER" | "SELLER" | "BUSINESS";
 }
 
@@ -31,7 +37,7 @@ export interface AuthUser {
     email: string | null;
     phone: string | null;
 
-    authProvider: "PHONE" | "GOOGLE" | "APPLE" | "FACEBOOK" | null;
+    authProvider: "PHONE" | "EMAIL" | "GOOGLE" | "APPLE" | "FACEBOOK" | null;
 
     registrationType:
     | "BUYER"
@@ -51,6 +57,7 @@ export interface AuthUser {
 
 export interface RegisterResponse {
     message: string;
+    accessToken: string;
     user: AuthUser;
 }
 
@@ -78,7 +85,7 @@ export interface UpdateProfileRequest {
 
 export interface UpdateProfileResponse {
     message: string;
-    user: any;
+    user: AuthUser;
 }
 
 export interface Interest {
@@ -88,4 +95,4 @@ export interface Interest {
 }
 export interface UserInterest extends Interest{
     isSelected: boolean;
-} 
+}

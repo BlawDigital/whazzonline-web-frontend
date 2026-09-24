@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, OtpResponse, SendPhoneOtpRequest, VerifyPhoneOtpRequest, UpdateProfileRequest, UpdateProfileResponse, Interest, UserInterest } from "../types/auth/auth";
+import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, OtpResponse, SendPhoneOtpRequest, VerifyPhoneOtpRequest, VerifyPhoneOtpResponse, UpdateProfileRequest, UpdateProfileResponse, Interest, UserInterest } from "../types/auth/auth";
 
 console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
 
@@ -34,7 +34,7 @@ export const authApi = createApi({
                 body,
             }),
         }),
-        verifyPhoneOtp: builder.mutation<OtpResponse, VerifyPhoneOtpRequest>({
+        verifyPhoneOtp: builder.mutation<VerifyPhoneOtpResponse, VerifyPhoneOtpRequest>({
             query: (body) => ({
                 url: "/auth/phone/verify-otp",
                 method: "POST",

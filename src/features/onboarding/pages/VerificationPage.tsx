@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 
+import {
+  useRegisterMutation,
+  useSendPhoneOtpMutation,
+  useVerifyPhoneOtpMutation,
+} from "../../../api/auth.api";
+import { useAppDispatch } from "../../../app/hooks";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
-import {
-  useRegisterPhoneAccountMutation,
-  useSendPhoneOtpMutation,
-  useVerifyPhoneOtpMutation,
-} from "../api/authApi";
+import { setCredentials } from "../../../store/authSlice";
 import { OtpCodeInput } from "../components/auth/OtpCodeInput";
 import type { OnboardingRole } from "../types/onboarding";
 import { maskPhone } from "../utils/phone";
@@ -39,12 +41,13 @@ export function VerificationPage({
   role,
   onVerified,
 }: VerificationPageProps) {
+  const dispatch = useAppDispatch();
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [error, setError] = useState<string | null>(null);
   const [verifyOtp, { isLoading }] = useVerifyPhoneOtpMutation();
   const [registerPhoneAccount, { isLoading: isRegistering }] =
-    useRegisterPhoneAccountMutation();
+    useRegisterMutation();
   const [resendOtp, { isLoading: isResending }] = useSendPhoneOtpMutation();
 
   useEffect(() => {
@@ -73,6 +76,7 @@ export function VerificationPage({
           );
           return;
         }
+        dispatch(setCredentials({ accessToken: response.accessToken }));
       } else {
         if (response.user) {
           setError(
@@ -86,10 +90,11 @@ export function VerificationPage({
           );
           return;
         }
-        await registerPhoneAccount({
+        const registration = await registerPhoneAccount({
           phone,
           registrationType: registrationTypes[role],
         }).unwrap();
+        dispatch(setCredentials({ accessToken: registration.accessToken }));
       }
       onVerified();
     } catch (requestError) {

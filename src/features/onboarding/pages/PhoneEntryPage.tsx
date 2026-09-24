@@ -5,7 +5,7 @@ import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
-import { useSendPhoneOtpMutation } from "../api/authApi";
+import { useSendPhoneOtpMutation } from "../../../api/auth.api";
 import { CountryPicker } from "../components/auth/CountryPicker";
 import { getCountryByIso, getFlagUrl } from "../data/countries";
 import {

@@ -4,7 +4,7 @@ import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { PasswordField } from "../components/auth/PasswordField";
-import { useSendEmailOtpMutation } from "../api/authApi";
+import { useSendEmailOtpMutation } from "../../../api/auth.api";
 import { isValidEmail, normalizeEmail, validateSignupPassword } from "../validation/email";
 
 type EmailSignupPageProps = {

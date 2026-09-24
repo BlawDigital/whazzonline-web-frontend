@@ -1,18 +1,21 @@
 import { useState } from "react";
 
+import { useLoginMutation } from "../../../api/auth.api";
+import { useAppDispatch } from "../../../app/hooks";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
-import { useLoginWithEmailMutation } from "../api/authApi";
+import { setCredentials } from "../../../store/authSlice";
 import { PasswordField } from "../components/auth/PasswordField";
 import { isValidEmail, normalizeEmail } from "../validation/email";
 
 export function EmailLoginPage({ onComplete }: { onComplete: () => void }) {
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [loginWithEmail, { isLoading }] = useLoginWithEmailMutation();
+  const [loginWithEmail, { isLoading }] = useLoginMutation();
 
   const submit = async () => {
     const normalizedEmail = normalizeEmail(email);
@@ -26,7 +29,11 @@ export function EmailLoginPage({ onComplete }: { onComplete: () => void }) {
     }
     setError(null);
     try {
-      await loginWithEmail({ email: normalizedEmail, password }).unwrap();
+      const response = await loginWithEmail({
+        email: normalizedEmail,
+        password,
+      }).unwrap();
+      dispatch(setCredentials({ accessToken: response.accessToken }));
       onComplete();
     } catch (requestError) {
       setError(

@@ -22,7 +22,11 @@ import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
 import { VerificationPage } from "./VerificationPage";
 
-export function OnboardingFlow() {
+type OnboardingFlowProps = {
+  entry?: "intro" | "signin" | "signup";
+};
+
+export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const dispatch = useAppDispatch();
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
     new URLSearchParams(window.location.search).get("method") === "email"
@@ -35,12 +39,24 @@ export function OnboardingFlow() {
   );
 
   useEffect(() => {
+    dispatch(resetOnboarding());
+    if (entry === "signin") {
+      dispatch(setAuthMode("signin"));
+      dispatch(setStep(4));
+      return;
+    }
+    if (entry === "signup") {
+      dispatch(setAuthMode("signup"));
+      dispatch(setStep(3));
+      return;
+    }
+
     const search = new URLSearchParams(window.location.search);
     const requestedStep = search.get("screen");
     if (search.get("mode") === "signin") dispatch(setAuthMode("signin"));
     if (requestedStep && /^\d$/.test(requestedStep))
       dispatch(setStep(Number(requestedStep) - 1));
-  }, [dispatch]);
+  }, [dispatch, entry]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 
+import {
+  useRegisterMutation,
+  useSendEmailOtpMutation,
+  useVerifyEmailOtpMutation,
+} from "../../../api/auth.api";
+import { useAppDispatch } from "../../../app/hooks";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
-import {
-  useRegisterEmailAccountMutation,
-  useSendEmailOtpMutation,
-  useVerifyEmailOtpMutation,
-} from "../api/authApi";
+import { setCredentials } from "../../../store/authSlice";
 import { OtpCodeInput } from "../components/auth/OtpCodeInput";
 
 const RESEND_SECONDS = 120;
@@ -30,11 +32,12 @@ type EmailVerificationPageProps = {
 };
 
 export function EmailVerificationPage({ email, onVerified, password }: EmailVerificationPageProps) {
+  const dispatch = useAppDispatch();
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [error, setError] = useState<string | null>(null);
   const [verifyEmailOtp, { isLoading: isVerifying }] = useVerifyEmailOtpMutation();
-  const [registerEmailAccount, { isLoading: isRegistering }] = useRegisterEmailAccountMutation();
+  const [registerEmailAccount, { isLoading: isRegistering }] = useRegisterMutation();
   const [resendEmailOtp, { isLoading: isResending }] = useSendEmailOtpMutation();
 
   useEffect(() => {
@@ -54,11 +57,12 @@ export function EmailVerificationPage({ email, onVerified, password }: EmailVeri
         setError("We could not verify that code. Check it and try again.");
         return;
       }
-      await registerEmailAccount({
+      const registration = await registerEmailAccount({
         email,
         password,
         registrationType: "BUYER",
       }).unwrap();
+      dispatch(setCredentials({ accessToken: registration.accessToken }));
       onVerified();
     } catch (requestError) {
       setError(

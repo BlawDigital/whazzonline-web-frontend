@@ -1,10 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./authSlice";
 import { authApi } from "../api/auth.api"
+import onboardingReducer from "../features/onboarding/store/onboardingSlice";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    onboarding: onboardingReducer,
 
     [authApi.reducerPath]: authApi.reducer,
   },
