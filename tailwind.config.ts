@@ -6,19 +6,19 @@ export default {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#20b15a",
+          DEFAULT: "#27AE60",
           dark: "#149447",
           soft: "#eaf8ef",
         },
         ink: {
-          DEFAULT: "#1e1f1f",
-          muted: "#797d7b",
+          DEFAULT: "#1C1C1C",
+          muted: "#545454CC",
           subtle: "#a2a6a4",
         },
         surface: {
           DEFAULT: "#ffffff",
           subtle: "#f7f7f7",
-          muted: "#f1f2f1",
+          muted: "#EAEAEA",
         },
       },
       fontFamily: {
