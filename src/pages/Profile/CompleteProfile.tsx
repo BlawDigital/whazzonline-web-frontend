@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {useGetCurrentUserQuery,useUpdateProfileMutation,} from "../../api/auth.api";
+import {
+  useGetCurrentUserQuery,
+  useUpdateProfileMutation,
+} from "../../api/auth.api";
+
+import Name from "../../assets/images/greenBackground.png";
+import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 
 const NIGERIAN_STATES = [
   "Abia",
@@ -121,9 +127,6 @@ export default function CompleteProfilePage() {
   const [city, setCity] = useState("");
   const [updateError, setUpdateError] = useState("");
 
-  /*
-   * Prefill the form from the user's existing profile.
-   */
   useEffect(() => {
     if (!user) return;
 
@@ -140,8 +143,11 @@ export default function CompleteProfilePage() {
     setCity(user.city ?? "");
 
     if (user.dateOfBirth) {
-      const [existingYear, existingMonth, existingDay] =
-        user.dateOfBirth.split("-");
+      const [
+        existingYear,
+        existingMonth,
+        existingDay,
+      ] = user.dateOfBirth.split("-");
 
       setYear(existingYear ?? "");
       setMonth(existingMonth ?? "");
@@ -189,9 +195,6 @@ export default function CompleteProfilePage() {
         city,
       }).unwrap();
 
-      /*
-       * Step 2 = Email verification
-       */
       navigate("/profile/complete/2");
     } catch (error: any) {
       console.error(
@@ -201,14 +204,14 @@ export default function CompleteProfilePage() {
 
       setUpdateError(
         error?.data?.message ||
-          "We couldn't update your profile. Please try again.",
+        "We couldn't update your profile. Please try again.",
       );
     }
   };
 
   if (isLoadingUser) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+      <div className="flex min-h-screen items-center justify-center bg-white">
         <p className="text-sm text-gray-500">
           Loading your profile...
         </p>
@@ -218,8 +221,8 @@ export default function CompleteProfilePage() {
 
   if (isUserError || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-5">
-        <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-sm">
+      <div className="flex min-h-screen items-center justify-center bg-white px-5">
+        <div className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-lg">
           <h1 className="text-lg font-semibold text-gray-900">
             We couldn't load your profile
           </h1>
@@ -233,224 +236,223 @@ export default function CompleteProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">
 
+
         {/* Progress */}
-        <div className="mb-10">
-          <div className="flex items-center gap-2">
-            <div className="h-1.5 flex-1 rounded-full bg-[#27AE60]" />
-            <div className="h-1.5 flex-1 rounded-full bg-gray-200" />
-            <div className="h-1.5 flex-1 rounded-full bg-gray-200" />
-            <div className="h-1.5 flex-1 rounded-full bg-gray-200" />
-          </div>
-
-          <p className="mt-3 text-xs font-medium text-gray-400">
-            Step 1 of 4
-          </p>
+        <div className="mb-10 flex justify-end">
+          <ProgressDots currentStep={1} />
         </div>
+        {/* Complete Profile Card */}
+        <div className="rounded-2xl bg-white p-6 shadow-lg sm:p-8">
 
-        {/* Heading */}
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-            Tell us a little about yourself.
-          </h1>
-
-          <p className="mt-3 text-sm leading-6 text-gray-500">
-            This helps us personalise your shopping experience.
-          </p>
-
-          <p className="mt-1 text-sm leading-6 text-gray-500">
-            Your name will only be visible to vendors when you place an
-            order.
-          </p>
-        </div>
-
-        {/* Form */}
-        <div className="mt-8 space-y-6">
-
-          {/* Full name */}
+          {/* Heading */}
           <div>
-            <label
-              htmlFor="fullName"
-              className="text-sm font-medium text-gray-700"
-            >
-              Full Name
-            </label>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+              Tell us a little about yourself.
+            </h1>
 
-            <input
-              id="fullName"
-              type="text"
-              value={fullName}
-              onChange={(event) =>
-                setFullName(event.target.value)
-              }
-              placeholder="Enter your full name"
-              autoComplete="name"
-              className="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
-            />
-          </div>
-
-          {/* Email */}
-          <div>
-            <label
-              htmlFor="email"
-              className="text-sm font-medium text-gray-700"
-            >
-              Email Address
-            </label>
-
-            <input
-              id="email"
-              type="email"
-              value={user.email ?? ""}
-              readOnly
-              className="mt-2 h-12 w-full rounded-xl border border-gray-200 bg-gray-100 px-4 text-sm text-gray-600 outline-none"
-            />
-
-            <p className="mt-2 text-xs text-gray-400">
-              We'll verify this email in the next step.
+            <p className="mt-3 text-sm leading-6 text-gray-500">
+              This helps us personalise your shopping experience.
             </p>
+
+            <img
+              src={Name}
+              alt="WhazzOnline"
+              className="mt-6 w-full rounded-2xl object-cover"
+            />
           </div>
 
-          {/* Date of birth */}
-          <div>
-            <label className="text-sm font-medium text-gray-700">
-              Date of birth{" "}
-              <span className="font-normal text-gray-400">
-                (optional)
-              </span>
-            </label>
+          {/* Form */}
+          <div className="mt-8 space-y-6">
 
-            <div className="mt-2 grid grid-cols-3 gap-3">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={2}
-                value={day}
-                onChange={(event) =>
-                  setDay(
-                    event.target.value.replace(/\D/g, ""),
-                  )
-                }
-                placeholder="DD"
-                className="h-12 rounded-xl border border-gray-200 bg-white px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
-              />
+            {/* Full name */}
+            <div>
+              <label
+                htmlFor="fullName"
+                className="text-sm font-medium text-gray-700"
+              >
+                Full Name
+              </label>
 
               <input
+                id="fullName"
                 type="text"
-                inputMode="numeric"
-                maxLength={2}
-                value={month}
-                onChange={(event) =>
-                  setMonth(
-                    event.target.value.replace(/\D/g, ""),
-                  )
-                }
-                placeholder="MM"
-                className="h-12 rounded-xl border border-gray-200 bg-white px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
-              />
-
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={4}
-                value={year}
-                onChange={(event) =>
-                  setYear(
-                    event.target.value.replace(/\D/g, ""),
-                  )
-                }
-                placeholder="YYYY"
-                className="h-12 rounded-xl border border-gray-200 bg-white px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder="Enter your full name"
+                autoComplete="name"
+                className="mt-2 h-12 w-full rounded-xl bg-[#F4F4F4] px-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
               />
             </div>
-          </div>
 
-          {/* State */}
-          <div>
-            <label
-              htmlFor="state"
-              className="text-sm font-medium text-gray-700"
+            {/* Date of birth */}
+            <div>
+              <label className="text-sm font-medium text-gray-700">
+                Date of birth{" "}
+                <span className="font-normal text-gray-400">
+                  (optional)
+                </span>
+              </label>
+
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={2}
+                  value={day}
+                  onChange={(event) => setDay(event.target.value.replace(/\D/g, ""),)}
+                  placeholder="DD"
+                  className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100" />
+
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={2}
+                  value={month}
+                  onChange={(event) =>
+                    setMonth(
+                      event.target.value.replace(/\D/g, ""),
+                    )
+                  }
+                  placeholder="MM"
+                  className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+                />
+
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={year}
+                  onChange={(event) =>
+                    setYear(
+                      event.target.value.replace(/\D/g, ""),
+                    )
+                  }
+                  placeholder="YYYY"
+                  className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+                />
+              </div>
+            </div>
+            {/* State */}
+            <div>
+              <label
+                htmlFor="state"
+                className="text-sm font-medium text-gray-700"
+              >
+                State
+              </label>
+
+              <div className="relative mt-2">
+                <select
+                  id="state"
+                  value={state}
+                  onChange={handleStateChange}
+                  className="h-12 w-full appearance-none rounded-xl  bg-[#F4F4F4] px-4 pr-10 text-sm text-gray-900 outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+                >
+                  <option value="">Select</option>
+
+                  {NIGERIAN_STATES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Dropdown spinner */}
+                <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                  <svg
+                    className="h-4 w-4 text-gray-400"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            {/* City */}
+            <div>
+              <label
+                htmlFor="city"
+                className="text-sm font-medium text-gray-700"
+              >
+                City
+              </label>
+
+              <div className="relative mt-2">
+                <select
+                  id="city"
+                  value={city}
+                  onChange={(event) =>
+                    setCity(event.target.value)
+                  }
+                  disabled={!state}
+                  className="h-12 w-full appearance-none rounded-xl  bg-[#F4F4F4] px-4 pr-10 text-sm text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+                >
+                  <option value="">
+                    {state
+                      ? "Select"
+                      : "Select a state first"}
+                  </option>
+
+                  {availableCities.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Dropdown spinner */}
+                <div className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                  <svg
+                    className="h-4 w-4 text-gray-400"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            {/* Error */}
+            {updateError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                <p className="text-sm text-red-600">
+                  {updateError}
+                </p>
+              </div>
+            )}
+
+            {/* Continue */}
+            <button
+              type="button"
+              disabled={!canContinue || isUpdatingProfile}
+              onClick={handleContinue}
+              className={`h-12 w-full rounded-xl text-sm font-semibold text-white transition ${canContinue && !isUpdatingProfile
+                ? "bg-[#27AE60] hover:bg-[#219653]"
+                : "cursor-not-allowed bg-gray-300"
+                }`}
             >
-              State
-            </label>
+              {isUpdatingProfile
+                ? "Saving..."
+                : "Continue"}
+            </button>
 
-            <select
-              id="state"
-              value={state}
-              onChange={handleStateChange}
-              className="mt-2 h-12 w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
-            >
-              <option value="">Select</option>
-
-              {NIGERIAN_STATES.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* City */}
-          <div>
-            <label
-              htmlFor="city"
-              className="text-sm font-medium text-gray-700"
-            >
-              City
-            </label>
-
-            <select
-              id="city"
-              value={city}
-              onChange={(event) =>
-                setCity(event.target.value)
-              }
-              disabled={!state}
-              className="mt-2 h-12 w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
-            >
-              <option value="">
-                {state
-                  ? "Select"
-                  : "Select a state first"}
-              </option>
-
-              {availableCities.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
 
-        {/* Error */}
-        {updateError && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-            <p className="text-sm text-red-600">
-              {updateError}
-            </p>
-          </div>
-        )}
-
-        {/* Continue */}
-        <button
-          type="button"
-          disabled={
-            !canContinue || isUpdatingProfile
-          }
-          onClick={handleContinue}
-          className={`mt-10 h-12 w-full rounded-xl text-sm font-semibold text-white transition ${
-            canContinue && !isUpdatingProfile
-              ? "bg-[#27AE60] hover:bg-[#219653]"
-              : "cursor-not-allowed bg-gray-300"
-          }`}
-        >
-          {isUpdatingProfile
-            ? "Saving..."
-            : "Continue"}
-        </button>
       </div>
     </div>
   );

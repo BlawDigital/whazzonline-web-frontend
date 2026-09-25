@@ -10,15 +10,15 @@ export function ProgressDots({
   return (
     <div
       aria-label={`Step ${active + 1} of ${count}`}
-      className="flex items-center gap-[7px]"
+      className="flex items-center gap-1.75"
     >
       {Array.from({ length: count }).map((_, index) => (
         <span
           key={index}
           className={`block shrink-0 transition-all duration-300 ${
             index === active
-              ? "w-[28px] h-[8px] bg-brand"
-              : "w-[8px] h-[8px] rounded-full bg-surface-muted"
+              ? "w-7 h-2 bg-brand"
+              : "w-2 h-2 rounded-full bg-surface-muted"
           }`}
           style={
             index === active

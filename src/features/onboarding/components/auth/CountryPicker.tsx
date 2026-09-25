@@ -37,7 +37,7 @@ export function CountryPicker({
       className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4"
       role="dialog"
     >
-      <section className="flex max-h-[min(650px,85dvh)] w-full max-w-[430px] flex-col overflow-hidden rounded-[18px] bg-white shadow-card">
+      <section className="flex max-h-[min(650px,85dvh)] w-full max-w-107.5 flex-col overflow-hidden rounded-[18px] bg-white shadow-card">
         <header className="flex items-center justify-between border-b border-surface-muted px-5 py-4">
           <h2
             className="text-[16px] font-medium text-ink"
@@ -75,7 +75,7 @@ export function CountryPicker({
             >
               <img
                 alt={`${country.name} flag`}
-                className="h-[18px] w-6 rounded-[2px] object-cover"
+                className="h-4.5 w-6 rounded-xs object-cover"
                 loading="lazy"
                 src={getFlagUrl(country.iso)}
               />
