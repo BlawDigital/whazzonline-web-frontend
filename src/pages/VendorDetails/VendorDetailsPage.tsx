@@ -61,9 +61,7 @@ export default function VendorDetailsPage() {
     });
   }, [activeTab, search, vendorProducts]);
 
-  const loveCount = loved
-    ? vendor.loves + 1
-    : vendor.loves;
+  const loveCount = loved ? vendor.loves + 1 : vendor.loves;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
@@ -169,9 +167,7 @@ export default function VendorDetailsPage() {
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "bg-green-900 text-white"
-                      : "bg-white text-gray-600 hover:bg-gray-100"
+                    active ? "bg-green-900 text-white" : "bg-white text-gray-600 hover:bg-gray-100"
                   }`}
                 >
                   {tab}
