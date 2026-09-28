@@ -128,7 +128,7 @@ export default function ProfilePage() {
               </h1>
 
               <p className="mt-1 text-sm text-gray-500">
-                {user.registrationType ?? "Customer"}
+                {user.registrationType ?? "Buyer"}
               </p>
             </div>
           </div>

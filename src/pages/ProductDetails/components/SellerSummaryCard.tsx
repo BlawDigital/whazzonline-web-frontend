@@ -1,12 +1,14 @@
-import { Heart, BadgeCheck } from "lucide-react";
+import { Heart, BadgeCheck, MessageCircle } from "lucide-react";
 
 import type { Vendor } from "../../../types/vendor";
 
 export function SellerSummaryCard({
   onVisit,
+  onMessage,
   vendor,
 }: {
   onVisit: () => void;
+  onMessage: () => void;
   vendor: Vendor;
 }) {
   return (
@@ -28,13 +30,7 @@ export function SellerSummaryCard({
             Fashion &amp; lifestyle • Ikeja, Lagos
           </p>
         </div>
-        <button
-          className="shrink-0 text-[14px] font-semibold text-[#27AE60] hover:underline"
-          onClick={onVisit}
-          type="button"
-        >
-          Visit store
-        </button>
+        <div className="flex shrink-0 items-center gap-2"><button type="button" onClick={onMessage} className="grid h-9 w-9 place-items-center rounded-full bg-[#e7f7ee] text-[#27AE60]" aria-label={`Chat with ${vendor.name}`}><MessageCircle size={16} /></button><button className="text-[14px] font-semibold text-[#27AE60] hover:underline" onClick={onVisit} type="button">Visit store</button></div>
       </div>
       <div className="mt-4 flex items-center gap-5 border-t border-[#EAEAEA] pt-3 text-[12px] text-[#575757]">
         <span className="flex items-center gap-1">

@@ -13,6 +13,7 @@ type ProductPurchasePanelProps = {
   onAdd: () => void;
   onDecrease: () => void;
   onIncrease: () => void;
+  onMessageSeller: () => void;
   onVisitStore: () => void;
   product: Product;
   quantity: number;
@@ -25,6 +26,7 @@ export function ProductPurchasePanel({
   onAdd,
   onDecrease,
   onIncrease,
+  onMessageSeller,
   onVisitStore,
   product,
   quantity,
@@ -146,7 +148,7 @@ export function ProductPurchasePanel({
         checkout and verified seller
       </div>
 
-      <SellerSummaryCard onVisit={onVisitStore} vendor={vendor} />
+      <SellerSummaryCard onMessage={onMessageSeller} onVisit={onVisitStore} vendor={vendor} />
     </div>
   );
 }

@@ -79,6 +79,7 @@ export default function ProductDetailsPage() {
             onIncrease={() =>
               quantity > 0 ? increaseQuantity(product.id) : addToCart(product)
             }
+            onMessageSeller={() => navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)}
             onVisitStore={() => navigate(`/vendors/${vendor.id}`)}
             product={product}
             quantity={quantity}

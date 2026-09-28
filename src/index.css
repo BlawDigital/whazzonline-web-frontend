@@ -38,14 +38,14 @@ button {
     transition-duration: 0.01ms !important;
   }
 } */
-@import url("https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
 
 @config "../tailwind.config.ts";
 
 @import "tailwindcss";
 
 @theme {
-  --font-heading: "Google Sans", sans-serif;
+  --font-heading: "Poppins", sans-serif;
   --font-body: "Poppins", sans-serif;
 }
 

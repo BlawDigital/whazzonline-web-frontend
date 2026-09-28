@@ -1,14 +1,14 @@
 import {
   createContext,
   useContext,
-  useMemo,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
 
 import type { Product } from "../types/vendor";
 
-interface CartItem {
+export interface CartItem {
   product: Product;
   quantity: number;
 }
@@ -18,8 +18,12 @@ interface CartContextValue {
   addToCart: (product: Product) => void;
   increaseQuantity: (productId: string) => void;
   decreaseQuantity: (productId: string) => void;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   getQuantity: (productId: string) => number;
   getItemTotal: (productId: string) => number;
+  itemCount: number;
+  subtotal: number;
 }
 
 const CartContext = createContext<CartContextValue | undefined>(
@@ -33,7 +37,18 @@ interface CartProviderProps {
 export function CartProvider({
   children,
 }: CartProviderProps) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => {
+    try {
+      const storedCart = localStorage.getItem("whazzonline-cart");
+      return storedCart ? (JSON.parse(storedCart) as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("whazzonline-cart", JSON.stringify(items));
+  }, [items]);
 
   const addToCart = (product: Product) => {
     setItems((currentItems) => {
@@ -90,6 +105,14 @@ export function CartProvider({
     );
   };
 
+  const removeFromCart = (productId: string) => {
+    setItems((currentItems) =>
+      currentItems.filter((item) => item.product.id !== productId),
+    );
+  };
+
+  const clearCart = () => setItems([]);
+
   const getQuantity = (productId: string) => {
     return (
       items.find((item) => item.product.id === productId)
@@ -109,17 +132,21 @@ export function CartProvider({
     return item.product.price * item.quantity;
   };
 
-  const value = useMemo(
-    () => ({
+  const value = {
       items,
       addToCart,
       increaseQuantity,
       decreaseQuantity,
+      removeFromCart,
+      clearCart,
       getQuantity,
       getItemTotal,
-    }),
-    [items],
-  );
+      itemCount: items.reduce((total, item) => total + item.quantity, 0),
+      subtotal: items.reduce(
+        (total, item) => total + item.product.price * item.quantity,
+        0,
+      ),
+    };
 
   return (
     <CartContext.Provider value={value}>
@@ -128,6 +155,7 @@ export function CartProvider({
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const context = useContext(CartContext);
 

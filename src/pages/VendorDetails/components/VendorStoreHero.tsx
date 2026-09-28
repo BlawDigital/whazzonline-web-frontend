@@ -8,7 +8,7 @@ type VendorStoreHeroProps = {
   vendor: Vendor;
 };
 
-export function VendorStoreHero({ loved, vendor, }: VendorStoreHeroProps) {
+export function VendorStoreHero({ loved, onToggleLove, vendor, }: VendorStoreHeroProps) {
   const loveCount = vendor.loves + (loved ? 1 : 0);
 
   return (
@@ -45,11 +45,11 @@ export function VendorStoreHero({ loved, vendor, }: VendorStoreHeroProps) {
               <span>{vendor.location}</span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500 sm:text-sm">
-              <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
-                <Heart className="h-3.5 w-3.5" />
-                <span>{loveCount.toLocaleString()} loves</span>
-              </div>
-              <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
+            <button type="button" onClick={onToggleLove} aria-pressed={loved} className="mt-1 flex items-center gap-1 text-xs text-gray-500 transition hover:text-red-500 sm:text-sm">
+               <Heart className={`h-3.5 w-3.5 ${loved ? "fill-red-500 text-red-500" : ""}`} />
+               <span>{loveCount.toLocaleString()} loves</span>
+            </button>
+            <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
                 <Shield className="h-3.5 w-3.5" />
                 <span>Trust count: {vendor.trustCount.toLocaleString()}</span>
               </div>
