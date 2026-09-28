@@ -31,12 +31,12 @@ export function SignInMethodPage({
     );
 
   return (
-    <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
-      <section className="w-full max-w-[410px] rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">
+    <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
+      <section className="w-full max-w-102.5 rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">
         <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
           Welcome back.
         </h1>
-        <p className="mt-2 text-[10px] text-ink-muted">
+        <p className="mt-2 text-[15px] text-ink-muted">
           How would you like to sign in?
         </p>
 
@@ -75,11 +75,11 @@ export function SignInMethodPage({
         </Button>
         <ErrorMessage message={message} />
 
-        <p className="mx-auto mt-5 max-w-[290px] text-center text-[8px] leading-relaxed text-ink-muted">
+        <p className="mx-auto mt-5 max-w-72.5 text-center text-[12px] leading-relaxed text-ink-muted">
           By continuing, you agree to our <TextLink>Terms of Use</TextLink> and{" "}
           <TextLink>Privacy Policy</TextLink>.
         </p>
-        <p className="mt-5 text-center text-[9px] text-ink">
+        <p className="mt-5 text-center text-[12px] text-ink">
           Do not have an account?{" "}
           <TextLink onClick={onSignUp}>Sign up</TextLink>
         </p>

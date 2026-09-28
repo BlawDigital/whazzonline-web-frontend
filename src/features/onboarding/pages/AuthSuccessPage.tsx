@@ -4,8 +4,8 @@ import { Button } from "../../../shared/components/Button";
 
 export function AuthSuccessPage({ onRestart }: { onRestart: () => void }) {
   return (
-    <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
-      <section className="w-full max-w-[410px] rounded-[18px] bg-white p-10 text-center shadow-card">
+    <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
+      <section className="w-full max-w-102.5 rounded-[18px] bg-white p-10 text-center shadow-card">
         <CircleCheck
           className="mx-auto h-12 w-12 text-brand"
           strokeWidth={1.6}

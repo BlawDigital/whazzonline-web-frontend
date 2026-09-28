@@ -27,7 +27,7 @@ function RoleCard({
   return (
     <button
       aria-pressed={selected}
-      className={`min-h-[192px] rounded-card border bg-white p-6 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+      className={`min-h-48 rounded-card border bg-white p-6 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
         selected ? "border-brand ring-1 ring-brand" : "border-transparent"
       }`}
       onClick={onSelect}
@@ -41,7 +41,7 @@ function RoleCard({
       <strong className="mt-7 block text-[15px] font-medium tracking-[-0.02em] text-ink">
         {option.title}
       </strong>
-      <span className="mt-3 block text-[10px] leading-[1.65] text-ink-muted">
+      <span className="mt-3 block text-[15px] leading-[1.65] text-ink-muted">
         {option.description}
       </span>
     </button>
@@ -55,12 +55,12 @@ export function RoleSelectionPage({
   selectedRole,
 }: RoleSelectionPageProps) {
   return (
-    <div className="flex min-h-[100dvh] flex-1 flex-col px-7 pb-10 pt-28 sm:min-h-[calc(100dvh-24px)] sm:px-[6.5vw] sm:pt-28">
-      <div className="mx-auto w-full max-w-[1240px]">
+    <div className="flex min-h-dvh flex-1 flex-col px-7 pb-10 pt-28 sm:min-h-[calc(100dvh-24px)] sm:px-[6.5vw] sm:pt-28">
+      <div className="mx-auto w-full max-w-310">
         <h1 className="text-[28px] font-medium tracking-[-0.04em] text-ink sm:text-[32px]">
           Welcome to Whazzonline
         </h1>
-        <p className="mt-2 text-[10px] text-ink-muted">
+        <p className="mt-2 text-[15px] text-ink-muted">
           How would you like to use Whazzonline?
         </p>
 
@@ -76,12 +76,12 @@ export function RoleSelectionPage({
         </div>
 
         <div className="mt-8 flex flex-col-reverse items-center justify-between gap-6 sm:flex-row">
-          <p className="text-[10px] text-ink">
+          <p className="text-[15px] text-ink">
             Already have an account?{" "}
             <TextLink onClick={onSignIn}>Sign In</TextLink>
           </p>
           <Button
-            className="sm:max-w-[310px]"
+            className="sm:max-w-77.5"
             disabled={!selectedRole}
             onClick={onContinue}
           >

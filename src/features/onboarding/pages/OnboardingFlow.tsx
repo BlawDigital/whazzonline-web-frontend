@@ -162,7 +162,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         />
       ) : null}
       {step === 5 && authMethod === "email" && authMode === "signin" ? (
-        <EmailLoginPage onComplete={() => dispatch(setStep(7))} />
+        <EmailLoginPage />
       ) : null}
       {step === 6 && authMethod === "phone" ? (
         <VerificationPage

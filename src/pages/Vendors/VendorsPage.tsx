@@ -1,56 +1,169 @@
-import { Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import AppHeader from "../../components/layout/AppHeader";
-import BottomNavigation from "../../components/layout/BottomNavigation";
+
 import VendorCard from "../../components/vendors/VendorCard";
+
 import { vendors } from "./vendors.data";
+import AppHeader from "../../components/layout/AppHeader";
+import AppFooter from "../../features/onboarding/components/layout/AppFooter";
+
+const categories = [
+  "All",
+  "Fashion",
+  "Electronics",
+  "Office",
+  "Phones & Tablet",
+  "Home",
+  "Computing",
+  "Gaming",
+  "Appliances",
+  "Health & Beauty",
+  "Baby Products",
+  "Super market",
+  "Other Categories",
+];
 
 export default function VendorsPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28">
-      {/* Header */}
-      <AppHeader
-        title="WhazzOnline"
-        subtitle="Discover stores you love"
-      />
+    <div className="min-h-screen bg-gray-50">
+      <AppHeader />
 
-      {/* Search */}
+      {/* Categories */}
       <div className="border-b border-gray-200 bg-white">
-        <div className="mx-auto max-w-7xl px-5 pb-6 sm:px-8">
-          <div className="relative">
-            <Search
-              size={20}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-
-            <input
-              type="search"
-              placeholder="Search vendors by name, category or location..."
-              className="h-12 w-full rounded-xl bg-gray-50 pl-12 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
-            />
+        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 overflow-x-auto scrollbar-none py-4">
+            {categories.map((category, index) => (
+              <button
+                key={category}
+                type="button"
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${index === 0
+                    ? "bg-[#27AE60] text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                  }`}
+              >
+                {category}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {/* Featured */}
-        <section>
-          <div className="mb-5 flex items-end justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">
-                Featured Vendors
-              </h2>
+      <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
 
-              <p className="mt-1 text-sm text-gray-500">
-                Explore popular stores on WhazzOnline
+        {/* Complete Profile */}
+        <section className="mb-10">
+          <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div>
+
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+                Complete your profile
+              </h1>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
+                Set up your profile to unlock more personalized
+                experience and access exclusive vendor collections.
               </p>
             </div>
 
-            <button className="hidden text-sm font-medium text-green-600 hover:text-green-700 sm:block">
-              View all
+            <button
+              type="button"
+              onClick={() => navigate("/profile")}
+              className="h-11 shrink-0 rounded-full bg-[#27AE60] px-7 text-sm font-semibold text-white transition hover:bg-gray-800"
+            >
+              Start
+
             </button>
+          </div>
+        </section>
+
+        {/* Near Me */}
+        <section className="mb-12">
+          <div className="mb-5">
+            <h2 className="text-xl font-bold text-gray-900">
+              Near Me
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Vendors around your location
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {vendors.map((vendor) => (
+              <VendorCard
+                key={vendor.id}
+                vendor={vendor}
+                onClick={() =>
+                  navigate(`/vendors/${vendor.id}`)
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Recommended */}
+        <section className="mb-12">
+          <div className="mb-5">
+            <h2 className="text-xl font-bold text-gray-900">
+              Recommended for you
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Carefully curated selections for your lifestyle.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {vendors.map((vendor) => (
+              <VendorCard
+                key={vendor.id}
+                vendor={vendor}
+                onClick={() =>
+                  navigate(`/vendors/${vendor.id}`)
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Verified Vendors */}
+        <section className="mb-12">
+          <div className="mb-5 flex items-end justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">
+                New from Verified Vendors
+              </h2>
+
+              <p className="mt-1 text-sm text-gray-500">
+                100% Trusted
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {vendors.map((vendor) => (
+              <VendorCard
+                key={vendor.id}
+                vendor={vendor}
+                onClick={() =>
+                  navigate(`/vendors/${vendor.id}`)
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Top Sellers */}
+        <section className="mb-12">
+          <div className="mb-5">
+            <h2 className="text-xl font-bold text-gray-900">
+              Top Sellers
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Up to 50% off
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -67,7 +180,7 @@ export default function VendorsPage() {
         </section>
       </main>
 
-      <BottomNavigation />
+      <AppFooter />
     </div>
   );
 }

@@ -16,9 +16,9 @@ export function OnboardingShell({
   showHeader = true,
 }: OnboardingShellProps) {
   return (
-    <main className="min-h-[100dvh] bg-[#444645] p-0 sm:p-3">
+    <main className="min-h-dvh p-0 sm:p-3">
       <section
-        className={`relative mx-auto flex min-h-[100dvh] max-w-app flex-col overflow-hidden bg-white sm:min-h-[calc(100dvh-24px)] sm:rounded-app ${
+        className={`relative mx-auto flex min-h-dvh max-w-app flex-col overflow-hidden bg-white sm:min-h-[calc(100dvh-24px)] sm:rounded-app ${
           compact ? "justify-center" : ""
         }`}
       >

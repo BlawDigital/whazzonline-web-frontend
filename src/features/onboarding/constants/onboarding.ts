@@ -34,7 +34,7 @@ export const ROLE_OPTIONS: RoleOption[] = [
     description:
       "Set up your store and start selling through chat and the Whazzonline marketplace.",
     icon: "tag",
-    accentClass: "bg-blue-50 text-blue-500",
+    accentClass: "bg-blue-50 text-blue-500 ",
   },
   {
     id: "business",

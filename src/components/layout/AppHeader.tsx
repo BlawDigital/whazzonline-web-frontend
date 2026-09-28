@@ -1,54 +1,130 @@
-import { UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-
-import type { RootState } from "../../store/store";
+import { MessageCircle, Search, ShoppingBag, ShoppingCart, Store, Tag, } from "lucide-react";
+import { useLocation, useNavigate, } from "react-router-dom";
+import favicon from "../../../public/favicon.jpg"
+import profileImage from "../../assets/images/avatar.png";
+import { useGetCurrentUserQuery } from "../../api/auth.api";
 
 interface AppHeaderProps {
   title?: string;
-  subtitle?: string;
 }
-
-export default function AppHeader({
-  title = "WhazzOnline",
-  subtitle,
-}: AppHeaderProps) {
+export default function AppHeader({ title, }: AppHeaderProps) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { data: currentUser, isLoading: isLoadingUser } = useGetCurrentUserQuery();
 
-  const accessToken = useSelector(
-    (state: RootState) => state.auth.accessToken
-  );
-
-  const handleProfileClick = () => {
-    if (accessToken) {
-      navigate("/profile");
-    } else {
-      navigate("/auth/login");
-    }
-  };
+  const navigation = [
+    {
+      label: "Vendors",
+      path: "/vendors",
+      icon: Store,
+      active: "green"
+    },
+    {
+      label: "Offers",
+      path: "/offers",
+      icon: Tag,
+    },
+    {
+      label: "Chat",
+      path: "/chat",
+      icon: MessageCircle,
+    },
+    {
+      label: "Marketplace",
+      path: "/marketplace",
+      icon: ShoppingBag,
+    },
+    {
+      label: "Cart",
+      path: "/cart",
+      icon: ShoppingCart,
+    },
+  ];
 
   return (
-    <header className="border-b border-gray-200 bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white">
+      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">
 
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-gray-900">
-            {title}
-          </h1>
+        {/* Logo */}
+        <button
+          type="button"
+          onClick={() => navigate("/vendors")}
+          className="shrink-0"
+          aria-label="WhazzOnline"
+        >
+          <img
+            src={favicon}
+            alt="WhazzOnline"
+            className="h-9 w-auto object-contain sm:h-10"
+          />
+        </button>
+        {title && (
+          <div className="hidden shrink-0 lg:block">
+            <h1 className="text-lg font-semibold text-gray-900">
+              {title}
+            </h1>
+          </div>
+        )}
+        
+        {/* Search */}
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 sm:h-5 sm:w-5"
+          />
 
-          {subtitle && (
-            <p className="mt-0.5 text-sm text-gray-500">
-              {subtitle}
-            </p>
-          )}
+          <input
+            type="search"
+            placeholder="Search vendor by name, category, or location..."
+            className="h-10 w-full rounded-full bg-gray-100 pl-10 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-gray-200 sm:h-11 sm:pl-12 sm:text-sm"
+          />
         </div>
 
+        {/* Navigation */}
+        <nav className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
+          {navigation.map((item) => {
+            const isActive = location.pathname.startsWith(item.path,);
+
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() =>
+                  navigate(item.path)
+                }
+                className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-[#27AE60]" : "text-gray-500 hover:text-gray-900"}`}
+              >
+                <Icon className="h-4 w-4" />
+
+                <span>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+        {/* Profile */}
         <button
-          onClick={handleProfileClick}
-          aria-label={accessToken ? "Open profile" : "Login"}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:bg-gray-50 hover:text-gray-900"
+          type="button"
+          onClick={() => navigate("/profile")}
+          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100"
         >
-          <UserRound size={20} strokeWidth={2} />
+          <img
+            src={currentUser?.avatarUrl || profileImage}
+            alt={currentUser?.fullName || "Profile"}
+            className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
+          />
+
+          <div className="hidden text-left xl:block">
+            <p className="text-sm font-semibold leading-tight text-gray-900">
+              {isLoadingUser ? "Loading..." : currentUser?.firstName || "User"}
+            </p>
+
+            <p className="mt-0.5 text-xs leading-tight text-gray-500">
+              {currentUser?.role || "Buyer"}
+            </p>
+          </div>
         </button>
 
       </div>
