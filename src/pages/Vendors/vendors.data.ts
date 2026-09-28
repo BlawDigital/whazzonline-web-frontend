@@ -20,15 +20,15 @@ export const vendors: Vendor[] = [
   },
   {
     id: "2",
-    name: "Luxury Fashion",
+    name: "Oden Store",
     description:
-      "Discover carefully selected fashion pieces and accessories.",
+      "Street-ready fits for everyday Lagos. Fashion, beauty, and carefully selected accessories made for modern living.",
     image:
       "https://images.unsplash.com/photo-1445205170230-053b83016050",
     verified: true,
-    location: "Abuja, Nigeria",
-    loves: 1894,
-    trustCount: 847,
+    location: "Ikeja, Lagos",
+    loves: 3250,
+    trustCount: 1035,
     categories: [
       "Jeans",
       "Shirts",

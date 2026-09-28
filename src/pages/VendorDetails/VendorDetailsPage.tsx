@@ -1,256 +1,202 @@
-import {
-  ArrowLeft,
-  Heart,
-  MapPin,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppHeader from "../../components/layout/AppHeader";
 import BottomNavigation from "../../components/layout/BottomNavigation";
-import ProductCard from "../../components/layout/products/ProductCard";
+import AppFooter from "../../features/onboarding/components/layout/AppFooter";
+import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
 import { vendors } from "../Vendors/vendors.data";
+import { StoreProductCard } from "./components/StoreProductCard";
+import { VendorStoreHero } from "./components/VendorStoreHero";
 import { products } from "./products.data";
 
+const storeTabs = [
+  "All Products",
+  "Category",
+  "New In",
+  "Best Sellers",
+  "Offers",
+  "Review",
+  "About",
+  "Trustees",
+  "Map",
+];
+
 export default function VendorDetailsPage() {
-  const { vendorId } = useParams();
   const navigate = useNavigate();
-
-  const vendor = vendors.find(
-    (item) => item.id === vendorId,
-  );
-
-  const [activeTab, setActiveTab] = useState("All products");
-  const [search, setSearch] = useState("");
+  const { vendorId } = useParams();
+  const [activeTab, setActiveTab] = useState("All Products");
   const [loved, setLoved] = useState(false);
+  const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  const vendor = vendors.find((item) => item.id === vendorId);
+  const vendorProducts = useMemo(
+    () => products.filter((product) => product.vendorId === vendorId),
+    [vendorId],
+  );
+  const filteredProducts = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+    return vendorProducts.filter((product) => {
+      const matchesSearch =
+        !normalizedSearch ||
+        product.name.toLowerCase().includes(normalizedSearch) ||
+        product.category.toLowerCase().includes(normalizedSearch);
+      const matchesCategory =
+        activeTab !== "Category" ||
+        vendor?.categories.includes(product.category);
+      return matchesSearch && matchesCategory;
+    });
+  }, [activeTab, search, vendor, vendorProducts]);
 
   if (!vendor) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-gray-500">
-          Vendor not found.
-        </p>
-      </div>
+      <main className="grid min-h-screen place-items-center bg-white px-5 text-center">
+        <div>
+          <h1 className="text-xl font-semibold text-gray-950">
+            Vendor not found
+          </h1>
+          <button
+            className="mt-4 text-sm font-medium text-[#27AE60]"
+            onClick={() => navigate("/vendors")}
+            type="button"
+          >
+            Return to vendors
+          </button>
+        </div>
+      </main>
     );
   }
 
-  const tabs = [
-    "All products",
-    ...vendor.categories,
-    "About",
-  ];
-
-  const vendorProducts = products.filter(
-    (product) => product.vendorId === vendor.id,
-  );
-
-  const filteredProducts = useMemo(() => {
-    return vendorProducts.filter((product) => {
-      const matchesCategory =
-        activeTab === "All products" ||
-        activeTab === "About" ||
-        product.category === activeTab;
-
-      const matchesSearch = product.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [activeTab, search, vendorProducts]);
-
-  const loveCount = loved
-    ? vendor.loves + 1
-    : vendor.loves;
+  const visibleProducts = showAll
+    ? filteredProducts
+    : filteredProducts.slice(0, 8);
+  const isAbout = activeTab === "About";
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28">
-      {/* Global Header */}
-      <AppHeader
-        title={vendor.name}
-      />
+    <div className="min-h-screen bg-white pb-20 lg:pb-0">
+      <AppHeader />
 
-      {/* Back Navigation */}
-      <div className="border-b border-gray-200 bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-3 sm:px-8">
-          <button
-            onClick={() => navigate("/vendors")}
-            className="flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-gray-900"
-          >
-            <ArrowLeft size={19} />
-            Back to vendors
-          </button>
-        </div>
-      </div>
+      <main className="mx-auto w-full max-w-[1600px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
+        <CommerceBreadcrumb
+          items={[
+            { label: "Home", to: "/vendors" },
+            { label: "All", to: "/vendors" },
+            { label: vendor.name },
+          ]}
+        />
 
-      <main className="mx-auto max-w-7xl px-5 py-6 sm:px-8">
-        {/* Vendor information */}
-        <section className="rounded-2xl border border-gray-200 bg-white p-6">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              {/* Name */}
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold text-gray-900">
-                  {vendor.name}
-                </h1>
+        <VendorStoreHero
+          loved={loved}
+          onToggleLove={() => setLoved((value) => !value)}
+          vendor={vendor}
+        />
 
-                {vendor.verified && (
-                  <ShieldCheck
-                    size={21}
-                    className="text-blue-600"
-                  />
-                )}
-              </div>
-
-              {/* Description */}
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
-                {vendor.description}
-              </p>
-
-              {/* Location */}
-              <div className="mt-3 flex items-center gap-1.5 text-sm text-gray-500">
-                <MapPin size={16} />
-                {vendor.location}
-              </div>
-
-              {/* Stats */}
-              <div className="mt-5 flex flex-wrap items-center gap-5 text-sm text-gray-500">
-                <div className="flex items-center gap-1.5">
-                  <Heart size={17} />
-
-                  <span className="font-medium text-gray-700">
-                    {loveCount.toLocaleString()}
-                  </span>
-
-                  <span>loves</span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck size={17} />
-
-                  <span className="font-medium text-gray-700">
-                    {vendor.trustCount.toLocaleString()}
-                  </span>
-
-                  <span>trust</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Love button */}
-            <button
-              onClick={() => setLoved((value) => !value)}
-              className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition ${
-                loved
-                  ? "border-red-200 bg-red-50 text-red-600"
-                  : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <Heart
-                size={18}
-                className={loved ? "fill-current" : ""}
-              />
-
-              {loved ? "Loved" : "Love"}
-            </button>
-          </div>
-        </section>
-
-        {/* Tabs */}
-        <div className="mt-6 overflow-x-auto">
+        <div className="mt-7 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div className="flex min-w-max gap-2">
-            {tabs.map((tab) => {
-              const active = activeTab === tab;
-
-              return (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "bg-green-900 text-white"
-                      : "bg-white text-gray-600 hover:bg-gray-100"
-                  }`}
-                >
-                  {tab}
-                </button>
-              );
-            })}
+            {storeTabs.map((tab) => (
+              <button
+                className={`rounded-full px-4 py-2 text-[14px] font-normal transition sm:px-5 sm:text-[16px] ${activeTab === tab ? "bg-[#27AE600D] text-[#27AE60]" : "bg-[#F4F4F4] text-[#4A5565] hover:bg-gray-100"}`}
+                key={tab}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setShowAll(false);
+                }}
+                type="button"
+              >
+                {tab}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* About */}
-        {activeTab === "About" ? (
-          <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
-            <h2 className="text-lg font-bold text-gray-900">
+        {isAbout ? (
+          <section className="mt-8 max-w-3xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+            <h2 className="text-xl font-semibold text-gray-950">
               About {vendor.name}
             </h2>
-
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-gray-500">
+            <p className="mt-4 text-sm leading-7 text-gray-600">
               {vendor.description}
             </p>
-
-            <div className="mt-6 flex items-center gap-2 text-sm text-gray-600">
-              <MapPin size={17} />
-              {vendor.location}
-            </div>
+            <dl className="mt-7 grid gap-5 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-gray-400">Location</dt>
+                <dd className="mt-1 font-medium text-gray-900">
+                  {vendor.location}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-gray-400">Trust count</dt>
+                <dd className="mt-1 font-medium text-gray-900">
+                  {vendor.trustCount.toLocaleString()}
+                </dd>
+              </div>
+            </dl>
           </section>
         ) : (
           <>
-            {/* Search */}
-            <div className="mt-6">
-              <div className="relative">
-                <Search
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                />
-
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <label className="relative block w-full max-w-md">
+                <span className="sr-only">Search store products</span>
+                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
+                  className="h-11 w-full rounded-full border border-gray-200 bg-white pl-11 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100 sm:text-sm"
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search vendor by name, category, or location..."
                   type="search"
                   value={search}
-                  onChange={(event) =>
-                    setSearch(event.target.value)
-                  }
-                  placeholder={`Search ${vendor.name} products...`}
-                  className="h-12 w-full rounded-xl border border-gray-200 bg-white pl-12 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
-              </div>
+              </label>
+              <p className="text-xs text-gray-500 sm:text-sm">
+                {filteredProducts.length.toLocaleString()} items found
+              </p>
             </div>
 
-            {/* Products */}
-            <section className="mt-8">
-              <h2 className="mb-5 text-xl font-bold text-green-900">
-                Products
-              </h2>
+            {visibleProducts.length ? (
+              <section
+                aria-label={`${vendor.name} products`}
+                className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4"
+              >
+                {visibleProducts.map((product) => (
+                  <StoreProductCard
+                    key={product.id}
+                    onClick={() =>
+                      navigate(`/vendors/${vendor.id}/products/${product.id}`)
+                    }
+                    product={product}
+                  />
+                ))}
+              </section>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center text-sm text-gray-500">
+                No products match your search.
+              </div>
+            )}
 
-              {filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                  {filteredProducts.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      onClick={() =>
-                        navigate(
-                          `/vendors/${vendor.id}/products/${product.id}`,
-                        )
-                      }
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-gray-300 bg-white py-16 text-center">
-                  <p className="text-sm text-gray-500">
-                    No products found.
-                  </p>
-                </div>
-              )}
-            </section>
+            <div className="mt-12 flex flex-col items-center gap-4">
+              {filteredProducts.length > 8 ? (
+                <button
+                  className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                  onClick={() => setShowAll((value) => !value)}
+                  type="button"
+                >
+                  {showAll ? "Show fewer products" : "View more products"}
+                </button>
+              ) : null}
+              <button
+                className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                type="button"
+              >
+                Back to Top
+              </button>
+            </div>
           </>
         )}
       </main>
 
+      <AppFooter />
       <BottomNavigation />
     </div>
   );
