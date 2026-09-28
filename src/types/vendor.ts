@@ -7,14 +7,22 @@ export interface Vendor {
   location: string;
   loves: number;
   trustCount: number;
-  categories: string [];
+  categories: string[];
 }
 
-export interface Product{
-    id: string;
-    vendorId: string;
-    name: string;
-    category: string;
-    image: string;
-    price: number;
+export interface Product {
+  id: string;
+  vendorId: string;
+  name: string;
+  category: string;
+  image: string;
+  price: number;
+  originalPrice?: number;
+  description?: string;
+  specification?: string;
+  style?: string;
+  pattern?: string;
+  colors?: string[];
+  sizes?: string[];
+  stockLabel?: string;
 }
