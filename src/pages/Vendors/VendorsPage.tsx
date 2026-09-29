@@ -5,6 +5,7 @@ import VendorCard from "../../components/vendors/VendorCard";
 import { vendors } from "./vendors.data";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
+import BottomNavigation from "../../components/layout/BottomNavigation";
 
 const categories = [
   "All",
@@ -26,7 +27,7 @@ export default function VendorsPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-20 lg:pb-0">
       <AppHeader />
 
       {/* Categories */}
@@ -181,6 +182,7 @@ export default function VendorsPage() {
       </main>
 
       <AppFooter />
+      <BottomNavigation/>
     </div>
   );
 }

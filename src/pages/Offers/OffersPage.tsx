@@ -3,6 +3,7 @@ import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import ProductCard from "../../components/offers/OfferCard";
 import { products } from "../Offers/offers.data";
 import OffersActions from "../../components/offers/OffersActions";
+import BottomNavigation from "../../components/layout/BottomNavigation";
 
 
 
@@ -30,7 +31,7 @@ export default function ProductsPage() {
       {/* Categories */}
       <div className="border-b border-gray-200 bg-white">
         <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-3 overflow-x-auto py-4 scrollbar-none [&::-webkit-scrollbar]:hidden">
             {categories.map((category, index) => (
               <button
                 key={category}
@@ -59,6 +60,8 @@ export default function ProductsPage() {
       </main>
 
       <AppFooter />
+      <BottomNavigation/>
+      
     </div>
   );
 }
