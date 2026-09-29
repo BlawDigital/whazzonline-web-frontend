@@ -2,18 +2,17 @@ import { useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppHeader from "../../components/layout/AppHeader";
-import BottomNavigation from "../../components/layout/BottomNavigation";
 import { useCart } from "../../context/CartContext";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
-import { products } from "../VendorDetails/products.data";
-import { vendors } from "../Vendors/vendors.data";
+import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { ProductDescription } from "./components/ProductDescription";
 import { ProductMediaGallery } from "./components/ProductMediaGallery";
 import { ProductPurchasePanel } from "./components/ProductPurchasePanel";
 import { RecommendedProducts } from "./components/RecommendedProducts";
 
 export default function ProductDetailsPage() {
+  const { products, vendors, loading, error } = useMarketplaceCatalog();
   const navigate = useNavigate();
   const { productId, vendorId } = useParams();
   const product = products.find(
@@ -31,16 +30,16 @@ export default function ProductDetailsPage() {
       (item) => item.vendorId !== vendorId && item.id !== productId,
     );
     return [...fromVendor, ...remaining].slice(0, 8);
-  }, [productId, vendorId]);
+  }, [productId, products, vendorId]);
 
-  if (!product || !vendor) {
+  if (loading || error || !product || !vendor) {
     return (
       <div className="min-h-screen bg-white">
         <AppHeader />
         <main className="grid min-h-[70vh] place-items-center px-5 text-center">
           <div>
             <h1 className="text-xl font-semibold text-gray-950">
-              Product not found
+              {loading ? "Loading product..." : error || "Product not found"}
             </h1>
             <button
               className="mt-4 text-sm font-medium text-[#27AE60]"
@@ -58,7 +57,7 @@ export default function ProductDetailsPage() {
   const quantity = getQuantity(product.id);
 
   return (
-    <div className="min-h-screen bg-white pb-20 lg:pb-0">
+    <div className="min-h-screen bg-white">
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[1360px] px-4 pb-24 pt-7 sm:px-6 lg:px-8">
@@ -79,7 +78,9 @@ export default function ProductDetailsPage() {
             onIncrease={() =>
               quantity > 0 ? increaseQuantity(product.id) : addToCart(product)
             }
-            onMessageSeller={() => navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)}
+            onMessageSeller={() =>
+              navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)
+            }
             onVisitStore={() => navigate(`/vendors/${vendor.id}`)}
             product={product}
             quantity={quantity}
@@ -101,7 +102,6 @@ export default function ProductDetailsPage() {
       </main>
 
       <AppFooter />
-      <BottomNavigation />
     </div>
   );
 }

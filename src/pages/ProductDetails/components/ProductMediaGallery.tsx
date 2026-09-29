@@ -3,9 +3,11 @@ import { useState } from "react";
 import type { Product } from "../../../types/vendor";
 
 export function ProductMediaGallery({ product }: { product: Product }) {
-  const gallery = Array.from({ length: 4 }, (_, index) => ({
+  const gallery = (
+    product.imageUris?.length ? product.imageUris : [product.image]
+  ).map((src, index) => ({
     id: `${product.id}-${index}`,
-    src: product.image,
+    src,
   }));
   const [selectedImage, setSelectedImage] = useState(gallery[0].id);
   const activeImage =
