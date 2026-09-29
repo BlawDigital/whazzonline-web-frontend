@@ -17,6 +17,7 @@ export interface Product {
   name: string;
   category: string;
   image: string;
+  imageUris?: string[];
   price: number;
   originalPrice?: number;
   description?: string;

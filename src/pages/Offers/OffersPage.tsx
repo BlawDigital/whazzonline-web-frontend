@@ -3,7 +3,6 @@ import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import ProductCard from "../../components/offers/OfferCard";
 import { products } from "../Offers/offers.data";
 import OffersActions from "../../components/offers/OffersActions";
-import BottomNavigation from "../../components/layout/BottomNavigation";
 
 
 
@@ -60,8 +59,6 @@ export default function ProductsPage() {
       </main>
 
       <AppFooter />
-      <BottomNavigation/>
-      
     </div>
   );
 }

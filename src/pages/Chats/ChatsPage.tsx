@@ -10,7 +10,6 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
-import BottomNavigation from "../../components/layout/BottomNavigation";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { chats } from "./chats.data";
 
@@ -76,7 +75,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F8] pb-20 lg:pb-0">
+    <div className="min-h-screen bg-[#F8F8F8]">
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[1600px] px-4 pb-10 pt-7 sm:px-6 lg:px-8">
@@ -323,7 +322,6 @@ export default function ChatPage() {
       </main>
 
       <AppFooter />
-      <BottomNavigation />
     </div>
   );
 }
