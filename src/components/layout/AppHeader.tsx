@@ -25,7 +25,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
     },
     {
       label: "Chat",
-      path: "/chat",
+      path: "/chats",
       icon: MessageCircle,
     },
     {

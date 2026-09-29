@@ -15,7 +15,7 @@ const navigationItems = [
     {
         label: "Chat",
         icon: MessageCircle,
-        path: "/chat"
+        path: "/chats"
     },
     {
         label: "Marketplace",
