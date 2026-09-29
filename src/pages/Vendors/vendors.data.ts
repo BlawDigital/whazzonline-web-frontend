@@ -4,8 +4,11 @@ export const vendors: Vendor[] = [
   {
     id: "1",
     name: "TechWorld",
-    description:
-      "Quality electronics and accessories for everyday life.",
+    description: "Quality electronics and accessories for everyday life.",
+    about: `Oden Store is a Lagos-based fashion retail brand specializing in trendy, street-ready apparel for young, style-conscious individuals. Inspired by the vibrant energy of Lagos street culture, the brand curates fashionable clothing that blends comfort, confidence, and urban expression.
+The store offers a wide range of ready-to-wear pieces, including oversized tees, cargo pants, hoodies, denim, matching sets, sneakers, caps, and fashion accessories, making it a one-stop destination for everyday streetwear. Oden Store is committed to providing quality, affordable fashion that allows customers to express their individuality without compromising on style.
+With a strong focus on contemporary trends, excellent customer experience, and an active digital presence, Oden Store aims to become one of Lagos' leading streetwear destinations for Gen Z and young millennials seeking bold, authentic, and accessible fashion.
+`,
     image:
       "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
     verified: true,
@@ -20,15 +23,15 @@ export const vendors: Vendor[] = [
   },
   {
     id: "2",
-    name: "Luxury Fashion",
+    name: "Oden Store",
     description:
-      "Discover carefully selected fashion pieces and accessories.",
+      "Street-ready fits for everyday Lagos. Fashion, beauty, and carefully selected accessories made for modern living.",
     image:
       "https://images.unsplash.com/photo-1445205170230-053b83016050",
     verified: true,
-    location: "Abuja, Nigeria",
-    loves: 1894,
-    trustCount: 847,
+    location: "Ikeja, Lagos",
+    loves: 3250,
+    trustCount: 1035,
     categories: [
       "Jeans",
       "Shirts",

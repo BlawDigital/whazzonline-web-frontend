@@ -17,6 +17,7 @@ import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
 import ProductsPage from "./pages/Offers/OffersPage";
+import ChatsPage from "./pages/Chats/ChatsPage";
 export default function App() {
     return (
         <CartProvider>
@@ -126,6 +127,9 @@ export default function App() {
                         <Route 
                         path="/marketplace"
                         element={<MarketplacePage/>}/>
+                        <Route
+                        path="/chats"
+                        element={<ChatsPage/>}/>
                 </Routes>
             </BrowserRouter>
         </CartProvider>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { INTRO_STEPS } from "../constants/onboarding";
@@ -28,6 +29,7 @@ type OnboardingFlowProps = {
 
 export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
     new URLSearchParams(window.location.search).get("method") === "email"
       ? "email"
@@ -82,6 +84,11 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     dispatch(setStep(3));
   };
 
+  const enterExperience = () => {
+    dispatch(resetOnboarding());
+    navigate("/vendors");
+  };
+
   if (step <= 2) {
     return (
       <OnboardingShell progress={step}>
@@ -121,7 +128,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
             setAuthMethod("email");
             dispatch(setStep(5));
           }}
-          onGuest={() => dispatch(setStep(7))}
+          onGuest={enterExperience}
           onPhone={() => {
             setAuthMethod("phone");
             dispatch(setStep(5));
@@ -135,7 +142,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
             setAuthMethod("email");
             dispatch(setStep(5));
           }}
-          onGuest={() => dispatch(setStep(7))}
+          onGuest={enterExperience}
           onPhone={() => {
             setAuthMethod("phone");
             dispatch(setStep(5));
@@ -180,10 +187,13 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         />
       ) : null}
       {step === 7 && authMode === "signup" ? (
-        <ProfilePromptPage onRestart={() => dispatch(resetOnboarding())} />
+        <ProfilePromptPage
+          onCompleteProfile={() => navigate("/profile/complete")}
+          onSkip={enterExperience}
+        />
       ) : null}
       {step === 7 && authMode === "signin" ? (
-        <AuthSuccessPage onRestart={() => dispatch(resetOnboarding())} />
+        <AuthSuccessPage onContinue={enterExperience} />
       ) : null}
     </OnboardingShell>
   );
