@@ -1,0 +1,44 @@
+import { formatNaira } from "../../checkout/utils/currency";
+import type { ChatMessage } from "../types/chat";
+
+export function MessageBubble({ message }: { message: ChatMessage }) {
+  const outgoing = message.direction === "outgoing";
+  return (
+    <div className={`mb-4 flex ${outgoing ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`max-w-[85%] sm:max-w-[70%] ${outgoing ? "items-end" : "items-start"}`}
+      >
+        {message.imageUri ? (
+          <img
+            src={message.imageUri}
+            alt="Shared attachment"
+            className="mb-2 max-h-80 w-full rounded-2xl object-cover"
+          />
+        ) : null}
+        <div
+          className={`rounded-2xl px-4 py-3 ${outgoing ? "rounded-br-md bg-[#20ad65] text-white" : "rounded-bl-md bg-white text-[#222] shadow-sm"}`}
+        >
+          {message.productContext ? (
+            <div className="mb-3 rounded-xl bg-white p-3 text-[#222]">
+              <p className="text-sm font-semibold">
+                {message.productContext.name}
+              </p>
+              <p className="mt-1 text-xs text-[#20ad65]">
+                {formatNaira(message.productContext.unitPrice)} · Qty{" "}
+                {message.productContext.quantity}
+              </p>
+            </div>
+          ) : null}
+          <p className="whitespace-pre-wrap text-sm leading-6">
+            {message.kind === "voice" ? "Voice message" : message.text}
+          </p>
+          <p
+            className={`mt-1 text-right text-[10px] ${outgoing ? "text-white/75" : "text-[#777]"}`}
+          >
+            {message.timestampLabel}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

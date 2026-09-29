@@ -1,0 +1,437 @@
+import {
+  ArrowLeft,
+  BadgeCheck,
+  CheckCheck,
+  Ellipsis,
+  ImagePlus,
+  MessageCircleMore,
+  Pin,
+  Search,
+  SendHorizontal,
+  X,
+} from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+
+import {
+  useGetConversationsQuery,
+  useGetMessagesQuery,
+  useMarkConversationReadMutation,
+  useSendMessageMutation,
+  useUploadChatImageMutation,
+} from "../../../api/messaging.api";
+import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
+import { CommerceLayout } from "../../checkout/components/CommerceLayout";
+import type { ConversationFilter } from "../types/chat";
+import { MessageBubble } from "./MessageBubble";
+
+const filters: Array<{ id: ConversationFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "unread", label: "Unread" },
+  { id: "favorites", label: "Favorites" },
+];
+
+export function ChatWorkspace({
+  initialConversationId,
+}: {
+  initialConversationId?: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<ConversationFilter>("all");
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialConversationId ?? null,
+  );
+  const [draft, setDraft] = useState("");
+  const [attachment, setAttachment] = useState<File | null>(null);
+  const [composerError, setComposerError] = useState<string | null>(null);
+  const { data, error, isLoading, refetch } = useGetConversationsQuery(
+    undefined,
+    { pollingInterval: 15_000 },
+  );
+  const conversations = useMemo(
+    () =>
+      (data?.conversations ?? []).filter((conversation) => {
+        if (filter === "unread" && !conversation.unreadCount) return false;
+        if (filter === "favorites" && !conversation.favorite) return false;
+        return `${conversation.name} ${conversation.preview} ${conversation.subject ?? ""}`
+          .toLowerCase()
+          .includes(query.toLowerCase());
+      }),
+    [data, filter, query],
+  );
+  const activeConversationId = selectedId ?? undefined;
+  const selectedConversation = data?.conversations.find(
+    (conversation) => conversation.id === activeConversationId,
+  );
+  const {
+    data: messages = [],
+    error: messagesError,
+    isLoading: messagesLoading,
+    refetch: refetchMessages,
+  } = useGetMessagesQuery(activeConversationId ?? "", {
+    skip: !activeConversationId,
+    pollingInterval: 8_000,
+  });
+  const [markRead] = useMarkConversationReadMutation();
+  const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
+  const [uploadImage, { isLoading: isUploading }] =
+    useUploadChatImageMutation();
+
+  useEffect(() => {
+    if (activeConversationId) void markRead(activeConversationId);
+  }, [activeConversationId, markRead]);
+
+  const chooseAttachment = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type))
+      return setComposerError("Choose a JPEG, PNG, or WebP image.");
+    if (file.size > 8 * 1024 * 1024)
+      return setComposerError("Choose an image smaller than 8 MB.");
+    setAttachment(file);
+    setComposerError(null);
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const text = draft.trim();
+    if (!activeConversationId || (!text && !attachment)) return;
+    setComposerError(null);
+    try {
+      let imageUri: string | undefined;
+      if (attachment)
+        imageUri = (
+          await uploadImage({
+            conversationId: activeConversationId,
+            file: attachment,
+          }).unwrap()
+        ).url;
+      await sendMessage({
+        conversationId: activeConversationId,
+        clientMessageId: crypto.randomUUID(),
+        kind: attachment ? "image" : "text",
+        text: text || undefined,
+        imageUri,
+      }).unwrap();
+      setDraft("");
+      setAttachment(null);
+    } catch (requestError) {
+      setComposerError(
+        getApiErrorMessage(
+          requestError,
+          "We could not send that message. Check your connection and try again.",
+        ),
+      );
+    }
+  };
+
+  return (
+    <CommerceLayout>
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
+        <h1 className="text-[28px] font-[700] sm:text-[30px]">Chats</h1>
+        <label className="relative mt-6 block w-full lg:max-w-[460px]">
+          <Search
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4A5565]"
+            size={15}
+          />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search chats..."
+            className="h-11 w-full rounded-full border border-[#EAEAEA] bg-[#FAFAFA] pl-11 pr-4 text-[15px] font-[400] outline-none focus:border-[#20ad65] focus:ring-2 focus:ring-green-100"
+          />
+        </label>
+
+        <section className="mt-5 overflow-hidden rounded-xl border border-[#e5e5e5] bg-white lg:grid lg:h-[680px] lg:grid-cols-[400px_minmax(0,1fr)]">
+          <aside
+            className={`${activeConversationId ? "hidden lg:flex" : "flex"} min-h-[640px] flex-col border-r border-[#e8e8e8] lg:min-h-0`}
+          >
+            <div className="grid grid-cols-3 border-b border-[#ededed] px-3 pt-3">
+              {filters.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setFilter(item.id)}
+                  className={`relative h-12 text-[16px] ${filter === item.id ? "text-[#27AE60] font-[700]" : "text-[#545454] font-[500] hover:text-[#20ad65]"}`}
+                >
+                  {item.label}
+                  {item.id !== "all"
+                    ? ` (${(data?.conversations ?? []).filter((conversation) => (item.id === "unread" ? conversation.unreadCount > 0 : conversation.favorite)).length})`
+                    : null}
+                  {filter === item.id ? (
+                    <span className="absolute inset-x-2 bottom-0 h-0.5 bg-[#20ad65]" />
+                  ) : null}
+                </button>
+              ))}
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {isLoading ? (
+                <p className="py-12 text-center text-xs text-[#777]">
+                  Loading conversations...
+                </p>
+              ) : null}
+              {error ? (
+                <div className="p-5 text-center">
+                  <p className="text-xs text-red-600">
+                    {getApiErrorMessage(
+                      error,
+                      "We could not load your conversations right now.",
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refetch()}
+                    className="mt-3 text-xs font-semibold text-[#20ad65]"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : null}
+              {!isLoading && !error && !conversations.length ? (
+                <div className="px-5 py-16 text-center">
+                  <MessageCircleMore
+                    className="mx-auto text-[#20ad65]"
+                    size={32}
+                  />
+                  <p className="mt-3 text-sm font-semibold">No chats found</p>
+                  <p className="mt-1 text-xs leading-5 text-[#777]">
+                    Start a conversation from a seller’s store.
+                  </p>
+                </div>
+              ) : null}
+              {conversations.map((conversation) => (
+                <button
+                  key={conversation.id}
+                  type="button"
+                  onClick={() => setSelectedId(conversation.id)}
+                  className={`flex mt-2 min-h-18 w-full items-center border-b border-[#f0f0f0] px-4 py-3 text-left transition ${activeConversationId === conversation.id ? "bg-[#e8f8ef]" : "hover:bg-[#fafafa]"}`}
+                >
+                  <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
+                    {conversation.avatarUri ? (
+                      <img
+                        src={conversation.avatarUri}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      conversation.name.slice(0, 2).toUpperCase()
+                    )}
+                  </div>
+                  <div className="ml-3 min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <p className="truncate text-[16px] font-[500]">
+                        {conversation.name}
+                      </p>
+                      {conversation.verified ? (
+                        <BadgeCheck
+                          className="fill-blue-500 text-white"
+                          size={16}
+                        />
+                      ) : null}
+                    </div>
+                    <div className="mt-1 flex items-center gap-1">
+                      {conversation.previewRead ? (
+                        <CheckCheck size={12} className="text-[#899]" />
+                      ) : null}
+                      <p
+                        className={`truncate text-[14px] font-[400] ${conversation.typing ? "text-[#20ad65]" : "text-[#666666]"}`}
+                      >
+                        {conversation.typing
+                          ? "typing..."
+                          : conversation.preview}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="ml-2 flex min-h-10 flex-col items-end justify-between">
+                    <span className="text-[14px] font-[400] text-[#666666]">
+                      {conversation.timestampLabel}
+                    </span>
+                    {conversation.unreadCount ? (
+                      <span className="grid h-4 min-w-4 place-items-center rounded-full bg-[#20ad65] px-1 text-[8px] text-white">
+                        {conversation.unreadCount}
+                      </span>
+                    ) : null}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </aside>
+
+          <div
+            className={`${activeConversationId ? "flex" : "hidden lg:flex"} min-h-[540px] flex-col lg:min-h-0`}
+          >
+            {selectedConversation ? (
+              <>
+                <header className="flex h-16 shrink-0 items-center border-b border-[#ededed] px-4 sm:px-5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    className="mr-2 grid h-9 w-9 place-items-center rounded-full hover:bg-[#f5f5f5] lg:hidden"
+                    aria-label="Back to chat list"
+                  >
+                    <ArrowLeft size={18} />
+                  </button>
+                  <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
+                    {selectedConversation.avatarUri ? (
+                      <img
+                        src={selectedConversation.avatarUri}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      selectedConversation.name.slice(0, 2).toUpperCase()
+                    )}
+                  </div>
+                  <div className="ml-3 min-w-0">
+                    <div className="flex items-center gap-1">
+                      <h2 className="truncate text-[16px] font-[500] text-[#121212]">
+                        {selectedConversation.name}
+                      </h2>
+                      {selectedConversation.verified ? (
+                        <BadgeCheck
+                          className="fill-blue-500 text-white"
+                          size={14}
+                        />
+                      ) : null}
+                    </div>
+                    <p className="mt-0.5 text-[14px] font-[400] text-[#666666]">View vendor</p>
+                  </div>
+                  <div className="ml-auto flex gap-2">
+                    <button
+                      type="button"
+                      aria-label="Search conversation"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
+                    >
+                      <Search color="#121212" size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Pin conversation"
+                      className="grid text-[#121212] h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
+                    >
+                      <Pin size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="More conversation options"
+                      className="grid text-[#121212] h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
+                    >
+                      <Ellipsis size={16} />
+                    </button>
+                  </div>
+                </header>
+                <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-6">
+                  {messagesLoading ? (
+                    <p className="py-16 text-center text-xs text-[#777]">
+                      Loading messages...
+                    </p>
+                  ) : null}
+                  {messages.map((message) => (
+                    <MessageBubble key={message.id} message={message} />
+                  ))}
+                  {!messagesLoading && !messages.length && !messagesError ? (
+                    <p className="py-16 text-center text-xs text-[#777]">
+                      Send a message to start this conversation.
+                    </p>
+                  ) : null}
+                  {messagesError ? (
+                    <div className="py-8 text-center">
+                      <p className="text-xs text-red-600">
+                        {getApiErrorMessage(
+                          messagesError,
+                          "We could not load these messages.",
+                        )}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void refetchMessages()}
+                        className="mt-2 text-xs font-semibold text-[#20ad65]"
+                      >
+                        Reload messages
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+                {attachment ? (
+                  <div className="flex items-center border-t border-[#ededed] px-4 py-2">
+                    <span className="truncate text-[10px] text-[#666]">
+                      {attachment.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAttachment(null)}
+                      className="ml-auto p-1"
+                      aria-label="Remove attachment"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : null}
+                {composerError ? (
+                  <p className="border-t border-red-100 bg-red-50 px-4 py-2 text-[10px] text-red-600">
+                    {composerError}
+                  </p>
+                ) : null}
+                <form
+                  className="flex shrink-0 items-center gap-2 border-t border-[#ededed] p-3"
+                  onSubmit={(event) => void submit(event)}
+                >
+                  <label className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#626262] text-white">
+                    <ImagePlus size={14} />
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={chooseAttachment}
+                      className="sr-only"
+                    />
+                  </label>
+                  <div className="flex h-9 flex-1 items-center rounded-full bg-[#F4F4F4] px-4">
+                    <input
+                      value={draft}
+                      onChange={(event) => setDraft(event.target.value)}
+                      maxLength={4000}
+                      placeholder="Message..."
+                      className="min-w-0 flex-1 bg-transparent text-[11px] outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={
+                        isSending ||
+                        isUploading ||
+                        (!draft.trim() && !attachment)
+                      }
+                      className="grid h-8 w-8 place-items-center text-[#20ad65] disabled:text-[#aaa]"
+                      aria-label="Send message"
+                    >
+                      <SendHorizontal size={16} />
+                    </button>
+                  </div>
+                </form>
+              </>
+            ) : (
+              <div className="grid flex-1 place-items-center text-center">
+                <div>
+                  <MessageCircleMore
+                    className="mx-auto text-[#20ad65]"
+                    size={38}
+                  />
+                  <p className="mt-3 text-sm font-semibold">
+                    Select a conversation
+                  </p>
+                  <p className="mt-1 text-xs text-[#777]">
+                    Choose a chat to view its messages.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+    </CommerceLayout>
+  );
+}
