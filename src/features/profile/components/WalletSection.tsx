@@ -15,6 +15,7 @@ import {
   type WalletTransaction,
 } from "../api/profileFinanceApi";
 import { formatMoney, TransactionList } from "./TransactionList";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 type Status = "ALL" | WalletTransaction["status"];
 const pageSize = 10;
@@ -45,11 +46,7 @@ export function WalletSection({ userId }: { userId: string }) {
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const showError = wallet.isError || transactions.isError;
   if (wallet.isLoading || transactions.isLoading)
-    return (
-      <p role="status" className="py-12 text-sm text-gray-500">
-        Loading your wallet…
-      </p>
-    );
+    return <LoadingSkeleton variant="profile" label="Loading your wallet" />;
   if (showError || !wallet.data || !transactions.data)
     return (
       <div

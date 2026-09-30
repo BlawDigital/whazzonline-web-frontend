@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
 import { useGetReferralsQuery, type Referral } from "../api/profileFinanceApi";
 import { formatMoney } from "./TransactionList";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 export function ReferralsSection({ userId }: { userId: string }) {
   const { data, isLoading, isError, refetch } = useGetReferralsQuery(userId);
@@ -33,11 +34,7 @@ export function ReferralsSection({ userId }: { userId: string }) {
     } else void copy();
   };
   if (isLoading)
-    return (
-      <p role="status" className="py-12 text-sm text-gray-500">
-        Loading referrals…
-      </p>
-    );
+    return <LoadingSkeleton variant="list" label="Loading referrals" />;
   if (isError || !data)
     return (
       <div role="alert" className="rounded-2xl border p-6 text-sm">
