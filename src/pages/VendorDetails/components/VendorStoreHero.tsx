@@ -1,0 +1,66 @@
+import { Heart, MapPin, BadgeCheck, Shield } from "lucide-react";
+
+import type { Vendor } from "../../../types/vendor";
+
+type VendorStoreHeroProps = {
+  loved: boolean;
+  onToggleLove: () => void;
+  vendor: Vendor;
+};
+
+export function VendorStoreHero({
+  loved,
+  onToggleLove,
+  vendor,
+}: VendorStoreHeroProps) {
+  const loveCount = vendor.loves + (loved ? 1 : 0);
+
+  return (
+    <section className="relative isolate mt-7 min-h-72 overflow-hidden rounded-2xl bg-gray-100 sm:min-h-[350px]">
+      <img
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+        src={vendor.image}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/5" />
+      <div className="absolute inset-x-0 bottom-0 min-h-[58%] border-t border-white/60 bg-white/90 px-5 pb-6 pt-16 backdrop-blur-[3px] sm:px-7 sm:pt-20">
+        <div className="absolute -top-14 left-5 grid h-28 w-28 place-items-center rounded-full border-[7px] border-white bg-[#fff5ef] shadow-sm sm:-top-16 sm:left-7 sm:h-32 sm:w-32">
+          <span className="h-16 w-16 rounded-full bg-[#ff650e] [clip-path:polygon(0_0,100%_0,100%_60%,55%_60%,55%_100%,0_100%)]" />
+        </div>
+
+        <div className="flex items-start justify-between gap-5">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-2">
+              <h1 className="text-[18px] font-medium text-[#1C1C1C] sm:text-[24px]">
+                {vendor.name}
+              </h1>
+              {vendor.verified ? (
+                <BadgeCheck
+                  aria-label="Verified seller"
+                  className="h-7 w-7 fill-blue-500 text-white"
+                />
+              ) : null}
+            </div>
+            <p className="mt-1 text-[14px] leading-5 text-[#1C1C1CCC] sm:text-[16px]">
+              {vendor.description}
+            </p>
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-gray-500 sm:text-sm">
+              <MapPin className="h-3.5 w-3.5" />
+              <span>{vendor.location}</span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500 sm:text-sm">
+            <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
+               <Heart className="h-3.5 w-3.5" />
+               <span>{loveCount.toLocaleString()} loves</span>
+            </div>
+            <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
+                <Shield className="h-3.5 w-3.5" />
+              <span>Trust count: {vendor.trustCount.toLocaleString()}</span>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

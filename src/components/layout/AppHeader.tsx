@@ -1,9 +1,8 @@
 import { MessageCircle, Search, ShoppingBag, ShoppingCart, Store, Tag, } from "lucide-react";
 import { useLocation, useNavigate, } from "react-router-dom";
-import favicon from "../../../public/favicon.jpg"
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
-
+import logo from "../../../src/assets/images/logo.png"
 interface AppHeaderProps {
   title?: string;
 }
@@ -26,7 +25,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
     },
     {
       label: "Chat",
-      path: "/chat",
+      path: "/chats",
       icon: MessageCircle,
     },
     {
@@ -53,7 +52,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
           aria-label="WhazzOnline"
         >
           <img
-            src={favicon}
+            src={logo}
             alt="WhazzOnline"
             className="h-9 w-auto object-contain sm:h-10"
           />
@@ -65,7 +64,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
             </h1>
           </div>
         )}
-        
+
         {/* Search */}
         <div className="relative min-w-0 flex-1">
           <Search
