@@ -6,8 +6,10 @@ import logo from "../../../src/assets/images/logo.png"
 import { MediaImage } from "../../shared/media/MediaImage";
 interface AppHeaderProps {
   title?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
 }
-export default function AppHeader({ title, }: AppHeaderProps) {
+export default function AppHeader({ title, searchValue, onSearchChange }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { data: currentUser, isLoading: isLoadingUser } = useGetCurrentUserQuery();
@@ -74,6 +76,8 @@ export default function AppHeader({ title, }: AppHeaderProps) {
 
           <input
             type="search"
+            value={searchValue}
+            onChange={onSearchChange ? (event) => onSearchChange(event.target.value) : undefined}
             placeholder="Search vendor by name, category, or location..."
             className="h-10 w-full rounded-full bg-gray-100 pl-10 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-gray-200 sm:h-11 sm:pl-12 sm:text-sm"
           />
@@ -129,6 +133,16 @@ export default function AppHeader({ title, }: AppHeaderProps) {
         </button>
 
       </div>
+      <nav aria-label="Main navigation" className="flex gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2 lg:hidden [scrollbar-width:none]">
+        {navigation.map((item) => {
+          const Icon = item.icon;
+          const active = location.pathname.startsWith(item.path);
+          return <button key={item.path} type="button" onClick={() => navigate(item.path)}
+            className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-[#27AE60]" : "text-gray-600"}`}>
+            <Icon size={14} />{item.label}
+          </button>;
+        })}
+      </nav>
     </header>
   );
 }
