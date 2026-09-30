@@ -42,6 +42,12 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   );
 
   useEffect(() => {
+    if (authMode !== "signin" || step !== 4) return;
+    const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+    if (base) void fetch(`${base}/buyer/marketplace`).catch(() => {});
+  }, [authMode, step]);
+
+  useEffect(() => {
     dispatch(resetOnboarding());
     if (entry === "signin") {
       dispatch(setAuthMode("signin"));

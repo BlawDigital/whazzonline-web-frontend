@@ -12,7 +12,7 @@ export default function VendorCard({ vendor, onClick }: VendorCardProps) {
   return (
     <article
       onClick={onClick}
-      className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-[#F4F4F4] transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+      className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
     >
       {/* Vendor image */}
       <div className="relative h-28 overflow-visible">
@@ -37,7 +37,7 @@ export default function VendorCard({ vendor, onClick }: VendorCardProps) {
       </div>
 
       {/* Content */}
-      <div className="p-1 pt-9">
+      <div className="px-4 pb-4 pt-9 sm:px-5 sm:pb-5">
         {/* Name + verification */}
         <div className="flex items-center gap-1.5">
           <h3 className="text-base font-semibold leading-tight text-gray-900">
@@ -65,7 +65,7 @@ export default function VendorCard({ vendor, onClick }: VendorCardProps) {
         </div>
 
         {/* Vendor stats */}
-        <div className="mt-2.5 flex items-center gap-4 border-t border-gray-200 pt-2">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-200 pt-3">
           <div className="flex items-center gap-1 text-[11px] text-gray-500">
             <Heart size={14} strokeWidth={2} />
 

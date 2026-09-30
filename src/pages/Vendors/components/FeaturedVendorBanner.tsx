@@ -83,7 +83,7 @@ export function FeaturedVendorBanner({ vendors }: { vendors: Vendor[] }) {
         </>
       ) : (
         <div className="grid h-full place-items-center px-6 text-center text-sm text-gray-300">
-          Featured vendors.
+          
         </div>
       )}
     </section>

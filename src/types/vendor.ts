@@ -10,6 +10,17 @@ export interface Vendor {
   loves: number;
   trustCount: number;
   categories: string[];
+  mapAddress?: string;
+  trustReviews?: VendorTrustReview[];
+}
+
+export interface VendorTrustReview {
+  id: string;
+  reviewerName: string;
+  avatarUrl?: string;
+  location: string;
+  reason: string;
+  createdAt: string;
 }
 
 export interface Product {
@@ -28,4 +39,8 @@ export interface Product {
   colors?: string[];
   sizes?: string[];
   stockLabel?: string;
+  dateListed?: string;
+  offerEndsAt?: string;
+  likeCount?: number;
+  salesCount?: number;
 }

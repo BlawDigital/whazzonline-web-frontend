@@ -148,7 +148,7 @@ function AdBanner({ products }: { products: Product[] }) {
         </>
       ) : (
         <div className="flex h-full items-center justify-center px-6 text-center text-sm text-gray-300">
-          Featured products.
+          
         </div>
       )}
     </section>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -34,6 +33,7 @@ export function EmailLoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [loginWithEmail, { isLoading }] = useLoginMutation();
+
 
   const submit = async () => {
     const normalizedEmail = normalizeEmail(email);
@@ -92,12 +92,13 @@ export function EmailLoginPage() {
           Sign in with your email and password.
         </p>
 
+        <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
         <div className="mt-7 space-y-5 sm:mt-8 sm:space-y-6">
           <label className="block text-sm font-medium text-ink sm:text-base">
             Email address
             <input
               autoComplete="email"
-              className="mt-2 h-12 w-full rounded-xl bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-subtle focus:ring-2 focus:ring-brand sm:h-14 sm:text-base"
+              className="mt-2 h-12 w-full rounded-xl border border-[#89929d] bg-white px-4 text-sm text-[#17212b] shadow-sm outline-none placeholder:text-[#59636f] focus:border-[#14854b] focus:ring-2 focus:ring-[#27AE60]/30 sm:h-14 sm:text-base"
               inputMode="email"
               onChange={(event) => {
                 setEmail(event.target.value);
@@ -119,7 +120,7 @@ export function EmailLoginPage() {
               }}
               placeholder="Enter password"
               value={password}
-              className="mt-2 h-12 w-full rounded-xl bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-subtle focus:ring-2 focus:ring-brand sm:h-14 sm:text-base"
+              className="mt-2 h-12 w-full rounded-xl border border-[#89929d] bg-white px-4 text-sm text-[#17212b] shadow-sm outline-none focus-within:border-[#14854b] focus-within:ring-2 focus-within:ring-[#27AE60]/30 sm:h-14 sm:text-base"
             />
           </div>
         </div>
@@ -139,10 +140,11 @@ export function EmailLoginPage() {
         <Button
           className="mt-5 h-12 w-full rounded-full bg-black text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled sm:mt-6 sm:h-14 sm:text-base"
           disabled={isLoading}
-          onClick={() => void submit()}
+          type="submit"
         >
-          {isLoading ? <LoadingSkeleton variant="inline" label="Signing in" /> : "Continue"}
+          {isLoading ? <span role="status" className="inline-flex items-center gap-2"><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />Signing in…</span> : "Continue"}
         </Button>
+        </form>
       </section>
     </div>
   );

@@ -59,10 +59,10 @@ export function PhoneEntryPage({
           quick verification code to confirm it&apos;s you.
         </p>
 
-        <label className="mt-6 block text-[9px] text-ink" htmlFor="phone">
-          Work Phone
+        <label className="mt-6 block text-sm font-medium text-ink" htmlFor="phone">
+          Phone number
         </label>
-        <div className="mt-2 flex h-12 items-center rounded-control bg-surface-subtle px-3 focus-within:ring-2 focus-within:ring-brand">
+        <div className="mt-2 flex h-12 items-center rounded-control border border-[#89929d] bg-white px-3 shadow-sm focus-within:border-[#14854b] focus-within:ring-2 focus-within:ring-[#27AE60]/30">
           <button
             aria-label={`Change country, currently ${country.name}`}
             className="flex h-9 items-center gap-2 border-r border-surface-muted pr-3"
@@ -74,14 +74,14 @@ export function PhoneEntryPage({
               className="h-[16px] w-6 rounded-[2px] object-cover"
               src={getFlagUrl(country.iso)}
             />
-            <span className="text-[10px] text-ink-muted">
+            <span className="text-sm text-[#36414c]">
               {country.dialCode}
             </span>
             <ChevronDown className="h-3 w-3 text-ink-muted" />
           </button>
           <input
             autoComplete="tel-national"
-            className="h-full min-w-0 flex-1 bg-transparent px-3 text-[11px] text-ink outline-none placeholder:text-ink-subtle"
+            className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-[#17212b] outline-none placeholder:text-[#59636f]"
             id="phone"
             inputMode="tel"
             onChange={(event) => {
