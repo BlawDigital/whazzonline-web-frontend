@@ -14,8 +14,8 @@ export function ChatShoppingVisual() {
         {/* User message */}
         <div className="ml-auto mt-3 max-w-[90%] rounded-[13px] rounded-br-[3px] bg-brand px-3 py-2 text-[7px] leading-relaxed text-white">
           <p>
-            Is this product available at the moment or it would be available
-            on request?
+            Is this product available at the moment or it would be available on
+            request?
           </p>
 
           <div className="text-right text-[5px] font-normal text-[#FFFFFF80]">

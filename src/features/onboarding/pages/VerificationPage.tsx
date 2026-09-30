@@ -153,9 +153,7 @@ export function VerificationPage({
         <ErrorMessage message={error} />
         <Button
           className="mt-6"
-          disabled={
-            code.length !== OTP_LENGTH || isLoading || isRegistering
-          }
+          disabled={code.length !== OTP_LENGTH || isLoading || isRegistering}
           onClick={() => void verify()}
         >
           {isLoading || isRegistering ? "Verifying..." : "Verify"}

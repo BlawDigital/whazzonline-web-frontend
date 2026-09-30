@@ -16,8 +16,24 @@ import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
+import { useAppSelector } from "./app/hooks";
 import ProductsPage from "./pages/Offers/OffersPage";
-import ChatsPage from "./pages/Chats/ChatsPage";
+import CartPage from "./features/checkout/pages/CartPage";
+import DeliveryAddressPage from "./features/checkout/pages/DeliveryAddressPage";
+import DeliveryLocationPage from "./features/checkout/pages/DeliveryLocationPage";
+import CheckoutPage from "./features/checkout/pages/CheckoutPage";
+import ChatPage from "./features/chat/pages/ChatPage";
+import ChatConversationPage from "./features/chat/pages/ChatConversationPage";
+import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
+import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
+import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
+import StartChatPage from "./features/chat/pages/StartChatPage";
+
+function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
+    const accessToken = useAppSelector((state) => state.auth.accessToken);
+    return accessToken ? <Navigate to="/vendors" replace /> : <OnboardingFlow entry={entry} />;
+}
+
 export default function App() {
     return (
         <CartProvider>
@@ -25,14 +41,14 @@ export default function App() {
                 <Routes>
                     <Route
                         path="/"
-                        element={<OnboardingFlow />}
+                        element={<GuestOnboarding />}
                     />
 
-                    <Route path="/onboarding" element={<OnboardingFlow />} />
-                    {/* Offers */}
-                    <Route
-                        path="/offers"
-                        element={<ProductsPage />} />
+                    <Route path="/onboarding" element={<GuestOnboarding />} />
+           {/* Offers */}
+           <Route
+              path="/offers"
+              element={<ProductsPage />} />
                     {/* Vendors */}
                     <Route
                         path="/vendors"
@@ -56,14 +72,16 @@ export default function App() {
                         element={<ProductDetailsPage />}
                     />
 
+                    <Route path="/cart" element={<CartPage />} />
+
                     <Route
                         path="/auth/login"
-                        element={<OnboardingFlow entry="signin" />}
+                        element={<GuestOnboarding entry="signin" />}
                     />
 
                     <Route
                         path="/auth/register"
-                        element={<OnboardingFlow entry="signup" />}
+                        element={<GuestOnboarding entry="signup" />}
                     />
 
                     <Route
@@ -94,6 +112,15 @@ export default function App() {
                     />
                     {/* Profile */}
                     <Route element={<ProtectedRoute />}>
+                        <Route path="/checkout/delivery-address" element={<DeliveryAddressPage />} />
+                        <Route path="/checkout/delivery-location" element={<DeliveryLocationPage />} />
+                        <Route path="/checkout/payment" element={<CheckoutPage />} />
+                        <Route path="/chat" element={<ChatPage />} />
+                        <Route path="/chat/:conversationId" element={<ChatConversationPage />} />
+                        <Route path="/chat/vendor/:vendorId" element={<StartChatPage />} />
+                        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+                        <Route path="/orders/:orderId/return" element={<ReturnOrderPage />} />
+                        <Route path="/orders/:orderId/report" element={<ReportOrderPage />} />
                         <Route
                             path="/profile"
                             element={<ProfilePage />}
@@ -126,15 +153,7 @@ export default function App() {
                         element={<ResetPasswordPage />} />
                     <Route
                         path="/marketplace"
-                        element={<MarketplacePage />} />
-                    <Route
-                        path="/chats"
-                        element={<ChatsPage />} />
-
-                    {/* <Route
-                        path="/cart"
-                        element={}
-                        /> */}
+                        element={<MarketplacePage/>}/>
                 </Routes>
             </BrowserRouter>
         </CartProvider>

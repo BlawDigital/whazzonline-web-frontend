@@ -1,10 +1,6 @@
 type ApiErrorShape = {
   status?:
-    | number
-    | "FETCH_ERROR"
-    | "PARSING_ERROR"
-    | "TIMEOUT_ERROR"
-    | "CUSTOM_ERROR";
+    number | "FETCH_ERROR" | "PARSING_ERROR" | "TIMEOUT_ERROR" | "CUSTOM_ERROR";
   data?: unknown;
   error?: string;
 };
@@ -75,6 +71,19 @@ export function getApiErrorMessage(error: unknown, fallback: string) {
   }
   if (candidate.status === 429) {
     return "You have tried a few times. Please wait a moment before trying again.";
+  }
+  if (candidate.status === 404) {
+    const message = extractServerMessage(candidate.data).toLowerCase();
+    if (message.includes("product") || message.includes("cart item")) {
+      return "An item is no longer available. Remove it from your cart and choose an available product.";
+    }
+    if (message.includes("seller")) {
+      return "This seller is no longer available. Choose another store.";
+    }
+    if (message.includes("conversation")) {
+      return "This conversation is no longer available. Open a new chat from the seller's store.";
+    }
+    return "This item or page is no longer available. Refresh and try again.";
   }
   if (typeof candidate.status === "number" && candidate.status >= 500) {
     return "Whazzonline is temporarily unavailable. Please try again in a moment.";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { INTRO_STEPS } from "../constants/onboarding";
@@ -30,6 +30,7 @@ type OnboardingFlowProps = {
 export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
     new URLSearchParams(window.location.search).get("method") === "email"
       ? "email"
@@ -84,9 +85,16 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     dispatch(setStep(3));
   };
 
-  const enterExperience = () => {
+  const returnPath = (() => {
+    const from = (
+      location.state as { from?: { pathname?: string; search?: string } } | null
+    )?.from;
+    return from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors";
+  })();
+
+  const enterExperience = (destination = "/vendors") => {
     dispatch(resetOnboarding());
-    navigate("/vendors");
+    navigate(destination, { replace: true });
   };
 
   if (step <= 2) {
@@ -128,7 +136,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
             setAuthMethod("email");
             dispatch(setStep(5));
           }}
-          onGuest={enterExperience}
+          onGuest={() => enterExperience()}
           onPhone={() => {
             setAuthMethod("phone");
             dispatch(setStep(5));
@@ -142,7 +150,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
             setAuthMethod("email");
             dispatch(setStep(5));
           }}
-          onGuest={enterExperience}
+          onGuest={() => enterExperience()}
           onPhone={() => {
             setAuthMethod("phone");
             dispatch(setStep(5));
@@ -189,11 +197,11 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       {step === 7 && authMode === "signup" ? (
         <ProfilePromptPage
           onCompleteProfile={() => navigate("/profile/complete")}
-          onSkip={enterExperience}
+          onSkip={() => enterExperience(returnPath)}
         />
       ) : null}
       {step === 7 && authMode === "signin" ? (
-        <AuthSuccessPage onContinue={enterExperience} />
+        <AuthSuccessPage onContinue={() => enterExperience(returnPath)} />
       ) : null}
     </OnboardingShell>
   );

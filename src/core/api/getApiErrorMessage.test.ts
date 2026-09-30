@@ -12,9 +12,9 @@ describe("getApiErrorMessage", () => {
     ).toBe(
       "We could not connect to Whazzonline. Check your internet connection and try again.",
     );
-    expect(
-      getApiErrorMessage({ status: "TIMEOUT_ERROR" }, "Try again."),
-    ).toBe("The connection is taking longer than expected. Please try again.");
+    expect(getApiErrorMessage({ status: "TIMEOUT_ERROR" }, "Try again.")).toBe(
+      "The connection is taking longer than expected. Please try again.",
+    );
   });
 
   it("never exposes database or server implementation details", () => {
@@ -60,5 +60,17 @@ describe("getApiErrorMessage", () => {
     ).toBe(
       "We could not complete that request. Please check your details and try again.",
     );
+  });
+
+  it("explains an unavailable product instead of blaming the connection", () => {
+    expect(
+      getApiErrorMessage(
+        {
+          status: 404,
+          data: { message: "This product is no longer available." },
+        },
+        "Check your connection and try again.",
+      ),
+    ).toContain("Remove it from your cart");
   });
 });

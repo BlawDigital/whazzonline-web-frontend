@@ -27,8 +27,8 @@ export function CommerceCollage() {
         <div className="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_minmax(0,0.8fr)] gap-2">
           <div className="relative min-h-0 overflow-hidden rounded-3xl">
             <img
-            src="https://res.cloudinary.com/sqnopokt/image/upload/v1790244908/2o_spbzs7.png"
-              
+              src="https://res.cloudinary.com/sqnopokt/image/upload/v1790244908/2o_spbzs7.png"
+
               alt="Wireless earphones and case"
               loading="eager"
               className="absolute inset-0 h-full w-full object-cover"
