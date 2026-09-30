@@ -1,4 +1,4 @@
-import { Store, Tag, MessageCircle, ShoppingBag, } from "lucide-react";
+import { Store, Tag, MessageCircle, ShoppingBag, ShoppingCart} from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const navigationItems = [
@@ -21,6 +21,11 @@ const navigationItems = [
         label: "Marketplace",
         icon: ShoppingBag,
         path: "/marketplace",
+    },
+    {
+        label: "Cart",
+        icon: ShoppingCart,
+        path: "/cart",
     },
 ];
 

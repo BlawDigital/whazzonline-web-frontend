@@ -39,7 +39,7 @@ export function ProductPurchasePanel({
 
   return (
     <div className="lg:pt-7">
-      <h1 className="max-w-lg text-2xl font-bold uppercase leading-[1.08] tracking-[-0.025em] text-[#1C1C1C] sm:text-3xl lg:text-[36px]">
+      <h1 className="max-w-lg text-2xl font-bold uppercase leading-[1.08] tracking-tight text-[#1C1C1C] sm:text-3xl lg:text-[36px]">
         {product.name}
       </h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium uppercase tracking-wide text-gray-400 sm:text-xs">
@@ -132,7 +132,7 @@ export function ProductPurchasePanel({
           <PackageCheck className="h-4 w-4" />
         </button>
         <button
-          className="col-span-2 flex h-12 min-w-0 items-center justify-center gap-2 rounded-[16px] bg-[#27AE60] px-4 text-[16px] font-bold text-white transition hover:bg-[#1f9c54] sm:col-span-1 sm:text-[18px]"
+          className="col-span-2 flex h-12 min-w-0 items-center justify-center gap-2 rounded-2xl bg-[#27AE60] px-4 text-[16px] font-bold text-white transition hover:bg-[#1f9c54] sm:col-span-1 sm:text-[18px]"
           onClick={onAdd}
           type="button"
         >

@@ -29,10 +29,10 @@ export default function App() {
                     />
 
                     <Route path="/onboarding" element={<OnboardingFlow />} />
-           {/* Offers */}
-           <Route
-              path="/offers"
-              element={<ProductsPage />} />
+                    {/* Offers */}
+                    <Route
+                        path="/offers"
+                        element={<ProductsPage />} />
                     {/* Vendors */}
                     <Route
                         path="/vendors"
@@ -50,7 +50,7 @@ export default function App() {
                         path="/vendors/:vendorId/products/:productId"
                         element={<ProductDetailsPage />}
                     />
-                     {/* Product details */}
+                    {/* Product details */}
                     <Route
                         path="/marketplace/product/:vendorId/:productId"
                         element={<ProductDetailsPage />}
@@ -124,12 +124,17 @@ export default function App() {
                     <Route
                         path="/auth/reset-password"
                         element={<ResetPasswordPage />} />
-                        <Route 
+                    <Route
                         path="/marketplace"
-                        element={<MarketplacePage/>}/>
-                        <Route
+                        element={<MarketplacePage />} />
+                    <Route
                         path="/chats"
-                        element={<ChatsPage/>}/>
+                        element={<ChatsPage />} />
+
+                    {/* <Route
+                        path="/cart"
+                        element={}
+                        /> */}
                 </Routes>
             </BrowserRouter>
         </CartProvider>
