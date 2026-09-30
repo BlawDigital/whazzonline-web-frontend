@@ -24,6 +24,10 @@ import {
 } from "../../api/auth.api";
 import { logout } from "../../store/authSlice";
 import { MediaImage } from "../../shared/media/MediaImage";
+import { profileFinanceApi } from "../../features/profile/api/profileFinanceApi";
+import { WalletSection } from "../../features/profile/components/WalletSection";
+import { ReferralsSection } from "../../features/profile/components/ReferralsSection";
+import { SignOutDialog } from "../../features/profile/components/SignOutDialog";
 import type { UpdateProfileRequest } from "../../types/auth/auth";
 
 type ProfileUser = {
@@ -167,7 +171,12 @@ function ProfileMain({
               onClick={() => navigate("/auth/reset-password")}
               className="flex w-full items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-left hover:bg-gray-100"
             >
-              <LockKeyhole fill="#FFFFFF" color="#575757" size={20} className="text-gray-500" />
+              <LockKeyhole
+                fill="#FFFFFF"
+                color="#575757"
+                size={20}
+                className="text-gray-500"
+              />
               <span className="flex-1">
                 <strong className="block text-sm font-medium">
                   Change Password
@@ -216,11 +225,13 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<UpdateProfileRequest>({});
   const [notice, setNotice] = useState("");
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const user = (data?.user ?? data) as ProfileUser | undefined;
   const signOut = () => {
     dispatch(logout());
     dispatch(authApi.util.resetApiState());
+    dispatch(profileFinanceApi.util.resetApiState());
     navigate("/auth/login");
   };
   const beginEdit = () => {
@@ -314,7 +325,7 @@ export default function ProfilePage() {
               </div>
               <button
                 type="button"
-                onClick={signOut}
+                onClick={() => setConfirmSignOut(true)}
                 className="flex items-center gap-3 whitespace-nowrap px-3 py-3 text-sm text-red-500 hover:text-red-700"
               >
                 <LogOut size={18} />
@@ -345,6 +356,10 @@ export default function ProfilePage() {
                 Retry
               </button>
             </div>
+          ) : section === "wallet" ? (
+            <WalletSection userId={user.id} />
+          ) : section === "referrals" ? (
+            <ReferralsSection userId={user.id} />
           ) : section === "profile" ? (
             <ProfileMain
               user={user}
@@ -374,10 +389,6 @@ export default function ProfilePage() {
                     Delivery addresses are selected during checkout.
                   </p>
                 </div>
-              ) : section === "wallet" || section === "referrals" ? (
-                <p className="mt-4 text-sm text-gray-500">
-                  Your {section} details are not available on the web yet.
-                </p>
               ) : section === "settings" ? (
                 <button
                   type="button"
@@ -418,6 +429,12 @@ export default function ProfilePage() {
         >
           Uploading photo…
         </p>
+      )}
+      {confirmSignOut && (
+        <SignOutDialog
+          onCancel={() => setConfirmSignOut(false)}
+          onConfirm={signOut}
+        />
       )}
       {editing && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4">

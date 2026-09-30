@@ -26,12 +26,23 @@ export type Referral = {
   status: "COMPLETED" | "PENDING";
   createdAt: string;
   completedAt: string | null;
-  progress: { id: string; label: string; state: string; timestamp: string | null; description: string | null }[];
+  progress: {
+    id: string;
+    label: string;
+    state: string;
+    timestamp: string | null;
+    description: string | null;
+  }[];
 };
 
 export type ReferralOverview = {
   referralLink: string;
-  summary: { pending: number; successful: number; total: number; totalRewards: number };
+  summary: {
+    pending: number;
+    successful: number;
+    total: number;
+    totalRewards: number;
+  };
   walletReferralBonus: number;
   referrals: Referral[];
 };
@@ -51,7 +62,8 @@ export const profileFinanceApi = createApi({
       query: (userId) => `/users/${encodeURIComponent(userId)}/wallet`,
     }),
     getWalletTransactions: builder.query<WalletTransaction[], string>({
-      query: (userId) => `/users/${encodeURIComponent(userId)}/wallet/transactions`,
+      query: (userId) =>
+        `/users/${encodeURIComponent(userId)}/wallet/transactions`,
     }),
     getReferrals: builder.query<ReferralOverview, string>({
       query: (userId) => `/users/${encodeURIComponent(userId)}/referrals`,
@@ -59,4 +71,8 @@ export const profileFinanceApi = createApi({
   }),
 });
 
-export const { useGetWalletQuery, useGetWalletTransactionsQuery, useGetReferralsQuery } = profileFinanceApi;
+export const {
+  useGetWalletQuery,
+  useGetWalletTransactionsQuery,
+  useGetReferralsQuery,
+} = profileFinanceApi;
