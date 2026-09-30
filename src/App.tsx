@@ -16,7 +16,7 @@ import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
-import ProductsPage from "./pages/Offers/OffersPage";
+import OffersPage from "./pages/Offers/OffersPage";
 export default function App() {
     return (
         <CartProvider>
@@ -31,7 +31,7 @@ export default function App() {
            {/* Offers */}
            <Route
               path="/offers"
-              element={<ProductsPage />} />
+              element={<OffersPage />} />
                     {/* Vendors */}
                     <Route
                         path="/vendors"

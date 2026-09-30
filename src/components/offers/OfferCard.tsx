@@ -1,4 +1,4 @@
-export interface ProductCardProps {
+export interface OffersCardProps {
   image: string;
   imageAlt?: string;
   badge?: string;
@@ -27,7 +27,7 @@ function HistoryIcon() {
   );
 }
 
-export default function ProductCard({
+export default function OfferCard({
   image,
   imageAlt = "",
   badge,
@@ -35,7 +35,7 @@ export default function ProductCard({
   oldPrice,
   description,
   meta,
-}: ProductCardProps) {
+}: OffersCardProps) {
   return (
     <article className="flex w-[364px] min-w-[165px] flex-none grow-0 flex-col items-start gap-5 rounded-[10px] bg-white p-6 shadow-[0px_4px_8px_rgba(0,0,0,0.15)]">
       {/* Image frame */}

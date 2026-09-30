@@ -6,7 +6,7 @@ import OffersActions from "../../components/offers/OffersActions";
 
 
 
-export default function ProductsPage() {
+export default function OffersPage() {
   const categories = [
     "All",
     "Fashion",

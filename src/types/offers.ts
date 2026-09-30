@@ -1,4 +1,4 @@
-export interface ProductCardData {
+export interface OffersCardData {
   id: string;
   image: string;
   imageAlt?: string;

@@ -1,7 +1,7 @@
-import type { ProductCardData } from "../../types/offers"
+import type { OffersCardData } from "../../types/offers"
 import productImage from "../../assets/images/bg-removal.png"
 import wristwatch from "../../assets/images/wrist watch.png"
-export const products: ProductCardData[] = [
+export const products: OffersCardData[] = [
   {
     id: "1",
     image: productImage,
