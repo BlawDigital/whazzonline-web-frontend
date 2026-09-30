@@ -1,5 +1,6 @@
 import { formatNaira } from "../../checkout/utils/currency";
 import type { ChatMessage } from "../types/chat";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 export function MessageBubble({ message }: { message: ChatMessage }) {
   const outgoing = message.direction === "outgoing";
@@ -9,8 +10,9 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
         className={`max-w-[85%] sm:max-w-[70%] ${outgoing ? "items-end" : "items-start"}`}
       >
         {message.imageUri ? (
-          <img
+          <MediaImage
             src={message.imageUri}
+            kind="product"
             alt="Shared attachment"
             className="mb-2 max-h-80 w-full rounded-2xl object-cover"
           />
@@ -19,14 +21,22 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
           className={`rounded-2xl px-4 py-3 ${outgoing ? "rounded-br-md bg-[#20ad65] text-white" : "rounded-bl-md bg-white text-[#222] shadow-sm"}`}
         >
           {message.productContext ? (
-            <div className="mb-3 rounded-xl bg-white p-3 text-[#222]">
-              <p className="text-sm font-semibold">
-                {message.productContext.name}
-              </p>
-              <p className="mt-1 text-xs text-[#20ad65]">
-                {formatNaira(message.productContext.unitPrice)} · Qty{" "}
-                {message.productContext.quantity}
-              </p>
+            <div className="mb-3 flex items-center gap-3 rounded-xl bg-white p-3 text-[#222]">
+              <MediaImage
+                src={message.productContext.imageUri}
+                kind="product"
+                alt=""
+                className="h-12 w-12 shrink-0 rounded-lg object-cover"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {message.productContext.name}
+                </p>
+                <p className="mt-1 text-xs text-[#20ad65]">
+                  {formatNaira(message.productContext.unitPrice)} · Qty{" "}
+                  {message.productContext.quantity}
+                </p>
+              </div>
             </div>
           ) : null}
           <p className="whitespace-pre-wrap text-sm leading-6">

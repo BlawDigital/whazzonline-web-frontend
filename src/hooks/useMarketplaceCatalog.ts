@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { Product, Vendor } from "../types/vendor";
+import { resolveMediaUrl } from "../shared/media/resolveMediaUrl";
 
 type CatalogProduct = {
   id: string;
@@ -33,11 +34,6 @@ type Catalog = { products: Product[]; vendors: Vendor[] };
 
 const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
-function mediaUrl(value?: string) {
-  if (!value) return "";
-  return value.startsWith("/") ? `${apiBase}${value}` : value;
-}
-
 function amount(value: string) {
   return Number(value.replace(/[^\d.]/g, ""));
 }
@@ -52,8 +48,8 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       vendorId: item.vendorId,
       name: item.name,
       category: item.category,
-      image: mediaUrl(item.imageUri || item.imageUris?.[0]),
-      imageUris: item.imageUris?.map(mediaUrl),
+      image: resolveMediaUrl(item.imageUri || item.imageUris?.[0]),
+      imageUris: item.imageUris?.map(resolveMediaUrl),
       price: amount(item.salePrice || item.price),
       originalPrice: item.salePrice ? amount(item.price) : undefined,
       description: item.description,
@@ -81,7 +77,8 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     id: item.id,
     name: item.name,
     description: item.description || "",
-    image: mediaUrl(item.coverUri || item.logoUri),
+    image: resolveMediaUrl(item.coverUri || item.logoUri),
+    logo: resolveMediaUrl(item.logoUri),
     verified: false,
     location: item.location || "",
     loves: response.products

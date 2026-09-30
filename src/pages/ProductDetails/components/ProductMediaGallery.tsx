@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { Product } from "../../../types/vendor";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 export function ProductMediaGallery({ product }: { product: Product }) {
   const gallery = (
@@ -16,8 +17,9 @@ export function ProductMediaGallery({ product }: { product: Product }) {
   return (
     <div>
       <div className="aspect-square overflow-hidden rounded-2xl bg-[#f7f7f7] p-5 sm:p-10">
-        <img
+        <MediaImage
           alt={product.name}
+          kind="product"
           className="h-full w-full object-contain"
           src={activeImage.src}
         />
@@ -33,8 +35,9 @@ export function ProductMediaGallery({ product }: { product: Product }) {
               onClick={() => setSelectedImage(image.id)}
               type="button"
             >
-              <img
+              <MediaImage
                 alt=""
+                kind="product"
                 className="h-full w-full object-contain"
                 src={image.src}
               />

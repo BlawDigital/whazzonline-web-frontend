@@ -1,6 +1,7 @@
 import { Heart, MapPin, BadgeCheck, Shield } from "lucide-react";
 
 import type { Vendor } from "../../../types/vendor";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 type VendorStoreHeroProps = {
   loved: boolean;
@@ -13,15 +14,16 @@ export function VendorStoreHero({ loved, onToggleLove, vendor, }: VendorStoreHer
 
   return (
     <section className="relative isolate mt-7 min-h-72 overflow-hidden rounded-2xl bg-gray-100 sm:min-h-87.5">
-      <img
+      <MediaImage
         alt=""
+        kind="vendor"
         className="absolute inset-0 h-full w-full object-cover"
         src={vendor.image}
       />
       <div className="absolute inset-0 bg-linear-to-b from-black/5 via-transparent to-black/5" />
       <div className="absolute inset-x-0 bottom-0 min-h-[58%] border-t border-white/60 bg-white/90 px-5 pb-6 pt-16 backdrop-blur-[3px] sm:px-7 sm:pt-20">
-        <div className="absolute -top-14 left-5 grid h-28 w-28 place-items-center rounded-full border-[7px] border-white bg-[#fff5ef] shadow-sm sm:-top-16 sm:left-7 sm:h-32 sm:w-32">
-          <span className="h-16 w-16 rounded-full bg-[#ff650e] [clip-path:polygon(0_0,100%_0,100%_60%,55%_60%,55%_100%,0_100%)]" />
+        <div className="absolute -top-14 left-5 h-28 w-28 overflow-hidden rounded-full border-[7px] border-white bg-[#fff5ef] shadow-sm sm:-top-16 sm:left-7 sm:h-32 sm:w-32">
+          <MediaImage src={vendor.logo} kind="avatar" alt="" className="h-full w-full object-cover" />
         </div>
 
         <div className="flex items-start justify-between gap-5">

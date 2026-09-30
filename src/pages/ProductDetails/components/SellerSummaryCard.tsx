@@ -2,6 +2,7 @@ import { Heart, BadgeCheck } from "lucide-react";
 
 import { ChatIcon } from "../../../assets/icons";
 import type { Vendor } from "../../../types/vendor";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 export function SellerSummaryCard({
   onVisit,
@@ -15,9 +16,12 @@ export function SellerSummaryCard({
   return (
     <section className="mt-5 rounded-2xl border border-gray-200 bg-[#fafafa] p-4 sm:p-5">
       <div className="flex items-center gap-3">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FF8D28] text-lg font-semibold text-white">
-          {vendor.name.charAt(0)}
-        </div>
+        <MediaImage
+          src={vendor.logo}
+          kind="avatar"
+          alt=""
+          className="h-11 w-11 shrink-0 rounded-xl object-cover"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <p className="truncate text-[14px] font-semibold text-[#1C1C1C] sm:text-[16px]">

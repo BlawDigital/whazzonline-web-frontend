@@ -4,6 +4,7 @@ import { MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
+import { MediaImage } from "../../shared/media/MediaImage";
 
 import { useNavigate } from "react-router-dom";
 
@@ -162,8 +163,9 @@ export default function MarketplacePage() {
                   >
                     {/* Product image */}
                     <div className="aspect-square overflow-hidden bg-gray-100">
-                      <img
+                      <MediaImage
                         src={product.image}
+                        kind="product"
                         alt={product.name}
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-300 hover:scale-105"

@@ -4,6 +4,7 @@ export interface Vendor {
   description: string;
   about?: string;
   image: string;
+  logo?: string;
   verified: boolean;
   location: string;
   loves: number;

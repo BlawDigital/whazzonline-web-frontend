@@ -3,6 +3,7 @@ import { useLocation, useNavigate, } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
 import logo from "../../../src/assets/images/logo.png"
+import { MediaImage } from "../../shared/media/MediaImage";
 interface AppHeaderProps {
   title?: string;
 }
@@ -25,7 +26,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
     },
     {
       label: "Chat",
-      path: "/chats",
+      path: "/chat",
       icon: MessageCircle,
     },
     {
@@ -109,9 +110,10 @@ export default function AppHeader({ title, }: AppHeaderProps) {
           onClick={() => navigate("/profile")}
           className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100"
         >
-          <img
-            src={currentUser?.avatarUrl || profileImage}
-            alt={currentUser?.fullName || "Profile"}
+          <MediaImage
+            src={currentUser?.user?.avatarUrl || currentUser?.avatarUrl || profileImage}
+            kind="avatar"
+            alt={currentUser?.user?.fullName || currentUser?.fullName || "Profile"}
             className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
           />
 

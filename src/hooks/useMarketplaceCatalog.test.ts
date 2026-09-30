@@ -22,6 +22,8 @@ describe("marketplace catalog mapping", () => {
         {
           id: "2a57bc71-1cf1-43b4-905d-f41e33398346",
           name: "Store",
+          coverUri: "/uploads/vendors/banner.jpg",
+          logoUri: "/uploads/vendors/logo.jpg",
           location: "Lagos, Nigeria",
           trustReviewCount: 2,
         },
@@ -40,5 +42,11 @@ describe("marketplace catalog mapping", () => {
       trustCount: 2,
       loves: 3,
     });
+    expect(result.products[0].image).toBe(
+      `${import.meta.env.VITE_API_URL}/uploads/bag.jpg`,
+    );
+    expect(result.vendors[0].logo).toBe(
+      `${import.meta.env.VITE_API_URL}/uploads/vendors/logo.jpg`,
+    );
   });
 });

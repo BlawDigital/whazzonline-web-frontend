@@ -1,3 +1,5 @@
+import { MediaImage } from "../../shared/media/MediaImage";
+
 export interface ProductCardProps {
   image: string;
   imageAlt?: string;
@@ -40,8 +42,9 @@ export default function ProductCard({
     <article className="flex w-[364px] min-w-[165px] flex-none grow-0 flex-col items-start gap-5 rounded-[10px] bg-white p-6 shadow-[0px_4px_8px_rgba(0,0,0,0.15)]">
       {/* Image frame */}
       <div className="relative h-[292px] w-full flex-none grow-0 rounded-[5px] border-[2.44046px] border-solid border-[#F4F4F4] bg-[#F8F8F8]">
-        <img
+        <MediaImage
           src={image}
+          kind="product"
           alt={imageAlt}
           className="absolute left-[calc(50%-245px/2+0.5px)] top-[calc(50%-212px/2)] h-[212px] w-[245px] object-contain"
         />

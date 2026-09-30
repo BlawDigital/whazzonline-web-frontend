@@ -29,6 +29,7 @@ import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import type { ConversationFilter } from "../types/chat";
 import { MessageBubble } from "./MessageBubble";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 const filters: Array<{ id: ConversationFilter; label: string }> = [
   { id: "all", label: "All" },
@@ -213,8 +214,9 @@ export function ChatWorkspace({
                 >
                   <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
                     {conversation.avatarUri ? (
-                      <img
+                      <MediaImage
                         src={conversation.avatarUri}
+                        kind="avatar"
                         alt=""
                         className="h-full w-full object-cover"
                       />
@@ -278,8 +280,9 @@ export function ChatWorkspace({
                   </button>
                   <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
                     {selectedConversation.avatarUri ? (
-                      <img
+                      <MediaImage
                         src={selectedConversation.avatarUri}
+                        kind="avatar"
                         alt=""
                         className="h-full w-full object-cover"
                       />

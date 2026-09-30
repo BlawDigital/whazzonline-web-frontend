@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 
 import type { Vendor } from "../../types/vendor";
+import { MediaImage } from "../../shared/media/MediaImage";
 
 interface VendorCardProps {
     vendor: Vendor;
@@ -22,16 +23,18 @@ export default function VendorCard({
         >
             {/* Vendor image */}
             <div className="relative h-28 overflow-visible">
-                <img
+                <MediaImage
                     src={vendor.image}
+                    kind="vendor"
                     alt={vendor.name}
                     className="h-full w-full rounded-t-2xl object-cover transition-transform duration-500 group-hover:scale-105"
                 />
 
                 {/* Vendor profile image */}
                 <div className="absolute -bottom-7 left-4 h-14 w-14 overflow-hidden rounded-full border-4 border-white bg-white shadow-md">
-                    <img
-                        src={vendor.image}
+                    <MediaImage
+                        src={vendor.logo || vendor.image}
+                        kind="avatar"
                         // Make this image the vendor profile image when UI/UX
                         // has made vendor upload screens.
                         alt={`${vendor.name} profile`}

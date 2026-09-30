@@ -5,27 +5,18 @@ import { useDispatch } from "react-redux";
 import { useGetCurrentUserQuery, authApi, } from "../../api/auth.api";
 
 import { logout, } from "../../store/authSlice";
+import { MediaImage } from "../../shared/media/MediaImage";
 
 export default function ProfilePage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const getAvatarUrl = (avatarUrl?: string | null) => {
-    if (!avatarUrl) {
-      return null;
-    }
-    if (avatarUrl.startsWith("http")) {
-      return avatarUrl;
-    }
-
-    return `${import.meta.env.VITE_API_URL}${avatarUrl}`;
-  };
   const { data, isLoading, isError, } = useGetCurrentUserQuery();
 
 
   const user = data?.user ?? data;
 
-  const avatarUrl = getAvatarUrl(user?.avatarUrl);
+  const avatarUrl = user?.avatarUrl;
   const profileIncomplete =
 
     !user?.firstName ||
@@ -112,8 +103,9 @@ export default function ProfilePage() {
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-gray-300 bg-gray-100 p-1 text-gray-700">
 
               {avatarUrl ? (
-                <img
+                <MediaImage
                   src={avatarUrl}
+                  kind="avatar"
                   alt={`${user.firstName ?? ""} ${user.lastName ?? ""}`}
                   className="h-full w-full rounded-full object-cover" />
               ) : (

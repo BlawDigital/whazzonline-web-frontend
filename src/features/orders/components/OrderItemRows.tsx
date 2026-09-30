@@ -2,6 +2,7 @@ import { Check, MapPin } from "lucide-react";
 
 import type { OrderLineItem } from "../../checkout/types/checkout";
 import { formatNaira } from "../../checkout/utils/currency";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 type Props = {
   items: OrderLineItem[];
@@ -36,8 +37,9 @@ export function OrderItemRows({
             ) : null}
             <article className="grid min-w-0 flex-1 gap-4 rounded-xl border border-[#e9e9e9] p-4 sm:grid-cols-[130px_1fr_auto] sm:items-center sm:p-5">
               <div className="flex h-28 items-center justify-center rounded-lg bg-[#fafafa]">
-                <img
+                <MediaImage
                   src={item.image}
+                  kind="product"
                   alt=""
                   className="h-full w-full object-contain p-2"
                 />

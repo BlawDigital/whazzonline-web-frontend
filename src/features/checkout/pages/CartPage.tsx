@@ -12,6 +12,7 @@ import { OrderSummaryCard } from "../components/OrderSummaryCard";
 import type { CartTab, OrderPreview } from "../types/checkout";
 import { formatNaira } from "../utils/currency";
 import { toOrderPreview } from "../../orders/useOrderPreview";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 function OrderCard({
   order,
@@ -34,8 +35,9 @@ function OrderCard({
       ) : null}
       <div className="grid gap-4 sm:grid-cols-[135px_1fr_auto] sm:items-center">
         <div className="flex h-32 items-center justify-center rounded-lg bg-[#fafafa]">
-          <img
+          <MediaImage
             src={order.image}
+            kind="product"
             alt=""
             className="h-full w-full object-contain p-3"
           />
