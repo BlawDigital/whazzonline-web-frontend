@@ -93,7 +93,7 @@ export function WalletSection({ userId }: { userId: string }) {
         <section className="rounded-[22px] border border-gray-100 bg-[#fafafa] p-5 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div>
-              <p className="text-sm">Available Balance</p>
+              <p className="text-sm">Available Balance {summary.bankName === "Demo Bank" && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">Demo</span>}</p>
               <div className="mt-1 flex items-center gap-2">
                 <h1 className="text-3xl font-bold sm:text-4xl">
                   {visible ? formatMoney(summary.availableBalance) : "₦••••••"}
@@ -261,9 +261,8 @@ export function WalletSection({ userId }: { userId: string }) {
                 <X size={20} />
               </button>
             </div>
-            <p className="mt-3 text-sm text-gray-500">
-              Transfer funds to this account. Your balance will update when
-              funding is confirmed.
+            <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              Funding is not connected yet. These account details are for demonstration only—do not transfer money to this number.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fafafa] p-4 text-sm">
               <span>{summary.bankName}</span>
