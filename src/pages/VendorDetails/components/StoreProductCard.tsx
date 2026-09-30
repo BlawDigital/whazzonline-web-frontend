@@ -16,7 +16,12 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
       type="button"
     >
       <div className="relative aspect-[1.12/1] overflow-hidden rounded-lg bg-[#f7f7f7] p-3 sm:p-5">
-        {product.originalPrice && product.originalPrice > product.price ? <span className="absolute left-3 top-3 z-10 rounded-full bg-orange-500 px-2 py-1 text-[10px] font-bold text-white">SAVE {Math.round((1 - product.price / product.originalPrice) * 100)}%</span> : null}
+        {product.originalPrice && product.originalPrice > product.price ? (
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-orange-500 px-2 py-1 text-[10px] font-bold text-white">
+            SAVE {Math.round((1 - product.price / product.originalPrice) * 100)}
+            %
+          </span>
+        ) : null}
         <MediaImage
           kind="product"
           alt={product.name}
@@ -27,12 +32,21 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
       </div>
       <div className="px-1 pb-2 pt-3 sm:px-2">
         <p className="text-sm font-semibold text-gray-950 sm:text-base">
-          {formatPrice(product.price)} {product.originalPrice && product.originalPrice > product.price ? <span className="ml-2 text-xs font-normal text-gray-400 line-through">{formatPrice(product.originalPrice)}</span> : null}
+          {formatPrice(product.price)}{" "}
+          {product.originalPrice && product.originalPrice > product.price ? (
+            <span className="ml-2 text-xs font-normal text-gray-400 line-through">
+              {formatPrice(product.originalPrice)}
+            </span>
+          ) : null}
         </p>
         <h3 className="mt-1 line-clamp-2 min-h-8 text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
           {product.name}
         </h3>
-        {product.offerEndsAt ? <p className="mt-1 text-xs text-orange-600">Offer ends {new Date(product.offerEndsAt).toLocaleDateString()}</p> : null}
+        {product.offerEndsAt ? (
+          <p className="mt-1 text-xs text-orange-600">
+            Offer ends {new Date(product.offerEndsAt).toLocaleDateString()}
+          </p>
+        ) : null}
       </div>
     </button>
   );

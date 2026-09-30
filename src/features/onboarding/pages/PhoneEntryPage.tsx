@@ -59,7 +59,10 @@ export function PhoneEntryPage({
           quick verification code to confirm it&apos;s you.
         </p>
 
-        <label className="mt-6 block text-sm font-medium text-ink" htmlFor="phone">
+        <label
+          className="mt-6 block text-sm font-medium text-ink"
+          htmlFor="phone"
+        >
           Phone number
         </label>
         <div className="mt-2 flex h-12 items-center rounded-control border border-[#89929d] bg-white px-3 shadow-sm focus-within:border-[#14854b] focus-within:ring-2 focus-within:ring-[#27AE60]/30">
@@ -74,9 +77,7 @@ export function PhoneEntryPage({
               className="h-[16px] w-6 rounded-[2px] object-cover"
               src={getFlagUrl(country.iso)}
             />
-            <span className="text-sm text-[#36414c]">
-              {country.dialCode}
-            </span>
+            <span className="text-sm text-[#36414c]">{country.dialCode}</span>
             <ChevronDown className="h-3 w-3 text-ink-muted" />
           </button>
           <input
@@ -110,7 +111,11 @@ export function PhoneEntryPage({
           disabled={!isValidPhone(phone, country.iso) || isLoading}
           onClick={() => void submit()}
         >
-          {isLoading ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
+          {isLoading ? (
+            <LoadingSkeleton variant="inline" label="Sending code" />
+          ) : (
+            "Continue"
+          )}
         </Button>
         <p className="mt-5 text-center text-[9px] text-ink">
           Already have an account?{" "}

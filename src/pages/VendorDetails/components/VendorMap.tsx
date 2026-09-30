@@ -8,7 +8,10 @@ import { searchAddress } from "../../../services/osmLocation";
 import { MediaImage } from "../../../shared/media/MediaImage";
 
 export function VendorMap({ vendor }: { vendor: Vendor }) {
-  const [point, setPoint] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [point, setPoint] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const [error, setError] = useState("");
   const [approximate, setApproximate] = useState(false);
   const [open, setOpen] = useState(false);
@@ -31,7 +34,9 @@ export function VendorMap({ vendor }: { vendor: Vendor }) {
       .catch(() => {
         if (active) setError("The map location is temporarily unavailable.");
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [vendor.location, vendor.mapAddress]);
 
   return (
@@ -51,8 +56,18 @@ export function VendorMap({ vendor }: { vendor: Vendor }) {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <CircleMarker center={[point.latitude, point.longitude]} radius={12} pathOptions={{ color: "#0284c7", fillColor: "#38bdf8", fillOpacity: 1 }}>
-              <Tooltip permanent direction="top">{approximate ? `${vendor.name} · area` : vendor.name}</Tooltip>
+            <CircleMarker
+              center={[point.latitude, point.longitude]}
+              radius={12}
+              pathOptions={{
+                color: "#0284c7",
+                fillColor: "#38bdf8",
+                fillOpacity: 1,
+              }}
+            >
+              <Tooltip permanent direction="top">
+                {approximate ? `${vendor.name} · area` : vendor.name}
+              </Tooltip>
             </CircleMarker>
           </MapContainer>
         ) : (
@@ -61,16 +76,51 @@ export function VendorMap({ vendor }: { vendor: Vendor }) {
           </div>
         )}
       </div>
-      <p className="mt-3 flex items-center gap-2 text-sm text-gray-500"><MapPin size={16} />{vendor.mapAddress || vendor.location}{approximate ? " · Approximate area" : ""}</p>
-      <button className="mt-4 flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setOpen(true)} type="button">
-        <MediaImage src={vendor.logo || vendor.image} kind="avatar" alt="" className="h-6 w-6 rounded-full object-cover" />
+      <p className="mt-3 flex items-center gap-2 text-sm text-gray-500">
+        <MapPin size={16} />
+        {vendor.mapAddress || vendor.location}
+        {approximate ? " · Approximate area" : ""}
+      </p>
+      <button
+        className="mt-4 flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+        onClick={() => setOpen(true)}
+        type="button"
+      >
+        <MediaImage
+          src={vendor.logo || vendor.image}
+          kind="avatar"
+          alt=""
+          className="h-6 w-6 rounded-full object-cover"
+        />
         View store photo
       </button>
       {open ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4" role="presentation" onClick={() => setOpen(false)}>
-          <div className="relative w-full max-w-lg" role="dialog" aria-modal="true" aria-label={`${vendor.name} photo`} onClick={(event) => event.stopPropagation()}>
-            <button type="button" aria-label="Close photo" className="absolute -top-12 right-0 rounded-full bg-white p-2 text-black" onClick={() => setOpen(false)}><X /></button>
-            <MediaImage src={vendor.logo || vendor.image} kind="vendor" alt={vendor.name} className="aspect-square w-full rounded-full object-cover" />
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4"
+          role="presentation"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-lg"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${vendor.name} photo`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label="Close photo"
+              className="absolute -top-12 right-0 rounded-full bg-white p-2 text-black"
+              onClick={() => setOpen(false)}
+            >
+              <X />
+            </button>
+            <MediaImage
+              src={vendor.logo || vendor.image}
+              kind="vendor"
+              alt={vendor.name}
+              className="aspect-square w-full rounded-full object-cover"
+            />
           </div>
         </div>
       ) : null}

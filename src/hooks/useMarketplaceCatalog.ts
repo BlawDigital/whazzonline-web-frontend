@@ -98,10 +98,11 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     trustCount: item.trustReviewCount || 0,
     categories: item.category ? [item.category] : [],
     mapAddress: item.mapAddress,
-    trustReviews: item.trustReviews?.map((review) => ({
-      ...review,
-      avatarUrl: resolveMediaUrl(review.avatarUrl),
-    })) || [],
+    trustReviews:
+      item.trustReviews?.map((review) => ({
+        ...review,
+        avatarUrl: resolveMediaUrl(review.avatarUrl),
+      })) || [],
   }));
   return { products, vendors };
 }

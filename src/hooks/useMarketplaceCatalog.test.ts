@@ -31,7 +31,16 @@ describe("marketplace catalog mapping", () => {
           trustReviewCount: 2,
           verified: true,
           mapAddress: "24 Market Road, Lagos, Nigeria",
-          trustReviews: [{ id: "review-1", reviewerName: "Ada O.", avatarUrl: "/uploads/ada.jpg", location: "Lagos", reason: "Delivered on time", createdAt: "2026-10-01T00:00:00.000Z" }],
+          trustReviews: [
+            {
+              id: "review-1",
+              reviewerName: "Ada O.",
+              avatarUrl: "/uploads/ada.jpg",
+              location: "Lagos",
+              reason: "Delivered on time",
+              createdAt: "2026-10-01T00:00:00.000Z",
+            },
+          ],
         },
       ],
     });

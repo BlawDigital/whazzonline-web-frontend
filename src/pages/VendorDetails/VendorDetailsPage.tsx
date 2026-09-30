@@ -40,7 +40,13 @@ export default function VendorDetailsPage() {
     () => products.filter((product) => product.vendorId === vendorId),
     [products, vendorId],
   );
-  const categories = useMemo(() => ["All", ...new Set(vendorProducts.map((product) => product.category))], [vendorProducts]);
+  const categories = useMemo(
+    () => [
+      "All",
+      ...new Set(vendorProducts.map((product) => product.category)),
+    ],
+    [vendorProducts],
+  );
   const filteredProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     const filtered = vendorProducts.filter((product) => {
@@ -48,18 +54,52 @@ export default function VendorDetailsPage() {
         !normalizedSearch ||
         product.name.toLowerCase().includes(normalizedSearch) ||
         product.category.toLowerCase().includes(normalizedSearch);
-      const matchesCategory = activeTab !== "Category" || selectedCategory === "All" || selectedCategory === product.category;
-      const matchesOffer = activeTab !== "Offers" || Boolean(product.originalPrice && product.originalPrice > product.price);
+      const matchesCategory =
+        activeTab !== "Category" ||
+        selectedCategory === "All" ||
+        selectedCategory === product.category;
+      const matchesOffer =
+        activeTab !== "Offers" ||
+        Boolean(product.originalPrice && product.originalPrice > product.price);
       return matchesSearch && matchesCategory && matchesOffer;
     });
-    if (activeTab === "Best Sellers") return [...filtered].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
-    if (activeTab === "New In") return [...filtered].sort((a, b) => ({ today: 3, "this-week": 2, "this-month": 1 }[b.dateListed as "today"] || 0) - ({ today: 3, "this-week": 2, "this-month": 1 }[a.dateListed as "today"] || 0));
-    if (sort === "Price: Low to High") return [...filtered].sort((a, b) => a.price - b.price);
-    if (sort === "Price: High to Low") return [...filtered].sort((a, b) => b.price - a.price);
+    if (activeTab === "Best Sellers")
+      return [...filtered].sort(
+        (a, b) => (b.salesCount || 0) - (a.salesCount || 0),
+      );
+    if (activeTab === "New In")
+      return [...filtered].sort(
+        (a, b) =>
+          (({ today: 3, "this-week": 2, "this-month": 1 })[
+            b.dateListed as "today"
+          ] || 0) -
+          ({ today: 3, "this-week": 2, "this-month": 1 }[
+            a.dateListed as "today"
+          ] || 0),
+      );
+    if (sort === "Price: Low to High")
+      return [...filtered].sort((a, b) => a.price - b.price);
+    if (sort === "Price: High to Low")
+      return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
   }, [activeTab, search, selectedCategory, sort, vendorProducts]);
 
-  if (loading) return <><AppHeader /><main className="mx-auto max-w-[1360px] px-5 py-10"><LoadingSkeleton variant="details" label="Loading vendor" /><LoadingSkeleton variant="cards" count={4} label="Loading store products" className="mt-10" /></main><AppFooter /></>;
+  if (loading)
+    return (
+      <>
+        <AppHeader />
+        <main className="mx-auto max-w-[1360px] px-5 py-10">
+          <LoadingSkeleton variant="details" label="Loading vendor" />
+          <LoadingSkeleton
+            variant="cards"
+            count={4}
+            label="Loading store products"
+            className="mt-10"
+          />
+        </main>
+        <AppFooter />
+      </>
+    );
   if (error || !vendor) {
     return (
       <main className="grid min-h-screen place-items-center bg-white px-5 text-center">
@@ -159,10 +199,40 @@ export default function VendorDetailsPage() {
               </p>
             </div>
 
-            {activeTab === "Category" ? <div className="mt-5 flex flex-wrap items-center gap-4">
-              {categories.map((category) => <label key={category} className="flex cursor-pointer items-center gap-2 text-xs text-gray-600 sm:text-sm"><input className="accent-[#27AE60]" type="radio" name="vendor-category" checked={selectedCategory === category} onChange={() => { setSelectedCategory(category); setShowAll(false); }} />{category}</label>)}
-              <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">Sort by: <select className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-gray-700" value={sort} onChange={(event) => setSort(event.target.value)}><option>Newest</option><option>Price: Low to High</option><option>Price: High to Low</option></select></label>
-            </div> : null}
+            {activeTab === "Category" ? (
+              <div className="mt-5 flex flex-wrap items-center gap-4">
+                {categories.map((category) => (
+                  <label
+                    key={category}
+                    className="flex cursor-pointer items-center gap-2 text-xs text-gray-600 sm:text-sm"
+                  >
+                    <input
+                      className="accent-[#27AE60]"
+                      type="radio"
+                      name="vendor-category"
+                      checked={selectedCategory === category}
+                      onChange={() => {
+                        setSelectedCategory(category);
+                        setShowAll(false);
+                      }}
+                    />
+                    {category}
+                  </label>
+                ))}
+                <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">
+                  Sort by:{" "}
+                  <select
+                    className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-gray-700"
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value)}
+                  >
+                    <option>Newest</option>
+                    <option>Price: Low to High</option>
+                    <option>Price: High to Low</option>
+                  </select>
+                </label>
+              </div>
+            ) : null}
 
             {visibleProducts.length ? (
               <section
@@ -181,7 +251,9 @@ export default function VendorDetailsPage() {
               </section>
             ) : (
               <div className="mt-8 rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center text-sm text-gray-500">
-                {activeTab === "Offers" ? "This store has no active offers right now." : "No products match your search or category."}
+                {activeTab === "Offers"
+                  ? "This store has no active offers right now."
+                  : "No products match your search or category."}
               </div>
             )}
 
@@ -211,6 +283,18 @@ export default function VendorDetailsPage() {
             </div>
           </>
         )}
+
+        {isAbout || isReview || isTrustees || isMap ? (
+          <div className="mt-12 flex justify-center">
+            <button
+              className="rounded-full border border-gray-200 px-7 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              type="button"
+            >
+              Back to Top
+            </button>
+          </div>
+        ) : null}
       </main>
 
       <AppFooter />
