@@ -87,11 +87,11 @@ export default function ChatPage() {
 
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div className="min-h-[calc(100vh-180px)] lg:grid lg:grid-cols-[360px_1fr]">
-
             {/* Chat Sidebar */}
             <aside
-              className={`border-gray-200 lg:block lg:border-r ${activeChatId ? "hidden" : "block"
-                }`}
+              className={`border-gray-200 lg:block lg:border-r ${
+                activeChatId ? "hidden" : "block"
+              }`}
             >
               <div className="p-4 sm:p-5">
                 <div className="relative">
@@ -117,10 +117,11 @@ export default function ChatPage() {
                         key={item}
                         type="button"
                         onClick={() => setFilter(item)}
-                        className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${filter === item
-                          ? "bg-[#27AE6012] text-[#27AE60]"
-                          : "bg-[#F4F4F4] text-gray-500 hover:bg-gray-100"
-                          }`}
+                        className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+                          filter === item
+                            ? "bg-[#27AE6012] text-[#27AE60]"
+                            : "bg-[#F4F4F4] text-gray-500 hover:bg-gray-100"
+                        }`}
                       >
                         {item}
 
@@ -147,10 +148,9 @@ export default function ChatPage() {
                       key={chat.id}
                       type="button"
                       onClick={() => setActiveChatId(chat.id)}
-                      className={`flex w-full items-center gap-3 border-b border-gray-100 px-4 py-4 text-left transition sm:px-5 ${isActive
-                        ? "bg-[#27AE6008]"
-                        : "hover:bg-gray-50"
-                        }`}
+                      className={`flex w-full items-center gap-3 border-b border-gray-100 px-4 py-4 text-left transition sm:px-5 ${
+                        isActive ? "bg-[#27AE6008]" : "hover:bg-gray-50"
+                      }`}
                     >
                       <img
                         src={chat.avatar}
@@ -187,15 +187,15 @@ export default function ChatPage() {
 
             {/* Conversation */}
             <section
-              className={`min-h-[calc(100vh-180px)] flex-col lg:flex ${activeChatId ? "flex" : "hidden"
-                }`}
+              className={`min-h-[calc(100vh-180px)] flex-col lg:flex ${
+                activeChatId ? "flex" : "hidden"
+              }`}
             >
               {activeChat ? (
                 <>
                   {/* Conversation Header */}
                   <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-7 sm:py-4">
                     <div className="flex min-w-0 items-center gap-3">
-
                       {/* Mobile Back Button */}
                       <button
                         type="button"
@@ -243,22 +243,21 @@ export default function ChatPage() {
                     {activeChat.messages.map((item) => (
                       <div
                         key={item.id}
-                        className={`flex ${item.sender === "me"
-                          ? "justify-end"
-                          : "justify-start"
-                          }`}
+                        className={`flex ${
+                          item.sender === "me" ? "justify-end" : "justify-start"
+                        }`}
                       >
                         <div
-                          className={`flex max-w-[85%] flex-col sm:max-w-[75%] ${item.sender === "me"
-                            ? "items-end"
-                            : "items-start"
-                            }`}
+                          className={`flex max-w-[85%] flex-col sm:max-w-[75%] ${
+                            item.sender === "me" ? "items-end" : "items-start"
+                          }`}
                         >
                           <div
-                            className={`rounded-2xl px-4 py-3 text-sm leading-6 ${item.sender === "me"
-                              ? "rounded-br-md bg-[#27AE60] text-white"
-                              : "rounded-bl-md bg-white text-gray-700 shadow-sm ring-1 ring-gray-100"
-                              }`}
+                            className={`rounded-2xl px-4 py-3 text-sm leading-6 ${
+                              item.sender === "me"
+                                ? "rounded-br-md bg-[#27AE60] text-white"
+                                : "rounded-bl-md bg-white text-gray-700 shadow-sm ring-1 ring-gray-100"
+                            }`}
                           >
                             {item.text}
                           </div>

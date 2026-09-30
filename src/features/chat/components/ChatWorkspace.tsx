@@ -302,7 +302,9 @@ export function ChatWorkspace({
                         />
                       ) : null}
                     </div>
-                    <p className="mt-0.5 text-[14px] font-[400] text-[#666666]">View vendor</p>
+                    <p className="mt-0.5 text-[14px] font-[400] text-[#666666]">
+                      View vendor
+                    </p>
                   </div>
                   <div className="ml-auto flex gap-2">
                     <button

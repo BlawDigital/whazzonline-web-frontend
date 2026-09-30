@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSendPhoneOtpMutation } from "../../api/auth.api";
 
-
 export default function EmailRegistrationPage() {
   const navigate = useNavigate();
 
@@ -62,7 +61,7 @@ export default function EmailRegistrationPage() {
     } catch (err: any) {
       setError(
         err?.data?.message ||
-        "Unable to send verification code. Please try again.",
+          "Unable to send verification code. Please try again.",
       );
     }
   };
@@ -70,7 +69,6 @@ export default function EmailRegistrationPage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
-
         {/* Heading */}
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900">
@@ -84,7 +82,6 @@ export default function EmailRegistrationPage() {
 
         {/* Form */}
         <div className="mt-8 space-y-5">
-
           {/* First name */}
           <div>
             <label className="text-sm font-medium text-gray-700">
@@ -123,9 +120,7 @@ export default function EmailRegistrationPage() {
 
           {/* Email */}
           <div>
-            <label className="text-sm font-medium text-gray-700">
-              Email
-            </label>
+            <label className="text-sm font-medium text-gray-700">Email</label>
 
             <input
               type="email"
@@ -163,7 +158,6 @@ export default function EmailRegistrationPage() {
             </label>
 
             <div className="mt-2 flex h-12 overflow-hidden rounded-xl bg-gray-100 focus-within:ring-2 focus-within:ring-green-100">
-
               <div className="flex items-center border-r border-gray-200 px-4 text-sm font-medium text-gray-600">
                 +234
               </div>
@@ -182,11 +176,7 @@ export default function EmailRegistrationPage() {
           </div>
 
           {/* Error */}
-          {error && (
-            <p className="text-sm text-red-500">
-              {error}
-            </p>
-          )}
+          {error && <p className="text-sm text-red-500">{error}</p>}
 
           {/* Continue */}
           <button
@@ -201,7 +191,6 @@ export default function EmailRegistrationPage() {
           {/* Sign in */}
           <div className="text-center text-sm text-gray-500">
             Already have an account?
-
             <button
               type="button"
               onClick={() => navigate("/auth/login")}

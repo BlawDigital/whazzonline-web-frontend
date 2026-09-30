@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import {
   useRegisterMutation,
@@ -43,41 +40,22 @@ export default function EmailRegistrationOtpPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const state =
-    location.state as RegistrationState | null;
+  const state = location.state as RegistrationState | null;
 
-  const [otp, setOtp] = useState<string[]>([
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-  ]);
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
 
-  const [secondsLeft, setSecondsLeft] =
-    useState(120);
+  const [secondsLeft, setSecondsLeft] = useState(120);
 
   const [error, setError] = useState("");
 
-  const inputRefs = useRef<
-    Array<HTMLInputElement | null>
-  >([]);
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  const [
-    verifyEmailOtp,
-    { isLoading: isVerifying },
-  ] = useVerifyEmailOtpMutation();
+  const [verifyEmailOtp, { isLoading: isVerifying }] =
+    useVerifyEmailOtpMutation();
 
-  const [
-    sendEmailOtp,
-    { isLoading: isResending },
-  ] = useSendEmailOtpMutation();
+  const [sendEmailOtp, { isLoading: isResending }] = useSendEmailOtpMutation();
 
-  const [
-    register,
-    { isLoading: isRegistering },
-  ] = useRegisterMutation();
+  const [register, { isLoading: isRegistering }] = useRegisterMutation();
 
   /*
    * Make sure we actually have registration
@@ -119,10 +97,7 @@ export default function EmailRegistrationOtpPage() {
     return null;
   }
 
-  const handleOtpChange = (
-    index: number,
-    value: string,
-  ) => {
+  const handleOtpChange = (index: number, value: string) => {
     const digits = value.replace(/\D/g, "");
 
     if (!digits) {
@@ -154,18 +129,12 @@ export default function EmailRegistrationOtpPage() {
     index: number,
     event: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (
-      event.key === "Backspace" &&
-      !otp[index] &&
-      index > 0
-    ) {
+    if (event.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
   };
 
-  const handlePaste = (
-    event: React.ClipboardEvent<HTMLInputElement>,
-  ) => {
+  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
 
     const pastedCode = event.clipboardData
@@ -177,28 +146,16 @@ export default function EmailRegistrationOtpPage() {
       return;
     }
 
-    const updatedOtp = [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-    ];
+    const updatedOtp = ["", "", "", "", "", ""];
 
-    pastedCode
-      .split("")
-      .forEach((digit, index) => {
-        updatedOtp[index] = digit;
-      });
+    pastedCode.split("").forEach((digit, index) => {
+      updatedOtp[index] = digit;
+    });
 
     setOtp(updatedOtp);
     setError("");
 
-    const focusIndex = Math.min(
-      pastedCode.length,
-      5,
-    );
+    const focusIndex = Math.min(pastedCode.length, 5);
 
     inputRefs.current[focusIndex]?.focus();
   };
@@ -207,19 +164,14 @@ export default function EmailRegistrationOtpPage() {
     const code = otp.join("");
 
     if (code.length !== 6) {
-      setError(
-        "Please enter the 6-digit verification code.",
-      );
+      setError("Please enter the 6-digit verification code.");
       return;
     }
 
     try {
       setError("");
 
-      console.log(
-        "Verifying email OTP:",
-        state.email,
-      );
+      console.log("Verifying email OTP:", state.email);
 
       /*
        * FIRST:
@@ -230,9 +182,7 @@ export default function EmailRegistrationOtpPage() {
         code,
       }).unwrap();
 
-      console.log(
-        "Email verified successfully.",
-      );
+      console.log("Email verified successfully.");
 
       /*
        * SECOND:
@@ -244,22 +194,16 @@ export default function EmailRegistrationOtpPage() {
         email: state.email,
         password: state.password,
         phone: state.phone,
-        registrationType:
-          state.registrationType,
+        registrationType: state.registrationType,
       }).unwrap();
 
-      console.log(
-        "Account created successfully.",
-      );
+      console.log("Account created successfully.");
 
       navigate("/vendors", {
         replace: true,
       });
     } catch (err: unknown) {
-      console.error(
-        "Email verification failed:",
-        err,
-      );
+      console.error("Email verification failed:", err);
 
       const apiError = err as ApiError;
 
@@ -268,10 +212,7 @@ export default function EmailRegistrationOtpPage() {
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
-        setError(
-          message ||
-            "The verification code is invalid or has expired.",
-        );
+        setError(message || "The verification code is invalid or has expired.");
       }
     }
   };
@@ -288,14 +229,7 @@ export default function EmailRegistrationOtpPage() {
         email: state.email,
       }).unwrap();
 
-      setOtp([
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-      ]);
+      setOtp(["", "", "", "", "", ""]);
 
       setSecondsLeft(120);
 
@@ -303,10 +237,7 @@ export default function EmailRegistrationOtpPage() {
         inputRefs.current[0]?.focus();
       }, 50);
     } catch (err: unknown) {
-      console.error(
-        "Failed to resend email OTP:",
-        err,
-      );
+      console.error("Failed to resend email OTP:", err);
 
       const apiError = err as ApiError;
 
@@ -315,10 +246,7 @@ export default function EmailRegistrationOtpPage() {
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
-        setError(
-          message ||
-            "We couldn't resend the verification code.",
-        );
+        setError(message || "We couldn't resend the verification code.");
       }
     }
   };
@@ -328,13 +256,10 @@ export default function EmailRegistrationOtpPage() {
 
     const remainingSeconds = seconds % 60;
 
-    return `${minutes}:${remainingSeconds
-      .toString()
-      .padStart(2, "0")}`;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
   };
 
-  const isSubmitting =
-    isVerifying || isRegistering;
+  const isSubmitting = isVerifying || isRegistering;
 
   return (
     <div className="min-h-screen bg-white">
@@ -359,27 +284,15 @@ export default function EmailRegistrationOtpPage() {
               <input
                 key={index}
                 ref={(element) => {
-                  inputRefs.current[index] =
-                    element;
+                  inputRefs.current[index] = element;
                 }}
                 type="text"
                 inputMode="numeric"
                 maxLength={1}
                 value={digit}
-                autoComplete={
-                  index === 0
-                    ? "one-time-code"
-                    : "off"
-                }
-                onChange={(event) =>
-                  handleOtpChange(
-                    index,
-                    event.target.value,
-                  )
-                }
-                onKeyDown={(event) =>
-                  handleKeyDown(index, event)
-                }
+                autoComplete={index === 0 ? "one-time-code" : "off"}
+                onChange={(event) => handleOtpChange(index, event.target.value)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
                 onPaste={handlePaste}
                 className="
                   h-14
@@ -400,9 +313,7 @@ export default function EmailRegistrationOtpPage() {
           </div>
 
           {error && (
-            <p className="mt-4 text-center text-sm text-red-500">
-              {error}
-            </p>
+            <p className="mt-4 text-center text-sm text-red-500">{error}</p>
           )}
 
           <p className="mt-6 text-center text-sm text-gray-500">
@@ -421,9 +332,7 @@ export default function EmailRegistrationOtpPage() {
           <button
             type="button"
             onClick={handleResend}
-            disabled={
-              secondsLeft > 0 || isResending
-            }
+            disabled={secondsLeft > 0 || isResending}
             className="
               mt-4
               w-full

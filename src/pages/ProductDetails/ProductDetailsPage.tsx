@@ -19,8 +19,7 @@ export default function ProductDetailsPage() {
     (item) => item.id === productId && item.vendorId === vendorId,
   );
   const vendor = vendors.find((item) => item.id === vendorId);
-  const { addToCart, decreaseQuantity, getQuantity } =
-    useCart();
+  const { addToCart, decreaseQuantity, getQuantity } = useCart();
 
   const recommendations = useMemo(() => {
     const fromVendor = products.filter(

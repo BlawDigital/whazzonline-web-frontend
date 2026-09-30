@@ -16,16 +16,10 @@ const authSlice = createSlice({
   initialState,
 
   reducers: {
-    setCredentials: (
-      state,
-      action: PayloadAction<{ accessToken: string }>,
-    ) => {
+    setCredentials: (state, action: PayloadAction<{ accessToken: string }>) => {
       state.accessToken = action.payload.accessToken;
 
-      localStorage.setItem(
-        "accessToken",
-        action.payload.accessToken,
-      );
+      localStorage.setItem("accessToken", action.payload.accessToken);
     },
 
     logout: (state) => {
@@ -36,9 +30,6 @@ const authSlice = createSlice({
   },
 });
 
-export const {
-  setCredentials,
-  logout,
-} = authSlice.actions;
+export const { setCredentials, logout } = authSlice.actions;
 
 export default authSlice.reducer;

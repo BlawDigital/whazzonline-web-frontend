@@ -71,7 +71,9 @@ export default function VendorDetailsPage() {
     );
   }
 
-  const visibleProducts = showAll ? filteredProducts : filteredProducts.slice(0, 8);
+  const visibleProducts = showAll
+    ? filteredProducts
+    : filteredProducts.slice(0, 8);
   const isAbout = activeTab === "About";
   const isReview = activeTab === "Review";
 
@@ -122,24 +124,19 @@ export default function VendorDetailsPage() {
               {vendor.about}
             </p>
           </section>
-
         ) : isReview ? (
           <VendorReviews />
         ) : (
           <>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative block w-full max-w-md">
-                <span className="sr-only">
-                  Search store products
-                </span>
+                <span className="sr-only">Search store products</span>
 
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 
                 <input
                   className="h-11 w-full rounded-full border border-gray-200 bg-white pl-11 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100 sm:text-sm"
-                  onChange={(event) =>
-                    setSearch(event.target.value)
-                  }
+                  onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search vendor by name, category, or location..."
                   type="search"
                   value={search}
@@ -160,9 +157,7 @@ export default function VendorDetailsPage() {
                   <StoreProductCard
                     key={product.id}
                     onClick={() =>
-                      navigate(
-                        `/vendors/${vendor.id}/products/${product.id}`,
-                      )
+                      navigate(`/vendors/${vendor.id}/products/${product.id}`)
                     }
                     product={product}
                   />
@@ -178,14 +173,10 @@ export default function VendorDetailsPage() {
               {filteredProducts.length > 8 ? (
                 <button
                   className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                  onClick={() =>
-                    setShowAll((value) => !value)
-                  }
+                  onClick={() => setShowAll((value) => !value)}
                   type="button"
                 >
-                  {showAll
-                    ? "Show fewer products"
-                    : "View more products"}
+                  {showAll ? "Show fewer products" : "View more products"}
                 </button>
               ) : null}
 

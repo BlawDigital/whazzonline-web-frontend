@@ -38,29 +38,17 @@ export default function PhoneRegistrationOtpPage() {
 
   const state = location.state as RegistrationState | null;
 
-  const [otp, setOtp] = useState<string[]>([
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-  ]);
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
 
   const [secondsLeft, setSecondsLeft] = useState(120);
   const [error, setError] = useState("");
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  const [
-    verifyPhoneOtp,
-    { isLoading: isVerifying },
-  ] = useVerifyPhoneOtpMutation();
+  const [verifyPhoneOtp, { isLoading: isVerifying }] =
+    useVerifyPhoneOtpMutation();
 
-  const [
-    sendPhoneOtp,
-    { isLoading: isResending },
-  ] = useSendPhoneOtpMutation();
+  const [sendPhoneOtp, { isLoading: isResending }] = useSendPhoneOtpMutation();
 
   /*
    * Make sure the user arrived here with
@@ -128,10 +116,7 @@ export default function PhoneRegistrationOtpPage() {
     return null;
   }
 
-  const handleOtpChange = (
-    index: number,
-    value: string,
-  ) => {
+  const handleOtpChange = (index: number, value: string) => {
     const digits = value.replace(/\D/g, "");
 
     if (!digits) {
@@ -170,18 +155,12 @@ export default function PhoneRegistrationOtpPage() {
      * Move backwards when deleting from
      * an empty box.
      */
-    if (
-      event.key === "Backspace" &&
-      !otp[index] &&
-      index > 0
-    ) {
+    if (event.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
   };
 
-  const handlePaste = (
-    event: React.ClipboardEvent<HTMLInputElement>,
-  ) => {
+  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
 
     const pastedCode = event.clipboardData
@@ -193,20 +172,11 @@ export default function PhoneRegistrationOtpPage() {
       return;
     }
 
-    const updatedOtp = [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-    ];
+    const updatedOtp = ["", "", "", "", "", ""];
 
-    pastedCode
-      .split("")
-      .forEach((digit, index) => {
-        updatedOtp[index] = digit;
-      });
+    pastedCode.split("").forEach((digit, index) => {
+      updatedOtp[index] = digit;
+    });
 
     setOtp(updatedOtp);
     setError("");
@@ -215,10 +185,7 @@ export default function PhoneRegistrationOtpPage() {
      * Focus the next empty box, or the final box
      * if all six digits were pasted.
      */
-    const focusIndex = Math.min(
-      pastedCode.length,
-      5,
-    );
+    const focusIndex = Math.min(pastedCode.length, 5);
 
     inputRefs.current[focusIndex]?.focus();
   };
@@ -227,9 +194,7 @@ export default function PhoneRegistrationOtpPage() {
     const code = otp.join("");
 
     if (code.length !== 6) {
-      setError(
-        "Please enter the 6-digit verification code.",
-      );
+      setError("Please enter the 6-digit verification code.");
 
       return;
     }
@@ -237,10 +202,7 @@ export default function PhoneRegistrationOtpPage() {
     try {
       setError("");
 
-      console.log(
-        "Verifying phone OTP:",
-        state.phone,
-      );
+      console.log("Verifying phone OTP:", state.phone);
 
       /*
        * FIRST:
@@ -251,9 +213,7 @@ export default function PhoneRegistrationOtpPage() {
         code,
       }).unwrap();
 
-      console.log(
-        "Phone verified successfully.",
-      );
+      console.log("Phone verified successfully.");
 
       /*
        * SECOND:
@@ -275,10 +235,7 @@ export default function PhoneRegistrationOtpPage() {
         },
       });
     } catch (err: unknown) {
-      console.error(
-        "Phone verification failed:",
-        err,
-      );
+      console.error("Phone verification failed:", err);
 
       const apiError = err as ApiError;
       const message = apiError.data?.message;
@@ -286,10 +243,7 @@ export default function PhoneRegistrationOtpPage() {
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
-        setError(
-          message ||
-            "The verification code is invalid or has expired.",
-        );
+        setError(message || "The verification code is invalid or has expired.");
       }
     }
   };
@@ -306,14 +260,7 @@ export default function PhoneRegistrationOtpPage() {
         phone: state.phone,
       }).unwrap();
 
-      setOtp([
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-      ]);
+      setOtp(["", "", "", "", "", ""]);
 
       setSecondsLeft(120);
 
@@ -321,10 +268,7 @@ export default function PhoneRegistrationOtpPage() {
         inputRefs.current[0]?.focus();
       }, 50);
     } catch (err: unknown) {
-      console.error(
-        "Failed to resend phone OTP:",
-        err,
-      );
+      console.error("Failed to resend phone OTP:", err);
 
       const apiError = err as ApiError;
       const message = apiError.data?.message;
@@ -332,10 +276,7 @@ export default function PhoneRegistrationOtpPage() {
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
-        setError(
-          message ||
-            "We couldn't resend the verification code.",
-        );
+        setError(message || "We couldn't resend the verification code.");
       }
     }
   };
@@ -345,9 +286,7 @@ export default function PhoneRegistrationOtpPage() {
 
     const remainingSeconds = seconds % 60;
 
-    return `${minutes}:${remainingSeconds
-      .toString()
-      .padStart(2, "0")}`;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
   };
 
   return (
@@ -374,30 +313,16 @@ export default function PhoneRegistrationOtpPage() {
               <input
                 key={index}
                 ref={(element) => {
-                  inputRefs.current[index] =
-                    element;
+                  inputRefs.current[index] = element;
                 }}
                 type="text"
                 inputMode="numeric"
                 maxLength={1}
                 value={digit}
-                autoComplete={
-                  index === 0
-                    ? "one-time-code"
-                    : "off"
-                }
-                aria-label={`Verification digit ${
-                  index + 1
-                }`}
-                onChange={(event) =>
-                  handleOtpChange(
-                    index,
-                    event.target.value,
-                  )
-                }
-                onKeyDown={(event) =>
-                  handleKeyDown(index, event)
-                }
+                autoComplete={index === 0 ? "one-time-code" : "off"}
+                aria-label={`Verification digit ${index + 1}`}
+                onChange={(event) => handleOtpChange(index, event.target.value)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
                 onPaste={handlePaste}
                 className="
                   h-14
@@ -418,9 +343,7 @@ export default function PhoneRegistrationOtpPage() {
           </div>
 
           {error && (
-            <p className="mt-4 text-center text-sm text-red-500">
-              {error}
-            </p>
+            <p className="mt-4 text-center text-sm text-red-500">{error}</p>
           )}
 
           <p className="mt-6 text-center text-sm text-gray-500">
@@ -439,9 +362,7 @@ export default function PhoneRegistrationOtpPage() {
           <button
             type="button"
             onClick={handleResend}
-            disabled={
-              secondsLeft > 0 || isResending
-            }
+            disabled={secondsLeft > 0 || isResending}
             className="
               mt-4
               w-full
@@ -483,9 +404,7 @@ export default function PhoneRegistrationOtpPage() {
               disabled:bg-gray-300
             "
           >
-            {isVerifying
-              ? "Verifying..."
-              : "Verify"}
+            {isVerifying ? "Verifying..." : "Verify"}
           </button>
 
           <button
