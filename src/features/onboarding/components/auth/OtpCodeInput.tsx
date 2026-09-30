@@ -6,7 +6,11 @@ type OtpCodeInputProps = {
   value: string;
 };
 
-export function OtpCodeInput({ length = 6, onChange, value }: OtpCodeInputProps) {
+export function OtpCodeInput({
+  length = 6,
+  onChange,
+  value,
+}: OtpCodeInputProps) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const digits = Array.from({ length }, (_, index) => value[index] ?? "");
 
@@ -26,7 +30,10 @@ export function OtpCodeInput({ length = 6, onChange, value }: OtpCodeInputProps)
   };
 
   return (
-    <div className="flex justify-center gap-2" onPaste={(event) => pasteCode(event.clipboardData.getData("text"))}>
+    <div
+      className="flex justify-center gap-2"
+      onPaste={(event) => pasteCode(event.clipboardData.getData("text"))}
+    >
       {digits.map((digit, index) => (
         <input
           aria-label={`Verification digit ${index + 1}`}
@@ -36,7 +43,8 @@ export function OtpCodeInput({ length = 6, onChange, value }: OtpCodeInputProps)
           maxLength={1}
           onChange={(event) => updateDigit(index, event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Backspace" && !digit && index > 0) inputs.current[index - 1]?.focus();
+            if (event.key === "Backspace" && !digit && index > 0)
+              inputs.current[index - 1]?.focus();
           }}
           ref={(element) => {
             inputs.current[index] = element;

@@ -1,297 +1,110 @@
-import { LogOut, UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Ban, Camera, ChevronDown, ChevronRight, EyeOff, HelpCircle, LockKeyhole, LogOut, Settings, ShieldHalf, X } from "lucide-react";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import AppHeader from "../../components/layout/AppHeader";
+import AppFooter from "../../features/onboarding/components/layout/AppFooter";
+import { authApi, useGetCurrentUserQuery, useUpdateProfileMutation, useUploadAvatarMutation } from "../../api/auth.api";
+import { logout } from "../../store/authSlice";
+import { MediaImage } from "../../shared/media/MediaImage";
+import type { UpdateProfileRequest } from "../../types/auth/auth";
 
-import { useGetCurrentUserQuery, authApi, } from "../../api/auth.api";
-
-import { logout, } from "../../store/authSlice";
-
+type ProfileUser = { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; phone?: string | null; dateOfBirth?: string | null; state?: string | null; city?: string | null; address?: string | null; avatarUrl?: string | null; registrationType?: string | null };
+type Section = "profile" | "address" | "wallet" | "referrals" | "about" | "faqs" | "settings";
+const groups: { title: string; links: { key: Section; label: string }[] }[] = [
+  { title: "Personal", links: [{ key: "profile", label: "Profile" }, { key: "address", label: "Address" }, { key: "wallet", label: "Wallet" }, { key: "referrals", label: "Referrals" }] },
+  { title: "Support", links: [{ key: "about", label: "About Whazzonline" }, { key: "faqs", label: "FAQs" }] },
+];
+const display = (value?: string | null) => value?.trim() || "Not provided";
+function Info({ label, value }: { label: string; value?: string | null }) {
+  return <div><dt className="text-xs text-gray-400">{label}</dt><dd className="mt-1 text-sm font-medium text-gray-800">{display(value)}</dd></div>;
+}
+function ProfileMain({ user, onEdit, onAvatar }: { user: ProfileUser; onEdit: () => void; onAvatar: () => void }) {
+  const navigate = useNavigate();
+  const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || "Whazzonline member";
+  const date = user.dateOfBirth ? new Date(user.dateOfBirth) : null;
+  const dateText = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("en-GB") : null;
+  return <>
+    <div className="flex flex-wrap items-center gap-5 rounded-[22px] bg-[#fafafa] p-6 sm:gap-8 sm:p-8">
+      <div className="relative shrink-0">
+        <MediaImage src={user.avatarUrl} kind="avatar" alt={name} className="h-24 w-24 rounded-full object-cover sm:h-28 sm:w-28" />
+        <button type="button" aria-label="Upload profile photo" onClick={onAvatar} className="absolute -bottom-1 -right-1 rounded-full border-4 border-white bg-[#f4f4f4] p-2 text-gray-600 hover:bg-gray-200"><Camera size={16} /></button>
+      </div>
+      <div className="min-w-0 flex-1"><h1 className="break-words text-2xl font-bold sm:text-3xl">{name}</h1><p className="mt-2 text-sm text-gray-500">Member ID: <span className="font-semibold">{user.id.slice(0, 12).toUpperCase()}</span></p></div>
+      <button type="button" onClick={onEdit} className="rounded-lg bg-black px-6 py-3 text-xs font-semibold text-white hover:bg-gray-800">Edit Profile</button>
+    </div>
+    <div className="mt-7 grid gap-7 lg:grid-cols-2 xl:gap-12">
+      <section className="rounded-[20px] border border-gray-200 p-6 sm:p-8">
+        <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Personal Information</h2><button type="button" onClick={onEdit} className="text-sm font-semibold text-[#27ae60] hover:underline">Manage</button></div>
+        <dl className="mt-7 space-y-5">
+          <Info label="Full Name" value={name} /><Info label="Email Address" value={user.email} /><Info label="Phone Number" value={user.phone} /><Info label="Date of Birth" value={dateText} />
+          <div className="grid grid-cols-2 gap-4"><Info label="State" value={user.state} /><Info label="City" value={user.city} /></div>
+          <Info label="Address" value={user.address} />
+        </dl>
+      </section>
+      <section className="h-fit rounded-[20px] border border-gray-200 p-6 sm:p-8">
+        <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Security</h2><span className="text-sm font-semibold text-[#27ae60]">Account</span></div>
+        <div className="mt-6 space-y-3">
+          <button type="button" onClick={() => navigate("/auth/reset-password")} className="flex w-full items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-left hover:bg-gray-100"><LockKeyhole size={20} className="text-gray-500" /><span className="flex-1"><strong className="block text-sm font-medium">Change Password</strong><small className="text-xs text-gray-400">Reset your password by email</small></span><ChevronRight size={16} /></button>
+          <div className="flex items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-gray-400"><ShieldHalf size={20} /><span className="flex-1"><strong className="block text-sm font-medium text-gray-700">Two-Factor Authentication</strong><small className="text-xs">Not available for this account yet</small></span></div>
+          <div className="flex items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-gray-400"><EyeOff size={20} /><span className="flex-1"><strong className="block text-sm font-medium text-gray-700">Privacy Settings</strong><small className="text-xs">Additional controls coming soon</small></span></div>
+        </div>
+      </section>
+    </div>
+  </>;
+}
 export default function ProfilePage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const getAvatarUrl = (avatarUrl?: string | null) => {
-    if (!avatarUrl) {
-      return null;
-    }
-    if (avatarUrl.startsWith("http")) {
-      return avatarUrl;
-    }
-
-    return `${import.meta.env.VITE_API_URL}${avatarUrl}`;
+  const { data, isLoading, isError, refetch } = useGetCurrentUserQuery();
+  const [updateProfile, { isLoading: saving }] = useUpdateProfileMutation();
+  const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
+  const [section, setSection] = useState<Section>("profile");
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState<UpdateProfileRequest>({});
+  const [notice, setNotice] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const user = (data?.user ?? data) as ProfileUser | undefined;
+  const signOut = () => { dispatch(logout()); dispatch(authApi.util.resetApiState()); navigate("/auth/login"); };
+  const beginEdit = () => { if (!user) return; setForm({ firstName: user.firstName || "", lastName: user.lastName || "", dateOfBirth: user.dateOfBirth?.slice(0, 10) || "", state: user.state || "", city: user.city || "" }); setNotice(""); setEditing(true); };
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try { await updateProfile(form).unwrap(); await refetch(); setEditing(false); setNotice("Your profile has been updated."); }
+    catch { setNotice("We couldn't save your changes. Please check your connection and try again."); }
   };
-  const { data, isLoading, isError, } = useGetCurrentUserQuery();
-
-
-  const user = data?.user ?? data;
-
-  const avatarUrl = getAvatarUrl(user?.avatarUrl);
-  const profileIncomplete =
-
-    !user?.firstName ||
-    !user?.lastName ||
-    !user?.dateOfBirth ||
-    !user?.state ||
-    !user?.city ||
-    !user?.email ||
-    !user?.address ||
-    !user?.avatarUrl;
-
-  const handleLogout = () => {
-    dispatch(logout());
-
-    dispatch(authApi.util.resetApiState());
-
-    navigate("/auth/login");
+  const changeAvatar = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]; if (!file || !user) return;
+    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) { setNotice("Choose an image smaller than 5 MB."); return; }
+    try { await uploadAvatar({ userId: user.id, avatar: file }).unwrap(); await refetch(); setNotice("Profile photo updated."); }
+    catch { setNotice("We couldn't upload that photo. Please try again."); }
+    event.target.value = "";
   };
-
-
-
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 px-5 py-10">
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-            <p className="text-sm text-gray-500">
-              Loading your profile...
-            </p>
-          </div>
-        </div>
+  return <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
+    <AppHeader />
+    <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+      <aside aria-label="Profile navigation" className="flex gap-6 overflow-x-auto lg:block lg:space-y-8">
+        {groups.map((group) => <div key={group.title} className="shrink-0 lg:shrink"><p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">{group.title}</p><div className="flex gap-1 lg:block">{group.links.map((link) => <button key={link.key} type="button" onClick={() => setSection(link.key)} className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm ${section === link.key ? "bg-[#f5f5f5] font-semibold text-gray-900" : "text-gray-500 hover:bg-gray-50"}`}><ChevronDown size={13} />{link.label}</button>)}</div></div>)}
+        <div className="shrink-0 lg:shrink"><p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Account</p><div className="flex gap-1 lg:block">
+          <button type="button" onClick={() => setSection("settings")} className="flex items-center gap-3 whitespace-nowrap px-3 py-3 text-sm text-gray-500 hover:text-gray-900"><Settings size={18} />Settings</button>
+          <div className="flex items-center gap-3 whitespace-nowrap px-3 py-3 text-sm text-gray-400" title="Account deactivation is not available on the web yet"><Ban size={18} />Deactivate Account</div>
+          <button type="button" onClick={signOut} className="flex items-center gap-3 whitespace-nowrap px-3 py-3 text-sm text-red-500 hover:text-red-700"><LogOut size={18} />Sign Out</button>
+        </div></div>
+      </aside>
+      <div className="min-w-0">
+        {notice && <p role="status" className="mb-5 rounded-xl bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
+        {isLoading ? <p className="text-sm text-gray-500">Loading your profile…</p> : isError || !user ? <div role="alert" className="rounded-xl border p-6"><p>We couldn't load your profile. Please try again.</p><button type="button" onClick={() => refetch()} className="mt-3 text-green-600">Retry</button></div> : section === "profile" ? <ProfileMain user={user} onEdit={beginEdit} onAvatar={() => fileRef.current?.click()} /> :
+          <section className="rounded-[20px] border border-gray-200 p-6 sm:p-8"><h1 className="text-2xl font-semibold">{section === "faqs" ? "FAQs" : section.charAt(0).toUpperCase() + section.slice(1)}</h1>
+            {section === "address" ? <div className="mt-6 space-y-5"><Info label="State" value={user.state} /><Info label="City" value={user.city} /><Info label="Address" value={user.address} /><button type="button" onClick={beginEdit} className="text-sm font-semibold text-green-600">Edit location details</button><p className="text-xs text-gray-500">Delivery addresses are selected during checkout.</p></div> :
+              section === "wallet" || section === "referrals" ? <p className="mt-4 text-sm text-gray-500">Your {section} details are not available on the web yet.</p> :
+              section === "settings" ? <button type="button" onClick={() => navigate("/auth/reset-password")} className="mt-5 text-sm font-semibold text-green-600">Reset password</button> :
+              section === "faqs" ? <div className="mt-5 text-sm text-gray-600"><HelpCircle size={20} className="mb-3" /><p>Need help with an order? Open your cart and select a completed order to report an issue or request a return.</p></div> :
+              <p className="mt-4 text-sm text-gray-600">Whazzonline connects buyers with vendors across Africa.</p>}
+          </section>}
       </div>
-    );
-  }
-
-  if (isError || !user) {
-    return (
-      <div className="min-h-screen bg-gray-50 px-5 py-10">
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-red-200 bg-white p-8 text-center">
-            <p className="text-sm text-red-600">
-              We couldn't load your profile.
-            </p>
-
-            <button
-              onClick={() => navigate("/auth/login")}
-              className="mt-5 rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
-            >
-              Back to login
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-
-  const formatDateOfBirth = (dateOfBirth?: string | null) => {
-    if (!dateOfBirth) {
-      return "Not provided";
-    }
-
-    const [year, month, day] = dateOfBirth.split("-");
-
-    if (!year || !month || !day) {
-      return dateOfBirth;
-    }
-    const date = new Date(Number(year), Number(month) - 1, Number(day),);
-    if (Number.isNaN(date.getTime())) {
-      return dateOfBirth;
-    }
-
-    return date.toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric", });
-  };
-  return (
-    <div className="min-h-screen bg-gray-50 px-5 py-10">
-      <div className="mx-auto max-w-3xl">
-
-        {/* Profile header */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
-
-          <div className="flex items-center gap-4 border-b border-gray-100 pb-6">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-gray-300 bg-gray-100 p-1 text-gray-700">
-
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={`${user.firstName ?? ""} ${user.lastName ?? ""}`}
-                  className="h-full w-full rounded-full object-cover" />
-              ) : (
-                <UserRound size={30} strokeWidth={1.8} />
-
-              )}
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-semibold text-gray-900">
-                {user.firstName} {user.lastName}
-              </h1>
-
-              <p className="mt-1 text-sm text-gray-500">
-                {user.registrationType ?? "Customer"}
-              </p>
-            </div>
-          </div>
-
-          {/* Account details */}
-          <div className="mt-6 space-y-5">
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                First name
-              </p>
-
-              <p className="mt-1 text-base text-gray-900">
-                {user.firstName || "Not provided"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                Last name
-              </p>
-
-              <p className="mt-1 text-base text-gray-900">
-                {user.lastName || "Not provided"}
-              </p>
-            </div>
-
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                Date of Birth
-              </p>
-              <p className="mt-1 text-base text-gray-900">
-                {formatDateOfBirth(user.dateOfBirth)}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                State
-              </p>
-              <p className="mt-1 text-base text-gray-900">
-                {user.state || "Not provided"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                City
-              </p>
-              <p className="mt-1 text-base text-gray-900">
-                {user.city || "Not provided"}
-              </p>
-            </div>
-
-            <div className="mt-10 border-t border-gray-100 pt-8">
-              <h2 className="text-base font-semibold text-gray-900">
-                Account Information
-              </h2>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                    Email
-                  </p>
-
-                  <p className="mt-1 text-base text-gray-900">
-                    {user.email || "Not provided"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                    Phone number
-                  </p>
-
-                  <p className="mt-1 text-base text-gray-900">
-                    {user.phone || "Not provided"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                    Account type
-                  </p>
-
-                  <p className="mt-1 text-base text-gray-900">
-                    {user.registrationType || "Not provided"}
-                  </p>
-                </div>
-              </div>
-
-
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                Role
-              </p>
-
-              <p className="mt-1 text-base text-gray-900">
-                {user.role || "Not provided"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                Account status
-              </p>
-
-              <p className={`mt-1 text-base font-medium ${user.isActive ? "text-green-600" : "text-red-600"}`}>
-                {user.isActive ? "Active" : "Inactive"}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                Phone verified
-              </p>
-
-              <p className={`mt-1 text-base font-medium ${user.isVerified ? "text-green-600" : "text-gray-500"}`}>
-                {user.isVerified ? "Verified" : "Not verified"}
-              </p>
-            </div>
-
-
-
-
-          </div>
-          {/* Complete profile */}
-          {profileIncomplete && (
-            <div className="mt-10 border-t border-gray-100 pt-6">
-              <div className="rounded-xl bg-gray-50 p-5">
-                <h2 className="text-base font-semibold text-gray-900">
-                  Complete your profile
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Add the remaining information to complete your profile.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/profile/complete")}
-                  className="mt-4 rounded-xl bg-gray-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800"
-                >
-                  Complete profile
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Logout */}
-          <div className="mt-10 border-t border-gray-100 pt-6">
-            <button
-              onClick={handleLogout}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
-            >
-              <LogOut size={18} />
-              Log out
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+    </main>
+    <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={changeAvatar} aria-label="Profile photo" />
+    {uploading && <p role="status" className="fixed bottom-4 right-4 rounded-xl bg-white p-3 shadow-lg">Uploading photo…</p>}
+    {editing && <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4"><div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"><div className="flex items-center justify-between"><h2 className="text-xl font-semibold">Edit Profile</h2><button type="button" onClick={() => setEditing(false)} aria-label="Close edit profile"><X size={20} /></button></div><form onSubmit={save} className="mt-5 grid gap-4 sm:grid-cols-2">{(["firstName", "lastName", "dateOfBirth", "state", "city"] as const).map((key) => <label key={key} className="text-xs font-medium text-gray-600">{key === "dateOfBirth" ? "Date of birth" : key === "firstName" ? "First name" : key === "lastName" ? "Last name" : key === "state" ? "State" : "City"}<input type={key === "dateOfBirth" ? "date" : "text"} value={form[key] || ""} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 block w-full rounded-lg border border-gray-200 p-3 text-sm outline-none focus:border-green-500" /></label>)}<p className="sm:col-span-2 text-xs text-gray-500">Email, phone and street address cannot be changed from this form.</p><button type="submit" disabled={saving} className="rounded-lg bg-[#27ae60] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2">{saving ? "Saving…" : "Save changes"}</button></form></div></div>}
+    <AppFooter />
+  </div>;
 }

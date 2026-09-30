@@ -4,6 +4,7 @@ export interface Vendor {
   description: string;
   about?: string;
   image: string;
+  logo?: string;
   verified: boolean;
   location: string;
   loves: number;
@@ -17,6 +18,7 @@ export interface Product {
   name: string;
   category: string;
   image: string;
+  imageUris?: string[];
   price: number;
   originalPrice?: number;
   description?: string;

@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 
 import type { Product } from "../../../types/vendor";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 type RecommendedProductsProps = {
   onSelect: (product: Product) => void;
@@ -55,8 +56,9 @@ export function RecommendedProducts({
             type="button"
           >
             <div className="aspect-square overflow-hidden rounded-xl bg-[#f7f7f7] p-3">
-              <img
+              <MediaImage
                 alt={product.name}
+                kind="product"
                 className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
                 loading="lazy"
                 src={product.image}

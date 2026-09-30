@@ -1,4 +1,5 @@
 import type { Product } from "../../../types/vendor";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 type StoreProductCardProps = {
   onClick: () => void;
@@ -15,7 +16,8 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
       type="button"
     >
       <div className="aspect-[1.12/1] overflow-hidden bg-[#f7f7f7] p-3 sm:p-5">
-        <img
+        <MediaImage
+          kind="product"
           alt={product.name}
           className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
           loading="lazy"

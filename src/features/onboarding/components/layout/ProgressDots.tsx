@@ -3,10 +3,7 @@ type ProgressDotsProps = {
   count?: number;
 };
 
-export function ProgressDots({
-  active,
-  count = 4,
-}: ProgressDotsProps) {
+export function ProgressDots({ active, count = 4 }: ProgressDotsProps) {
   return (
     <div
       aria-label={`Step ${active + 1} of ${count}`}
@@ -20,11 +17,7 @@ export function ProgressDots({
               ? "w-7 h-2 bg-brand"
               : "w-2 h-2 rounded-full bg-surface-muted"
           }`}
-          style={
-            index === active
-              ? { borderRadius: "50%" }
-              : undefined
-          }
+          style={index === active ? { borderRadius: "50%" } : undefined}
         />
       ))}
     </div>

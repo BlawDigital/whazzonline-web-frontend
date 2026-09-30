@@ -3,13 +3,11 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppHeader from "../../components/layout/AppHeader";
-import BottomNavigation from "../../components/layout/BottomNavigation";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
-import { vendors } from "../Vendors/vendors.data";
+import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
-import { products } from "./products.data";
 import VendorReviews from "./VendorReviews";
 const storeTabs = [
   "All Products",
@@ -24,6 +22,7 @@ const storeTabs = [
 ];
 
 export default function VendorDetailsPage() {
+  const { vendors, products, loading, error } = useMarketplaceCatalog();
   const navigate = useNavigate();
   const { vendorId } = useParams();
   const [activeTab, setActiveTab] = useState("All Products");
@@ -32,7 +31,10 @@ export default function VendorDetailsPage() {
   const [showAll, setShowAll] = useState(false);
 
   const vendor = vendors.find((item) => item.id === vendorId);
-  const vendorProducts = useMemo(() => products.filter((product) => product.vendorId === vendorId), [vendorId],);
+  const vendorProducts = useMemo(
+    () => products.filter((product) => product.vendorId === vendorId),
+    [products, vendorId],
+  );
   const filteredProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return vendorProducts.filter((product) => {
@@ -42,17 +44,20 @@ export default function VendorDetailsPage() {
         product.category.toLowerCase().includes(normalizedSearch);
       const matchesCategory =
         activeTab !== "Category" ||
-        vendor?.categories.includes(product.category);
+        vendor?.categories.some(
+          (category) =>
+            category.toLowerCase() === product.category.toLowerCase(),
+        );
       return matchesSearch && matchesCategory;
     });
   }, [activeTab, search, vendor, vendorProducts]);
 
-  if (!vendor) {
+  if (loading || error || !vendor) {
     return (
       <main className="grid min-h-screen place-items-center bg-white px-5 text-center">
         <div>
           <h1 className="text-xl font-semibold text-gray-950">
-            Vendor not found
+            {loading ? "Loading vendor..." : error || "Vendor not found"}
           </h1>
           <button
             className="mt-4 text-sm font-medium text-[#27AE60]"
@@ -71,7 +76,7 @@ export default function VendorDetailsPage() {
   const isReview = activeTab === "Review";
 
   return (
-    <div className="min-h-screen bg-white pb-20 lg:pb-0">
+    <div className="min-h-screen bg-white">
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[1600px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
@@ -202,7 +207,6 @@ export default function VendorDetailsPage() {
       </main>
 
       <AppFooter />
-      <BottomNavigation />
     </div>
   );
 }

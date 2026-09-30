@@ -31,14 +31,21 @@ type EmailVerificationPageProps = {
   password: string;
 };
 
-export function EmailVerificationPage({ email, onVerified, password }: EmailVerificationPageProps) {
+export function EmailVerificationPage({
+  email,
+  onVerified,
+  password,
+}: EmailVerificationPageProps) {
   const dispatch = useAppDispatch();
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [error, setError] = useState<string | null>(null);
-  const [verifyEmailOtp, { isLoading: isVerifying }] = useVerifyEmailOtpMutation();
-  const [registerEmailAccount, { isLoading: isRegistering }] = useRegisterMutation();
-  const [resendEmailOtp, { isLoading: isResending }] = useSendEmailOtpMutation();
+  const [verifyEmailOtp, { isLoading: isVerifying }] =
+    useVerifyEmailOtpMutation();
+  const [registerEmailAccount, { isLoading: isRegistering }] =
+    useRegisterMutation();
+  const [resendEmailOtp, { isLoading: isResending }] =
+    useSendEmailOtpMutation();
 
   useEffect(() => {
     if (secondsLeft === 0) return;
@@ -93,9 +100,13 @@ export function EmailVerificationPage({ email, onVerified, password }: EmailVeri
   return (
     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-[420px] rounded-[18px] bg-white p-8 shadow-card sm:p-10">
-        <h1 className="text-[21px] font-medium tracking-[-0.04em] text-ink">Verify your email address.</h1>
+        <h1 className="text-[21px] font-medium tracking-[-0.04em] text-ink">
+          Verify your email address.
+        </h1>
         <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">
-          We sent a 6-digit code to {maskEmail(email)}<br />It expires in {formatTime(secondsLeft)}.
+          We sent a 6-digit code to {maskEmail(email)}
+          <br />
+          It expires in {formatTime(secondsLeft)}.
         </p>
 
         <div className="mt-6">
@@ -103,12 +114,21 @@ export function EmailVerificationPage({ email, onVerified, password }: EmailVeri
         </div>
         <p className="mt-4 text-center text-[9px] text-ink-muted">
           Didn&apos;t get it?{" "}
-          <TextLink disabled={secondsLeft > 0 || isResending} onClick={() => void resend()}>
-            {secondsLeft > 0 ? `Resend code in ${formatTime(secondsLeft)}` : "Resend code"}
+          <TextLink
+            disabled={secondsLeft > 0 || isResending}
+            onClick={() => void resend()}
+          >
+            {secondsLeft > 0
+              ? `Resend code in ${formatTime(secondsLeft)}`
+              : "Resend code"}
           </TextLink>
         </p>
         <ErrorMessage message={error} />
-        <Button className="mt-6" disabled={code.length !== 6 || isVerifying || isRegistering} onClick={() => void verify()}>
+        <Button
+          className="mt-6"
+          disabled={code.length !== 6 || isVerifying || isRegistering}
+          onClick={() => void verify()}
+        >
           {isVerifying || isRegistering ? "Verifying..." : "Verify"}
         </Button>
       </section>

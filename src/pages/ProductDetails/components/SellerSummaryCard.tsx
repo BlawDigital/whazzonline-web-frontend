@@ -1,20 +1,27 @@
 import { Heart, BadgeCheck } from "lucide-react";
 
+import { ChatIcon } from "../../../assets/icons";
 import type { Vendor } from "../../../types/vendor";
+import { MediaImage } from "../../../shared/media/MediaImage";
 
 export function SellerSummaryCard({
   onVisit,
+  onMessage,
   vendor,
 }: {
   onVisit: () => void;
+  onMessage: () => void;
   vendor: Vendor;
 }) {
   return (
     <section className="mt-5 rounded-2xl border border-gray-200 bg-[#fafafa] p-4 sm:p-5">
       <div className="flex items-center gap-3">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FF8D28] text-lg font-semibold text-white">
-          {vendor.name.charAt(0)}
-        </div>
+        <MediaImage
+          src={vendor.logo}
+          kind="avatar"
+          alt=""
+          className="h-11 w-11 shrink-0 rounded-xl object-cover"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <p className="truncate text-[14px] font-semibold text-[#1C1C1C] sm:text-[16px]">
@@ -28,13 +35,23 @@ export function SellerSummaryCard({
             Fashion &amp; lifestyle • Ikeja, Lagos
           </p>
         </div>
-        <button
-          className="shrink-0 text-[14px] font-semibold text-[#27AE60] hover:underline"
-          onClick={onVisit}
-          type="button"
-        >
-          Visit store
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onMessage}
+            className="grid h-9 w-9 place-items-center rounded-lg bg-[#e7f7ee]"
+            aria-label={`Chat with ${vendor.name}`}
+          >
+            <ChatIcon color="#27AE60" size={18} />
+          </button>
+          <button
+            className="text-[14px] font-semibold text-[#27AE60] hover:underline"
+            onClick={onVisit}
+            type="button"
+          >
+            Visit store
+          </button>
+        </div>
       </div>
       <div className="mt-4 flex items-center gap-5 border-t border-[#EAEAEA] pt-3 text-[12px] text-[#575757]">
         <span className="flex items-center gap-1">

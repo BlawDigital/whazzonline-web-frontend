@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useLoginMutation } from "../../../api/auth.api";
 
@@ -24,6 +24,7 @@ export function EmailLoginPage() {
   const dispatch = useAppDispatch();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState("");
 
@@ -60,7 +61,15 @@ export function EmailLoginPage() {
         }),
       );
 
-      navigate("/vendors");
+      const from = (
+        location.state as {
+          from?: { pathname?: string; search?: string };
+        } | null
+      )?.from;
+      navigate(
+        from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors",
+        { replace: true },
+      );
     } catch (requestError) {
       setError(
         getApiErrorMessage(
@@ -85,7 +94,6 @@ export function EmailLoginPage() {
         <div className="mt-7 space-y-5 sm:mt-8 sm:space-y-6">
           <label className="block text-sm font-medium text-ink sm:text-base">
             Email address
-
             <input
               autoComplete="email"
               className="mt-2 h-12 w-full rounded-xl bg-white px-4 text-sm text-ink outline-none placeholder:text-ink-subtle focus:ring-2 focus:ring-brand sm:h-14 sm:text-base"
