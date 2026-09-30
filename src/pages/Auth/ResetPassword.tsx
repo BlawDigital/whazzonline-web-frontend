@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useNavigate } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { useRequestPasswordResetMutation } from "../../api/auth.api";
@@ -87,7 +88,7 @@ export default function ResetPasswordPage() {
             disabled={!email.trim()}
             className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {isLoading ? "Sending..." : "Send reset code"}
+            {isLoading ? <LoadingSkeleton variant="inline" label="Sending reset code" /> : "Send reset code"}
             Send reset code
           </button>
 

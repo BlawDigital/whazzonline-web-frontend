@@ -28,6 +28,7 @@ import { profileFinanceApi } from "../../features/profile/api/profileFinanceApi"
 import { WalletSection } from "../../features/profile/components/WalletSection";
 import { ReferralsSection } from "../../features/profile/components/ReferralsSection";
 import { SignOutDialog } from "../../features/profile/components/SignOutDialog";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import type { UpdateProfileRequest } from "../../types/auth/auth";
 
 type ProfileUser = {
@@ -344,7 +345,7 @@ export default function ProfilePage() {
             </p>
           )}
           {isLoading ? (
-            <p className="text-sm text-gray-500">Loading your profile…</p>
+            <LoadingSkeleton variant="profile" label="Loading your profile" />
           ) : isError || !user ? (
             <div role="alert" className="rounded-xl border p-6">
               <p>We couldn't load your profile. Please try again.</p>
@@ -427,7 +428,7 @@ export default function ProfilePage() {
           role="status"
           className="fixed bottom-4 right-4 rounded-xl bg-white p-3 shadow-lg"
         >
-          Uploading photo…
+          <LoadingSkeleton variant="inline" label="Uploading photo" />
         </p>
       )}
       {confirmSignOut && (
@@ -491,7 +492,7 @@ export default function ProfilePage() {
                 disabled={saving}
                 className="rounded-lg bg-[#27ae60] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2"
               >
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? <LoadingSkeleton variant="inline" label="Saving profile" /> : "Save changes"}
               </button>
             </form>
           </div>

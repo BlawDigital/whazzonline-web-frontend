@@ -25,6 +25,7 @@ import {
   useSendMessageMutation,
   useUploadChatImageMutation,
 } from "../../../api/messaging.api";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import type { ConversationFilter } from "../types/chat";
@@ -114,7 +115,6 @@ export function ChatWorkspace({
         ).url;
       await sendMessage({
         conversationId: activeConversationId,
-        clientMessageId: crypto.randomUUID(),
         kind: attachment ? "image" : "text",
         text: text || undefined,
         imageUri,
@@ -172,9 +172,7 @@ export function ChatWorkspace({
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {isLoading ? (
-                <p className="py-12 text-center text-xs text-[#777]">
-                  Loading conversations...
-                </p>
+                <LoadingSkeleton variant="list" count={5} label="Loading conversations" className="p-3" />
               ) : null}
               {error ? (
                 <div className="p-5 text-center">
@@ -332,9 +330,7 @@ export function ChatWorkspace({
                 </header>
                 <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-6">
                   {messagesLoading ? (
-                    <p className="py-16 text-center text-xs text-[#777]">
-                      Loading messages...
-                    </p>
+                    <LoadingSkeleton variant="list" count={4} label="Loading messages" className="py-6" />
                   ) : null}
                   {messages.map((message) => (
                     <MessageBubble key={message.id} message={message} />
@@ -413,7 +409,7 @@ export function ChatWorkspace({
                       className="grid h-8 w-8 place-items-center text-[#20ad65] disabled:text-[#aaa]"
                       aria-label="Send message"
                     >
-                      <SendHorizontal size={16} />
+                      {isSending || isUploading ? <LoadingSkeleton variant="inline" label="Sending message" /> : <SendHorizontal size={16} />}
                     </button>
                   </div>
                 </form>

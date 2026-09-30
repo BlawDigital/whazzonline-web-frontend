@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Copy, Share2 } from "lucide-react";
-import { useGetReferralsQuery, type Referral } from "../api/profileFinanceApi";
+import { useGetReferralDetailQuery, useGetReferralsQuery, type Referral } from "../api/profileFinanceApi";
 import { formatMoney } from "./TransactionList";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
+import { ReferralRewardsPage, ReferralRulesPage, ReferralStatusPage } from "./ReferralPages";
 
 export function ReferralsSection({ userId }: { userId: string }) {
   const { data, isLoading, isError, refetch } = useGetReferralsQuery(userId);
   const [selected, setSelected] = useState<Referral | null>(null);
+  const [page, setPage] = useState<"overview" | "status" | "rewards" | "rules">("overview");
+  const detail = useGetReferralDetailQuery({ userId, referralId: selected?.id ?? "" }, { skip: !selected });
+  const shown = detail.data ?? selected;
   const [copied, setCopied] = useState(false);
   const link = data?.referralLink?.startsWith("http")
     ? data.referralLink
@@ -47,33 +51,37 @@ export function ReferralsSection({ userId }: { userId: string }) {
         </button>
       </div>
     );
+  if (page === "status" && !selected) return <ReferralStatusPage data={data} onBack={() => setPage("overview")} onSelect={setSelected} />;
+  if (page === "rewards") return <ReferralRewardsPage userId={userId} onBack={() => setPage("overview")} />;
+  if (page === "rules") return <ReferralRulesPage onBack={() => setPage("overview")} />;
   return (
     <div>
-      {selected ? (
+      {selected && shown ? (
         <>
           <button
-            onClick={() => setSelected(null)}
+            onClick={() => { setSelected(null); setPage("status"); }}
             className="mb-6 flex items-center gap-2 text-sm text-[#24b565]"
           >
             <ChevronLeft size={17} /> Back to referrals
           </button>
-          <h1 className="text-2xl font-semibold">{selected.refereeName}</h1>
+          <h1 className="text-2xl font-semibold">{shown.refereeName}</h1>
           <p className="mt-1 text-sm text-gray-500">
             Referral status and reward progress
           </p>
           <div className="mt-7 rounded-[20px] border border-gray-100 p-6">
             <p className="text-sm text-gray-500">Reward</p>
             <p className="mt-1 text-2xl font-bold">
-              {formatMoney(selected.rewardAmount)}
+              {formatMoney(shown.rewardAmount)}
             </p>
             <span
-              className={`mt-3 inline-block rounded-full px-3 py-1 text-xs ${selected.status === "COMPLETED" ? "bg-green-50 text-[#24b565]" : "bg-amber-50 text-amber-700"}`}
+              className={`mt-3 inline-block rounded-full px-3 py-1 text-xs ${shown.status === "COMPLETED" ? "bg-green-50 text-[#24b565]" : "bg-amber-50 text-amber-700"}`}
             >
-              {selected.status === "COMPLETED" ? "Completed" : "Pending"}
+              {shown.status === "COMPLETED" ? "Completed" : "Pending"}
             </span>
           </div>
+          {detail.isLoading ? <LoadingSkeleton variant="list" label="Loading referral status" className="mt-7" /> : detail.isError ? <p role="alert" className="mt-7 text-sm text-red-600">We couldn't refresh this referral's details. Showing the last known status.</p> : null}
           <ol className="mt-7 space-y-3">
-            {selected.progress.map((step) => (
+            {shown.progress.map((step) => (
               <li
                 key={step.id}
                 className="flex items-start gap-3 rounded-xl bg-[#fafafa] p-4"
@@ -149,7 +157,7 @@ export function ReferralsSection({ userId }: { userId: string }) {
             </div>
           </section>
           <section className="mt-10">
-            <h2 className="mb-4 text-lg font-semibold">Referral Status</h2>
+            <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Referral Status</h2><button onClick={() => setPage("status")} className="text-sm font-semibold text-[#24b565]">See all</button></div>
             {data.referrals.length ? (
               <div className="overflow-hidden rounded-[20px] border border-gray-100">
                 {data.referrals.map((item) => (
@@ -190,6 +198,7 @@ export function ReferralsSection({ userId }: { userId: string }) {
               </p>
             )}
           </section>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2"><button onClick={() => setPage("rewards")} className="flex items-center justify-between rounded-xl border border-gray-100 p-4 text-left text-sm font-medium">Reward History <ChevronRight size={17} /></button><button onClick={() => setPage("rules")} className="flex items-center justify-between rounded-xl border border-gray-100 p-4 text-left text-sm font-medium">Programme Rules <ChevronRight size={17} /></button></div>
         </>
       )}
     </div>

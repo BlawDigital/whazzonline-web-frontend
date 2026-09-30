@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useNavigate } from "react-router-dom";
 import avatar from "../../assets/images/avatar.png";
 import {
@@ -155,7 +156,7 @@ export default function CompleteProfileStep4() {
                   : "cursor-not-allowed bg-gray-300"
               }`}
             >
-              {isUploading ? "Uploading..." : "Continue"}
+              {isUploading ? <LoadingSkeleton variant="inline" label="Uploading photo" /> : "Continue"}
             </button>
 
             <button

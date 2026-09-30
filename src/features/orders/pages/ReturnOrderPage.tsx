@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useCreateReturnMutation } from "../../../api/commerce.api";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { CommerceBreadcrumb } from "../../../shared/components/CommerceBreadcrumb";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import { RETURN_REASONS } from "../../checkout/constants/checkout";
@@ -71,11 +72,7 @@ export default function ReturnOrderPage() {
           className="mx-auto max-w-3xl px-5 py-16 text-center"
           role="status"
         >
-          {orderLoading
-            ? "Loading order..."
-            : orderError
-              ? "We could not load this order."
-              : "Order not found."}
+          {orderLoading ? <LoadingSkeleton variant="list" label="Loading order" /> : orderError ? "We could not load this order." : "Order not found."}
         </main>
       </CommerceLayout>
     );
@@ -150,7 +147,7 @@ export default function ReturnOrderPage() {
             onClick={() => void submit()}
             className="h-12 w-full max-w-xs rounded-xl bg-[#24b56a] text-sm font-semibold text-white disabled:bg-[#aadbc0]"
           >
-            {isLoading ? "Submitting..." : "Submit"}
+            {isLoading ? <LoadingSkeleton variant="inline" label="Submitting return" /> : "Submit"}
           </button>
         </div>
       </main>

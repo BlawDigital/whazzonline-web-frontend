@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -140,7 +141,7 @@ export function EmailLoginPage() {
           disabled={isLoading}
           onClick={() => void submit()}
         >
-          {isLoading ? "Signing in..." : "Continue"}
+          {isLoading ? <LoadingSkeleton variant="inline" label="Signing in" /> : "Continue"}
         </Button>
       </section>
     </div>

@@ -11,6 +11,7 @@ import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
 import logo from "../../../src/assets/images/logo.png";
 import { MediaImage } from "../../shared/media/MediaImage";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
 interface AppHeaderProps {
   title?: string;
@@ -145,7 +146,7 @@ export default function AppHeader({
 
           <div className="hidden text-left xl:block">
             <p className="text-sm font-semibold leading-tight text-gray-900">
-              {isLoadingUser ? "Loading..." : currentUser?.firstName || "User"}
+              {isLoadingUser ? <LoadingSkeleton variant="inline" label="Loading account" /> : currentUser?.firstName || "User"}
             </p>
 
             <p className="mt-0.5 text-xs leading-tight text-gray-500">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSendPhoneOtpMutation,
@@ -376,7 +377,7 @@ export default function PhoneRegistrationOtpPage() {
             "
           >
             {isResending
-              ? "Sending..."
+              ? <LoadingSkeleton variant="inline" label="Sending code" />
               : secondsLeft > 0
                 ? "Didn't get it? Resend code"
                 : "Resend code"}
@@ -404,7 +405,7 @@ export default function PhoneRegistrationOtpPage() {
               disabled:bg-gray-300
             "
           >
-            {isVerifying ? "Verifying..." : "Verify"}
+            {isVerifying ? <LoadingSkeleton variant="inline" label="Verifying" /> : "Verify"}
           </button>
 
           <button

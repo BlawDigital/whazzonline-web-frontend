@@ -38,7 +38,6 @@ export const messagingApi = createApi({
       ChatMessage,
       {
         conversationId: string;
-        clientMessageId: string;
         kind: "text" | "image";
         text?: string;
         imageUri?: string;

@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { CommerceBreadcrumb } from "../../../shared/components/CommerceBreadcrumb";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import {
   DELIVERY_FEE,
@@ -22,11 +23,7 @@ export default function OrderDetailsPage() {
           className="mx-auto max-w-3xl px-5 py-16 text-center"
           role="status"
         >
-          {isLoading
-            ? "Loading order..."
-            : error
-              ? "We could not load this order."
-              : "Order not found."}
+          {isLoading ? <LoadingSkeleton variant="list" label="Loading order" /> : error ? "We could not load this order." : "Order not found."}
         </main>
       </CommerceLayout>
     );

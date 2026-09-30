@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
 
@@ -168,7 +169,7 @@ export default function ResetPasswordVerifyPage() {
             disabled={code.join("").length !== 6 || isLoading}
             className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {isLoading ? "Verifying..." : "Verify"}
+            {isLoading ? <LoadingSkeleton variant="inline" label="Verifying" /> : "Verify"}
           </button>
 
           {/* Back */}

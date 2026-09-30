@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
 
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
@@ -109,7 +110,7 @@ export function PhoneEntryPage({
           disabled={!isValidPhone(phone, country.iso) || isLoading}
           onClick={() => void submit()}
         >
-          {isLoading ? "Sending..." : "Continue"}
+          {isLoading ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
         </Button>
         <p className="mt-5 text-center text-[9px] text-ink">
           Already have an account?{" "}

@@ -6,6 +6,7 @@ import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { FeaturedVendorBanner } from "./components/FeaturedVendorBanner";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 const categories = [
   "All",
@@ -60,7 +61,7 @@ export default function VendorsPage() {
               : vendors
           }
         />
-        {loading ? <p>Loading vendors...</p> : null}
+        {loading ? <LoadingSkeleton variant="cards" count={4} label="Loading vendors" className="my-8" /> : null}
         {error ? (
           <p role="alert" className="text-red-600">
             {error}

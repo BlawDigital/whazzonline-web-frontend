@@ -5,6 +5,7 @@ import {
   useLazyGetMyInterestsQuery,
 } from "../../api/auth.api";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 export default function CompleteProfileStep3() {
   const navigate = useNavigate();
@@ -103,9 +104,7 @@ export default function CompleteProfileStep3() {
 
           {/* Interests */}
           {isLoadingInterests ? (
-            <div className="mt-8 text-sm text-gray-500">
-              Loading interests...
-            </div>
+            <LoadingSkeleton variant="cards" count={6} label="Loading interests" className="mt-8" />
           ) : isInterestsError ? (
             <div className="mt-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
               <p className="text-sm text-red-600">
@@ -162,7 +161,7 @@ export default function CompleteProfileStep3() {
                   : "cursor-not-allowed bg-gray-300"
               }`}
             >
-              {isSaving ? "Saving..." : "Continue"}
+              {isSaving ? <LoadingSkeleton variant="inline" label="Saving interests" /> : "Continue"}
             </button>
           </div>
         </div>

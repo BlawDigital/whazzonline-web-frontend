@@ -9,6 +9,7 @@ import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
 import VendorReviews from "./VendorReviews";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 const storeTabs = [
   "All Products",
   "Category",
@@ -52,12 +53,13 @@ export default function VendorDetailsPage() {
     });
   }, [activeTab, search, vendor, vendorProducts]);
 
-  if (loading || error || !vendor) {
+  if (loading) return <><AppHeader /><main className="mx-auto max-w-[1360px] px-5 py-10"><LoadingSkeleton variant="details" label="Loading vendor" /><LoadingSkeleton variant="cards" count={4} label="Loading store products" className="mt-10" /></main><AppFooter /></>;
+  if (error || !vendor) {
     return (
       <main className="grid min-h-screen place-items-center bg-white px-5 text-center">
         <div>
           <h1 className="text-xl font-semibold text-gray-950">
-            {loading ? "Loading vendor..." : error || "Vendor not found"}
+            {error || "Vendor not found"}
           </h1>
           <button
             className="mt-4 text-sm font-medium text-[#27AE60]"

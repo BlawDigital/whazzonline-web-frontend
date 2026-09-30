@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -346,7 +347,7 @@ export default function EmailRegistrationOtpPage() {
             "
           >
             {isResending
-              ? "Sending..."
+              ? <LoadingSkeleton variant="inline" label="Sending code" />
               : secondsLeft > 0
                 ? "Didn't get it? Resend code"
                 : "Resend code"}
@@ -375,9 +376,9 @@ export default function EmailRegistrationOtpPage() {
             "
           >
             {isVerifying
-              ? "Verifying..."
+              ? <LoadingSkeleton variant="inline" label="Verifying" />
               : isRegistering
-                ? "Creating account..."
+                ? <LoadingSkeleton variant="inline" label="Creating account" />
                 : "Verify"}
           </button>
 

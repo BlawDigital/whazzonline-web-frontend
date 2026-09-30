@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { MediaImage } from "../../shared/media/MediaImage";
 import type { Product, Vendor } from "../../types/vendor";
 
@@ -224,7 +225,7 @@ export default function MarketplacePage() {
         </div>
         <AdBanner products={products.slice(0, 5)} />
         {loading && (
-          <p className="py-10 text-sm text-gray-500">Loading products…</p>
+          <LoadingSkeleton variant="cards" count={8} label="Loading products" className="py-10" />
         )}
         {error && (
           <p role="alert" className="py-10 text-sm text-red-600">

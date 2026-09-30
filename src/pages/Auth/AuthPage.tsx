@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useLoginMutation } from "../../api/auth.api";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 type RegistrationType = "BUYER" | "SELLER" | "BUSINESS";
 export default function AuthPage() {
@@ -335,7 +336,7 @@ export default function AuthPage() {
             }}
             className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {isLoginLoading ? "Logging in..." : "Log in"}
+            {isLoginLoading ? <LoadingSkeleton variant="inline" label="Logging in" /> : "Log in"}
           </button>
 
           {/* Register */}
