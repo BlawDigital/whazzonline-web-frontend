@@ -5,6 +5,7 @@ import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
+import { FeaturedVendorBanner } from "./components/FeaturedVendorBanner";
 
 const categories = [
   "All",
@@ -52,6 +53,7 @@ export default function VendorsPage() {
       </div>
 
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
+        <FeaturedVendorBanner vendors={vendors.filter((vendor) => vendor.verified).length ? vendors.filter((vendor) => vendor.verified) : vendors} />
         {loading ? <p>Loading vendors...</p> : null}
         {error ? (
           <p role="alert" className="text-red-600">

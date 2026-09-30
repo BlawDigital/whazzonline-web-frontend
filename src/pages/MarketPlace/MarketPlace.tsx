@@ -48,7 +48,7 @@ function AdBanner({ products }: { products: Product[] }) {
         <span className="text-xs">{index + 1} / {products.length}</span>
         <button type="button" aria-label="Next featured product" onClick={() => setIndex((index + 1) % products.length)} className="rounded-full bg-white/20 p-2 hover:bg-white/35"><ChevronRight size={17} /></button>
       </div>}
-    </> : <div className="flex h-full items-center justify-center px-6 text-center text-sm text-gray-300">Featured products will appear here when vendors add them.</div>}
+    </> : <div className="flex h-full items-center justify-center px-6 text-center text-sm text-gray-300">Featured products.</div>}
   </section>;
 }
 export default function MarketplacePage() {

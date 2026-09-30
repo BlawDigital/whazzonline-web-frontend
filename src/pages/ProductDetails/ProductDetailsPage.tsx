@@ -19,7 +19,7 @@ export default function ProductDetailsPage() {
     (item) => item.id === productId && item.vendorId === vendorId,
   );
   const vendor = vendors.find((item) => item.id === vendorId);
-  const { addToCart, decreaseQuantity, getQuantity, increaseQuantity } =
+  const { addToCart, decreaseQuantity, getQuantity } =
     useCart();
 
   const recommendations = useMemo(() => {
@@ -75,9 +75,7 @@ export default function ProductDetailsPage() {
           <ProductPurchasePanel
             onAdd={() => addToCart(product)}
             onDecrease={() => decreaseQuantity(product.id)}
-            onIncrease={() =>
-              quantity > 0 ? increaseQuantity(product.id) : addToCart(product)
-            }
+            onIncrease={() => addToCart(product)}
             onMessageSeller={() =>
               navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)
             }

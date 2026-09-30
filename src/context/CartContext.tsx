@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import type { Product } from "../types/vendor";
+import { CartToast } from "../components/cart/CartToast";
 
 export interface CartItem {
   product: Product;
@@ -37,6 +38,7 @@ interface CartProviderProps {
 export function CartProvider({
   children,
 }: CartProviderProps) {
+  const [toastProduct, setToastProduct] = useState<Product | null>(null);
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const storedCart = localStorage.getItem("whazzonline-cart");
@@ -50,7 +52,14 @@ export function CartProvider({
     localStorage.setItem("whazzonline-cart", JSON.stringify(items));
   }, [items]);
 
+  useEffect(() => {
+    if (!toastProduct) return;
+    const timeout = window.setTimeout(() => setToastProduct(null), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [toastProduct]);
+
   const addToCart = (product: Product) => {
+    setToastProduct({ ...product });
     setItems((currentItems) => {
       const existingItem = currentItems.find(
         (item) => item.product.id === product.id,
@@ -151,6 +160,7 @@ export function CartProvider({
   return (
     <CartContext.Provider value={value}>
       {children}
+      {toastProduct && <CartToast product={toastProduct} onDismiss={() => setToastProduct(null)} />}
     </CartContext.Provider>
   );
 }

@@ -16,6 +16,7 @@ import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
+import { useAppSelector } from "./app/hooks";
 import ProductsPage from "./pages/Offers/OffersPage";
 import CartPage from "./features/checkout/pages/CartPage";
 import DeliveryAddressPage from "./features/checkout/pages/DeliveryAddressPage";
@@ -27,6 +28,12 @@ import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
+
+function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
+    const accessToken = useAppSelector((state) => state.auth.accessToken);
+    return accessToken ? <Navigate to="/vendors" replace /> : <OnboardingFlow entry={entry} />;
+}
+
 export default function App() {
     return (
         <CartProvider>
@@ -34,10 +41,10 @@ export default function App() {
                 <Routes>
                     <Route
                         path="/"
-                        element={<OnboardingFlow />}
+                        element={<GuestOnboarding />}
                     />
 
-                    <Route path="/onboarding" element={<OnboardingFlow />} />
+                    <Route path="/onboarding" element={<GuestOnboarding />} />
            {/* Offers */}
            <Route
               path="/offers"
@@ -69,12 +76,12 @@ export default function App() {
 
                     <Route
                         path="/auth/login"
-                        element={<OnboardingFlow entry="signin" />}
+                        element={<GuestOnboarding entry="signin" />}
                     />
 
                     <Route
                         path="/auth/register"
-                        element={<OnboardingFlow entry="signup" />}
+                        element={<GuestOnboarding entry="signup" />}
                     />
 
                     <Route

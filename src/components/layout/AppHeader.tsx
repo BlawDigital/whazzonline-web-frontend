@@ -4,6 +4,7 @@ import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
 import logo from "../../../src/assets/images/logo.png"
 import { MediaImage } from "../../shared/media/MediaImage";
+import { useCart } from "../../context/CartContext";
 interface AppHeaderProps {
   title?: string;
   searchValue?: string;
@@ -12,6 +13,7 @@ interface AppHeaderProps {
 export default function AppHeader({ title, searchValue, onSearchChange }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { itemCount } = useCart();
   const { data: currentUser, isLoading: isLoadingUser } = useGetCurrentUserQuery();
 
   const navigation = [
@@ -99,7 +101,10 @@ export default function AppHeader({ title, searchValue, onSearchChange }: AppHea
                 }
                 className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-[#27AE60]" : "text-gray-500 hover:text-gray-900"}`}
               >
-                <Icon className="h-4 w-4" />
+                <span className="relative">
+                  <Icon className="h-4 w-4" />
+                  {item.path === "/cart" && itemCount > 0 && <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">{itemCount > 99 ? "99+" : itemCount}</span>}
+                </span>
 
                 <span>
                   {item.label}
@@ -138,8 +143,9 @@ export default function AppHeader({ title, searchValue, onSearchChange }: AppHea
           const Icon = item.icon;
           const active = location.pathname.startsWith(item.path);
           return <button key={item.path} type="button" onClick={() => navigate(item.path)}
+            aria-label={item.path === "/cart" && itemCount > 0 ? `Cart, ${itemCount} items` : item.label}
             className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-[#27AE60]" : "text-gray-600"}`}>
-            <Icon size={14} />{item.label}
+            <span className="relative"><Icon size={14} />{item.path === "/cart" && itemCount > 0 && <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">{itemCount > 99 ? "99+" : itemCount}</span>}</span>{item.label}
           </button>;
         })}
       </nav>
