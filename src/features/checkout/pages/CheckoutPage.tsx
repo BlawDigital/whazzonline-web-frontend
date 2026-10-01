@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -178,7 +179,7 @@ export default function CheckoutPage() {
               className="h-12 w-full max-w-xs rounded-xl bg-[#24b56a] text-sm font-semibold text-white hover:bg-[#1f9e5d] disabled:cursor-not-allowed disabled:bg-[#a7d8bd]"
             >
               {isLoading || isSyncing
-                ? "Processing securely..."
+                ? <LoadingSkeleton variant="inline" label="Processing order" />
                 : "Place order"}
             </button>
           </div>

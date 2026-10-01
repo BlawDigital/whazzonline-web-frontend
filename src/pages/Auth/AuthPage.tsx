@@ -1,9 +1,16 @@
-import { BriefcaseBusiness, Check, ShoppingBag, Store, UserRound, } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Check,
+  ShoppingBag,
+  Store,
+  UserRound,
+} from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useLoginMutation } from "../../api/auth.api";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 type RegistrationType = "BUYER" | "SELLER" | "BUSINESS";
 export default function AuthPage() {
@@ -19,7 +26,8 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
 
-  const [registrationType, setRegistrationType] = useState<RegistrationType | null>(null);
+  const [registrationType, setRegistrationType] =
+    useState<RegistrationType | null>(null);
 
   if (!isLogin) {
     return (
@@ -46,25 +54,25 @@ export default function AuthPage() {
             <button
               type="button"
               onClick={() => setRegistrationType("BUYER")}
-              className={`relative w-full rounded-2xl border p-5 text-left transition ${registrationType === "BUYER"
-                ? "border-[#27AE60] bg-green-50 ring-2 ring-green-100"
-                : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
-                }`}
+              className={`relative w-full rounded-2xl border p-5 text-left transition ${
+                registrationType === "BUYER"
+                  ? "border-[#27AE60] bg-green-50 ring-2 ring-green-100"
+                  : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
+              }`}
             >
               <div className="flex items-start gap-4">
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${registrationType === "BUYER"
-                    ? "bg-[#27AE60] text-white"
-                    : "bg-gray-100 text-gray-600"
-                    }`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                    registrationType === "BUYER"
+                      ? "bg-[#27AE60] text-white"
+                      : "bg-gray-100 text-gray-600"
+                  }`}
                 >
                   <ShoppingBag size={21} />
                 </div>
 
                 <div className="pr-7">
-                  <h2 className="font-semibold text-gray-900">
-                    I want to Buy
-                  </h2>
+                  <h2 className="font-semibold text-gray-900">I want to Buy</h2>
 
                   <p className="mt-1 text-sm leading-5 text-gray-500">
                     Shop from verified vendors across Africa with full buyer
@@ -84,17 +92,19 @@ export default function AuthPage() {
             <button
               type="button"
               onClick={() => setRegistrationType("SELLER")}
-              className={`relative w-full rounded-2xl border p-5 text-left transition ${registrationType === "SELLER"
-                ? "border-[#27AE60] bg-green-50 ring-2 ring-green-100"
-                : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
-                }`}
+              className={`relative w-full rounded-2xl border p-5 text-left transition ${
+                registrationType === "SELLER"
+                  ? "border-[#27AE60] bg-green-50 ring-2 ring-green-100"
+                  : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
+              }`}
             >
               <div className="flex items-start gap-4">
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${registrationType === "SELLER"
-                    ? "bg-[#27AE60] text-white"
-                    : "bg-gray-100 text-gray-600"
-                    }`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                    registrationType === "SELLER"
+                      ? "bg-[#27AE60] text-white"
+                      : "bg-gray-100 text-gray-600"
+                  }`}
                 >
                   <Store size={21} />
                 </div>
@@ -122,17 +132,19 @@ export default function AuthPage() {
             <button
               type="button"
               onClick={() => setRegistrationType("BUSINESS")}
-              className={`relative w-full rounded-2xl border p-5 text-left transition ${registrationType === "BUSINESS"
-                ? "border-[#27AE60] bg-green-50 ring-2 ring-green-100"
-                : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
-                }`}
+              className={`relative w-full rounded-2xl border p-5 text-left transition ${
+                registrationType === "BUSINESS"
+                  ? "border-[#27AE60] bg-green-50 ring-2 ring-green-100"
+                  : "border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm"
+              }`}
             >
               <div className="flex items-start gap-4">
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${registrationType === "BUSINESS"
-                    ? "bg-[#27AE60] text-white"
-                    : "bg-gray-100 text-gray-600"
-                    }`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                    registrationType === "BUSINESS"
+                      ? "bg-[#27AE60] text-white"
+                      : "bg-gray-100 text-gray-600"
+                  }`}
                 >
                   <BriefcaseBusiness size={21} />
                 </div>
@@ -172,10 +184,11 @@ export default function AuthPage() {
                 },
               });
             }}
-            className={`mt-6 h-12 w-full rounded-xl text-sm font-semibold text-white transition ${registrationType
-              ? "bg-[#27AE60] hover:bg-[#219653]"
-              : "cursor-not-allowed bg-gray-300"
-              }`}
+            className={`mt-6 h-12 w-full rounded-xl text-sm font-semibold text-white transition ${
+              registrationType
+                ? "bg-[#27AE60] hover:bg-[#219653]"
+                : "cursor-not-allowed bg-gray-300"
+            }`}
           >
             Continue
           </button>
@@ -183,7 +196,6 @@ export default function AuthPage() {
           {/* Existing account */}
           <div className="mt-6 text-center text-sm text-gray-500">
             Already have an account?
-
             <button
               type="button"
               onClick={() => navigate("/auth/login")}
@@ -205,11 +217,12 @@ export default function AuthPage() {
     );
   }
 
-  {/* Login form */ }
+  {
+    /* Login form */
+  }
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5">
-
         {/* Logo / heading */}
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-900 text-white">
@@ -227,11 +240,8 @@ export default function AuthPage() {
 
         {/* Login form */}
         <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-
           <div>
-            <label className="text-sm font-medium text-gray-700">
-              Email
-            </label>
+            <label className="text-sm font-medium text-gray-700">Email</label>
 
             <input
               type="email"
@@ -266,9 +276,9 @@ export default function AuthPage() {
 
           <div className="mt-5 flex justify-end">
             <button
-            type="button"
-            onClick={()=> navigate("/auth/reset-password")}
-            className="text-sm font-medium text-[#00000] hover:underline cursor-pointer" 
+              type="button"
+              onClick={() => navigate("/auth/reset-password")}
+              className="text-sm font-medium text-[#00000] hover:underline cursor-pointer"
             >
               Forgot Password?
             </button>
@@ -276,9 +286,7 @@ export default function AuthPage() {
           {loginError && (
             <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
               <p className="text-sm text-red-600">
-                {Array.isArray(loginError)
-                  ? loginError[0]
-                  : loginError}
+                {Array.isArray(loginError) ? loginError[0] : loginError}
               </p>
             </div>
           )}
@@ -290,9 +298,7 @@ export default function AuthPage() {
               setLoginError("");
 
               if (!email.trim() || !password) {
-                setLoginError(
-                  "Please enter your email and password."
-                );
+                setLoginError("Please enter your email and password.");
                 return;
               }
 
@@ -305,7 +311,7 @@ export default function AuthPage() {
                 dispatch(
                   setCredentials({
                     accessToken: response.accessToken,
-                  })
+                  }),
                 );
 
                 const redirectPath =
@@ -325,22 +331,17 @@ export default function AuthPage() {
                   error?.data?.message ||
                   "Unable to log in. Please check your email and password.";
 
-                setLoginError(
-                  Array.isArray(message)
-                    ? message[0]
-                    : message
-                );
+                setLoginError(Array.isArray(message) ? message[0] : message);
               }
             }}
             className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {isLoginLoading ? "Logging in..." : "Log in"}
+            {isLoginLoading ? <LoadingSkeleton variant="inline" label="Logging in" /> : "Log in"}
           </button>
 
           {/* Register */}
           <div className="mt-6 text-center text-sm text-gray-500">
             Don't have an account?
-
             <button
               type="button"
               onClick={() => navigate("/auth/register")}
@@ -362,7 +363,4 @@ export default function AuthPage() {
       </div>
     </div>
   );
-
-
-
 }

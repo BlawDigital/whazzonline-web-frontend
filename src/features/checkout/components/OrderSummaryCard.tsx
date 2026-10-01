@@ -23,7 +23,9 @@ export function OrderSummaryCard({
     <section
       className={`rounded-xl border border-[#dedede] bg-[#fafafa] ${compact ? "p-5 sm:p-7" : "p-5 sm:p-6"}`}
     >
-      <h2 className="text-[18px] font-[700] text-[#1C1C1C] sm:text-[20px]">Order Summary</h2>
+      <h2 className="text-[18px] font-[700] text-[#1C1C1C] sm:text-[20px]">
+        Order Summary
+      </h2>
       <div className="mt-5 space-y-4 text-[14px] font-[400] text-[#545454] sm:text-[16px]">
         <div className="flex justify-between gap-4">
           <span>Subtotal ({itemCount} items)</span>
@@ -47,7 +49,9 @@ export function OrderSummaryCard({
       <div className="my-5 border-t border-[#e8e8e8]" />
       <div className="flex items-center justify-between gap-4 text-[16px] font-[700] text-[#1C1C1C] sm:text-[18px]">
         <span>Total Amount</span>
-        <span className="text-[24px] font-[700] text-[#20ad65]">{formatNaira(total)}</span>
+        <span className="text-[24px] font-[700] text-[#20ad65]">
+          {formatNaira(total)}
+        </span>
       </div>
       {onCheckout ? (
         <div className="mt-6 flex flex-col items-center space-y-3">

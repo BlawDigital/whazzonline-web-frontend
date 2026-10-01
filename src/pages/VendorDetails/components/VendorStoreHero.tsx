@@ -9,7 +9,11 @@ type VendorStoreHeroProps = {
   vendor: Vendor;
 };
 
-export function VendorStoreHero({ loved, onToggleLove, vendor, }: VendorStoreHeroProps) {
+export function VendorStoreHero({
+  loved,
+  onToggleLove,
+  vendor,
+}: VendorStoreHeroProps) {
   const loveCount = vendor.loves + (loved ? 1 : 0);
 
   return (
@@ -23,7 +27,12 @@ export function VendorStoreHero({ loved, onToggleLove, vendor, }: VendorStoreHer
       <div className="absolute inset-0 bg-linear-to-b from-black/5 via-transparent to-black/5" />
       <div className="absolute inset-x-0 bottom-0 min-h-[58%] border-t border-white/60 bg-white/90 px-5 pb-6 pt-16 backdrop-blur-[3px] sm:px-7 sm:pt-20">
         <div className="absolute -top-14 left-5 h-28 w-28 overflow-hidden rounded-full border-[7px] border-white bg-[#fff5ef] shadow-sm sm:-top-16 sm:left-7 sm:h-32 sm:w-32">
-          <MediaImage src={vendor.logo} kind="avatar" alt="" className="h-full w-full object-cover" />
+          <MediaImage
+            src={vendor.logo}
+            kind="avatar"
+            alt=""
+            className="h-full w-full object-cover"
+          />
         </div>
 
         <div className="flex items-start justify-between gap-5">
@@ -47,11 +56,18 @@ export function VendorStoreHero({ loved, onToggleLove, vendor, }: VendorStoreHer
               <span>{vendor.location}</span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500 sm:text-sm">
-            <button type="button" onClick={onToggleLove} aria-pressed={loved} className="mt-1 flex items-center gap-1 text-xs text-gray-500 transition hover:text-red-500 sm:text-sm">
-               <Heart className={`h-3.5 w-3.5 ${loved ? "fill-red-500 text-red-500" : ""}`} />
-               <span>{loveCount.toLocaleString()} loves</span>
-            </button>
-            <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
+              <button
+                type="button"
+                onClick={onToggleLove}
+                aria-pressed={loved}
+                className="mt-1 flex items-center gap-1 text-xs text-gray-500 transition hover:text-red-500 sm:text-sm"
+              >
+                <Heart
+                  className={`h-3.5 w-3.5 ${loved ? "fill-red-500 text-red-500" : ""}`}
+                />
+                <span>{loveCount.toLocaleString()} loves</span>
+              </button>
+              <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
                 <Shield className="h-3.5 w-3.5" />
                 <span>Trust count: {vendor.trustCount.toLocaleString()}</span>
               </div>

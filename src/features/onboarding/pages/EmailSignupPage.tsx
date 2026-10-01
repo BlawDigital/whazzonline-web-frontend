@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
@@ -99,7 +100,7 @@ export function EmailSignupPage({ onContinue }: EmailSignupPageProps) {
           disabled={isLoading}
           onClick={() => void submit()}
         >
-          {isLoading ? "Sending code..." : "Continue"}
+          {isLoading ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
         </Button>
       </section>
     </div>

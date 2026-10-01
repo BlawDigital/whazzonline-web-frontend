@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import VendorsPage from "./pages/Vendors/VendorsPage";
 import VendorDetailsPage from "./pages/VendorDetails/VendorDetailsPage";
@@ -30,132 +30,120 @@ import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
-    const accessToken = useAppSelector((state) => state.auth.accessToken);
-    return accessToken ? <Navigate to="/vendors" replace /> : <OnboardingFlow entry={entry} />;
+  const accessToken = useAppSelector((state) => state.auth.accessToken);
+  return accessToken ? (
+    <Navigate to="/vendors" replace />
+  ) : (
+    <OnboardingFlow entry={entry} />
+  );
 }
 
 export default function App() {
-    return (
-        <CartProvider>
-            <BrowserRouter>
-                <Routes>
-                    <Route
-                        path="/"
-                        element={<GuestOnboarding />}
-                    />
+  return (
+    <CartProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<GuestOnboarding />} />
 
-                    <Route path="/onboarding" element={<GuestOnboarding />} />
-           {/* Offers */}
-           <Route
-              path="/offers"
-              element={<ProductsPage />} />
-                    {/* Vendors */}
-                    <Route
-                        path="/vendors"
-                        element={<VendorsPage />}
-                    />
+          <Route path="/onboarding" element={<GuestOnboarding />} />
+          {/* Offers */}
+          <Route path="/offers" element={<ProductsPage />} />
+          {/* Vendors */}
+          <Route path="/vendors" element={<VendorsPage />} />
 
-                    {/* Vendor storefront */}
-                    <Route
-                        path="/vendors/:vendorId"
-                        element={<VendorDetailsPage />}
-                    />
+          {/* Vendor storefront */}
+          <Route path="/vendors/:vendorId" element={<VendorDetailsPage />} />
 
-                    {/* Product details */}
-                    <Route
-                        path="/vendors/:vendorId/products/:productId"
-                        element={<ProductDetailsPage />}
-                    />
-                    {/* Product details */}
-                    <Route
-                        path="/marketplace/product/:vendorId/:productId"
-                        element={<ProductDetailsPage />}
-                    />
+          {/* Product details */}
+          <Route
+            path="/vendors/:vendorId/products/:productId"
+            element={<ProductDetailsPage />}
+          />
+          {/* Product details */}
+          <Route
+            path="/marketplace/product/:vendorId/:productId"
+            element={<ProductDetailsPage />}
+          />
 
-                    <Route path="/cart" element={<CartPage />} />
+          <Route path="/cart" element={<CartPage />} />
 
-                    <Route
-                        path="/auth/login"
-                        element={<GuestOnboarding entry="signin" />}
-                    />
+          <Route
+            path="/auth/login"
+            element={<GuestOnboarding entry="signin" />}
+          />
 
-                    <Route
-                        path="/auth/register"
-                        element={<GuestOnboarding entry="signup" />}
-                    />
+          <Route
+            path="/auth/register"
+            element={<GuestOnboarding entry="signup" />}
+          />
 
-                    <Route
-                        path="/auth/register/method"
-                        element={<RegistrationMethodPage />}
-                    />
-                    <Route
-                        path="/auth/register/phone/verify"
-                        element={<PhoneRegistrationPage />}
-                    />
-                    <Route
-                        path="/auth/register/email"
-                        element={<EmailRegistrationPage />}
-                    />
-                    <Route
-                        path="/auth/register/email/verify"
-                        element={<EmailVerificationFormPage />}
-                    />
-                    {/* Fallback */}
-                    <Route
-                        path="*"
-                        element={
-                            <Navigate
-                                to="/vendors"
-                                replace
-                            />
-                        }
-                    />
-                    {/* Profile */}
-                    <Route element={<ProtectedRoute />}>
-                        <Route path="/checkout/delivery-address" element={<DeliveryAddressPage />} />
-                        <Route path="/checkout/delivery-location" element={<DeliveryLocationPage />} />
-                        <Route path="/checkout/payment" element={<CheckoutPage />} />
-                        <Route path="/chat" element={<ChatPage />} />
-                        <Route path="/chat/:conversationId" element={<ChatConversationPage />} />
-                        <Route path="/chat/vendor/:vendorId" element={<StartChatPage />} />
-                        <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
-                        <Route path="/orders/:orderId/return" element={<ReturnOrderPage />} />
-                        <Route path="/orders/:orderId/report" element={<ReportOrderPage />} />
-                        <Route
-                            path="/profile"
-                            element={<ProfilePage />}
-                        />
+          <Route
+            path="/auth/register/method"
+            element={<RegistrationMethodPage />}
+          />
+          <Route
+            path="/auth/register/phone/verify"
+            element={<PhoneRegistrationPage />}
+          />
+          <Route
+            path="/auth/register/email"
+            element={<EmailRegistrationPage />}
+          />
+          <Route
+            path="/auth/register/email/verify"
+            element={<EmailVerificationFormPage />}
+          />
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/vendors" replace />} />
+          {/* Profile */}
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/checkout/delivery-address"
+              element={<DeliveryAddressPage />}
+            />
+            <Route
+              path="/checkout/delivery-location"
+              element={<DeliveryLocationPage />}
+            />
+            <Route path="/checkout/payment" element={<CheckoutPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route
+              path="/chat/:conversationId"
+              element={<ChatConversationPage />}
+            />
+            <Route path="/chat/vendor/:vendorId" element={<StartChatPage />} />
+            <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+            <Route
+              path="/orders/:orderId/return"
+              element={<ReturnOrderPage />}
+            />
+            <Route
+              path="/orders/:orderId/report"
+              element={<ReportOrderPage />}
+            />
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
+          {/* Profile */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/profile/complete" element={<CompleteProfilePage />} />
 
-                    </Route>
-                    {/* Profile */}
-                    <Route element={<ProtectedRoute />}>
-                        <Route
-                            path="/profile/complete"
-                            element={<CompleteProfilePage />}
-                        />
-
-                        <Route
-                            path="/profile/complete/2"
-                            element={<CompleteProfileStep2 />}
-                        />
-                        <Route
-                            path="/profile/complete/3"
-                            element={<CompleteProfileStep3 />}
-                        />
-                        <Route
-                            path="/profile/complete/4"
-                            element={<CompleteProfileStep4 />}
-                        />
-
-                    </Route>
-                    <Route
-                        path="/auth/reset-password"
-                        element={<ResetPasswordPage />} />
-                    <Route
-                        path="/marketplace"
-                        element={<MarketplacePage/>}/>
-                </Routes>
-            </BrowserRouter>
-        </CartProvider>
-    );
+            <Route
+              path="/profile/complete/2"
+              element={<CompleteProfileStep2 />}
+            />
+            <Route
+              path="/profile/complete/3"
+              element={<CompleteProfileStep3 />}
+            />
+            <Route
+              path="/profile/complete/4"
+              element={<CompleteProfileStep4 />}
+            />
+          </Route>
+          <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/marketplace" element={<MarketplacePage />} />
+        </Routes>
+      </BrowserRouter>
+    </CartProvider>
+  );
 }

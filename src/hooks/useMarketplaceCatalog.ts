@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { Product, Vendor } from "../types/vendor";
+import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
 import { resolveMediaUrl } from "../shared/media/resolveMediaUrl";
 
 type CatalogProduct = {
@@ -8,6 +8,7 @@ type CatalogProduct = {
   vendorId: string;
   name: string;
   category: string;
+  storeCategory?: string;
   imageUri: string;
   imageUris?: string[];
   price: string;
@@ -16,6 +17,9 @@ type CatalogProduct = {
   specifications?: unknown;
   variants?: unknown;
   likeCount?: number;
+  salesCount?: number;
+  dateListed?: string;
+  offerEndsAt?: string;
 };
 
 type CatalogVendor = {
@@ -27,6 +31,9 @@ type CatalogVendor = {
   location?: string;
   category?: string;
   trustReviewCount?: number;
+  verified?: boolean;
+  mapAddress?: string;
+  trustReviews?: VendorTrustReview[];
 };
 
 type CatalogResponse = { products: CatalogProduct[]; vendors: CatalogVendor[] };
@@ -47,12 +54,16 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       id: item.id,
       vendorId: item.vendorId,
       name: item.name,
-      category: item.category,
+      category: item.storeCategory || item.category,
       image: resolveMediaUrl(item.imageUri || item.imageUris?.[0]),
       imageUris: item.imageUris?.map(resolveMediaUrl),
       price: amount(item.salePrice || item.price),
       originalPrice: item.salePrice ? amount(item.price) : undefined,
       description: item.description,
+      dateListed: item.dateListed,
+      offerEndsAt: item.offerEndsAt,
+      likeCount: item.likeCount,
+      salesCount: item.salesCount,
       specification:
         typeof item.specifications === "string"
           ? item.specifications
@@ -79,13 +90,19 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     description: item.description || "",
     image: resolveMediaUrl(item.coverUri || item.logoUri),
     logo: resolveMediaUrl(item.logoUri),
-    verified: false,
+    verified: item.verified || false,
     location: item.location || "",
     loves: response.products
       .filter((product) => product.vendorId === item.id)
       .reduce((total, product) => total + (product.likeCount || 0), 0),
     trustCount: item.trustReviewCount || 0,
     categories: item.category ? [item.category] : [],
+    mapAddress: item.mapAddress,
+    trustReviews:
+      item.trustReviews?.map((review) => ({
+        ...review,
+        avatarUrl: resolveMediaUrl(review.avatarUrl),
+      })) || [],
   }));
   return { products, vendors };
 }

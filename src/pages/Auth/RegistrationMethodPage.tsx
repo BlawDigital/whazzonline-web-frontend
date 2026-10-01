@@ -10,7 +10,6 @@ export default function RegistrationMethodPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
-
         {/* Heading */}
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900">
@@ -24,7 +23,6 @@ export default function RegistrationMethodPage() {
 
         {/* Sign-up methods */}
         <div className="mt-8 space-y-3">
-
           {/* Google */}
           <button
             type="button"
@@ -65,14 +63,18 @@ export default function RegistrationMethodPage() {
           <div className="flex items-center gap-4 py-2">
             <div className="h-px flex-1 bg-gray-200" />
 
-            <span className="text-xs font-medium text-gray-400">
-              OR
-            </span>
+            <span className="text-xs font-medium text-gray-400">OR</span>
 
             <div className="h-px flex-1 bg-gray-200" />
           </div>
 
-          <button type="button" onClick={() => navigate("/auth/register/email",{state:{registrationType}})} className="flex h-12 w-full items-center justify-center gap-3 rounded-[50px] border border-gray-200 bg-white text-sm font-semibold text-gray-800 transition hover:bg-gray-50 cursor-pointer">
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/auth/register/email", { state: { registrationType } })
+            }
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-[50px] border border-gray-200 bg-white text-sm font-semibold text-gray-800 transition hover:bg-gray-50 cursor-pointer"
+          >
             <Mail size={19} />
             Email
           </button>

@@ -1,6 +1,6 @@
-import type { ProductCardData } from "../../types/offers"
-import productImage from "../../assets/images/bg-removal.png"
-import wristwatch from "../../assets/images/wrist watch.png"
+import type { ProductCardData } from "../../types/offers";
+import productImage from "../../assets/images/bg-removal.png";
+import wristwatch from "../../assets/images/wrist watch.png";
 export const products: ProductCardData[] = [
   {
     id: "1",
@@ -15,14 +15,14 @@ export const products: ProductCardData[] = [
   {
     id: "2",
     image: wristwatch,
-    imageAlt:"Photo by Muneeb Malhotra",
-    badge:"SAVE 25%",
-    title:"$134,000",
+    imageAlt: "Photo by Muneeb Malhotra",
+    badge: "SAVE 25%",
+    title: "$134,000",
     oldPrice: "$134,000",
-    description:"Calvin Klein leather wristwatch",
-    meta:"Ends in 12 hrs",
+    description: "Calvin Klein leather wristwatch",
+    meta: "Ends in 12 hrs",
   },
-   {
+  {
     id: "3",
     image: productImage,
     imageAlt: "Photo by Muneeb Malhotra",
@@ -32,7 +32,7 @@ export const products: ProductCardData[] = [
     description: "Calvin Klein leather bag",
     meta: "Ends in 12 hrs",
   },
-    {
+  {
     id: "4",
     image: productImage,
     imageAlt: "Photo by Muneeb Malhotra",
@@ -45,14 +45,14 @@ export const products: ProductCardData[] = [
   {
     id: "5",
     image: wristwatch,
-    imageAlt:"Photo by Muneeb Malhotra",
-    badge:"SAVE 25%",
-    title:"$134,000",
+    imageAlt: "Photo by Muneeb Malhotra",
+    badge: "SAVE 25%",
+    title: "$134,000",
     oldPrice: "$134,000",
-    description:"Calvin Klein leather wristwatch",
-    meta:"Ends in 12 hrs",
+    description: "Calvin Klein leather wristwatch",
+    meta: "Ends in 12 hrs",
   },
-   {
+  {
     id: "6",
     image: productImage,
     imageAlt: "Photo by Muneeb Malhotra",
@@ -75,14 +75,14 @@ export const products: ProductCardData[] = [
   {
     id: "8",
     image: wristwatch,
-    imageAlt:"Photo by Muneeb Malhotra",
-    badge:"SAVE 25%",
-    title:"$134,000",
+    imageAlt: "Photo by Muneeb Malhotra",
+    badge: "SAVE 25%",
+    title: "$134,000",
     oldPrice: "$134,000",
-    description:"Calvin Klein leather wristwatch",
-    meta:"Ends in 12 hrs",
+    description: "Calvin Klein leather wristwatch",
+    meta: "Ends in 12 hrs",
   },
-   {
+  {
     id: "9",
     image: productImage,
     imageAlt: "Photo by Muneeb Malhotra",
@@ -92,4 +92,4 @@ export const products: ProductCardData[] = [
     description: "Calvin Klein leather bag",
     meta: "Ends in 12 hrs",
   },
-  ];
+];

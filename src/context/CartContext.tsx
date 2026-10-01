@@ -27,17 +27,13 @@ interface CartContextValue {
   subtotal: number;
 }
 
-const CartContext = createContext<CartContextValue | undefined>(
-  undefined,
-);
+const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 interface CartProviderProps {
   children: ReactNode;
 }
 
-export function CartProvider({
-  children,
-}: CartProviderProps) {
+export function CartProvider({ children }: CartProviderProps) {
   const [toastProduct, setToastProduct] = useState<Product | null>(null);
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
@@ -123,16 +119,11 @@ export function CartProvider({
   const clearCart = () => setItems([]);
 
   const getQuantity = (productId: string) => {
-    return (
-      items.find((item) => item.product.id === productId)
-        ?.quantity ?? 0
-    );
+    return items.find((item) => item.product.id === productId)?.quantity ?? 0;
   };
 
   const getItemTotal = (productId: string) => {
-    const item = items.find(
-      (item) => item.product.id === productId,
-    );
+    const item = items.find((item) => item.product.id === productId);
 
     if (!item) {
       return 0;
@@ -142,25 +133,30 @@ export function CartProvider({
   };
 
   const value = {
-      items,
-      addToCart,
-      increaseQuantity,
-      decreaseQuantity,
-      removeFromCart,
-      clearCart,
-      getQuantity,
-      getItemTotal,
-      itemCount: items.reduce((total, item) => total + item.quantity, 0),
-      subtotal: items.reduce(
-        (total, item) => total + item.product.price * item.quantity,
-        0,
-      ),
-    };
+    items,
+    addToCart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+    clearCart,
+    getQuantity,
+    getItemTotal,
+    itemCount: items.reduce((total, item) => total + item.quantity, 0),
+    subtotal: items.reduce(
+      (total, item) => total + item.product.price * item.quantity,
+      0,
+    ),
+  };
 
   return (
     <CartContext.Provider value={value}>
       {children}
-      {toastProduct && <CartToast product={toastProduct} onDismiss={() => setToastProduct(null)} />}
+      {toastProduct && (
+        <CartToast
+          product={toastProduct}
+          onDismiss={() => setToastProduct(null)}
+        />
+      )}
     </CartContext.Provider>
   );
 }
@@ -170,9 +166,7 @@ export function useCart() {
   const context = useContext(CartContext);
 
   if (!context) {
-    throw new Error(
-      "useCart must be used inside CartProvider",
-    );
+    throw new Error("useCart must be used inside CartProvider");
   }
 
   return context;

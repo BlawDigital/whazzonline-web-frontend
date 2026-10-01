@@ -4,8 +4,6 @@ import ProductCard from "../../components/offers/OfferCard";
 import { products } from "../Offers/offers.data";
 import OffersActions from "../../components/offers/OffersActions";
 
-
-
 export default function ProductsPage() {
   const categories = [
     "All",

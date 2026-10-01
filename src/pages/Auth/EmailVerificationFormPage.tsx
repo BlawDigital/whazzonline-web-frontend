@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
@@ -31,43 +32,26 @@ export default function EmailVerificationFormPage() {
   const location = useLocation();
   const dispatch = useDispatch();
 
-  const previousState =
-    location.state as RegistrationState | null;
+  const previousState = location.state as RegistrationState | null;
 
-  const [email, setEmail] = useState(
-    previousState?.email ?? "",
-  );
+  const [email, setEmail] = useState(previousState?.email ?? "");
 
-  const [otp, setOtp] = useState<string[]>([
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-  ]);
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
 
   const [showOtp, setShowOtp] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(120);
   const [error, setError] = useState("");
 
-  const inputRefs = useRef<
-    Array<HTMLInputElement | null>
-  >([]);
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
-  const [sendEmailOtp, { isLoading: isSending }] =
-    useSendEmailOtpMutation();
+  const [sendEmailOtp, { isLoading: isSending }] = useSendEmailOtpMutation();
 
-  const [
-    verifyEmailOtp,
-    { isLoading: isVerifying },
-  ] = useVerifyEmailOtpMutation();
+  const [verifyEmailOtp, { isLoading: isVerifying }] =
+    useVerifyEmailOtpMutation();
 
-  const [register, { isLoading: isRegistering }] =
-    useRegisterMutation();
+  const [register, { isLoading: isRegistering }] = useRegisterMutation();
 
-  const [login, { isLoading: isLoggingIn }] =
-    useLoginMutation();
+  const [login, { isLoading: isLoggingIn }] = useLoginMutation();
 
   /*
    * If the user opens this page directly without
@@ -142,20 +126,14 @@ export default function EmailVerificationFormPage() {
    * Send email OTP.
    */
   const handleContinue = async () => {
-    const normalizedEmail = email
-      .trim()
-      .toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail) {
       setError("Please enter your email address.");
       return;
     }
 
-    if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-        normalizedEmail,
-      )
-    ) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -163,43 +141,31 @@ export default function EmailVerificationFormPage() {
     try {
       setError("");
 
-      console.log(
-        "Sending email OTP to:",
-        normalizedEmail,
-      );
+      console.log("Sending email OTP to:", normalizedEmail);
 
       await sendEmailOtp({
         email: normalizedEmail,
       }).unwrap();
 
-      console.log(
-        "Email OTP sent successfully.",
-      );
+      console.log("Email OTP sent successfully.");
 
       showOtpInput(normalizedEmail);
     } catch (err: unknown) {
       const apiError = err as ApiError;
 
-      console.error(
-        "Failed to send email OTP:",
-        apiError,
-      );
+      console.error("Failed to send email OTP:", apiError);
 
       const message = apiError.data?.message;
 
       const messageText = Array.isArray(message)
         ? message.join(", ")
-        : message ?? "";
+        : (message ?? "");
 
       /*
        * If an OTP already exists, allow the user
        * to enter the existing OTP.
        */
-      if (
-        messageText
-          .toLowerCase()
-          .includes("already been sent")
-      ) {
+      if (messageText.toLowerCase().includes("already been sent")) {
         showOtpInput(normalizedEmail);
         return;
       }
@@ -214,10 +180,7 @@ export default function EmailVerificationFormPage() {
   /*
    * Handle OTP box input.
    */
-  const handleOtpChange = (
-    index: number,
-    value: string,
-  ) => {
+  const handleOtpChange = (index: number, value: string) => {
     const digits = value.replace(/\D/g, "");
 
     if (!digits) {
@@ -250,11 +213,7 @@ export default function EmailVerificationFormPage() {
     index: number,
     event: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (
-      event.key === "Backspace" &&
-      !otp[index] &&
-      index > 0
-    ) {
+    if (event.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
   };
@@ -262,9 +221,7 @@ export default function EmailVerificationFormPage() {
   /*
    * Allow pasting the entire 6-digit code.
    */
-  const handlePaste = (
-    event: React.ClipboardEvent<HTMLInputElement>,
-  ) => {
+  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
 
     const pastedCode = event.clipboardData
@@ -276,28 +233,16 @@ export default function EmailVerificationFormPage() {
       return;
     }
 
-    const updatedOtp = [
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-    ];
+    const updatedOtp = ["", "", "", "", "", ""];
 
-    pastedCode
-      .split("")
-      .forEach((digit, index) => {
-        updatedOtp[index] = digit;
-      });
+    pastedCode.split("").forEach((digit, index) => {
+      updatedOtp[index] = digit;
+    });
 
     setOtp(updatedOtp);
     setError("");
 
-    const focusIndex = Math.min(
-      pastedCode.length,
-      5,
-    );
+    const focusIndex = Math.min(pastedCode.length, 5);
 
     inputRefs.current[focusIndex]?.focus();
   };
@@ -317,36 +262,27 @@ export default function EmailVerificationFormPage() {
     const code = otp.join("");
 
     if (code.length !== 6) {
-      setError(
-        "Please enter the 6-digit verification code.",
-      );
+      setError("Please enter the 6-digit verification code.");
       return;
     }
 
     try {
       setError("");
 
-      const normalizedEmail = email
-        .trim()
-        .toLowerCase();
+      const normalizedEmail = email.trim().toLowerCase();
 
       /*
        * STEP 1:
        * Verify email.
        */
-      console.log(
-        "Verifying email OTP:",
-        normalizedEmail,
-      );
+      console.log("Verifying email OTP:", normalizedEmail);
 
       await verifyEmailOtp({
         email: normalizedEmail,
         code,
       }).unwrap();
 
-      console.log(
-        "Email verified successfully.",
-      );
+      console.log("Email verified successfully.");
 
       /*
        * STEP 2:
@@ -355,9 +291,7 @@ export default function EmailVerificationFormPage() {
        * Phone verification has already happened
        * before reaching this page.
        */
-      console.log(
-        "Registering account...",
-      );
+      console.log("Registering account...");
 
       const registerResponse = await register({
         firstName: previousState.firstName,
@@ -365,14 +299,10 @@ export default function EmailVerificationFormPage() {
         email: normalizedEmail,
         phone: previousState.phone,
         password: previousState.password,
-        registrationType:
-          previousState.registrationType,
+        registrationType: previousState.registrationType,
       }).unwrap();
 
-      console.log(
-        "Account registered successfully:",
-        registerResponse,
-      );
+      console.log("Account registered successfully:", registerResponse);
 
       /*
        * STEP 3:
@@ -381,18 +311,14 @@ export default function EmailVerificationFormPage() {
        * register() returns the user but does NOT
        * return an accessToken.
        */
-      console.log(
-        "Logging in after registration...",
-      );
+      console.log("Logging in after registration...");
 
       const loginResponse = await login({
         email: normalizedEmail,
         password: previousState.password,
       }).unwrap();
 
-      console.log(
-        "Login successful.",
-      );
+      console.log("Login successful.");
 
       /*
        * STEP 4:
@@ -405,9 +331,7 @@ export default function EmailVerificationFormPage() {
         }),
       );
 
-      console.log(
-        "Access token saved.",
-      );
+      console.log("Access token saved.");
 
       /*
        * STEP 5:
@@ -419,10 +343,7 @@ export default function EmailVerificationFormPage() {
     } catch (err: unknown) {
       const apiError = err as ApiError;
 
-      console.error(
-        "Email verification/registration/login failed:",
-        apiError,
-      );
+      console.error("Email verification/registration/login failed:", apiError);
 
       const message = apiError.data?.message;
 
@@ -452,14 +373,7 @@ export default function EmailVerificationFormPage() {
         email,
       }).unwrap();
 
-      setOtp([
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-      ]);
+      setOtp(["", "", "", "", "", ""]);
 
       setSecondsLeft(120);
 
@@ -474,10 +388,7 @@ export default function EmailVerificationFormPage() {
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
-        setError(
-          message ||
-            "We couldn't resend the verification code.",
-        );
+        setError(message || "We couldn't resend the verification code.");
       }
     }
   };
@@ -486,15 +397,10 @@ export default function EmailVerificationFormPage() {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
 
-    return `${minutes}:${remainingSeconds
-      .toString()
-      .padStart(2, "0")}`;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
   };
 
-  const isProcessing =
-    isVerifying ||
-    isRegistering ||
-    isLoggingIn;
+  const isProcessing = isVerifying || isRegistering || isLoggingIn;
 
   return (
     <div className="min-h-screen bg-white">
@@ -507,8 +413,7 @@ export default function EmailVerificationFormPage() {
               </h1>
 
               <p className="mt-2 text-sm leading-6 text-gray-500">
-                We'll send a verification code to
-                confirm your email address.
+                We'll send a verification code to confirm your email address.
               </p>
             </>
           ) : (
@@ -521,9 +426,7 @@ export default function EmailVerificationFormPage() {
                 We sent a 6-digit code to
               </p>
 
-              <p className="mt-1 text-sm font-medium text-gray-700">
-                {email}
-              </p>
+              <p className="mt-1 text-sm font-medium text-gray-700">{email}</p>
             </>
           )}
         </div>
@@ -565,14 +468,11 @@ export default function EmailVerificationFormPage() {
               />
 
               {error && (
-                <p className="mt-2 px-2 text-sm text-red-500">
-                  {error}
-                </p>
+                <p className="mt-2 px-2 text-sm text-red-500">{error}</p>
               )}
 
               <p className="mt-4 px-2 text-xs leading-5 text-gray-500">
-                Your email will be used to secure your
-                WhazzOnline account.
+                Your email will be used to secure your WhazzOnline account.
               </p>
 
               <button
@@ -597,9 +497,7 @@ export default function EmailVerificationFormPage() {
                   disabled:bg-gray-300
                 "
               >
-                {isSending
-                  ? "Sending..."
-                  : "Continue"}
+                {isSending ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
               </button>
             </>
           ) : (
@@ -609,30 +507,17 @@ export default function EmailVerificationFormPage() {
                   <input
                     key={index}
                     ref={(element) => {
-                      inputRefs.current[index] =
-                        element;
+                      inputRefs.current[index] = element;
                     }}
                     type="text"
                     inputMode="numeric"
                     maxLength={1}
                     value={digit}
-                    autoComplete={
-                      index === 0
-                        ? "one-time-code"
-                        : "off"
-                    }
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
                     onChange={(event) =>
-                      handleOtpChange(
-                        index,
-                        event.target.value,
-                      )
+                      handleOtpChange(index, event.target.value)
                     }
-                    onKeyDown={(event) =>
-                      handleKeyDown(
-                        index,
-                        event,
-                      )
-                    }
+                    onKeyDown={(event) => handleKeyDown(index, event)}
                     onPaste={handlePaste}
                     className="
                       h-14
@@ -653,9 +538,7 @@ export default function EmailVerificationFormPage() {
               </div>
 
               {error && (
-                <p className="mt-4 text-center text-sm text-red-500">
-                  {error}
-                </p>
+                <p className="mt-4 text-center text-sm text-red-500">{error}</p>
               )}
 
               <p className="mt-6 text-center text-sm text-gray-500">
@@ -674,9 +557,7 @@ export default function EmailVerificationFormPage() {
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={
-                  secondsLeft > 0 || isSending
-                }
+                disabled={secondsLeft > 0 || isSending}
                 className="
                   mt-4
                   w-full
@@ -690,7 +571,7 @@ export default function EmailVerificationFormPage() {
                 "
               >
                 {isSending
-                  ? "Sending..."
+                  ? <LoadingSkeleton variant="inline" label="Sending code" />
                   : secondsLeft > 0
                     ? "Didn't get it? Resend code"
                     : "Resend code"}
@@ -719,11 +600,11 @@ export default function EmailVerificationFormPage() {
                 "
               >
                 {isVerifying
-                  ? "Verifying..."
+                  ? <LoadingSkeleton variant="inline" label="Verifying" />
                   : isRegistering
-                    ? "Creating account..."
+                    ? <LoadingSkeleton variant="inline" label="Creating account" />
                     : isLoggingIn
-                      ? "Signing you in..."
+                      ? <LoadingSkeleton variant="inline" label="Signing in" />
                       : "Verify"}
               </button>
             </>

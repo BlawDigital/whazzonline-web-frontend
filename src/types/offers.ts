@@ -7,5 +7,4 @@ export interface ProductCardData {
   oldPrice?: string;
   description: string;
   meta?: string;
-  
 }

@@ -8,7 +8,10 @@ import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
+import { VendorMap } from "./components/VendorMap";
+import { VendorTrustees } from "./components/VendorTrustees";
 import VendorReviews from "./VendorReviews";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 const storeTabs = [
   "All Products",
   "Category",
@@ -29,35 +32,80 @@ export default function VendorDetailsPage() {
   const [loved, setLoved] = useState(false);
   const [search, setSearch] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sort, setSort] = useState("Newest");
 
   const vendor = vendors.find((item) => item.id === vendorId);
   const vendorProducts = useMemo(
     () => products.filter((product) => product.vendorId === vendorId),
     [products, vendorId],
   );
+  const categories = useMemo(
+    () => [
+      "All",
+      ...new Set(vendorProducts.map((product) => product.category)),
+    ],
+    [vendorProducts],
+  );
   const filteredProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
-    return vendorProducts.filter((product) => {
+    const filtered = vendorProducts.filter((product) => {
       const matchesSearch =
         !normalizedSearch ||
         product.name.toLowerCase().includes(normalizedSearch) ||
         product.category.toLowerCase().includes(normalizedSearch);
       const matchesCategory =
         activeTab !== "Category" ||
-        vendor?.categories.some(
-          (category) =>
-            category.toLowerCase() === product.category.toLowerCase(),
-        );
-      return matchesSearch && matchesCategory;
+        selectedCategory === "All" ||
+        selectedCategory === product.category;
+      const matchesOffer =
+        activeTab !== "Offers" ||
+        Boolean(product.originalPrice && product.originalPrice > product.price);
+      return matchesSearch && matchesCategory && matchesOffer;
     });
-  }, [activeTab, search, vendor, vendorProducts]);
+    if (activeTab === "Best Sellers")
+      return [...filtered].sort(
+        (a, b) => (b.salesCount || 0) - (a.salesCount || 0),
+      );
+    if (activeTab === "New In")
+      return [...filtered].sort(
+        (a, b) =>
+          (({ today: 3, "this-week": 2, "this-month": 1 })[
+            b.dateListed as "today"
+          ] || 0) -
+          ({ today: 3, "this-week": 2, "this-month": 1 }[
+            a.dateListed as "today"
+          ] || 0),
+      );
+    if (sort === "Price: Low to High")
+      return [...filtered].sort((a, b) => a.price - b.price);
+    if (sort === "Price: High to Low")
+      return [...filtered].sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [activeTab, search, selectedCategory, sort, vendorProducts]);
 
-  if (loading || error || !vendor) {
+  if (loading)
+    return (
+      <>
+        <AppHeader />
+        <main className="mx-auto max-w-[1360px] px-5 py-10">
+          <LoadingSkeleton variant="details" label="Loading vendor" />
+          <LoadingSkeleton
+            variant="cards"
+            count={4}
+            label="Loading store products"
+            className="mt-10"
+          />
+        </main>
+        <AppFooter />
+      </>
+    );
+  if (error || !vendor) {
     return (
       <main className="grid min-h-screen place-items-center bg-white px-5 text-center">
         <div>
           <h1 className="text-xl font-semibold text-gray-950">
-            {loading ? "Loading vendor..." : error || "Vendor not found"}
+            {error || "Vendor not found"}
           </h1>
           <button
             className="mt-4 text-sm font-medium text-[#27AE60]"
@@ -71,9 +119,13 @@ export default function VendorDetailsPage() {
     );
   }
 
-  const visibleProducts = showAll ? filteredProducts : filteredProducts.slice(0, 8);
+  const visibleProducts = showAll
+    ? filteredProducts
+    : filteredProducts.slice(0, 8);
   const isAbout = activeTab === "About";
   const isReview = activeTab === "Review";
+  const isTrustees = activeTab === "Trustees";
+  const isMap = activeTab === "Map";
 
   return (
     <div className="min-h-screen bg-white">
@@ -103,6 +155,7 @@ export default function VendorDetailsPage() {
                 onClick={() => {
                   setActiveTab(tab);
                   setShowAll(false);
+                  setSearch("");
                 }}
                 type="button"
               >
@@ -114,32 +167,27 @@ export default function VendorDetailsPage() {
 
         {isAbout ? (
           <section className="mt-8 sm:p-8">
-            <h2 className="text-xl font-semibold text-gray-950">
-              About {vendor.name}
-            </h2>
-
-            <p className="mt-4 text-sm leading-7 text-gray-600">
-              {vendor.about}
+            <p className="text-sm leading-8 text-gray-600 sm:text-base">
+              {vendor.about || vendor.description}
             </p>
           </section>
-
         ) : isReview ? (
-          <VendorReviews />
+          <VendorReviews vendor={vendor} />
+        ) : isTrustees ? (
+          <VendorTrustees vendor={vendor} />
+        ) : isMap ? (
+          <VendorMap vendor={vendor} />
         ) : (
           <>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative block w-full max-w-md">
-                <span className="sr-only">
-                  Search store products
-                </span>
+                <span className="sr-only">Search store products</span>
 
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 
                 <input
                   className="h-11 w-full rounded-full border border-gray-200 bg-white pl-11 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100 sm:text-sm"
-                  onChange={(event) =>
-                    setSearch(event.target.value)
-                  }
+                  onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search vendor by name, category, or location..."
                   type="search"
                   value={search}
@@ -151,6 +199,41 @@ export default function VendorDetailsPage() {
               </p>
             </div>
 
+            {activeTab === "Category" ? (
+              <div className="mt-5 flex flex-wrap items-center gap-4">
+                {categories.map((category) => (
+                  <label
+                    key={category}
+                    className="flex cursor-pointer items-center gap-2 text-xs text-gray-600 sm:text-sm"
+                  >
+                    <input
+                      className="accent-[#27AE60]"
+                      type="radio"
+                      name="vendor-category"
+                      checked={selectedCategory === category}
+                      onChange={() => {
+                        setSelectedCategory(category);
+                        setShowAll(false);
+                      }}
+                    />
+                    {category}
+                  </label>
+                ))}
+                <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">
+                  Sort by:{" "}
+                  <select
+                    className="rounded-md border border-gray-200 bg-white px-3 py-1.5 text-gray-700"
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value)}
+                  >
+                    <option>Newest</option>
+                    <option>Price: Low to High</option>
+                    <option>Price: High to Low</option>
+                  </select>
+                </label>
+              </div>
+            ) : null}
+
             {visibleProducts.length ? (
               <section
                 aria-label={`${vendor.name} products`}
@@ -160,9 +243,7 @@ export default function VendorDetailsPage() {
                   <StoreProductCard
                     key={product.id}
                     onClick={() =>
-                      navigate(
-                        `/vendors/${vendor.id}/products/${product.id}`,
-                      )
+                      navigate(`/vendors/${vendor.id}/products/${product.id}`)
                     }
                     product={product}
                   />
@@ -170,7 +251,9 @@ export default function VendorDetailsPage() {
               </section>
             ) : (
               <div className="mt-8 rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center text-sm text-gray-500">
-                No products match your search.
+                {activeTab === "Offers"
+                  ? "This store has no active offers right now."
+                  : "No products match your search or category."}
               </div>
             )}
 
@@ -178,14 +261,10 @@ export default function VendorDetailsPage() {
               {filteredProducts.length > 8 ? (
                 <button
                   className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                  onClick={() =>
-                    setShowAll((value) => !value)
-                  }
+                  onClick={() => setShowAll((value) => !value)}
                   type="button"
                 >
-                  {showAll
-                    ? "Show fewer products"
-                    : "View more products"}
+                  {showAll ? "Show fewer products" : "View more products"}
                 </button>
               ) : null}
 
@@ -204,6 +283,18 @@ export default function VendorDetailsPage() {
             </div>
           </>
         )}
+
+        {isAbout || isReview || isTrustees || isMap ? (
+          <div className="mt-12 flex justify-center">
+            <button
+              className="rounded-full border border-gray-200 px-7 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              type="button"
+            >
+              Back to Top
+            </button>
+          </div>
+        ) : null}
       </main>
 
       <AppFooter />

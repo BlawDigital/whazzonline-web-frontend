@@ -1,8 +1,15 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 import type { RootState } from "../store/store";
-import type { CheckoutReceipt, DeliveryAddress, PaymentMethod } from "../features/checkout/types/checkout";
-import type { ReportIssueType, ReturnReason } from "../features/checkout/types/checkout";
+import type {
+  CheckoutReceipt,
+  DeliveryAddress,
+  PaymentMethod,
+} from "../features/checkout/types/checkout";
+import type {
+  ReportIssueType,
+  ReturnReason,
+} from "../features/checkout/types/checkout";
 
 export interface ServerCartItem {
   id: string;
@@ -50,23 +57,54 @@ export const commerceApi = createApi({
       query: (body) => ({ url: "/buyer/cart", method: "POST", body }),
       invalidatesTags: ["Cart"],
     }),
-    updateCartItem: builder.mutation<{ id: string; quantity: number }, { id: string; quantity: number }>({
-      query: ({ id, quantity }) => ({ url: `/buyer/cart/${id}`, method: "PATCH", body: { quantity } }),
+    updateCartItem: builder.mutation<
+      { id: string; quantity: number },
+      { id: string; quantity: number }
+    >({
+      query: ({ id, quantity }) => ({
+        url: `/buyer/cart/${id}`,
+        method: "PATCH",
+        body: { quantity },
+      }),
       invalidatesTags: ["Cart"],
     }),
     removeCartItem: builder.mutation<void, string>({
       query: (id) => ({ url: `/buyer/cart/${id}`, method: "DELETE" }),
       invalidatesTags: ["Cart"],
     }),
-    checkout: builder.mutation<CheckoutReceipt, { address: DeliveryAddress; cartSelection: Array<{ cartItemId: string; quantity: number }>; paymentMethod: PaymentMethod }>({
+    checkout: builder.mutation<
+      CheckoutReceipt,
+      {
+        address: DeliveryAddress;
+        cartSelection: Array<{ cartItemId: string; quantity: number }>;
+        paymentMethod: PaymentMethod;
+      }
+    >({
       query: (body) => ({ url: "/buyer/checkout", method: "POST", body }),
       invalidatesTags: ["Cart"],
     }),
-    createReturn: builder.mutation<{ id: string }, { orderId: string; description: string; reason: ReturnReason; items: Array<{ itemId: string; productId: string; quantity: number }> }>({
+    createReturn: builder.mutation<
+      { id: string },
+      {
+        orderId: string;
+        description: string;
+        reason: ReturnReason;
+        items: Array<{ itemId: string; productId: string; quantity: number }>;
+      }
+    >({
       query: (body) => ({ url: "/buyer/returns", method: "POST", body }),
       invalidatesTags: ["Cart"],
     }),
-    reportOrderIssue: builder.mutation<{ id: string }, { orderId: string; itemId?: string; productId?: string; type: ReportIssueType; description: string }>({
+    reportOrderIssue: builder.mutation<
+      { id: string },
+      {
+        orderId: string;
+        itemId?: string;
+        productId?: string;
+        type: ReportIssueType;
+        description: string;
+      }
+    >({
       query: (body) => ({ url: "/buyer/order-issues", method: "POST", body }),
       invalidatesTags: ["Cart"],
     }),

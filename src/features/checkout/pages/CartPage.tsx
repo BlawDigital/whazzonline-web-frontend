@@ -13,6 +13,7 @@ import type { CartTab, OrderPreview } from "../types/checkout";
 import { formatNaira } from "../utils/currency";
 import { toOrderPreview } from "../../orders/useOrderPreview";
 import { MediaImage } from "../../../shared/media/MediaImage";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 function OrderCard({
   order,
@@ -215,7 +216,7 @@ export default function CartPage() {
 
         {tab === "ongoing" ? (
           <section className="mt-6 space-y-6">
-            {ordersLoading ? <p>Loading orders...</p> : null}
+            {ordersLoading ? <LoadingSkeleton variant="list" label="Loading orders" /> : null}
             {!ordersLoading && !ordersError && !ongoing.length ? (
               <p>No ongoing orders yet.</p>
             ) : null}
@@ -227,7 +228,7 @@ export default function CartPage() {
 
         {tab === "completed" ? (
           <section className="mt-6 space-y-5">
-            {ordersLoading ? <p>Loading orders...</p> : null}
+            {ordersLoading ? <LoadingSkeleton variant="list" label="Loading orders" /> : null}
             {!ordersLoading && !ordersError && !completed.length ? (
               <p>No completed orders yet.</p>
             ) : null}
