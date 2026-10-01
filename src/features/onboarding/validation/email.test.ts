@@ -11,8 +11,12 @@ describe("email authentication validation", () => {
 
   it("requires a strong signup password", () => {
     expect(validateSignupPassword("short")).toBe("Use at least 8 characters.");
-    expect(validateSignupPassword("NoNumbers!")).toBe("Include at least one number.");
-    expect(validateSignupPassword("NoSpecial1")).toBe("Include at least one special character.");
+    expect(validateSignupPassword("NoNumbers!")).toBe(
+      "Include at least one number.",
+    );
+    expect(validateSignupPassword("NoSpecial1")).toBe(
+      "Include at least one special character.",
+    );
     expect(validateSignupPassword("Secure#123")).toBeNull();
   });
 });

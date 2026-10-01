@@ -1,98 +1,88 @@
 export interface SendPhoneOtpRequest {
-    phone: string;
+  phone: string;
 }
 
 export interface VerifyPhoneOtpRequest {
-    phone: string;
-    code: string;
+  phone: string;
+  code: string;
 }
 
 export interface OtpResponse {
-    message: string;
+  message: string;
 }
 
 export interface VerifyPhoneOtpResponse extends OtpResponse {
-    accessToken: string | null;
-    user: AuthUser | null;
-    verified: boolean;
+  accessToken: string | null;
+  user: AuthUser | null;
+  verified: boolean;
 }
 
 export interface RegisterRequest {
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-    phone?: string;
-    password?: string;
-    registrationType: "BUYER" | "SELLER" | "BUSINESS";
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  password?: string;
+  registrationType: "BUYER" | "SELLER" | "BUSINESS";
 }
 
 export interface AuthUser {
-    id: string;
-    createdAt: string;
-    updatedAt: string;
+  id: string;
+  createdAt: string;
+  updatedAt: string;
 
-    firstName: string | null;
-    lastName: string | null;
+  firstName: string | null;
+  lastName: string | null;
 
-    email: string | null;
-    phone: string | null;
+  email: string | null;
+  phone: string | null;
 
-    authProvider: "PHONE" | "EMAIL" | "GOOGLE" | "APPLE" | "FACEBOOK" | null;
+  authProvider: "PHONE" | "EMAIL" | "GOOGLE" | "APPLE" | "FACEBOOK" | null;
 
-    registrationType:
-    | "BUYER"
-    | "SELLER"
-    | "BUSINESS"
-    | null;
+  registrationType: "BUYER" | "SELLER" | "BUSINESS" | null;
 
-    role:
-    | "CUSTOMER"
-    | "VENDOR"
-    | "BUSINESS"
-    | "ADMIN";
+  role: "CUSTOMER" | "VENDOR" | "BUSINESS" | "ADMIN";
 
-    isVerified: boolean;
-    isActive: boolean;
+  isVerified: boolean;
+  isActive: boolean;
 }
 
 export interface RegisterResponse {
-    message: string;
-    accessToken: string;
-    user: AuthUser;
+  message: string;
+  accessToken: string;
+  user: AuthUser;
 }
 
 export interface LoginRequest {
-    email: string;
-    password: string;
+  email: string;
+  password: string;
 }
-
 
 export interface LoginResponse {
-    message: string;
-    accessToken: string;
-    user: AuthUser;
+  message: string;
+  accessToken: string;
+  user: AuthUser;
 }
 
-
 export interface UpdateProfileRequest {
-    firstName?: string;
-    lastName?: string;
-    dateOfBirth?: string;
-    state?: string;
-    city?: string;
-    interests?: string[];
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  state?: string;
+  city?: string;
+  interests?: string[];
 }
 
 export interface UpdateProfileResponse {
-    message: string;
-    user: AuthUser;
+  message: string;
+  user: AuthUser;
 }
 
 export interface Interest {
-    id: string;
-    name: string;
-    slug: string;
+  id: string;
+  name: string;
+  slug: string;
 }
-export interface UserInterest extends Interest{
-    isSelected: boolean;
+export interface UserInterest extends Interest {
+  isSelected: boolean;
 }

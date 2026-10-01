@@ -7,5 +7,4 @@ export interface OffersCardData {
   oldPrice?: string;
   description: string;
   meta?: string;
-  
 }

@@ -1,10 +1,12 @@
 import { useNavigate } from "react-router-dom";
 
 import VendorCard from "../../components/vendors/VendorCard";
+import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 
-import { vendors } from "./vendors.data";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
+import { FeaturedVendorBanner } from "./components/FeaturedVendorBanner";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 const categories = [
   "All",
@@ -24,6 +26,7 @@ const categories = [
 
 export default function VendorsPage() {
   const navigate = useNavigate();
+  const { vendors, loading, error } = useMarketplaceCatalog();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -37,10 +40,11 @@ export default function VendorsPage() {
               <button
                 key={category}
                 type="button"
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${index === 0
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+                  index === 0
                     ? "bg-[#27AE60] text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                  }`}
+                }`}
               >
                 {category}
               </button>
@@ -50,19 +54,31 @@ export default function VendorsPage() {
       </div>
 
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
+        <FeaturedVendorBanner
+          vendors={
+            vendors.filter((vendor) => vendor.verified).length
+              ? vendors.filter((vendor) => vendor.verified)
+              : vendors
+          }
+        />
+        {loading ? <LoadingSkeleton variant="cards" count={4} label="Loading vendors" className="my-8" /> : null}
+        {error ? (
+          <p role="alert" className="text-red-600">
+            {error}
+          </p>
+        ) : null}
 
         {/* Complete Profile */}
         <section className="mb-10">
           <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
                 Complete your profile
               </h1>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
-                Set up your profile to unlock more personalized
-                experience and access exclusive vendor collections.
+                Set up your profile to unlock more personalized experience and
+                access exclusive vendor collections.
               </p>
             </div>
 
@@ -72,7 +88,6 @@ export default function VendorsPage() {
               className="h-11 shrink-0 rounded-full bg-[#27AE60] px-7 text-sm font-semibold text-white transition hover:bg-gray-800"
             >
               Start
-
             </button>
           </div>
         </section>
@@ -80,9 +95,7 @@ export default function VendorsPage() {
         {/* Near Me */}
         <section className="mb-12">
           <div className="mb-5">
-            <h2 className="text-xl font-bold text-gray-900">
-              Near Me
-            </h2>
+            <h2 className="text-xl font-bold text-gray-900">Near Me</h2>
 
             <p className="mt-1 text-sm text-gray-500">
               Vendors around your location
@@ -94,9 +107,7 @@ export default function VendorsPage() {
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
-                onClick={() =>
-                  navigate(`/vendors/${vendor.id}`)
-                }
+                onClick={() => navigate(`/vendors/${vendor.id}`)}
               />
             ))}
           </div>
@@ -119,9 +130,7 @@ export default function VendorsPage() {
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
-                onClick={() =>
-                  navigate(`/vendors/${vendor.id}`)
-                }
+                onClick={() => navigate(`/vendors/${vendor.id}`)}
               />
             ))}
           </div>
@@ -135,9 +144,7 @@ export default function VendorsPage() {
                 New from Verified Vendors
               </h2>
 
-              <p className="mt-1 text-sm text-gray-500">
-                100% Trusted
-              </p>
+              <p className="mt-1 text-sm text-gray-500">100% Trusted</p>
             </div>
           </div>
 
@@ -146,9 +153,7 @@ export default function VendorsPage() {
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
-                onClick={() =>
-                  navigate(`/vendors/${vendor.id}`)
-                }
+                onClick={() => navigate(`/vendors/${vendor.id}`)}
               />
             ))}
           </div>
@@ -157,13 +162,9 @@ export default function VendorsPage() {
         {/* Top Sellers */}
         <section className="mb-12">
           <div className="mb-5">
-            <h2 className="text-xl font-bold text-gray-900">
-              Top Sellers
-            </h2>
+            <h2 className="text-xl font-bold text-gray-900">Top Sellers</h2>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Up to 50% off
-            </p>
+            <p className="mt-1 text-sm text-gray-500">Up to 50% off</p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -171,9 +172,7 @@ export default function VendorsPage() {
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
-                onClick={() =>
-                  navigate(`/vendors/${vendor.id}`)
-                }
+                onClick={() => navigate(`/vendors/${vendor.id}`)}
               />
             ))}
           </div>

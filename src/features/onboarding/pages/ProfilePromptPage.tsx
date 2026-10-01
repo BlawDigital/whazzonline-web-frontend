@@ -6,7 +6,10 @@ type ProfilePromptPageProps = {
   onSkip: () => void;
 };
 
-export function ProfilePromptPage({ onCompleteProfile, onSkip }: ProfilePromptPageProps) {
+export function ProfilePromptPage({
+  onCompleteProfile,
+  onSkip,
+}: ProfilePromptPageProps) {
   return (
     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="grid w-full max-w-[670px] overflow-hidden rounded-[18px] bg-white shadow-card sm:grid-cols-[1fr_1.05fr]">
@@ -22,12 +25,16 @@ export function ProfilePromptPage({ onCompleteProfile, onSkip }: ProfilePromptPa
             Complete your profile.
           </h1>
           <p className="mt-3 text-[10px] leading-relaxed text-ink-muted">
-            Tell us a little about yourself in 4 steps so we can personalise your experience.
+            Tell us a little about yourself in 4 steps so we can personalise
+            your experience.
           </p>
           <Button className="mt-6" onClick={onCompleteProfile}>
             Complete profile
           </Button>
-          <TextLink className="mt-4 text-center text-[9px] text-ink" onClick={onSkip}>
+          <TextLink
+            className="mt-4 text-center text-[9px] text-ink"
+            onClick={onSkip}
+          >
             Skip for now
           </TextLink>
         </div>

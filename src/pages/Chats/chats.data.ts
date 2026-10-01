@@ -21,8 +21,7 @@ export const chats: Chat[] = [
   {
     id: "oden-store",
     name: "Oden Store",
-    avatar:
-      "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
+    avatar: "https://images.unsplash.com/photo-1441986300917-64674bd600d8",
     preview: "New offer available, kindly...",
     time: "10:23 AM",
     unread: 0,
@@ -40,8 +39,7 @@ export const chats: Chat[] = [
   {
     id: "mac-oneil",
     name: "Mac Oneil",
-    avatar:
-      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde",
+    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde",
     preview: "Hi Kate",
     time: "10:23 AM",
     unread: 3,
@@ -58,8 +56,7 @@ export const chats: Chat[] = [
   {
     id: "sellar-1",
     name: "Sellar",
-    avatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e",
     preview: "New stock should be in les...",
     time: "10:23 AM",
     unread: 3,
@@ -82,8 +79,7 @@ export const chats: Chat[] = [
   {
     id: "adbix",
     name: "Adbix",
-    avatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330",
     preview: "It’s available at the moment",
     time: "10:23 AM",
     unread: 0,

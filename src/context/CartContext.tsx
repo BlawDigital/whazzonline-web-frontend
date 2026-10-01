@@ -1,14 +1,15 @@
 import {
   createContext,
   useContext,
-  useMemo,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
 
 import type { Product } from "../types/vendor";
+import { CartToast } from "../components/cart/CartToast";
 
-interface CartItem {
+export interface CartItem {
   product: Product;
   quantity: number;
 }
@@ -18,24 +19,43 @@ interface CartContextValue {
   addToCart: (product: Product) => void;
   increaseQuantity: (productId: string) => void;
   decreaseQuantity: (productId: string) => void;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   getQuantity: (productId: string) => number;
   getItemTotal: (productId: string) => number;
+  itemCount: number;
+  subtotal: number;
 }
 
-const CartContext = createContext<CartContextValue | undefined>(
-  undefined,
-);
+const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 interface CartProviderProps {
   children: ReactNode;
 }
 
-export function CartProvider({
-  children,
-}: CartProviderProps) {
-  const [items, setItems] = useState<CartItem[]>([]);
+export function CartProvider({ children }: CartProviderProps) {
+  const [toastProduct, setToastProduct] = useState<Product | null>(null);
+  const [items, setItems] = useState<CartItem[]>(() => {
+    try {
+      const storedCart = localStorage.getItem("whazzonline-cart");
+      return storedCart ? (JSON.parse(storedCart) as CartItem[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("whazzonline-cart", JSON.stringify(items));
+  }, [items]);
+
+  useEffect(() => {
+    if (!toastProduct) return;
+    const timeout = window.setTimeout(() => setToastProduct(null), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [toastProduct]);
 
   const addToCart = (product: Product) => {
+    setToastProduct({ ...product });
     setItems((currentItems) => {
       const existingItem = currentItems.find(
         (item) => item.product.id === product.id,
@@ -90,17 +110,20 @@ export function CartProvider({
     );
   };
 
-  const getQuantity = (productId: string) => {
-    return (
-      items.find((item) => item.product.id === productId)
-        ?.quantity ?? 0
+  const removeFromCart = (productId: string) => {
+    setItems((currentItems) =>
+      currentItems.filter((item) => item.product.id !== productId),
     );
   };
 
+  const clearCart = () => setItems([]);
+
+  const getQuantity = (productId: string) => {
+    return items.find((item) => item.product.id === productId)?.quantity ?? 0;
+  };
+
   const getItemTotal = (productId: string) => {
-    const item = items.find(
-      (item) => item.product.id === productId,
-    );
+    const item = items.find((item) => item.product.id === productId);
 
     if (!item) {
       return 0;
@@ -109,32 +132,41 @@ export function CartProvider({
     return item.product.price * item.quantity;
   };
 
-  const value = useMemo(
-    () => ({
-      items,
-      addToCart,
-      increaseQuantity,
-      decreaseQuantity,
-      getQuantity,
-      getItemTotal,
-    }),
-    [items],
-  );
+  const value = {
+    items,
+    addToCart,
+    increaseQuantity,
+    decreaseQuantity,
+    removeFromCart,
+    clearCart,
+    getQuantity,
+    getItemTotal,
+    itemCount: items.reduce((total, item) => total + item.quantity, 0),
+    subtotal: items.reduce(
+      (total, item) => total + item.product.price * item.quantity,
+      0,
+    ),
+  };
 
   return (
     <CartContext.Provider value={value}>
       {children}
+      {toastProduct && (
+        <CartToast
+          product={toastProduct}
+          onDismiss={() => setToastProduct(null)}
+        />
+      )}
     </CartContext.Provider>
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const context = useContext(CartContext);
 
   if (!context) {
-    throw new Error(
-      "useCart must be used inside CartProvider",
-    );
+    throw new Error("useCart must be used inside CartProvider");
   }
 
   return context;

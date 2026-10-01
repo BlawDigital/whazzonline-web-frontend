@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import {
   useRegisterMutation,
@@ -153,12 +154,10 @@ export function VerificationPage({
         <ErrorMessage message={error} />
         <Button
           className="mt-6"
-          disabled={
-            code.length !== OTP_LENGTH || isLoading || isRegistering
-          }
+          disabled={code.length !== OTP_LENGTH || isLoading || isRegistering}
           onClick={() => void verify()}
         >
-          {isLoading || isRegistering ? "Verifying..." : "Verify"}
+          {isLoading || isRegistering ? <LoadingSkeleton variant="inline" label="Verifying code" /> : "Verify"}
         </Button>
       </section>
     </div>

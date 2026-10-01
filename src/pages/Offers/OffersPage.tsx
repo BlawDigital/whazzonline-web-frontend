@@ -4,9 +4,7 @@ import ProductCard from "../../components/offers/OfferCard";
 import { products } from "../Offers/offers.data";
 import OffersActions from "../../components/offers/OffersActions";
 
-
-
-export default function OffersPage() {
+export default function ProductsPage() {
   const categories = [
     "All",
     "Fashion",
@@ -30,7 +28,7 @@ export default function OffersPage() {
       {/* Categories */}
       <div className="border-b border-gray-200 bg-white">
         <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-3 overflow-x-auto py-4 scrollbar-none [&::-webkit-scrollbar]:hidden">
             {categories.map((category, index) => (
               <button
                 key={category}

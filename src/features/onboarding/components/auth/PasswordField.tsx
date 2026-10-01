@@ -29,7 +29,7 @@ export function PasswordField({
       >
         <input
           autoComplete={autoComplete}
-          className="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-subtle"
+          className="h-full min-w-0 flex-1 bg-transparent text-base text-[#17212b] outline-none placeholder:text-[#59636f]"
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           type={visible ? "text" : "password"}

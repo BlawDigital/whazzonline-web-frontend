@@ -8,6 +8,7 @@ import {
 
 import Name from "../../assets/images/greenBackground.png";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 const NIGERIAN_STATES = [
   "Abia",
@@ -59,50 +60,13 @@ const CITIES_BY_STATE: Record<string, string[]> = {
     "Ikorodu",
     "Badagry",
   ],
-  Abuja: [
-    "Garki",
-    "Wuse",
-    "Maitama",
-    "Asokoro",
-    "Gwarinpa",
-    "Jabi",
-  ],
-  Rivers: [
-    "Port Harcourt",
-    "Bonny",
-    "Obio-Akpor",
-    "Okrika",
-  ],
-  Oyo: [
-    "Ibadan",
-    "Ogbomosho",
-    "Oyo",
-    "Iseyin",
-  ],
-  Enugu: [
-    "Enugu",
-    "Nsukka",
-    "Oji River",
-    "Udi",
-  ],
-  Anambra: [
-    "Awka",
-    "Onitsha",
-    "Nnewi",
-    "Ekwulobia",
-  ],
-  Kano: [
-    "Kano",
-    "Wudil",
-    "Bichi",
-    "Dambatta",
-  ],
-  Kaduna: [
-    "Kaduna",
-    "Zaria",
-    "Kafanchan",
-    "Birnin Gwari",
-  ],
+  Abuja: ["Garki", "Wuse", "Maitama", "Asokoro", "Gwarinpa", "Jabi"],
+  Rivers: ["Port Harcourt", "Bonny", "Obio-Akpor", "Okrika"],
+  Oyo: ["Ibadan", "Ogbomosho", "Oyo", "Iseyin"],
+  Enugu: ["Enugu", "Nsukka", "Oji River", "Udi"],
+  Anambra: ["Awka", "Onitsha", "Nnewi", "Ekwulobia"],
+  Kano: ["Kano", "Wudil", "Bichi", "Dambatta"],
+  Kaduna: ["Kaduna", "Zaria", "Kafanchan", "Birnin Gwari"],
 };
 
 export default function CompleteProfilePage() {
@@ -114,10 +78,8 @@ export default function CompleteProfilePage() {
     isError: isUserError,
   } = useGetCurrentUserQuery();
 
-  const [
-    updateProfile,
-    { isLoading: isUpdatingProfile },
-  ] = useUpdateProfileMutation();
+  const [updateProfile, { isLoading: isUpdatingProfile }] =
+    useUpdateProfileMutation();
 
   const [fullName, setFullName] = useState("");
   const [day, setDay] = useState("");
@@ -130,10 +92,7 @@ export default function CompleteProfilePage() {
   useEffect(() => {
     if (!user) return;
 
-    const existingFullName = [
-      user.firstName,
-      user.lastName,
-    ]
+    const existingFullName = [user.firstName, user.lastName]
       .filter(Boolean)
       .join(" ");
 
@@ -143,11 +102,8 @@ export default function CompleteProfilePage() {
     setCity(user.city ?? "");
 
     if (user.dateOfBirth) {
-      const [
-        existingYear,
-        existingMonth,
-        existingDay,
-      ] = user.dateOfBirth.split("-");
+      const [existingYear, existingMonth, existingDay] =
+        user.dateOfBirth.split("-");
 
       setYear(existingYear ?? "");
       setMonth(existingMonth ?? "");
@@ -155,18 +111,11 @@ export default function CompleteProfilePage() {
     }
   }, [user]);
 
-  const availableCities = state
-    ? CITIES_BY_STATE[state] || []
-    : [];
+  const availableCities = state ? CITIES_BY_STATE[state] || [] : [];
 
-  const canContinue =
-    fullName.trim().length > 2 &&
-    state !== "" &&
-    city !== "";
+  const canContinue = fullName.trim().length > 2 && state !== "" && city !== "";
 
-  const handleStateChange = (
-    event: React.ChangeEvent<HTMLSelectElement>,
-  ) => {
+  const handleStateChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setState(event.target.value);
     setCity("");
   };
@@ -197,14 +146,11 @@ export default function CompleteProfilePage() {
 
       navigate("/profile/complete/2");
     } catch (error: any) {
-      console.error(
-        "Failed to update profile:",
-        error,
-      );
+      console.error("Failed to update profile:", error);
 
       setUpdateError(
         error?.data?.message ||
-        "We couldn't update your profile. Please try again.",
+          "We couldn't update your profile. Please try again.",
       );
     }
   };
@@ -212,9 +158,7 @@ export default function CompleteProfilePage() {
   if (isLoadingUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <p className="text-sm text-gray-500">
-          Loading your profile...
-        </p>
+        <LoadingSkeleton variant="profile" label="Loading your profile" className="w-full max-w-2xl p-5" />
       </div>
     );
   }
@@ -238,15 +182,12 @@ export default function CompleteProfilePage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">
-
-
         {/* Progress */}
         <div className="mb-10 flex justify-end">
           <ProgressDots currentStep={1} />
         </div>
         {/* Complete Profile Card */}
         <div className="rounded-2xl bg-white p-6 shadow-lg sm:p-8">
-
           {/* Heading */}
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
@@ -266,7 +207,6 @@ export default function CompleteProfilePage() {
 
           {/* Form */}
           <div className="mt-8 space-y-6">
-
             {/* Full name */}
             <div>
               <label
@@ -291,9 +231,7 @@ export default function CompleteProfilePage() {
             <div>
               <label className="text-sm font-medium text-gray-700">
                 Date of birth{" "}
-                <span className="font-normal text-gray-400">
-                  (optional)
-                </span>
+                <span className="font-normal text-gray-400">(optional)</span>
               </label>
 
               <div className="mt-2 grid grid-cols-3 gap-3">
@@ -302,9 +240,12 @@ export default function CompleteProfilePage() {
                   inputMode="numeric"
                   maxLength={2}
                   value={day}
-                  onChange={(event) => setDay(event.target.value.replace(/\D/g, ""),)}
+                  onChange={(event) =>
+                    setDay(event.target.value.replace(/\D/g, ""))
+                  }
                   placeholder="DD"
-                  className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100" />
+                  className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+                />
 
                 <input
                   type="text"
@@ -312,9 +253,7 @@ export default function CompleteProfilePage() {
                   maxLength={2}
                   value={month}
                   onChange={(event) =>
-                    setMonth(
-                      event.target.value.replace(/\D/g, ""),
-                    )
+                    setMonth(event.target.value.replace(/\D/g, ""))
                   }
                   placeholder="MM"
                   className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
@@ -326,9 +265,7 @@ export default function CompleteProfilePage() {
                   maxLength={4}
                   value={year}
                   onChange={(event) =>
-                    setYear(
-                      event.target.value.replace(/\D/g, ""),
-                    )
+                    setYear(event.target.value.replace(/\D/g, ""))
                   }
                   placeholder="YYYY"
                   className="h-12 rounded-xl bg-[#F4F4F4] px-4 text-center text-sm outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
@@ -390,16 +327,12 @@ export default function CompleteProfilePage() {
                 <select
                   id="city"
                   value={city}
-                  onChange={(event) =>
-                    setCity(event.target.value)
-                  }
+                  onChange={(event) => setCity(event.target.value)}
                   disabled={!state}
                   className="h-12 w-full appearance-none rounded-xl  bg-[#F4F4F4] px-4 pr-10 text-sm text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
                 >
                   <option value="">
-                    {state
-                      ? "Select"
-                      : "Select a state first"}
+                    {state ? "Select" : "Select a state first"}
                   </option>
 
                   {availableCities.map((item) => (
@@ -429,9 +362,7 @@ export default function CompleteProfilePage() {
             {/* Error */}
             {updateError && (
               <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                <p className="text-sm text-red-600">
-                  {updateError}
-                </p>
+                <p className="text-sm text-red-600">{updateError}</p>
               </div>
             )}
 
@@ -440,19 +371,16 @@ export default function CompleteProfilePage() {
               type="button"
               disabled={!canContinue || isUpdatingProfile}
               onClick={handleContinue}
-              className={`h-12 w-full rounded-xl text-sm font-semibold text-white transition ${canContinue && !isUpdatingProfile
-                ? "bg-[#27AE60] hover:bg-[#219653]"
-                : "cursor-not-allowed bg-gray-300"
-                }`}
+              className={`h-12 w-full rounded-xl text-sm font-semibold text-white transition ${
+                canContinue && !isUpdatingProfile
+                  ? "bg-[#27AE60] hover:bg-[#219653]"
+                  : "cursor-not-allowed bg-gray-300"
+              }`}
             >
-              {isUpdatingProfile
-                ? "Saving..."
-                : "Continue"}
+              {isUpdatingProfile ? <LoadingSkeleton variant="inline" label="Saving profile" /> : "Continue"}
             </button>
-
           </div>
         </div>
-
       </div>
     </div>
   );

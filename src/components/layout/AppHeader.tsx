@@ -1,22 +1,40 @@
-import { MessageCircle, Search, ShoppingBag, ShoppingCart, Store, Tag, } from "lucide-react";
-import { useLocation, useNavigate, } from "react-router-dom";
+import {
+  MessageCircle,
+  Search,
+  ShoppingBag,
+  ShoppingCart,
+  Store,
+  Tag,
+} from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
-import logo from "../../../src/assets/images/logo.png"
+import logo from "../../../src/assets/images/logo.png";
+import { MediaImage } from "../../shared/media/MediaImage";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
+import { useCart } from "../../context/CartContext";
 interface AppHeaderProps {
   title?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
 }
-export default function AppHeader({ title, }: AppHeaderProps) {
+export default function AppHeader({
+  title,
+  searchValue,
+  onSearchChange,
+}: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { data: currentUser, isLoading: isLoadingUser } = useGetCurrentUserQuery();
+  const { itemCount } = useCart();
+  const { data: currentUser, isLoading: isLoadingUser } =
+    useGetCurrentUserQuery();
 
   const navigation = [
     {
       label: "Vendors",
       path: "/vendors",
       icon: Store,
-      active: "green"
+      active: "green",
     },
     {
       label: "Offers",
@@ -25,7 +43,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
     },
     {
       label: "Chat",
-      path: "/chats",
+      path: "/chat",
       icon: MessageCircle,
     },
     {
@@ -43,7 +61,6 @@ export default function AppHeader({ title, }: AppHeaderProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">
-
         {/* Logo */}
         <button
           type="button"
@@ -59,20 +76,22 @@ export default function AppHeader({ title, }: AppHeaderProps) {
         </button>
         {title && (
           <div className="hidden shrink-0 lg:block">
-            <h1 className="text-lg font-semibold text-gray-900">
-              {title}
-            </h1>
+            <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
           </div>
         )}
 
         {/* Search */}
         <div className="relative min-w-0 flex-1">
-          <Search
-            className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 sm:h-5 sm:w-5"
-          />
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 sm:h-5 sm:w-5" />
 
           <input
             type="search"
+            value={searchValue}
+            onChange={
+              onSearchChange
+                ? (event) => onSearchChange(event.target.value)
+                : undefined
+            }
             placeholder="Search vendor by name, category, or location..."
             className="h-10 w-full rounded-full bg-gray-100 pl-10 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-gray-200 sm:h-11 sm:pl-12 sm:text-sm"
           />
@@ -81,7 +100,7 @@ export default function AppHeader({ title, }: AppHeaderProps) {
         {/* Navigation */}
         <nav className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
           {navigation.map((item) => {
-            const isActive = location.pathname.startsWith(item.path,);
+            const isActive = location.pathname.startsWith(item.path);
 
             const Icon = item.icon;
 
@@ -89,16 +108,19 @@ export default function AppHeader({ title, }: AppHeaderProps) {
               <button
                 key={item.path}
                 type="button"
-                onClick={() =>
-                  navigate(item.path)
-                }
+                onClick={() => navigate(item.path)}
                 className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-[#27AE60]" : "text-gray-500 hover:text-gray-900"}`}
               >
-                <Icon className="h-4 w-4" />
-
-                <span>
-                  {item.label}
+                <span className="relative">
+                  <Icon className="h-4 w-4" />
+                  {item.path === "/cart" && itemCount > 0 && (
+                    <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
+                      {itemCount > 99 ? "99+" : itemCount}
+                    </span>
+                  )}
                 </span>
+
+                <span>{item.label}</span>
               </button>
             );
           })}
@@ -109,15 +131,22 @@ export default function AppHeader({ title, }: AppHeaderProps) {
           onClick={() => navigate("/profile")}
           className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100"
         >
-          <img
-            src={currentUser?.avatarUrl || profileImage}
-            alt={currentUser?.fullName || "Profile"}
+          <MediaImage
+            src={
+              currentUser?.user?.avatarUrl ||
+              currentUser?.avatarUrl ||
+              profileImage
+            }
+            kind="avatar"
+            alt={
+              currentUser?.user?.fullName || currentUser?.fullName || "Profile"
+            }
             className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
           />
 
           <div className="hidden text-left xl:block">
             <p className="text-sm font-semibold leading-tight text-gray-900">
-              {isLoadingUser ? "Loading..." : currentUser?.firstName || "User"}
+              {isLoadingUser ? <LoadingSkeleton variant="inline" label="Loading account" /> : currentUser?.firstName || "User"}
             </p>
 
             <p className="mt-0.5 text-xs leading-tight text-gray-500">
@@ -125,8 +154,39 @@ export default function AppHeader({ title, }: AppHeaderProps) {
             </p>
           </div>
         </button>
-
       </div>
+      <nav
+        aria-label="Main navigation"
+        className="flex gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2 lg:hidden [scrollbar-width:none]"
+      >
+        {navigation.map((item) => {
+          const Icon = item.icon;
+          const active = location.pathname.startsWith(item.path);
+          return (
+            <button
+              key={item.path}
+              type="button"
+              onClick={() => navigate(item.path)}
+              aria-label={
+                item.path === "/cart" && itemCount > 0
+                  ? `Cart, ${itemCount} items`
+                  : item.label
+              }
+              className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-[#27AE60]" : "text-gray-600"}`}
+            >
+              <span className="relative">
+                <Icon size={14} />
+                {item.path === "/cart" && itemCount > 0 && (
+                  <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </span>
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
     </header>
   );
 }

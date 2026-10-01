@@ -1,11 +1,16 @@
 import { useState } from "react";
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { PasswordField } from "../components/auth/PasswordField";
 import { useSendEmailOtpMutation } from "../../../api/auth.api";
-import { isValidEmail, normalizeEmail, validateSignupPassword } from "../validation/email";
+import {
+  isValidEmail,
+  normalizeEmail,
+  validateSignupPassword,
+} from "../validation/email";
 
 type EmailSignupPageProps = {
   onContinue: (email: string, password: string) => void;
@@ -50,8 +55,12 @@ export function EmailSignupPage({ onContinue }: EmailSignupPageProps) {
   return (
     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-[450px] rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">
-        <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">Create account with email</h1>
-        <p className="mt-2 text-[10px] text-ink-muted">Verify your email, then complete your buyer profile.</p>
+        <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
+          Create account with email
+        </h1>
+        <p className="mt-2 text-[10px] text-ink-muted">
+          Verify your email, then complete your buyer profile.
+        </p>
 
         <div className="mt-6 space-y-4">
           <label className="block text-[9px] text-ink">
@@ -69,13 +78,29 @@ export function EmailSignupPage({ onContinue }: EmailSignupPageProps) {
               value={email}
             />
           </label>
-          <PasswordField autoComplete="new-password" label="Password" onChange={setPassword} placeholder="At least 8 characters" value={password} />
-          <PasswordField autoComplete="new-password" label="Confirm password" onChange={setConfirmPassword} placeholder="Re-enter password" value={confirmPassword} />
+          <PasswordField
+            autoComplete="new-password"
+            label="Password"
+            onChange={setPassword}
+            placeholder="At least 8 characters"
+            value={password}
+          />
+          <PasswordField
+            autoComplete="new-password"
+            label="Confirm password"
+            onChange={setConfirmPassword}
+            placeholder="Re-enter password"
+            value={confirmPassword}
+          />
         </div>
 
         <ErrorMessage message={error} />
-        <Button className="mt-6" disabled={isLoading} onClick={() => void submit()}>
-          {isLoading ? "Sending code..." : "Continue"}
+        <Button
+          className="mt-6"
+          disabled={isLoading}
+          onClick={() => void submit()}
+        >
+          {isLoading ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
         </Button>
       </section>
     </div>

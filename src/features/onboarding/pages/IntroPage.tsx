@@ -45,9 +45,7 @@ export function IntroPage({
         <h1 className="text-[32px] font-medium leading-[1.1] tracking-[-0.04em] text-ink sm:text-[38px] md:text-[40px]">
           {step.highlightedWord ? (
             <>
-              <span className="text-brand">
-                {step.highlightedWord}
-              </span>{" "}
+              <span className="text-brand">{step.highlightedWord}</span>{" "}
               {step.title}
             </>
           ) : (
@@ -69,9 +67,7 @@ export function IntroPage({
         {index === 0 ? (
           <p className="mt-4 text-center text-sm font-normal text-ink sm:text-base">
             Already have an account?{" "}
-            <TextLink onClick={onSignIn}>
-              Sign In
-            </TextLink>
+            <TextLink onClick={onSignIn}>Sign In</TextLink>
           </p>
         ) : (
           <TextLink

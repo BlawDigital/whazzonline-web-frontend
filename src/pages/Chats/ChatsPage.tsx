@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   MoreVertical,
   Paperclip,
   Search,
@@ -6,19 +7,39 @@ import {
   Smile,
   Store,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
-import BottomNavigation from "../../components/layout/BottomNavigation";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
-import  { chats } from "./chats.data";
+import { chats } from "./chats.data";
 
 type ChatFilter = "All" | "Unread" | "Favorites";
 
 export default function ChatPage() {
   const navigate = useNavigate();
 
-  const [activeChatId, setActiveChatId] = useState(chats[0]?.id ?? "");
+  const [activeChatId, setActiveChatId] = useState("");
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+
+    const handleViewportChange = () => {
+      if (mediaQuery.matches) {
+        setActiveChatId((current) => current || chats[0]?.id || "");
+      } else {
+        setActiveChatId("");
+      }
+    };
+
+    handleViewportChange();
+
+    mediaQuery.addEventListener("change", handleViewportChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleViewportChange);
+    };
+  }, []);
+
   const [filter, setFilter] = useState<ChatFilter>("All");
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
@@ -49,9 +70,12 @@ export default function ChatPage() {
     // Connect this to the chat API later.
     setMessage("");
   };
+  const handleBackToChats = () => {
+    setActiveChatId("");
+  };
 
   return (
-    <div className="min-h-screen bg-[#F8F8F8] pb-20 lg:pb-0">
+    <div className="min-h-screen bg-[#F8F8F8]">
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[1600px] px-4 pb-10 pt-7 sm:px-6 lg:px-8">
@@ -62,9 +86,13 @@ export default function ChatPage() {
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="grid min-h-170 lg:grid-cols-[360px_1fr]">
+          <div className="min-h-[calc(100vh-180px)] lg:grid lg:grid-cols-[360px_1fr]">
             {/* Chat Sidebar */}
-            <aside className="border-b border-gray-200 lg:border-b-0 lg:border-r">
+            <aside
+              className={`border-gray-200 lg:block lg:border-r ${
+                activeChatId ? "hidden" : "block"
+              }`}
+            >
               <div className="p-4 sm:p-5">
                 <div className="relative">
                   <Search
@@ -96,11 +124,13 @@ export default function ChatPage() {
                         }`}
                       >
                         {item}
+
                         {item === "Unread" && (
-                          <span className="ml-1.5">({2})</span>
+                          <span className="ml-1.5">(2)</span>
                         )}
+
                         {item === "Favorites" && (
-                          <span className="ml-1.5">({2})</span>
+                          <span className="ml-1.5">(2)</span>
                         )}
                       </button>
                     ),
@@ -119,9 +149,7 @@ export default function ChatPage() {
                       type="button"
                       onClick={() => setActiveChatId(chat.id)}
                       className={`flex w-full items-center gap-3 border-b border-gray-100 px-4 py-4 text-left transition sm:px-5 ${
-                        isActive
-                          ? "bg-[#27AE6008]"
-                          : "hover:bg-gray-50"
+                        isActive ? "bg-[#27AE6008]" : "hover:bg-gray-50"
                       }`}
                     >
                       <img
@@ -158,16 +186,30 @@ export default function ChatPage() {
             </aside>
 
             {/* Conversation */}
-            <section className="flex min-h-170 flex-col">
+            <section
+              className={`min-h-[calc(100vh-180px)] flex-col lg:flex ${
+                activeChatId ? "flex" : "hidden"
+              }`}
+            >
               {activeChat ? (
                 <>
                   {/* Conversation Header */}
-                  <header className="flex items-center justify-between border-b border-gray-200 px-5 py-4 sm:px-7">
+                  <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3 sm:px-7 sm:py-4">
                     <div className="flex min-w-0 items-center gap-3">
+                      {/* Mobile Back Button */}
+                      <button
+                        type="button"
+                        onClick={handleBackToChats}
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100 lg:hidden"
+                        aria-label="Back to chats"
+                      >
+                        <ArrowLeft size={19} />
+                      </button>
+
                       <img
                         src={activeChat.avatar}
                         alt={activeChat.name}
-                        className="h-11 w-11 rounded-full object-cover"
+                        className="h-10 w-10 shrink-0 rounded-full object-cover sm:h-11 sm:w-11"
                       />
 
                       <div className="min-w-0">
@@ -190,29 +232,25 @@ export default function ChatPage() {
 
                     <button
                       type="button"
-                      className="grid h-9 w-9 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100"
                     >
                       <MoreVertical size={18} />
                     </button>
                   </header>
 
                   {/* Messages */}
-                  <div className="flex-1 space-y-4 overflow-y-auto bg-[#FCFCFC] p-5 sm:p-7">
+                  <div className="flex-1 space-y-4 overflow-y-auto bg-[#FCFCFC] p-4 sm:p-7">
                     {activeChat.messages.map((item) => (
                       <div
                         key={item.id}
                         className={`flex ${
-                          item.sender === "me"
-                            ? "justify-end"
-                            : "justify-start"
+                          item.sender === "me" ? "justify-end" : "justify-start"
                         }`}
                       >
                         <div
-                          className={`max-w-[75%] ${
-                            item.sender === "me"
-                              ? "items-end"
-                              : "items-start"
-                          } flex flex-col`}
+                          className={`flex max-w-[85%] flex-col sm:max-w-[75%] ${
+                            item.sender === "me" ? "items-end" : "items-start"
+                          }`}
                         >
                           <div
                             className={`rounded-2xl px-4 py-3 text-sm leading-6 ${
@@ -233,8 +271,8 @@ export default function ChatPage() {
                   </div>
 
                   {/* Message Input */}
-                  <div className="border-t border-gray-200 bg-white p-4 sm:p-5">
-                    <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2">
+                  <div className="border-t border-gray-200 bg-white p-3 sm:p-5">
+                    <div className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2 py-2 sm:gap-2 sm:px-3">
                       <button
                         type="button"
                         className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
@@ -252,7 +290,7 @@ export default function ChatPage() {
                           }
                         }}
                         placeholder="Message..."
-                        className="min-w-0 flex-1 bg-transparent px-2 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+                        className="min-w-0 flex-1 bg-transparent px-1 text-sm text-gray-900 outline-none placeholder:text-gray-400 sm:px-2"
                       />
 
                       <button
@@ -283,7 +321,6 @@ export default function ChatPage() {
       </main>
 
       <AppFooter />
-      <BottomNavigation />
     </div>
   );
 }
