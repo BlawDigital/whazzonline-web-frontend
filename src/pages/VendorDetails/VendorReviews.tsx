@@ -1,12 +1,13 @@
 import {
+    Check,
     Search,
     Star,
     ThumbsDown,
     ThumbsUp,
 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
-import image from "../../../src/assets/images/image-outline.png"
-import { useMemo, useRef, useState } from "react";
+import image from "../../../src/assets/images/image-outline.png";
 
 interface Review {
     id: number;
@@ -110,11 +111,71 @@ function RatingStars({
     );
 }
 
+function ReviewSuccessModal({
+    open,
+    onClose,
+}: {
+    open: boolean;
+    onClose: () => void;
+}) {
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [open, onClose]);
+
+    if (!open) return null;
+
+    return (
+        <div
+            className="fixed inset-0 z-50 grid place-items-center bg-black/40 px-5"
+            onClick={onClose}
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="review-success-title"
+                onClick={(e) => e.stopPropagation()}
+                className="flex w-full max-w-[420px] flex-col items-center gap-5 rounded-[20px] bg-white px-8 py-10 text-center shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            >
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-[#27AE600D]">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-[#27AE60]">
+                        <Check className="h-6 w-6 text-white" strokeWidth={3} />
+                    </span>
+                </span>
+
+                <div className="flex flex-col gap-2">
+                    <h2
+                        id="review-success-title"
+                        className="font-['Poppins'] text-xl font-medium text-[#1C1C1C]"
+                    >
+                        Review submitted
+                    </h2>
+                    <p className="font-['Poppins'] text-sm font-normal leading-[150%] text-[#545454]/80">
+                        Thank you for sharing your feedback. Your review helps
+                        other buyers shop with confidence.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full rounded-[40px] bg-[#27AE60] px-10 py-4 font-['Poppins'] text-base font-medium leading-[22px] text-white transition hover:opacity-90"
+                >
+                    Done
+                </button>
+            </div>
+        </div>
+    );
+}
+
 export default function VendorReviews() {
     const [search, setSearch] = useState("");
     const [sort, setSort] = useState("Most Recent");
     const [showAll, setShowAll] = useState(false);
 
+    const [showSuccess, setShowSuccess] = useState(false);
     const [selectedRating, setSelectedRating] = useState(0);
     const [fullName, setFullName] = useState("Okechukwu David");
     const [email, setEmail] = useState("Okechukudavid22@gmail.com");
@@ -160,7 +221,7 @@ export default function VendorReviews() {
         setSelectedFiles(Array.from(files));
     };
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         // Connect this to the review API when the backend review endpoint
@@ -172,10 +233,25 @@ export default function VendorReviews() {
             review: reviewText,
             files: selectedFiles,
         });
+
+        // Clear the form so it's ready for the next review
+        setSelectedRating(0);
+        setReviewText("");
+        setSelectedFiles([]);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+
+        setShowSuccess(true);
     };
 
     return (
         <section className="mt-8">
+            <ReviewSuccessModal
+                open={showSuccess}
+                onClose={() => setShowSuccess(false)}
+            />
+
             {/* Overall Rating */}
             <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
                 <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
@@ -280,8 +356,8 @@ export default function VendorReviews() {
                     </select>
                 </div>
             </div>
-            {/* Review list */}
 
+            {/* Review list */}
             <div className="mt-6 space-y-4">
                 {visibleReviews.length > 0 ? (
                     visibleReviews.map((review) => (
@@ -338,7 +414,6 @@ export default function VendorReviews() {
                 )}
             </div>
 
-
             {/* View more */}
             {filteredReviews.length > 4 && (
                 <div className="mt-6 flex justify-center">
@@ -362,10 +437,7 @@ export default function VendorReviews() {
                     Your Email address will not be published. Required fields are marked *
                 </p>
 
-                <form
-                    onSubmit={handleSubmit}
-                    className="mt-7 space-y-6"
-                >
+                <form onSubmit={handleSubmit} className="mt-7 space-y-6">
                     {/* Name + Email */}
                     <div className="grid gap-5 md:grid-cols-2">
                         <label className="block">
@@ -460,10 +532,7 @@ export default function VendorReviews() {
                             className="mt-2 flex min-h-32 w-full flex-col items-center justify-center rounded-xl border-2 border-gray-200 px-5 text-center transition hover:border-[#27AE60] hover:bg-green-50/30"
                         >
                             <div className="flex items-center gap-2 text-gray-400">
-
-                                <img
-                                    src={image} />
-
+                                <img src={image} alt="" />
                             </div>
 
                             <p className="mt-2 text-sm text-gray-500">
@@ -487,7 +556,7 @@ export default function VendorReviews() {
                     <button
                         type="submit"
                         disabled={!selectedRating}
-                        className="h-12 w-full rounded-full bg-[#27AE60] px-6 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 sm:w-auto sm:min-w-36"
+                        className="h-12 w-full rounded-full bg-[#27AE60] px-6 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 sm:w-auto sm:min-w-36"
                     >
                         Submit
                     </button>

@@ -16,7 +16,7 @@ import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
-import ProductsPage from "./pages/Offers/OffersPage";
+import OffersPage from "./pages/Offers/OffersPage";
 import ChatsPage from "./pages/Chats/ChatsPage";
 export default function App() {
     return (
@@ -58,7 +58,7 @@ export default function App() {
 
                     <Route
                         path="/auth/login"
-                        element={<OnboardingFlow entry="signin" />}
+                        element={<OnboardingFlow entry="signin" />} 
                     />
 
                     <Route
