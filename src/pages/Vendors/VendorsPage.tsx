@@ -5,7 +5,7 @@ import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
-import { FeaturedVendorBanner } from "./components/FeaturedVendorBanner";
+import { FeaturedProductsBanner } from "../../components/commerce/FeaturedProductsBanner";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 const categories = [
@@ -26,7 +26,7 @@ const categories = [
 
 export default function VendorsPage() {
   const navigate = useNavigate();
-  const { vendors, loading, error } = useMarketplaceCatalog();
+  const { vendors, products, loading, error } = useMarketplaceCatalog();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -54,12 +54,10 @@ export default function VendorsPage() {
       </div>
 
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
-        <FeaturedVendorBanner
-          vendors={
-            vendors.filter((vendor) => vendor.verified).length
-              ? vendors.filter((vendor) => vendor.verified)
-              : vendors
-          }
+        <FeaturedProductsBanner
+          products={products.filter((p) =>
+            vendors.some((v) => v.featuredProductId === p.id),
+          )}
         />
         {loading ? (
           <LoadingSkeleton

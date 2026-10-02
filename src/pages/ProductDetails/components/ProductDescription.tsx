@@ -15,7 +15,12 @@ export function ProductDescription({ product }: { product: Product }) {
       value: product.pattern,
     },
   ];
-  const details = product.specifications ? Object.entries(product.specifications).map(([label, value]) => ({ label, value })) : legacyDetails.filter(detail => detail.value);
+  const details = product.specifications
+    ? Object.entries(product.specifications).map(([label, value]) => ({
+        label,
+        value,
+      }))
+    : legacyDetails.filter((detail) => detail.value);
 
   return (
     <section className="mt-12 max-w-2xl sm:mt-16">

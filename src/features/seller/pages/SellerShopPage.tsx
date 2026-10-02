@@ -1,3 +1,4 @@
+import { FeaturedProductPanel } from "../components/store/FeaturedProductPanel";
 import { useMemo, useState } from "react";
 import {
   BadgeCheck,
@@ -8,8 +9,8 @@ import {
   Share2,
 } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { assetUrl, naira, priceOf } from "./api";
-import { useStorefront } from "./useStorefront";
+import { assetUrl, naira, priceOf } from "../api/sellerApi";
+import { useStorefront } from "../hooks/useStorefront";
 const tabs = [
   "All Products",
   "Category",
@@ -22,7 +23,7 @@ const tabs = [
   "Map",
 ];
 export default function SellerShopPage() {
-  const { store, error, loading, reload } = useStorefront();
+  const { store, error, loading, reload, token } = useStorefront();
   const navigate = useNavigate();
   const [tab, setTab] = useState("All Products");
   const [search, setSearch] = useState("");
@@ -151,7 +152,7 @@ export default function SellerShopPage() {
         "Offers",
       ].includes(tab) ? (
         <>
-          <div className="store-feature-panel" aria-hidden="true" />
+          <FeaturedProductPanel store={store} token={token} onSaved={reload} />
           <div className="seller-search">
             <label>
               <Search size={17} />
@@ -191,11 +192,7 @@ export default function SellerShopPage() {
               {products.map((product) => (
                 <button
                   key={product.id}
-                  onClick={() =>
-                    navigate(
-                      `/vendors/${profile.userId}/products/${product.id}`,
-                    )
-                  }
+                  onClick={() => navigate(`/seller/products/${product.id}`)}
                 >
                   <img
                     src={assetUrl(product.imageUrls[0])}

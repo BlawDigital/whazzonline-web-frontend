@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Camera, FileText } from "lucide-react";
-import { assetUrl } from "./api";
+import { assetUrl } from "../../api/sellerApi";
 export function IdentityUpload({
   name,
   label,

@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useGetCurrentUserQuery } from "../../api/auth.api";
-import { useAppSelector } from "../../app/hooks";
-import type { AuthUser } from "../../types/auth/auth";
-import logo from "../../assets/images/logo.png";
-import { isSeller, sellerRequest, type StoreProfile } from "./api";
-import { IdentityUpload } from "./IdentityUpload";
-import { BankPicker } from "./BankPicker";
-import { VENDOR_CATEGORIES, subCategoriesFor } from "./data/storeOptions";
-import locations from "./data/locations.json";
-import "./seller.css";
+import { useGetCurrentUserQuery } from "../../../api/auth.api";
+import { useAppSelector } from "../../../app/hooks";
+import type { AuthUser } from "../../../types/auth/auth";
+import logo from "../../../assets/images/logo.png";
+import { isSeller, sellerRequest, type StoreProfile } from "../api/sellerApi";
+import { IdentityUpload } from "../components/setup/IdentityUpload";
+import { BankPicker } from "../components/setup/BankPicker";
+import { VENDOR_CATEGORIES, subCategoriesFor } from "../data/storeOptions";
+import locations from "../data/locations.json";
+import "../styles/seller.css";
 
 type Step =
   | "intro"

@@ -1,3 +1,5 @@
+import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
+import SellerProductPage from "./features/seller/pages/SellerProductPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import VendorsPage from "./pages/Vendors/VendorsPage";
@@ -27,13 +29,13 @@ import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
-import { SellerLayout } from "./features/seller/SellerLayout";
-import StoreSetupPage from "./features/seller/StoreSetupPage";
-import SellerShopPage from "./features/seller/SellerShopPage";
-import AddProductPage from "./features/seller/AddProductPage";
-import SellerActivityPage from "./features/seller/SellerActivityPage";
+import { SellerLayout } from "./features/seller/components/layout/SellerLayout";
+import StoreSetupPage from "./features/seller/pages/StoreSetupPage";
+import SellerShopPage from "./features/seller/pages/SellerShopPage";
+import AddProductPage from "./features/seller/pages/AddProductPage";
+import SellerActivityPage from "./features/seller/pages/SellerActivityPage";
 import { useGetCurrentUserQuery } from "./api/auth.api";
-import { isSeller } from "./features/seller/api";
+import { isSeller } from "./features/seller/api/sellerApi";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
@@ -67,6 +69,10 @@ export default function App() {
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
             <Route path="/seller/shop" element={<SellerShopPage />} />
+            <Route
+              path="/seller/products/:productId"
+              element={<SellerProductPage />}
+            />
             <Route path="/seller/products/new" element={<AddProductPage />} />
             <Route
               path="/seller/offers"
@@ -78,7 +84,7 @@ export default function App() {
             />
             <Route
               path="/seller/notifications"
-              element={<SellerActivityPage kind="notifications" />}
+              element={<SellerNotificationsPage />}
             />
           </Route>
           <Route path="/sell" element={<GuestOnboarding entry="signup" />} />

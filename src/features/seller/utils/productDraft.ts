@@ -1,4 +1,4 @@
-import type { Variant } from "./api";
+import type { Variant } from "../api/sellerApi";
 export type ProductDraft = {
   name: string;
   mainCategory: string;

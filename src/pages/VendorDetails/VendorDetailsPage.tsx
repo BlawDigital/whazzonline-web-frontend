@@ -1,3 +1,4 @@
+import { FeaturedProductsBanner } from "../../components/commerce/FeaturedProductsBanner";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -184,6 +185,11 @@ export default function VendorDetailsPage() {
           <VendorMap vendor={vendor} />
         ) : (
           <>
+            <FeaturedProductsBanner
+              products={products.filter(
+                (p) => p.id === vendor.featuredProductId,
+              )}
+            />
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative block w-full max-w-md">
                 <span className="sr-only">Search store products</span>

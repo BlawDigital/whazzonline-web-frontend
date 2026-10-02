@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { BadgeCheck, Heart, ShieldCheck } from "lucide-react";
-import { assetUrl, naira, type SellerProduct, type StoreProfile } from "./api";
+import {
+  assetUrl,
+  naira,
+  type SellerProduct,
+  type StoreProfile,
+} from "../../api/sellerApi";
 export function ProductPreview({
   product,
   profile,

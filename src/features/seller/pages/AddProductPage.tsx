@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
-import { naira, sellerRequest, type SellerProduct } from "./api";
-import { useStorefront } from "./useStorefront";
-import { VENDOR_CATEGORIES, subCategoriesFor } from "./data/storeOptions";
-import { ProductPreview } from "./ProductPreview";
+import { naira, sellerRequest, type SellerProduct } from "../api/sellerApi";
+import { useStorefront } from "../hooks/useStorefront";
+import { VENDOR_CATEGORIES, subCategoriesFor } from "../data/storeOptions";
+import { ProductPreview } from "../components/products/ProductPreview";
 import {
   productFormData,
   validateProduct,
   type ProductDraft,
-} from "./productDraft";
+} from "../utils/productDraft";
 const emptyDraft: ProductDraft = {
   name: "",
   mainCategory: "",

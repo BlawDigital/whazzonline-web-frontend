@@ -1,4 +1,5 @@
 export interface Vendor {
+  featuredProductId?: string | null;
   id: string;
   name: string;
   description: string;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import type { SellerContext } from "./SellerLayout";
-import { naira, sellerRequest } from "./api";
+import type { SellerContext } from "../components/layout/SellerLayout";
+import { naira, sellerRequest } from "../api/sellerApi";
 type Order = {
   id: string;
   displayId: string;

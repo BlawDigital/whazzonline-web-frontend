@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Landmark } from "lucide-react";
-import catalogue from "./data/nigerian-banks.json";
+import catalogue from "../../data/nigerian-banks.json";
 
 export type Bank = { code: string; name: string; logo: string };
 export function BankPicker({

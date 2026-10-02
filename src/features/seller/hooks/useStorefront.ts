@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import type { SellerContext } from "./SellerLayout";
-import { sellerRequest, type Storefront } from "./api";
+import type { SellerContext } from "../components/layout/SellerLayout";
+import { sellerRequest, type Storefront } from "../api/sellerApi";
 export function useStorefront() {
   const { user, token } = useOutletContext<SellerContext>();
   const [store, setStore] = useState<Storefront | null>(null);
