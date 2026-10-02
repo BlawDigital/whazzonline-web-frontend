@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import logo from "../../../../assets/images/logo.jpg";
+import { BrandWordmark } from "../../../../components/branding/BrandWordmark";
 import facebook from "../../../../assets/images/facebook.png";
 import instagram from "../../../../assets/images/instagram.png";
 import linkedIn from "../../../../assets/images/linkedIn.png";
@@ -11,15 +11,11 @@ export default function AppFooter() {
       <div className="mx-auto w-full max-w-[1600px] px-5 pt-10 sm:px-8 lg:px-10">
         {/* Logo */}
         <div className="pt-2">
-          <img
-            src={logo}
-            alt="WhazzOnline"
-            className="h-7 w-auto object-contain sm:h-8"
-          />
+          <BrandWordmark />
         </div>
 
         {/* Main footer */}
-        <div className="grid grid-cols-1 gap-10 pb-12 pt-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
+        <div className="grid grid-cols-1 gap-10 pb-12 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Marketplace */}
           <div>
             <h3 className="text-lg font-semibold text-gray-900">Marketplace</h3>
@@ -57,13 +53,7 @@ export default function AppFooter() {
                 Brand Protection
               </button>
 
-              <button
-                type="button"
-                onClick={() => navigate("/payment-methods")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
-              >
-                Payment method
-              </button>
+
             </div>
           </div>
 
@@ -174,6 +164,14 @@ export default function AppFooter() {
 
               <button
                 type="button"
+                onClick={() => navigate("/payment-methods")}
+                className="block text-sm text-gray-500 transition hover:text-gray-900"
+              >
+                Payment method
+              </button>
+
+              <button
+                type="button"
                 onClick={() => navigate("/contact")}
                 className="block text-sm text-gray-500 transition hover:text-gray-900"
               >
@@ -182,14 +180,7 @@ export default function AppFooter() {
             </div>
           </div>
 
-          {/* Brand */}
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">WhazzOnline</h3>
 
-            <p className="mt-5 max-w-xs text-sm leading-6 text-gray-500">
-              Shop, sell, and connect with trusted vendors on WhazzOnline.
-            </p>
-          </div>
         </div>
         {/* Bottom */}
         <div className="mt-12 flex items-center justify-between border-t border-gray-200 pb-10 pt-6">
@@ -201,11 +192,11 @@ export default function AppFooter() {
             <button
               type="button"
               className="transition-opacity hover:opacity-70"
-              aria-label="Logo 1"
+              aria-label="Facebook"
             >
               <img
                 src={facebook}
-                alt="Logo 1"
+                alt="Facebook"
                 className="h-7 w-auto object-contain"
               />
             </button>
@@ -213,11 +204,11 @@ export default function AppFooter() {
             <button
               type="button"
               className="transition-opacity hover:opacity-70"
-              aria-label="Logo 2"
+              aria-label="Instagram"
             >
               <img
                 src={instagram}
-                alt="Logo 2"
+                alt="Instagram"
                 className="h-7 w-auto object-contain"
               />
             </button>
@@ -225,11 +216,11 @@ export default function AppFooter() {
             <button
               type="button"
               className="transition-opacity hover:opacity-70"
-              aria-label="Logo 3"
+              aria-label="LinkedIn"
             >
               <img
                 src={linkedIn}
-                alt="Logo 3"
+                alt="LinkedIn"
                 className="h-7 w-auto object-contain"
               />
             </button>
