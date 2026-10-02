@@ -88,7 +88,7 @@ export default function VendorDetailsPage() {
     return (
       <>
         <AppHeader />
-        <main className="mx-auto max-w-[1360px] px-5 py-10">
+        <main className="mx-auto max-w-340 px-5 py-10">
           <LoadingSkeleton variant="details" label="Loading vendor" />
           <LoadingSkeleton
             variant="cards"

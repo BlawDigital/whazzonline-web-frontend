@@ -13,16 +13,8 @@ import logo from "../../../src/assets/images/logo.png";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
-interface AppHeaderProps {
-  title?: string;
-  searchValue?: string;
-  onSearchChange?: (value: string) => void;
-}
-export default function AppHeader({
-  title,
-  searchValue,
-  onSearchChange,
-}: AppHeaderProps) {
+interface AppHeaderProps { title?: string; searchValue?: string; onSearchChange?: (value: string) => void; }
+export default function AppHeader({ title, searchValue, onSearchChange, }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { itemCount } = useCart();
@@ -59,7 +51,7 @@ export default function AppHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white">
+    <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#27AE60]">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">
         {/* Logo */}
         <button
@@ -76,14 +68,13 @@ export default function AppHeader({
         </button>
         {title && (
           <div className="hidden shrink-0 lg:block">
-            <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
+            <h1 className="text-lg font-semibold text-white">{title}</h1>
           </div>
         )}
 
         {/* Search */}
         <div className="relative min-w-0 flex-1">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 sm:h-5 sm:w-5" />
-
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70 sm:h-5 sm:w-5" />
           <input
             type="search"
             value={searchValue}
@@ -109,7 +100,7 @@ export default function AppHeader({
                 key={item.path}
                 type="button"
                 onClick={() => navigate(item.path)}
-                className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-[#27AE60]" : "text-gray-500 hover:text-gray-900"}`}
+                className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-white" : "text-white/80 hover:text-white"}`}
               >
                 <span className="relative">
                   <Icon className="h-4 w-4" />
@@ -129,7 +120,7 @@ export default function AppHeader({
         <button
           type="button"
           onClick={() => navigate("/profile")}
-          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100"
+          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-white/10"
         >
           <MediaImage
             src={
@@ -145,11 +136,10 @@ export default function AppHeader({
           />
 
           <div className="hidden text-left xl:block">
-            <p className="text-sm font-semibold leading-tight text-gray-900">
+            <p className="text-sm font-semibold leading-tight text-white">
               {isLoadingUser ? <LoadingSkeleton variant="inline" label="Loading account" /> : currentUser?.firstName || "User"}
             </p>
-
-            <p className="mt-0.5 text-xs leading-tight text-gray-500">
+            <p className="mt-0.5 text-xs leading-tight text-white/80">
               {currentUser?.role || "Buyer"}
             </p>
           </div>
@@ -157,7 +147,7 @@ export default function AppHeader({
       </div>
       <nav
         aria-label="Main navigation"
-        className="flex gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2 lg:hidden [scrollbar-width:none]"
+        className="flex gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2 lg:hidden scrollbar-none"
       >
         {navigation.map((item) => {
           const Icon = item.icon;
@@ -172,7 +162,8 @@ export default function AppHeader({
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-[#27AE60]" : "text-gray-600"}`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-white" : "text-white/80"
+                }`}
             >
               <span className="relative">
                 <Icon size={14} />
