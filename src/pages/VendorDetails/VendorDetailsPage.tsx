@@ -123,6 +123,7 @@ export default function VendorDetailsPage() {
     ? filteredProducts
     : filteredProducts.slice(0, 8);
   const isAbout = activeTab === "About";
+  const isTrustees = activeTab === "Trustees";
   const isReview = activeTab === "Review";
   const isTrustees = activeTab === "Trustees";
   const isMap = activeTab === "Map";
@@ -150,7 +151,11 @@ export default function VendorDetailsPage() {
           <div className="flex min-w-max gap-2">
             {storeTabs.map((tab) => (
               <button
-                className={`rounded-full px-4 py-2 text-[14px] font-normal transition sm:px-5 sm:text-[16px] ${activeTab === tab ? "bg-[#27AE600D] text-[#27AE60]" : "bg-[#F4F4F4] text-[#4A5565] hover:bg-gray-100"}`}
+                className={`rounded-full px-4 py-2 text-[14px] font-normal transition sm:px-5 sm:text-[16px] ${
+                  activeTab === tab
+                    ? "bg-[#27AE600D] text-[#27AE60]"
+                    : "bg-[#F4F4F4] text-[#4A5565] hover:bg-gray-100"
+                }`}
                 key={tab}
                 onClick={() => {
                   setActiveTab(tab);
@@ -271,10 +276,7 @@ export default function VendorDetailsPage() {
               <button
                 className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
                 onClick={() =>
-                  window.scrollTo({
-                    top: 0,
-                    behavior: "smooth",
-                  })
+                  window.scrollTo({ top: 0, behavior: "smooth" })
                 }
                 type="button"
               >
