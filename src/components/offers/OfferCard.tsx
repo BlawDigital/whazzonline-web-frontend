@@ -37,21 +37,21 @@ export default function OfferCard({
   oldPrice,
   description,
   meta,
-}: OffersCardProps) {
+}: ProductCardProps) {
   return (
-    <article className="flex w-[364px] min-w-[165px] flex-none grow-0 flex-col items-start gap-5 rounded-[10px] bg-white p-6 shadow-[0px_4px_8px_rgba(0,0,0,0.15)]">
+    <article className="flex w-91 min-w-41.25 flex-none grow-0 flex-col items-start gap-5 rounded-[10px] bg-white p-6 shadow-[0px_4px_8px_rgba(0,0,0,0.15)]">
       {/* Image frame */}
-      <div className="relative h-[292px] w-full flex-none grow-0 rounded-[5px] border-[2.44046px] border-solid border-[#F4F4F4] bg-[#F8F8F8]">
+      <div className="relative h-73 w-full flex-none grow-0 rounded-[5px] border-[2.44046px] border-solid border-[#F4F4F4] bg-[#F8F8F8]">
         <MediaImage
           src={image}
           kind="product"
           alt={imageAlt}
-          className="absolute left-[calc(50%-245px/2+0.5px)] top-[calc(50%-212px/2)] h-[212px] w-[245px] object-contain"
+          className="absolute left-[calc(50%-245px/2+0.5px)] top-[calc(50%-212px/2)] h-53 w-61.25 object-contain"
         />
 
         {badge && (
           <span className="absolute left-4 top-4 box-border flex items-center justify-center gap-[8.36px] rounded-[25.0769px] bg-[#F47011] px-4 py-2">
-            <span className="text-[10px] font-bold leading-[22px] text-white">
+            <span className="text-[10px] font-bold leading-5.5 text-white">
               {badge}
             </span>
           </span>
@@ -59,8 +59,8 @@ export default function OfferCard({
       </div>
 
       {/* Info */}
-      <div className="flex h-[79px] w-full flex-none grow-0 flex-col items-start self-stretch p-0">
-        <div className="flex h-[25px] items-center gap-1 p-0">
+      <div className="flex h-19.75 w-full flex-none grow-0 flex-col items-start self-stretch p-0">
+        <div className="flex h-6.25 items-center gap-1 p-0">
           <h3 className="whitespace-nowrap text-xl font-semibold leading-6 text-[#1C1C1C]">
             {title}
           </h3>
@@ -71,7 +71,7 @@ export default function OfferCard({
           )}
         </div>
 
-        <p className="h-[30px] w-full flex-none grow-0 self-stretch truncate text-xl font-normal leading-[30px] text-[#444444]">
+        <p className="h-7.5 w-full flex-none grow-0 self-stretch truncate text-xl font-normal leading-7.5 text-[#444444]">
           {description}
         </p>
 
