@@ -1,3 +1,4 @@
+import { useMarketplaceCatalog } from "../../../hooks/useMarketplaceCatalog";
 import { FeaturedProductPanel } from "../components/store/FeaturedProductPanel";
 import { useMemo, useState } from "react";
 import {
@@ -23,22 +24,31 @@ const tabs = [
   "Map",
 ];
 export default function SellerShopPage() {
+  const catalog = useMarketplaceCatalog();
   const { store, error, loading, reload, token } = useStorefront();
   const navigate = useNavigate();
   const [tab, setTab] = useState("All Products");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [status, setStatus] = useState("ACTIVE");
   const [message, setMessage] = useState("");
   const products = useMemo(
     () =>
-      (store?.products ?? []).filter(
-        (product) =>
-          product.status === "ACTIVE" &&
-          product.name.toLowerCase().includes(search.toLowerCase()) &&
-          (!category || product.category === category) &&
-          (tab !== "Offers" || priceOf(product) < product.unitPrice),
-      ),
-    [store, search, category, tab],
+      (store?.products ?? [])
+        .filter(
+          (product) =>
+            product.status === status &&
+            product.name.toLowerCase().includes(search.toLowerCase()) &&
+            (!category || product.category === category) &&
+            (tab !== "Offers" || priceOf(product) < product.unitPrice),
+        )
+        .sort((a, b) =>
+          tab === "Best Sellers"
+            ? (catalog.products.find((p) => p.id === b.id)?.salesCount ?? 0) -
+              (catalog.products.find((p) => p.id === a.id)?.salesCount ?? 0)
+            : Date.parse(b.createdAt) - Date.parse(a.createdAt),
+        ),
+    [store, search, category, tab, status, catalog.products],
   );
   if (loading)
     return (
@@ -153,6 +163,20 @@ export default function SellerShopPage() {
       ].includes(tab) ? (
         <>
           <FeaturedProductPanel store={store} token={token} onSaved={reload} />
+          <div className="seller-tabs">
+            <button
+              className={status === "ACTIVE" ? "active" : ""}
+              onClick={() => setStatus("ACTIVE")}
+            >
+              Active products
+            </button>
+            <button
+              className={status === "ARCHIVED" ? "active" : ""}
+              onClick={() => setStatus("ARCHIVED")}
+            >
+              Archived products
+            </button>
+          </div>
           <div className="seller-search">
             <label>
               <Search size={17} />
@@ -180,12 +204,6 @@ export default function SellerShopPage() {
                 </button>
               ))}
             </div>
-          )}
-          {tab === "Best Sellers" && (
-            <p className="muted">
-              Sales rankings are not available yet. Your current products are
-              shown below.
-            </p>
           )}
           {products.length ? (
             <section className="seller-product-grid">

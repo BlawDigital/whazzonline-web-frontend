@@ -1,9 +1,11 @@
+import { useMarketplaceCatalog } from "../../../hooks/useMarketplaceCatalog";
+import { ProductBasicsFields } from "../components/products/ProductBasicsFields";
+import { ProductPricingFields } from "../components/products/ProductPricingFields";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
-import { naira, sellerRequest, type SellerProduct } from "../api/sellerApi";
+import { sellerRequest, type SellerProduct } from "../api/sellerApi";
 import { useStorefront } from "../hooks/useStorefront";
-import { VENDOR_CATEGORIES, subCategoriesFor } from "../data/storeOptions";
 import { ProductPreview } from "../components/products/ProductPreview";
 import {
   productFormData,
@@ -26,6 +28,7 @@ const emptyDraft: ProductDraft = {
   images: [],
 };
 export default function AddProductPage() {
+  const catalog = useMarketplaceCatalog();
   const {
     store,
     error: loadError,
@@ -40,11 +43,7 @@ export default function AddProductPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [urls, setUrls] = useState<string[]>([]);
-  useEffect(() => {
-    const next = draft.images.map((file) => URL.createObjectURL(file));
-    setUrls(next);
-    return () => next.forEach(URL.revokeObjectURL);
-  }, [draft.images]);
+  useEffect(() => () => urls.forEach(URL.revokeObjectURL), [urls]);
   useEffect(() => {
     const prevent = (event: BeforeUnloadEvent) => {
       if (!published && (draft.name || draft.images.length)) {
@@ -57,7 +56,11 @@ export default function AddProductPage() {
   const change = <K extends keyof ProductDraft>(
     key: K,
     value: ProductDraft[K],
-  ) => setDraft((old) => ({ ...old, [key]: value }));
+  ) => {
+    if (key === "images")
+      setUrls((value as File[]).map((file) => URL.createObjectURL(file)));
+    setDraft((old) => ({ ...old, [key]: value }));
+  };
   const publish = async () => {
     const issue = validateProduct(draft);
     if (issue) {
@@ -138,11 +141,22 @@ export default function AddProductPage() {
     status: "DRAFT",
     createdAt: new Date().toISOString(),
   };
-  const similar = store.products.filter(
+  const similar = catalog.products.filter(
     (product) =>
-      product.category === previewProduct.category &&
-      product.status === "ACTIVE",
+      product.vendorId !== user.id &&
+      product.category.toLowerCase() === previewProduct.category.toLowerCase(),
   );
+  const suggestion =
+    similar.length >= 3
+      ? {
+          count: similar.length,
+          average: Math.round(
+            similar.reduce((sum, p) => sum + (p.originalPrice ?? p.price), 0) /
+              similar.length,
+          ),
+        }
+      : undefined;
+
   return (
     <main className="seller-container product-editor">
       {preview ? (
@@ -161,413 +175,14 @@ export default function AddProductPage() {
           }}
         >
           <div className="product-form-grid">
-            <section className="product-form-card">
-              <h1>Basic Information</h1>
-              <label className="seller-field">
-                Product main category
-                <select
-                  required
-                  value={draft.mainCategory}
-                  onChange={(event) =>
-                    setDraft((old) => ({
-                      ...old,
-                      mainCategory: event.target.value,
-                      subCategory1: "",
-                      subCategory2: "",
-                    }))
-                  }
-                >
-                  <option value="">Select category</option>
-                  {VENDOR_CATEGORIES.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <div className="product-category-row">
-                <label className="seller-field">
-                  Sub-category 1
-                  <select
-                    required
-                    value={draft.subCategory1}
-                    onChange={(event) =>
-                      change("subCategory1", event.target.value)
-                    }
-                  >
-                    <option value="">Select category</option>
-                    {subCategoriesFor(draft.mainCategory).map((name) => (
-                      <option key={name}>{name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="seller-field">
-                  Product Sub-category 2
-                  <input
-                    maxLength={120}
-                    placeholder="Enter sub-category"
-                    value={draft.subCategory2}
-                    onChange={(event) =>
-                      change("subCategory2", event.target.value)
-                    }
-                  />
-                </label>
-              </div>
-              <label className="seller-field">
-                Product name
-                <input
-                  required
-                  maxLength={160}
-                  placeholder="Jordan air sneakers"
-                  value={draft.name}
-                  onChange={(event) => change("name", event.target.value)}
-                />
-              </label>
-              <label className="seller-field">
-                Description
-                <textarea
-                  required
-                  maxLength={3000}
-                  placeholder="Write a detailed description of your product features, materials, and benefits…"
-                  value={draft.description}
-                  onChange={(event) =>
-                    change("description", event.target.value)
-                  }
-                />
-              </label>
-              <h2 className="spec-title">Specification</h2>
-              {draft.specifications.map((item, index) => (
-                <div className="spec-row" key={index}>
-                  <input
-                    required
-                    maxLength={80}
-                    aria-label={`Specification ${index + 1} name`}
-                    placeholder="Name, e.g. Style"
-                    value={item.name}
-                    onChange={(event) =>
-                      change(
-                        "specifications",
-                        draft.specifications.map((spec, i) =>
-                          i === index
-                            ? { ...spec, name: event.target.value }
-                            : spec,
-                        ),
-                      )
-                    }
-                  />
-                  <input
-                    required
-                    maxLength={1000}
-                    aria-label={`Specification ${index + 1} value`}
-                    placeholder="Details"
-                    value={item.value}
-                    onChange={(event) =>
-                      change(
-                        "specifications",
-                        draft.specifications.map((spec, i) =>
-                          i === index
-                            ? { ...spec, value: event.target.value }
-                            : spec,
-                        ),
-                      )
-                    }
-                  />
-                  <button
-                    type="button"
-                    aria-label="Remove specification"
-                    onClick={() =>
-                      change(
-                        "specifications",
-                        draft.specifications.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              ))}
-              <div className="spec-add">
-                <button
-                  type="button"
-                  onClick={() =>
-                    change("specifications", [
-                      ...draft.specifications,
-                      { name: "", value: "" },
-                    ])
-                  }
-                >
-                  <Plus size={12} /> Add Specification
-                </button>
-              </div>
-            </section>
-            <section className="product-form-card">
-              <h2>Pricing &amp; Inventory</h2>
-              <label className="seller-field">
-                Actual Price per Unit
-                <input
-                  required
-                  type="number"
-                  min={1}
-                  step={1}
-                  placeholder="₦ 0.00"
-                  value={draft.price}
-                  onChange={(event) => change("price", event.target.value)}
-                />
-              </label>
-              {similar.length > 0 && (
-                <aside className="price-suggestion">
-                  <strong>Price suggestion</strong>
-                  <p>
-                    Similar products in your store have an average price of{" "}
-                    <span>
-                      {naira(
-                        Math.round(
-                          similar.reduce(
-                            (sum, product) => sum + product.unitPrice,
-                            0,
-                          ) / similar.length,
-                        ),
-                      )}
-                    </span>
-                  </p>
-                </aside>
-              )}
-              <label className="seller-field">
-                Promo Price (Optional)
-                <div className="promo-row">
-                  <input
-                    disabled={!draft.promoEnabled}
-                    required={draft.promoEnabled}
-                    type="number"
-                    min={1}
-                    step={1}
-                    placeholder="₦ 0.00"
-                    value={draft.promoPrice}
-                    onChange={(event) =>
-                      change("promoPrice", event.target.value)
-                    }
-                  />
-                  <input
-                    aria-label="Enable promo price"
-                    role="switch"
-                    aria-checked={draft.promoEnabled}
-                    type="checkbox"
-                    checked={draft.promoEnabled}
-                    onChange={(event) =>
-                      change("promoEnabled", event.target.checked)
-                    }
-                  />
-                </div>
-              </label>
-              {draft.promoEnabled && (
-                <label className="seller-field">
-                  Promo duration
-                  <select
-                    value={draft.promoDuration}
-                    onChange={(event) =>
-                      change(
-                        "promoDuration",
-                        Number(event.target.value) as 24 | 72,
-                      )
-                    }
-                  >
-                    <option value={24}>24 hours</option>
-                    <option value={72}>72 hours</option>
-                  </select>
-                </label>
-              )}
-              <label className="seller-field">
-                Initial Quantity
-                <div className="quantity-control">
-                  <button
-                    type="button"
-                    aria-label="Decrease initial quantity"
-                    disabled={draft.quantity === 0}
-                    onClick={() => change("quantity", draft.quantity - 1)}
-                  >
-                    −
-                  </button>
-                  <input
-                    aria-label="Initial quantity"
-                    type="number"
-                    min={0}
-                    step={1}
-                    required
-                    value={draft.quantity}
-                    onChange={(event) =>
-                      change("quantity", Number(event.target.value))
-                    }
-                  />
-                  <button
-                    type="button"
-                    aria-label="Increase initial quantity"
-                    onClick={() => change("quantity", draft.quantity + 1)}
-                  >
-                    +
-                  </button>
-                </div>
-              </label>
-              <h2 className="variant-title">Product Variants</h2>
-              {draft.variants.map((item, index) => (
-                <div className="variant-row" key={index}>
-                  <label>
-                    Type
-                    <input
-                      maxLength={80}
-                      required
-                      placeholder="XL – White"
-                      value={item.type ?? ""}
-                      onChange={(event) =>
-                        change(
-                          "variants",
-                          draft.variants.map((v, i) =>
-                            i === index
-                              ? { ...v, type: event.target.value }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <label>
-                    Color
-                    <input
-                      maxLength={80}
-                      placeholder="White"
-                      value={item.color ?? ""}
-                      onChange={(event) =>
-                        change(
-                          "variants",
-                          draft.variants.map((v, i) =>
-                            i === index
-                              ? { ...v, color: event.target.value }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <label>
-                    Size
-                    <input
-                      maxLength={80}
-                      placeholder="XL"
-                      value={item.size ?? ""}
-                      onChange={(event) =>
-                        change(
-                          "variants",
-                          draft.variants.map((v, i) =>
-                            i === index
-                              ? { ...v, size: event.target.value }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <label>
-                    Qty
-                    <input
-                      required
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={item.quantity}
-                      onChange={(event) =>
-                        change(
-                          "variants",
-                          draft.variants.map((v, i) =>
-                            i === index
-                              ? { ...v, quantity: Number(event.target.value) }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    aria-label={`Remove variant ${index + 1}`}
-                    onClick={() =>
-                      change(
-                        "variants",
-                        draft.variants.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              ))}
-              <button
-                className="variant-add"
-                type="button"
-                onClick={() =>
-                  change("variants", [
-                    ...draft.variants,
-                    { type: "", color: "", size: "", quantity: 0 },
-                  ])
-                }
-              >
-                <Plus size={16} /> Add variant
-              </button>
-              <label className="seller-field">Product Gallery</label>
-              <div className="product-gallery">
-                {urls.map((src, index) => (
-                  <div key={src}>
-                    <img src={src} alt={`Product image ${index + 1}`} />
-                    <button
-                      type="button"
-                      aria-label={`Remove image ${index + 1}`}
-                      onClick={() =>
-                        change(
-                          "images",
-                          draft.images.filter((_, i) => i !== index),
-                        )
-                      }
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-                {draft.images.length < 5 && (
-                  <label className="gallery-add">
-                    <Plus size={30} />
-                    <span>Add Image</span>
-                    <input
-                      type="file"
-                      aria-label="Add product images"
-                      multiple
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(event) => {
-                        const files = Array.from(event.target.files ?? []);
-                        if (draft.images.length + files.length > 5) {
-                          setError("Add up to five images.");
-                          return;
-                        }
-                        if (
-                          files.some(
-                            (file) =>
-                              ![
-                                "image/png",
-                                "image/jpeg",
-                                "image/webp",
-                              ].includes(file.type) ||
-                              file.size > 5 * 1024 * 1024,
-                          )
-                        ) {
-                          setError(
-                            "Choose PNG, JPEG, or WebP images up to 5MB each.",
-                          );
-                          return;
-                        }
-                        setError("");
-                        change("images", [...draft.images, ...files]);
-                        event.target.value = "";
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
-            </section>
+            <ProductBasicsFields draft={draft} change={change} />
+            <ProductPricingFields
+              draft={draft}
+              change={change}
+              suggestion={suggestion}
+              urls={urls}
+              setError={setError}
+            />
           </div>
         </form>
       )}

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStorefront } from "../hooks/useStorefront";
-import { sellerRequest } from "../api/sellerApi";
+import { sellerRequest, type Variant } from "../api/sellerApi";
 import { ProductPreview } from "../components/products/ProductPreview";
 export default function SellerProductPage() {
   const { productId } = useParams();
@@ -25,23 +25,15 @@ export default function SellerProductPage() {
     description: "",
     unitPrice: 0,
     quantity: 0,
+    variants: [] as Variant[],
   });
-  useEffect(() => {
-    if (product)
-      setForm({
-        name: product.name,
-        description: product.description ?? "",
-        unitPrice: product.unitPrice,
-        quantity: product.quantity,
-      });
-  }, [product]);
-  async function act(action: "save" | "archive" | "delete") {
+  async function act(action: "save" | "archive" | "delete" | "activate") {
     if (!product) return;
     setBusy(true);
     setError("");
     try {
       await sellerRequest(
-        `/vendors/${user.id}/products/${product.id}${action === "archive" ? "/archive" : ""}`,
+        `/vendors/${user.id}/products/${product.id}${action === "archive" ? "/archive" : action === "activate" ? "/activate" : ""}`,
         token,
         action === "save" ? "PATCH" : action === "delete" ? "DELETE" : "POST",
         action === "save" ? form : undefined,
@@ -88,10 +80,32 @@ export default function SellerProductPage() {
         </span>
         <button
           className="seller-button outline"
-          onClick={() => setEditing(!editing)}
+          onClick={() => {
+            if (!editing)
+              setForm({
+                name: product.name,
+                description: product.description ?? "",
+                unitPrice: product.unitPrice,
+                quantity: product.quantity,
+                variants: product.variants.map((v) => ({
+                  ...v,
+                  imageIndexes: v.imageIndexes ?? [],
+                })),
+              });
+            setEditing(!editing);
+          }}
         >
           {editing ? "Cancel editing" : "Edit product"}
         </button>
+        {product.status === "ARCHIVED" && (
+          <button
+            className="seller-button green"
+            disabled={busy}
+            onClick={() => void act("activate")}
+          >
+            Restore product
+          </button>
+        )}
         <button
           className="seller-button outline"
           disabled={busy || product.status === "ARCHIVED"}
@@ -169,6 +183,27 @@ export default function SellerProductPage() {
               }
             />
           </label>
+          {form.variants.map((v, i) => (
+            <label key={i}>
+              {[v.type, v.color, v.size].filter(Boolean).join(" · ")} stock
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={v.quantity}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    variants: form.variants.map((item, index) =>
+                      index === i
+                        ? { ...item, quantity: Number(e.target.value) }
+                        : item,
+                    ),
+                  })
+                }
+              />
+            </label>
+          ))}
           <button disabled={busy} className="seller-button green">
             {busy ? "Saving…" : "Save changes"}
           </button>
