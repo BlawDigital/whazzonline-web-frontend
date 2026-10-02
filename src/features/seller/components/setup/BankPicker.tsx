@@ -20,7 +20,7 @@ export function BankPicker({
   );
   return (
     <div className="bank-picker">
-      <label>Bank</label>
+      <label>Select bank</label>
       <button
         className="bank-selected"
         type="button"
@@ -42,14 +42,13 @@ export function BankPicker({
         <span>⌄</span>
       </button>
       {open && (
-        <section className="bank-options" aria-label="Choose a Nigerian bank">
-          <input
-            autoFocus
-            aria-label="Search banks"
-            placeholder="Search bank name or code"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+        <section
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpen(false);
+          }}
+          className="bank-options"
+          aria-label="Choose a Nigerian bank"
+        >
           <header>
             <strong>Choose bank</strong>
             <button
@@ -60,6 +59,13 @@ export function BankPicker({
               ×
             </button>
           </header>
+          <input
+            autoFocus
+            aria-label="Search banks"
+            placeholder="Search bank name or code"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
           <div>
             {banks.map((bank) => (
               <button

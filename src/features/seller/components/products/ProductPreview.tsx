@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
-import { BadgeCheck, Heart, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Heart, ShieldCheck, MessageCircle } from "lucide-react";
 import {
   assetUrl,
   naira,
+  priceOf,
   type SellerProduct,
   type StoreProfile,
 } from "../../api/sellerApi";
@@ -17,6 +19,33 @@ export function ProductPreview({
   const [variant, setVariant] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const images = product.imageUrls;
+  const selected = product.variants[variant];
+  const colors = [
+    ...new Set(
+      product.variants.map((v) => v.color).filter((v): v is string => !!v),
+    ),
+  ];
+  const sizes = [
+    ...new Set(
+      product.variants.map((v) => v.size).filter((v): v is string => !!v),
+    ),
+  ];
+  const choose = (key: "color" | "size", value: string) => {
+    const index = product.variants.findIndex(
+      (v) =>
+        v[key] === value &&
+        (key === "color"
+          ? !selected?.size || v.size === selected.size
+          : !selected?.color || v.color === selected.color),
+    );
+    const next =
+      index >= 0 ? index : product.variants.findIndex((v) => v[key] === value);
+    setVariant(next);
+    setQuantity(1);
+    const imageIndex = product.variants[next]?.imageIndexes?.[0];
+    if (imageIndex !== undefined) setImage(imageIndex);
+  };
+
   const stock = product.variants.length
     ? (product.variants[variant]?.quantity ?? 0)
     : product.quantity;
@@ -52,12 +81,66 @@ export function ProductPreview({
               : "Assigned when published"}{" "}
             · <span>{stock ? "In Stock" : "Out of stock"}</span>
           </p>
-          <h2>{naira(product.promoPrice ?? product.unitPrice)}</h2>
-          {product.variants.length > 0 && (
+          <h2>
+            {naira(
+              product.status === "DRAFT"
+                ? (product.promoPrice ?? product.unitPrice)
+                : priceOf(product),
+            )}
+          </h2>
+          {colors.length > 0 && (
+            <fieldset>
+              <legend>SELECT COLOR</legend>
+              <div className="preview-colors">
+                {colors.map((color) => (
+                  <button
+                    key={color}
+                    aria-label={`Color ${color}`}
+                    aria-pressed={selected?.color === color}
+                    className={selected?.color === color ? "active" : ""}
+                    onClick={() => choose("color", color)}
+                  >
+                    <span
+                      style={{
+                        backgroundColor: CSS.supports("color", color)
+                          ? color
+                          : "#b0b0b0",
+                      }}
+                    />
+                    {!CSS.supports("color", color) && <small>{color}</small>}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {sizes.length > 0 && (
+            <fieldset>
+              <legend>SELECT SIZE</legend>
+              <div className="preview-variants">
+                {sizes.map((size) => (
+                  <button
+                    key={size}
+                    aria-pressed={selected?.size === size}
+                    className={selected?.size === size ? "active" : ""}
+                    disabled={
+                      !!selected?.color &&
+                      !product.variants.some(
+                        (v) => v.color === selected.color && v.size === size,
+                      )
+                    }
+                    onClick={() => choose("size", size)}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {!colors.length && !sizes.length && product.variants.length > 0 && (
             <fieldset>
               <legend>SELECT VARIANT</legend>
               <div className="preview-variants">
-                {product.variants.map((item, index) => (
+                {product.variants.map((v, index) => (
                   <button
                     key={index}
                     className={variant === index ? "active" : ""}
@@ -66,9 +149,7 @@ export function ProductPreview({
                       setQuantity(1);
                     }}
                   >
-                    {[item.type, item.color, item.size]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {v.type}
                   </button>
                 ))}
               </div>
@@ -89,13 +170,24 @@ export function ProductPreview({
               +
             </button>
             <button
+              disabled
+              aria-label="Chat unavailable in seller preview"
+              title="Buyer chat is available after publication"
+            >
+              <MessageCircle size={19} />
+            </button>
+            <button
               className="preview-cart-button"
               disabled
               title="Cart is available to buyers after publication"
             >
               Add to Cart{" "}
               <strong>
-                {naira((product.promoPrice ?? product.unitPrice) * quantity)}
+                {naira(
+                  (product.status === "DRAFT"
+                    ? (product.promoPrice ?? product.unitPrice)
+                    : priceOf(product)) * quantity,
+                )}
               </strong>
             </button>
           </div>
@@ -112,7 +204,7 @@ export function ProductPreview({
                 {profile.category} · {profile.city}, {profile.state}
               </small>
             </div>
-            <span>Visit store</span>
+            <Link to="/seller/shop">Visit store</Link>
             <p>
               <Heart size={15} /> {product.likeCount ?? 0} loves{" "}
               <ShieldCheck size={15} /> Trust count:{" "}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { Camera, FileText } from "lucide-react";
 import { assetUrl } from "../../api/sellerApi";
 export function IdentityUpload({
@@ -14,13 +14,16 @@ export function IdentityUpload({
   saved?: string;
   onChange: (file: File) => void;
 }) {
-  const [preview, setPreview] = useState<string>();
-  useEffect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : undefined),
+    [file],
+  );
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
   return (
     <div className="seller-field">
       {label}
