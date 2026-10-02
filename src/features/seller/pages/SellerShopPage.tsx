@@ -1,5 +1,7 @@
 import { useMarketplaceCatalog } from "../../../hooks/useMarketplaceCatalog";
 import { FeaturedProductPanel } from "../components/store/FeaturedProductPanel";
+import { StoreContentEditor } from "../components/store/StoreContentEditor";
+import { StoreCategories } from "../components/store/StoreCategories";
 import { useMemo, useState } from "react";
 import {
   BadgeCheck,
@@ -10,6 +12,7 @@ import {
   Share2,
 } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { MediaImage } from "../../../shared/media/MediaImage";
 import { assetUrl, naira, priceOf } from "../api/sellerApi";
 import { useStorefront } from "../hooks/useStorefront";
 const tabs = [
@@ -39,7 +42,10 @@ export default function SellerShopPage() {
           (product) =>
             product.status === status &&
             product.name.toLowerCase().includes(search.toLowerCase()) &&
-            (!category || product.category === category) &&
+            (!category ||
+              product.category === category ||
+              product.mainCategory === category ||
+              product.subCategories?.includes(category)) &&
             (tab !== "Offers" || priceOf(product) < product.unitPrice),
         )
         .sort((a, b) =>
@@ -77,7 +83,8 @@ export default function SellerShopPage() {
             : undefined
         }
       >
-        <img
+        <MediaImage
+          kind="vendor"
           className="seller-store-logo"
           src={assetUrl(profile.logoUrl)}
           alt={`${profile.storeName} logo`}
@@ -138,6 +145,7 @@ export default function SellerShopPage() {
         </div>
       </section>
       {message && <p role="status">{message}</p>}
+      <StoreContentEditor profile={profile} token={token} onSaved={reload} />
       <div className="seller-tabs" role="tablist" aria-label="Store sections">
         {tabs.map((label) => (
           <button
@@ -190,10 +198,26 @@ export default function SellerShopPage() {
             <span>{products.length} items found</span>
           </div>
           {tab === "Category" && (
+            <StoreCategories
+              userId={profile.userId}
+              token={token}
+              categories={store.categories}
+              onSaved={reload}
+            />
+          )}
+          {tab === "Offers" && (
+            <Link className="seller-button outline" to="/seller/offers">
+              Manage offers
+            </Link>
+          )}
+          {tab === "Category" && (
             <div className="seller-tabs">
               <button onClick={() => setCategory("")}>All</button>
               {[
-                ...new Set(store.products.map((product) => product.category)),
+                ...new Set([
+                  ...store.categories.map((item) => item.name),
+                  ...store.products.map((product) => product.category),
+                ]),
               ].map((name) => (
                 <button
                   key={name}

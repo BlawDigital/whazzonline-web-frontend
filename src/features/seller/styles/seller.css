@@ -852,8 +852,9 @@
   place-items: center;
 }
 .preview-main-image img {
-  max-width: 90%;
-  max-height: 90%;
+  width: 90%;
+  height: 405px;
+  max-height: 100%;
   object-fit: contain;
 }
 .preview-thumbnails {
@@ -1397,4 +1398,80 @@
   }
 }
 
-.preview-colors{display:flex;gap:10px;align-items:start;margin:12px 0 26px}.preview-colors button{display:flex;align-items:center;flex-direction:column;gap:5px;padding:2px}.preview-colors span{display:block;width:28px;height:28px;border-radius:50%;border:1px solid #ddd}.preview-colors button.active span{outline:2px solid #202020;outline-offset:2px}.preview-colors small{font-size:9px}.preview-store>a{font-size:11px;color:#23b264;margin-left:auto}.bank-options header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.bank-options header button{width:auto;border:0;padding:0;font-size:23px}.seller-header{background:white;color:#626262;font-family:Poppins,sans-serif}.seller-header nav a.active{color:#202020}.seller-header nav a.active svg{color:#22b162}
+.preview-colors {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  margin: 12px 0 26px;
+}
+.preview-colors button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px;
+}
+.preview-colors span {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+}
+.preview-colors button.active span {
+  outline: 2px solid #202020;
+  outline-offset: 2px;
+}
+.preview-colors small {
+  font-size: 9px;
+}
+.preview-store > a {
+  font-size: 11px;
+  color: #23b264;
+  margin-left: auto;
+}
+.bank-options header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.bank-options header button {
+  width: auto;
+  border: 0;
+  padding: 0;
+  font-size: 23px;
+}
+.seller-header {
+  background: white;
+  color: #626262;
+  font-family: Poppins, sans-serif;
+}
+.seller-header nav a.active {
+  color: #202020;
+}
+.seller-header nav a.active svg {
+  color: #22b162;
+}
+.seller-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.seller-header-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #626262;
+}
+.seller-header .seller-profile-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+@media (max-width: 700px) {
+  .seller-header-actions {
+    gap: 10px;
+  }
+}

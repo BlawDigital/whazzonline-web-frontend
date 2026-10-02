@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStorefront } from "../hooks/useStorefront";
 import { sellerRequest, type Variant } from "../api/sellerApi";
 import { ProductPreview } from "../components/products/ProductPreview";
+import { ProductOfferEditor } from "../components/products/ProductOfferEditor";
 export default function SellerProductPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
@@ -124,6 +125,12 @@ export default function SellerProductPage() {
           Delete product
         </button>
       </div>
+      <ProductOfferEditor
+        product={product}
+        userId={user.id}
+        token={token}
+        onSaved={reload}
+      />
       {error && (
         <p role="alert" className="seller-error">
           {error}

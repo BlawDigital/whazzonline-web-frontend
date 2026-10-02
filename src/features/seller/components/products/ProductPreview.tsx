@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { MediaImage } from "../../../../shared/media/MediaImage";
 import { useState } from "react";
 import { BadgeCheck, Heart, ShieldCheck, MessageCircle } from "lucide-react";
 import {
@@ -192,7 +193,7 @@ export function ProductPreview({
             </button>
           </div>
           <div className="preview-store">
-            <img src={assetUrl(profile.logoUrl)} alt="Store logo" />
+            <MediaImage src={profile.logoUrl} kind="vendor" alt="Store logo" />
             <div>
               <strong>
                 {profile.storeName}{" "}

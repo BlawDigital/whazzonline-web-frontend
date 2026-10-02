@@ -1,3 +1,4 @@
+import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
 import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
 import SellerProductPage from "./features/seller/pages/SellerProductPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -74,10 +75,7 @@ export default function App() {
               element={<SellerProductPage />}
             />
             <Route path="/seller/products/new" element={<AddProductPage />} />
-            <Route
-              path="/seller/offers"
-              element={<SellerActivityPage kind="offers" />}
-            />
+            <Route path="/seller/offers" element={<SellerOffersPage />} />
             <Route
               path="/seller/orders"
               element={<SellerActivityPage kind="orders" />}

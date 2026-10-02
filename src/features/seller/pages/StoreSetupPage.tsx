@@ -1,3 +1,4 @@
+import { BrandWordmark } from "../../../components/branding/BrandWordmark";
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
@@ -5,7 +6,6 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../api/auth.api";
 import { useAppSelector } from "../../../app/hooks";
 import type { AuthUser } from "../../../types/auth/auth";
-import logo from "../../../assets/images/logo.png";
 import { isSeller, sellerRequest, type StoreProfile } from "../api/sellerApi";
 import { IdentityUpload } from "../components/setup/IdentityUpload";
 import "../styles/seller.css";
@@ -238,7 +238,7 @@ export default function StoreSetupPage() {
     <div className="seller-app setup-app">
       <header className="setup-header">
         <Link to="/seller/shop">
-          <img src={logo} alt="Whazz" />
+          <BrandWordmark />
         </Link>
         <div className="setup-dots" aria-label={`Setup stage ${stage} of 4`}>
           {[0, 1, 2, 3].map((index) => (
