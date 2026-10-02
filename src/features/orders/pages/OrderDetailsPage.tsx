@@ -23,7 +23,13 @@ export default function OrderDetailsPage() {
           className="mx-auto max-w-3xl px-5 py-16 text-center"
           role="status"
         >
-          {isLoading ? <LoadingSkeleton variant="list" label="Loading order" /> : error ? "We could not load this order." : "Order not found."}
+          {isLoading ? (
+            <LoadingSkeleton variant="list" label="Loading order" />
+          ) : error ? (
+            "We could not load this order."
+          ) : (
+            "Order not found."
+          )}
         </main>
       </CommerceLayout>
     );

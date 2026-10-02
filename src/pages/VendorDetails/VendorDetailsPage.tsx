@@ -275,9 +275,7 @@ export default function VendorDetailsPage() {
 
               <button
                 className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                onClick={() =>
-                  window.scrollTo({ top: 0, behavior: "smooth" })
-                }
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 type="button"
               >
                 Back to Top

@@ -68,6 +68,9 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
         typeof item.specifications === "string"
           ? item.specifications
           : undefined,
+      specifications: item.specifications && typeof item.specifications === "object" && !Array.isArray(item.specifications)
+        ? Object.fromEntries(Object.entries(item.specifications).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+        : undefined,
       colors: [
         ...new Set(
           variants

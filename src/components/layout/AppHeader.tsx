@@ -13,8 +13,16 @@ import logo from "../../../src/assets/images/logo.png";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
-interface AppHeaderProps { title?: string; searchValue?: string; onSearchChange?: (value: string) => void; }
-export default function AppHeader({ title, searchValue, onSearchChange, }: AppHeaderProps) {
+interface AppHeaderProps {
+  title?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+}
+export default function AppHeader({
+  title,
+  searchValue,
+  onSearchChange,
+}: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { itemCount } = useCart();
@@ -23,8 +31,16 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
 
   const navigation = [
     {
-      label: "Vendors",
-      path: "/vendors",
+      label:
+        (currentUser?.user ?? currentUser)?.registrationType === "SELLER" ||
+        (currentUser?.user ?? currentUser)?.registrationType === "BUSINESS"
+          ? "Shop"
+          : "Vendors",
+      path:
+        (currentUser?.user ?? currentUser)?.registrationType === "SELLER" ||
+        (currentUser?.user ?? currentUser)?.registrationType === "BUSINESS"
+          ? "/seller/shop"
+          : "/vendors",
       icon: Store,
       active: "green",
     },
@@ -137,7 +153,11 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
 
           <div className="hidden text-left xl:block">
             <p className="text-sm font-semibold leading-tight text-white">
-              {isLoadingUser ? <LoadingSkeleton variant="inline" label="Loading account" /> : currentUser?.firstName || "User"}
+              {isLoadingUser ? (
+                <LoadingSkeleton variant="inline" label="Loading account" />
+              ) : (
+                currentUser?.firstName || "User"
+              )}
             </p>
             <p className="mt-0.5 text-xs leading-tight text-white/80">
               {currentUser?.role || "Buyer"}
@@ -162,8 +182,9 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-white" : "text-white/80"
-                }`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs ${
+                active ? "font-semibold text-white" : "text-white/80"
+              }`}
             >
               <span className="relative">
                 <Icon size={14} />

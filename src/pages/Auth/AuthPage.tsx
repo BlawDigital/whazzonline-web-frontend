@@ -336,7 +336,11 @@ export default function AuthPage() {
             }}
             className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {isLoginLoading ? <LoadingSkeleton variant="inline" label="Logging in" /> : "Log in"}
+            {isLoginLoading ? (
+              <LoadingSkeleton variant="inline" label="Logging in" />
+            ) : (
+              "Log in"
+            )}
           </button>
 
           {/* Register */}

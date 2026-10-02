@@ -34,6 +34,7 @@ export interface Product {
   originalPrice?: number;
   description?: string;
   specification?: string;
+  specifications?: Record<string, string>;
   style?: string;
   pattern?: string;
   colors?: string[];

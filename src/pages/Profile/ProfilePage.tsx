@@ -492,7 +492,11 @@ export default function ProfilePage() {
                 disabled={saving}
                 className="rounded-lg bg-[#27ae60] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2"
               >
-                {saving ? <LoadingSkeleton variant="inline" label="Saving profile" /> : "Save changes"}
+                {saving ? (
+                  <LoadingSkeleton variant="inline" label="Saving profile" />
+                ) : (
+                  "Save changes"
+                )}
               </button>
             </form>
           </div>

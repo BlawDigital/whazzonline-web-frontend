@@ -1,4 +1,4 @@
-import type { Trustee } from "../trustee.data"
+import type { Trustee } from "../trustee.data";
 
 type Props = {
   trustee: Trustee;

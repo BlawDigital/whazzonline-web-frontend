@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import {
@@ -43,6 +44,7 @@ export function VerificationPage({
   onVerified,
 }: VerificationPageProps) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +80,18 @@ export function VerificationPage({
           return;
         }
         dispatch(setCredentials({ accessToken: response.accessToken }));
+        if (
+          response.user.registrationType === "SELLER" ||
+          response.user.registrationType === "BUSINESS"
+        ) {
+          navigate(
+            response.user.vendorSetupCompleted
+              ? "/seller/shop"
+              : "/seller/setup",
+            { replace: true },
+          );
+          return;
+        }
       } else {
         if (response.user) {
           setError(
@@ -96,6 +110,10 @@ export function VerificationPage({
           registrationType: registrationTypes[role],
         }).unwrap();
         dispatch(setCredentials({ accessToken: registration.accessToken }));
+        if (role !== "buyer") {
+          navigate("/seller/setup", { replace: true });
+          return;
+        }
       }
       onVerified();
     } catch (requestError) {
@@ -157,7 +175,11 @@ export function VerificationPage({
           disabled={code.length !== OTP_LENGTH || isLoading || isRegistering}
           onClick={() => void verify()}
         >
-          {isLoading || isRegistering ? <LoadingSkeleton variant="inline" label="Verifying code" /> : "Verify"}
+          {isLoading || isRegistering ? (
+            <LoadingSkeleton variant="inline" label="Verifying code" />
+          ) : (
+            "Verify"
+          )}
         </Button>
       </section>
     </div>

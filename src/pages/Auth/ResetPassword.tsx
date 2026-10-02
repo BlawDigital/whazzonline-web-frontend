@@ -88,7 +88,11 @@ export default function ResetPasswordPage() {
             disabled={!email.trim()}
             className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
           >
-            {isLoading ? <LoadingSkeleton variant="inline" label="Sending reset code" /> : "Send reset code"}
+            {isLoading ? (
+              <LoadingSkeleton variant="inline" label="Sending reset code" />
+            ) : (
+              "Send reset code"
+            )}
             Send reset code
           </button>
 

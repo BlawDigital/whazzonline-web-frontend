@@ -346,11 +346,13 @@ export default function EmailRegistrationOtpPage() {
               disabled:text-gray-300
             "
           >
-            {isResending
-              ? <LoadingSkeleton variant="inline" label="Sending code" />
-              : secondsLeft > 0
-                ? "Didn't get it? Resend code"
-                : "Resend code"}
+            {isResending ? (
+              <LoadingSkeleton variant="inline" label="Sending code" />
+            ) : secondsLeft > 0 ? (
+              "Didn't get it? Resend code"
+            ) : (
+              "Resend code"
+            )}
           </button>
 
           <button
@@ -375,11 +377,13 @@ export default function EmailRegistrationOtpPage() {
               disabled:bg-gray-300
             "
           >
-            {isVerifying
-              ? <LoadingSkeleton variant="inline" label="Verifying" />
-              : isRegistering
-                ? <LoadingSkeleton variant="inline" label="Creating account" />
-                : "Verify"}
+            {isVerifying ? (
+              <LoadingSkeleton variant="inline" label="Verifying" />
+            ) : isRegistering ? (
+              <LoadingSkeleton variant="inline" label="Creating account" />
+            ) : (
+              "Verify"
+            )}
           </button>
 
           <button

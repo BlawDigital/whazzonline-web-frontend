@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.seller-checks/
+.seller-bank-audit.cjs
 *.local
 dist.zip
 # Editor directories and files

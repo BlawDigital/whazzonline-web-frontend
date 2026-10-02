@@ -20,7 +20,9 @@ export default function StartChatPage() {
     started.current = true;
     startConversation({
       vendorId,
-      ...(searchParams.get("productId") ? { productId: searchParams.get("productId")!, quantity: 1 } : {}),
+      ...(searchParams.get("productId")
+        ? { productId: searchParams.get("productId")!, quantity: 1 }
+        : {}),
     })
       .unwrap()
       .then((conversation) =>
@@ -41,7 +43,17 @@ export default function StartChatPage() {
       <main className="mx-auto grid min-h-[62vh] w-full max-w-xl place-items-center px-5 text-center">
         <div>
           <MessageCircleMore className="mx-auto text-[#20ad65]" size={42} />
-          {error ? <h1 className="mt-4 text-xl font-semibold">Conversation unavailable</h1> : <LoadingSkeleton variant="inline" label="Opening chat" className="mt-4" />}
+          {error ? (
+            <h1 className="mt-4 text-xl font-semibold">
+              Conversation unavailable
+            </h1>
+          ) : (
+            <LoadingSkeleton
+              variant="inline"
+              label="Opening chat"
+              className="mt-4"
+            />
+          )}
           {error ? (
             <>
               <p className="mt-3 text-sm leading-6 text-[#777]">{error}</p>

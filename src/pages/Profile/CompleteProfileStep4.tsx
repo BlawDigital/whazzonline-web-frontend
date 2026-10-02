@@ -156,7 +156,11 @@ export default function CompleteProfileStep4() {
                   : "cursor-not-allowed bg-gray-300"
               }`}
             >
-              {isUploading ? <LoadingSkeleton variant="inline" label="Uploading photo" /> : "Continue"}
+              {isUploading ? (
+                <LoadingSkeleton variant="inline" label="Uploading photo" />
+              ) : (
+                "Continue"
+              )}
             </button>
 
             <button

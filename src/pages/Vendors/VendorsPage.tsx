@@ -61,7 +61,14 @@ export default function VendorsPage() {
               : vendors
           }
         />
-        {loading ? <LoadingSkeleton variant="cards" count={4} label="Loading vendors" className="my-8" /> : null}
+        {loading ? (
+          <LoadingSkeleton
+            variant="cards"
+            count={4}
+            label="Loading vendors"
+            className="my-8"
+          />
+        ) : null}
         {error ? (
           <p role="alert" className="text-red-600">
             {error}

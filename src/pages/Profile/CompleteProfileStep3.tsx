@@ -104,7 +104,12 @@ export default function CompleteProfileStep3() {
 
           {/* Interests */}
           {isLoadingInterests ? (
-            <LoadingSkeleton variant="cards" count={6} label="Loading interests" className="mt-8" />
+            <LoadingSkeleton
+              variant="cards"
+              count={6}
+              label="Loading interests"
+              className="mt-8"
+            />
           ) : isInterestsError ? (
             <div className="mt-8 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
               <p className="text-sm text-red-600">
@@ -161,7 +166,11 @@ export default function CompleteProfileStep3() {
                   : "cursor-not-allowed bg-gray-300"
               }`}
             >
-              {isSaving ? <LoadingSkeleton variant="inline" label="Saving interests" /> : "Continue"}
+              {isSaving ? (
+                <LoadingSkeleton variant="inline" label="Saving interests" />
+              ) : (
+                "Continue"
+              )}
             </button>
           </div>
         </div>

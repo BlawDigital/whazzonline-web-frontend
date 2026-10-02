@@ -147,9 +147,7 @@ function AdBanner({ products }: { products: Product[] }) {
           )}
         </>
       ) : (
-        <div className="flex h-full items-center justify-center px-6 text-center text-sm text-gray-300">
-          
-        </div>
+        <div className="flex h-full items-center justify-center px-6 text-center text-sm text-gray-300"></div>
       )}
     </section>
   );
@@ -225,7 +223,12 @@ export default function MarketplacePage() {
         </div>
         <AdBanner products={products.slice(0, 5)} />
         {loading && (
-          <LoadingSkeleton variant="cards" count={8} label="Loading products" className="py-10" />
+          <LoadingSkeleton
+            variant="cards"
+            count={8}
+            label="Loading products"
+            className="py-10"
+          />
         )}
         {error && (
           <p role="alert" className="py-10 text-sm text-red-600">
