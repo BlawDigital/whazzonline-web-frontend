@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import logo from "../../../../assets/images/logo.png";
 import facebook from "../../../../assets/images/facebook.png";
 import instagram from "../../../../assets/images/instagram.png";
 import linkedIn from "../../../../assets/images/linkedIn.png";
+import { BrandWordmark } from "../../../../components/branding/BrandWordmark";
 
 export default function AppFooter() {
   const navigate = useNavigate();
