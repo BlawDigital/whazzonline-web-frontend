@@ -34,5 +34,5 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: ./dist/
-          server-dir: ./whazzonline/
+          server-dir: ./whazzonline.com/
           dangerous-clean-slate: false
