@@ -51,7 +51,7 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#087259]">
+    <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">
         {/* Logo */}
         <button
