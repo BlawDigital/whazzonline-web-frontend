@@ -125,8 +125,8 @@ export function VerificationPage({
   };
 
   return (
-    <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
-      <section className="w-full max-w-[420px] rounded-[18px] bg-white p-8 shadow-card sm:p-10">
+    <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
+      <section className="w-full max-w-105 rounded-[18px] bg-white p-8 shadow-card sm:p-10">
         <h1 className="text-[21px] font-medium tracking-[-0.04em] text-ink">
           Enter your verification code.
         </h1>

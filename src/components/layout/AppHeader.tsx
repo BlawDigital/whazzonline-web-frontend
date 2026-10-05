@@ -13,11 +13,22 @@ import logo from "../../../src/assets/images/logo.jpg";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
-interface AppHeaderProps { title?: string; searchValue?: string; onSearchChange?: (value: string) => void; }
-export default function AppHeader({ title, searchValue, onSearchChange, }: AppHeaderProps) {
+
+interface AppHeaderProps {
+  title?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+}
+
+export default function AppHeader({
+  title,
+  searchValue,
+  onSearchChange,
+}: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { itemCount } = useCart();
+
   const { data: currentUser, isLoading: isLoadingUser } =
     useGetCurrentUserQuery();
 
@@ -26,7 +37,6 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
       label: "Vendors",
       path: "/vendors",
       icon: Store,
-      active: "green",
     },
     {
       label: "Offers",
@@ -66,6 +76,7 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
             className="h-9 w-auto object-contain sm:h-10"
           />
         </button>
+
         {title && (
           <div className="hidden shrink-0 lg:block">
             <h1 className="text-lg font-semibold text-white">{title}</h1>
@@ -75,6 +86,7 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
         {/* Search */}
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70 sm:h-5 sm:w-5" />
+
           <input
             type="search"
             value={searchValue}
@@ -88,11 +100,10 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
           />
         </div>
 
-        {/* Navigation */}
+        {/* Desktop Navigation */}
         <nav className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
           {navigation.map((item) => {
             const isActive = location.pathname.startsWith(item.path);
-
             const Icon = item.icon;
 
             return (
@@ -100,10 +111,15 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
                 key={item.path}
                 type="button"
                 onClick={() => navigate(item.path)}
-                className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-white" : "text-white/80 hover:text-white"}`}
+                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition ${
+                  isActive
+                    ? "bg-white text-[#055744]"
+                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 <span className="relative">
                   <Icon className="h-4 w-4" />
+
                   {item.path === "/cart" && itemCount > 0 && (
                     <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
                       {itemCount > 99 ? "99+" : itemCount}
@@ -116,6 +132,7 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
             );
           })}
         </nav>
+
         {/* Profile */}
         <button
           type="button"
@@ -130,28 +147,41 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
             }
             kind="avatar"
             alt={
-              currentUser?.user?.fullName || currentUser?.fullName || "Profile"
+              currentUser?.user?.fullName ||
+              currentUser?.fullName ||
+              "Profile"
             }
             className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
           />
 
           <div className="hidden text-left xl:block">
             <p className="text-sm font-semibold leading-tight text-white">
-              {isLoadingUser ? <LoadingSkeleton variant="inline" label="Loading account" /> : currentUser?.firstName || "User"}
+              {isLoadingUser ? (
+                <LoadingSkeleton
+                  variant="inline"
+                  label="Loading account"
+                />
+              ) : (
+                currentUser?.firstName || "User"
+              )}
             </p>
+
             <p className="mt-0.5 text-xs leading-tight text-white/80">
               {currentUser?.role || "Buyer"}
             </p>
           </div>
         </button>
       </div>
+
+      {/* Mobile Navigation */}
       <nav
         aria-label="Main navigation"
-        className="flex gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2 lg:hidden scrollbar-none"
+        className="flex gap-5 overflow-x-auto border-t border-gray-200 bg-white px-4 py-2 lg:hidden scrollbar-none"
       >
         {navigation.map((item) => {
           const Icon = item.icon;
           const active = location.pathname.startsWith(item.path);
+
           return (
             <button
               key={item.path}
@@ -162,17 +192,22 @@ export default function AppHeader({ title, searchValue, onSearchChange, }: AppHe
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-white" : "text-white/80"
-                }`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${
+                active
+                  ? "font-semibold text-[#055744]"
+                  : "text-gray-600 hover:text-[#055744]"
+              }`}
             >
               <span className="relative">
                 <Icon size={14} />
+
                 {item.path === "/cart" && itemCount > 0 && (
                   <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
               </span>
+
               {item.label}
             </button>
           );
