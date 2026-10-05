@@ -158,7 +158,11 @@ export default function CompleteProfilePage() {
   if (isLoadingUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <LoadingSkeleton variant="profile" label="Loading your profile" className="w-full max-w-2xl p-5" />
+        <LoadingSkeleton
+          variant="profile"
+          label="Loading your profile"
+          className="w-full max-w-2xl p-5"
+        />
       </div>
     );
   }
@@ -377,7 +381,11 @@ export default function CompleteProfilePage() {
                   : "cursor-not-allowed bg-gray-300"
               }`}
             >
-              {isUpdatingProfile ? <LoadingSkeleton variant="inline" label="Saving profile" /> : "Continue"}
+              {isUpdatingProfile ? (
+                <LoadingSkeleton variant="inline" label="Saving profile" />
+              ) : (
+                "Continue"
+              )}
             </button>
           </div>
         </div>

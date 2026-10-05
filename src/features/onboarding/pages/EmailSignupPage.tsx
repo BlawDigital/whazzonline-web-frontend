@@ -100,7 +100,11 @@ export function EmailSignupPage({ onContinue }: EmailSignupPageProps) {
           disabled={isLoading}
           onClick={() => void submit()}
         >
-          {isLoading ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
+          {isLoading ? (
+            <LoadingSkeleton variant="inline" label="Sending code" />
+          ) : (
+            "Continue"
+          )}
         </Button>
       </section>
     </div>

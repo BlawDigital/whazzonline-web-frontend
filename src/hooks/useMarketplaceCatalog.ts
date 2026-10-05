@@ -23,6 +23,7 @@ type CatalogProduct = {
 };
 
 type CatalogVendor = {
+  featuredProductId?: string | null;
   id: string;
   name: string;
   description?: string;
@@ -68,6 +69,17 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
         typeof item.specifications === "string"
           ? item.specifications
           : undefined,
+      specifications:
+        item.specifications &&
+        typeof item.specifications === "object" &&
+        !Array.isArray(item.specifications)
+          ? Object.fromEntries(
+              Object.entries(item.specifications).filter(
+                (entry): entry is [string, string] =>
+                  typeof entry[1] === "string",
+              ),
+            )
+          : undefined,
       colors: [
         ...new Set(
           variants
@@ -86,6 +98,7 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
   });
   const vendors = response.vendors.map((item): Vendor => ({
     id: item.id,
+    featuredProductId: item.featuredProductId,
     name: item.name,
     description: item.description || "",
     image: resolveMediaUrl(item.coverUri || item.logoUri),

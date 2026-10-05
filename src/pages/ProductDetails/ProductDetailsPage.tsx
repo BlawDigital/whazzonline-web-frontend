@@ -32,7 +32,16 @@ export default function ProductDetailsPage() {
     return [...fromVendor, ...remaining].slice(0, 8);
   }, [productId, products, vendorId]);
 
-  if (loading) return <><AppHeader /><main className="mx-auto max-w-[1360px] px-5 py-10"><LoadingSkeleton variant="details" label="Loading product" /></main><AppFooter /></>;
+  if (loading)
+    return (
+      <>
+        <AppHeader />
+        <main className="mx-auto max-w-[1360px] px-5 py-10">
+          <LoadingSkeleton variant="details" label="Loading product" />
+        </main>
+        <AppFooter />
+      </>
+    );
   if (error || !product || !vendor) {
     return (
       <div className="min-h-screen bg-white">

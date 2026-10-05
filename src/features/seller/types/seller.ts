@@ -1,0 +1,58 @@
+export type StoreProfile = {
+  id: string;
+  userId: string;
+  storeName: string;
+  category: string;
+  subCategory: string;
+  state: string;
+  city: string;
+  lga: string;
+  address: string;
+  landmark?: string;
+  description: string;
+  logoUrl?: string;
+  bannerUrl?: string;
+  cacUrl?: string;
+  bankName?: string;
+  bankCode?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
+  featuredProductId?: string | null;
+  setupCompleted: boolean;
+  reviewStatus: string;
+  sellerType?: string;
+  trustReviewCount?: number;
+  trustReviews?: { id: string; reason: string; reviewerName: string }[];
+};
+export type Variant = {
+  type?: string;
+  color?: string;
+  size?: string;
+  quantity: number;
+  imageIndexes?: number[];
+};
+export type SellerProduct = {
+  id: string;
+  vendorProfileId: string;
+  name: string;
+  category: string;
+  mainCategory?: string;
+  subCategories?: string[];
+  description?: string;
+  specifications?: Record<string, string>;
+  unitPrice: number;
+  promoPrice?: number;
+  promoStartsAt?: string;
+  promoEndsAt?: string;
+  quantity: number;
+  imageUrls: string[];
+  variants: Variant[];
+  status: string;
+  createdAt: string;
+  likeCount?: number;
+};
+export type Storefront = {
+  profile: StoreProfile;
+  products: SellerProduct[];
+  categories: { id: string; name: string }[];
+};

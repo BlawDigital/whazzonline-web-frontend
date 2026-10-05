@@ -497,7 +497,11 @@ export default function EmailVerificationFormPage() {
                   disabled:bg-gray-300
                 "
               >
-                {isSending ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
+                {isSending ? (
+                  <LoadingSkeleton variant="inline" label="Sending code" />
+                ) : (
+                  "Continue"
+                )}
               </button>
             </>
           ) : (
@@ -570,11 +574,13 @@ export default function EmailVerificationFormPage() {
                   disabled:text-gray-300
                 "
               >
-                {isSending
-                  ? <LoadingSkeleton variant="inline" label="Sending code" />
-                  : secondsLeft > 0
-                    ? "Didn't get it? Resend code"
-                    : "Resend code"}
+                {isSending ? (
+                  <LoadingSkeleton variant="inline" label="Sending code" />
+                ) : secondsLeft > 0 ? (
+                  "Didn't get it? Resend code"
+                ) : (
+                  "Resend code"
+                )}
               </button>
 
               <button
@@ -599,13 +605,15 @@ export default function EmailVerificationFormPage() {
                   disabled:bg-gray-300
                 "
               >
-                {isVerifying
-                  ? <LoadingSkeleton variant="inline" label="Verifying" />
-                  : isRegistering
-                    ? <LoadingSkeleton variant="inline" label="Creating account" />
-                    : isLoggingIn
-                      ? <LoadingSkeleton variant="inline" label="Signing in" />
-                      : "Verify"}
+                {isVerifying ? (
+                  <LoadingSkeleton variant="inline" label="Verifying" />
+                ) : isRegistering ? (
+                  <LoadingSkeleton variant="inline" label="Creating account" />
+                ) : isLoggingIn ? (
+                  <LoadingSkeleton variant="inline" label="Signing in" />
+                ) : (
+                  "Verify"
+                )}
               </button>
             </>
           )}
