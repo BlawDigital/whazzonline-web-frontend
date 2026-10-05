@@ -172,7 +172,12 @@ export function ChatWorkspace({
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {isLoading ? (
-                <LoadingSkeleton variant="list" count={5} label="Loading conversations" className="p-3" />
+                <LoadingSkeleton
+                  variant="list"
+                  count={5}
+                  label="Loading conversations"
+                  className="p-3"
+                />
               ) : null}
               {error ? (
                 <div className="p-5 text-center">
@@ -330,7 +335,12 @@ export function ChatWorkspace({
                 </header>
                 <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-6">
                   {messagesLoading ? (
-                    <LoadingSkeleton variant="list" count={4} label="Loading messages" className="py-6" />
+                    <LoadingSkeleton
+                      variant="list"
+                      count={4}
+                      label="Loading messages"
+                      className="py-6"
+                    />
                   ) : null}
                   {messages.map((message) => (
                     <MessageBubble key={message.id} message={message} />
@@ -409,7 +419,14 @@ export function ChatWorkspace({
                       className="grid h-8 w-8 place-items-center text-[#20ad65] disabled:text-[#aaa]"
                       aria-label="Send message"
                     >
-                      {isSending || isUploading ? <LoadingSkeleton variant="inline" label="Sending message" /> : <SendHorizontal size={16} />}
+                      {isSending || isUploading ? (
+                        <LoadingSkeleton
+                          variant="inline"
+                          label="Sending message"
+                        />
+                      ) : (
+                        <SendHorizontal size={16} />
+                      )}
                     </button>
                   </div>
                 </form>

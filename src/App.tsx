@@ -1,9 +1,11 @@
+import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
+import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
+import SellerProductPage from "./features/seller/pages/SellerProductPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import VendorsPage from "./pages/Vendors/VendorsPage";
 import VendorDetailsPage from "./pages/VendorDetails/VendorDetailsPage";
 import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
-import RegistrationMethodPage from "./pages/Auth/RegistrationMethodPage";
 import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
@@ -28,11 +30,33 @@ import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
+import { SellerLayout } from "./features/seller/components/layout/SellerLayout";
+import StoreSetupPage from "./features/seller/pages/StoreSetupPage";
+import SellerShopPage from "./features/seller/pages/SellerShopPage";
+import AddProductPage from "./features/seller/pages/AddProductPage";
+import SellerActivityPage from "./features/seller/pages/SellerActivityPage";
+import { useGetCurrentUserQuery } from "./api/auth.api";
+import { isSeller } from "./features/seller/api/sellerApi";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
+  const { data, isLoading } = useGetCurrentUserQuery(undefined, {
+    skip: !accessToken,
+  });
+  const user = data?.user ?? data;
+  if (accessToken && isLoading)
+    return <p role="status">Loading your account…</p>;
   return accessToken ? (
-    <Navigate to="/vendors" replace />
+    <Navigate
+      to={
+        isSeller(user)
+          ? user.vendorSetupCompleted
+            ? "/seller/shop"
+            : "/seller/setup"
+          : "/vendors"
+      }
+      replace
+    />
   ) : (
     <OnboardingFlow entry={entry} />
   );
@@ -43,6 +67,25 @@ export default function App() {
     <CartProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/seller/setup" element={<StoreSetupPage />} />
+          <Route element={<SellerLayout />}>
+            <Route path="/seller/shop" element={<SellerShopPage />} />
+            <Route
+              path="/seller/products/:productId"
+              element={<SellerProductPage />}
+            />
+            <Route path="/seller/products/new" element={<AddProductPage />} />
+            <Route path="/seller/offers" element={<SellerOffersPage />} />
+            <Route
+              path="/seller/orders"
+              element={<SellerActivityPage kind="orders" />}
+            />
+            <Route
+              path="/seller/notifications"
+              element={<SellerNotificationsPage />}
+            />
+          </Route>
+          <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
           <Route path="/" element={<GuestOnboarding />} />
 
           <Route path="/onboarding" element={<GuestOnboarding />} />
@@ -79,7 +122,7 @@ export default function App() {
 
           <Route
             path="/auth/register/method"
-            element={<RegistrationMethodPage />}
+            element={<GuestOnboarding entry="signup" />}
           />
           <Route
             path="/auth/register/phone/verify"

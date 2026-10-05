@@ -130,7 +130,11 @@ export function EmailVerificationPage({
           disabled={code.length !== 6 || isVerifying || isRegistering}
           onClick={() => void verify()}
         >
-          {isVerifying || isRegistering ? <LoadingSkeleton variant="inline" label="Verifying code" /> : "Verify"}
+          {isVerifying || isRegistering ? (
+            <LoadingSkeleton variant="inline" label="Verifying code" />
+          ) : (
+            "Verify"
+          )}
         </Button>
       </section>
     </div>

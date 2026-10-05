@@ -67,7 +67,14 @@ export function EmailLoginPage() {
         } | null
       )?.from;
       navigate(
-        from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors",
+        response.user.registrationType === "SELLER" ||
+          response.user.registrationType === "BUSINESS"
+          ? response.user.vendorSetupCompleted
+            ? "/seller/shop"
+            : "/seller/setup"
+          : from?.pathname
+            ? `${from.pathname}${from.search ?? ""}`
+            : "/vendors",
         { replace: true },
       );
     } catch (requestError) {

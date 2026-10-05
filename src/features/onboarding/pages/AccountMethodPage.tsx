@@ -74,9 +74,11 @@ export function AccountMethodPage({
         <Button className={allowEmail ? "mt-3" : ""} onClick={onPhone}>
           Phone
         </Button>
-        <Button className="mt-3" onClick={onGuest} variant="brand">
-          Continue as a guest
-        </Button>
+        {allowEmail && (
+          <Button className="mt-3" onClick={onGuest} variant="brand">
+            Continue as a guest
+          </Button>
+        )}
         <ErrorMessage message={message} />
 
         <p className="mx-auto mt-5 max-w-[290px] text-center text-[8px] leading-relaxed text-ink-muted">

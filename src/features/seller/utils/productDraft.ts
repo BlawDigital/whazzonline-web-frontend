@@ -1,0 +1,96 @@
+import type { Variant } from "../api/sellerApi";
+export type ProductDraft = {
+  name: string;
+  mainCategory: string;
+  subCategory1: string;
+  subCategory2: string;
+  description: string;
+  price: string;
+  quantity: number;
+  promoEnabled: boolean;
+  promoPrice: string;
+  promoDuration: 24 | 72;
+  specifications: { name: string; value: string }[];
+  variants: Variant[];
+  images: File[];
+};
+export function validateProduct(draft: ProductDraft): string | null {
+  if (!draft.name.trim() || !draft.mainCategory || !draft.subCategory1)
+    return "Add the product name and categories.";
+  if (!draft.description.trim()) return "Add a product description.";
+  if (!Number.isInteger(Number(draft.price)) || Number(draft.price) < 1)
+    return "Enter a price in whole naira greater than zero.";
+  if (!Number.isInteger(draft.quantity) || draft.quantity < 0)
+    return "Stock must be a non-negative whole number.";
+  if (
+    draft.promoEnabled &&
+    (!Number.isInteger(Number(draft.promoPrice)) ||
+      Number(draft.promoPrice) < 1 ||
+      Number(draft.promoPrice) >= Number(draft.price))
+  )
+    return "Promo price must be greater than zero and lower than the actual price.";
+  if (draft.images.length < 1 || draft.images.length > 5)
+    return "Add between one and five product images.";
+  if (
+    draft.images.some(
+      (file) =>
+        !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+        file.size > 5 * 1024 * 1024,
+    )
+  )
+    return "Product images must be PNG, JPEG, or WebP, up to 5MB each.";
+  if (
+    draft.variants.some(
+      (item) =>
+        ![item.type, item.color, item.size].some((value) => value?.trim()) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 0,
+    )
+  )
+    return "Give every variant a type, color, or size and a valid stock quantity.";
+  if (
+    draft.variants.reduce((sum, item) => sum + item.quantity, 0) >
+    draft.quantity
+  )
+    return "Variant stock cannot exceed the initial quantity.";
+  if (
+    draft.specifications.some((item) => !item.name.trim() || !item.value.trim())
+  )
+    return "Complete or remove empty specifications.";
+  const names = draft.specifications.map((item) =>
+    item.name.trim().toLowerCase(),
+  );
+  if (new Set(names).size !== names.length)
+    return "Each specification needs a unique name.";
+  return null;
+}
+export function productFormData(draft: ProductDraft) {
+  const form = new FormData();
+  const values = {
+    name: draft.name.trim(),
+    mainCategory: draft.mainCategory,
+    category: draft.subCategory2 || draft.subCategory1,
+    subCategories: JSON.stringify(
+      [draft.subCategory1, draft.subCategory2].filter(Boolean),
+    ),
+    description: draft.description.trim(),
+    unitPrice: draft.price,
+    quantity: String(draft.quantity),
+    specifications: JSON.stringify(
+      Object.fromEntries(
+        draft.specifications.map((item) => [
+          item.name.trim(),
+          item.value.trim(),
+        ]),
+      ),
+    ),
+    variants: JSON.stringify(draft.variants),
+  };
+  Object.entries(values).forEach(([key, value]) => form.append(key, value));
+  if (draft.promoEnabled) {
+    form.append("promoPrice", draft.promoPrice);
+    form.append("promoDurationHours", String(draft.promoDuration));
+  }
+  draft.images.forEach((file) => form.append("images", file));
+  return form;
+}

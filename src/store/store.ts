@@ -1,4 +1,9 @@
-import { configureStore } from "@reduxjs/toolkit";
+import {
+  configureStore,
+  createListenerMiddleware,
+  isAnyOf,
+} from "@reduxjs/toolkit";
+import { logout, setCredentials } from "./authSlice";
 import authReducer from "./authSlice";
 import { authApi } from "../api/auth.api";
 import onboardingReducer from "../features/onboarding/store/onboardingSlice";
@@ -6,6 +11,16 @@ import { commerceApi } from "../api/commerce.api";
 import { messagingApi } from "../api/messaging.api";
 import { profileFinanceApi } from "../features/profile/api/profileFinanceApi";
 
+const sessionListener = createListenerMiddleware();
+sessionListener.startListening({
+  matcher: isAnyOf(setCredentials, logout),
+  effect: (_action, api) => {
+    api.dispatch(authApi.util.resetApiState());
+    api.dispatch(commerceApi.util.resetApiState());
+    api.dispatch(messagingApi.util.resetApiState());
+    api.dispatch(profileFinanceApi.util.resetApiState());
+  },
+});
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -18,12 +33,14 @@ export const store = configureStore({
   },
 
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(
-      authApi.middleware,
-      commerceApi.middleware,
-      messagingApi.middleware,
-      profileFinanceApi.middleware,
-    ),
+    getDefaultMiddleware()
+      .prepend(sessionListener.middleware)
+      .concat(
+        authApi.middleware,
+        commerceApi.middleware,
+        messagingApi.middleware,
+        profileFinanceApi.middleware,
+      ),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

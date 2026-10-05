@@ -1,3 +1,5 @@
+import { SellerHeader } from "../../features/seller/components/layout/SellerHeader";
+import { isSeller } from "../../features/seller/api/sellerApi";
 import {
   MessageCircle,
   Search,
@@ -13,13 +15,11 @@ import logo from "../../../src/assets/images/logo.jpg";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
-
 interface AppHeaderProps {
   title?: string;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
 }
-
 export default function AppHeader({
   title,
   searchValue,
@@ -34,8 +34,16 @@ export default function AppHeader({
 
   const navigation = [
     {
-      label: "Vendors",
-      path: "/vendors",
+      label:
+        (currentUser?.user ?? currentUser)?.registrationType === "SELLER" ||
+        (currentUser?.user ?? currentUser)?.registrationType === "BUSINESS"
+          ? "Shop"
+          : "Vendors",
+      path:
+        (currentUser?.user ?? currentUser)?.registrationType === "SELLER" ||
+        (currentUser?.user ?? currentUser)?.registrationType === "BUSINESS"
+          ? "/seller/shop"
+          : "/vendors",
       icon: Store,
     },
     {
@@ -60,6 +68,7 @@ export default function AppHeader({
     },
   ];
 
+  if (isSeller(currentUser?.user ?? currentUser)) return <SellerHeader />;
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">

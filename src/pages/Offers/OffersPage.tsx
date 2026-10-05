@@ -1,7 +1,7 @@
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import ProductCard from "../../components/offers/OfferCard";
-import { products } from "../Offers/offers.data";
+import { products } from "./offers.data";
 import OffersActions from "../../components/offers/OffersActions";
 
 export default function ProductsPage() {

@@ -1,3 +1,4 @@
+import { FeaturedProductsBanner } from "../../components/commerce/FeaturedProductsBanner";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -184,6 +185,11 @@ export default function VendorDetailsPage() {
           <VendorMap vendor={vendor} />
         ) : (
           <>
+            <FeaturedProductsBanner
+              products={products.filter(
+                (p) => p.id === vendor.featuredProductId,
+              )}
+            />
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative block w-full max-w-md">
                 <span className="sr-only">Search store products</span>
@@ -275,9 +281,7 @@ export default function VendorDetailsPage() {
 
               <button
                 className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                onClick={() =>
-                  window.scrollTo({ top: 0, behavior: "smooth" })
-                }
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 type="button"
               >
                 Back to Top
