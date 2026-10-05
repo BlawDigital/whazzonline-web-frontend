@@ -23,6 +23,8 @@ jobs:
         run: npm ci
 
       - name: Build Vite application
+        env:
+          VITE_API_URL: https://whazzonline-backend-hjnr.onrender.com
         run: npm run build
 
       - name: Deploy to Namecheap
@@ -34,5 +36,5 @@ jobs:
           protocol: ftps
           port: 21
           local-dir: ./dist/
-          server-dir: ./whazzonline/
+          server-dir: ./whazzonline.com/
           dangerous-clean-slate: false
