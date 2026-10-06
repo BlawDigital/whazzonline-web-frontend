@@ -20,6 +20,7 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
   const [sort, setSort] = useState("Most Recent");
   const [showAll, setShowAll] = useState(false);
   const [orderId, setOrderId] = useState("");
+  const [rating, setRating] = useState(5);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -66,6 +67,7 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
           orderId,
           vendorId: vendor.id,
           reason: reason.trim(),
+          rating,
         }),
       });
       const result = await response.json();
@@ -112,10 +114,7 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
           <h2 className="text-xl font-semibold text-gray-900">
             What buyers say
           </h2>
-          <p>
-            Reviews come from buyers after a delivered order. Star ratings are
-            not collected for vendor trust reviews.
-          </p>
+          <p>Reviews and ratings come from buyers after a delivered order.</p>
         </div>
       </div>
       <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -214,6 +213,21 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
                 {eligibleOrders.map((order) => (
                   <option key={order.id} value={order.id}>
                     Order {order.id.slice(0, 8)} · {order.items.length} item(s)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium text-gray-800">
+              Rating
+              <select
+                aria-label="Rating"
+                value={rating}
+                onChange={(event) => setRating(Number(event.target.value))}
+                className="ml-3 rounded border border-gray-300 p-2"
+              >
+                {[5, 4, 3, 2, 1].map((value) => (
+                  <option key={value} value={value}>
+                    {value} stars
                   </option>
                 ))}
               </select>

@@ -1,4 +1,4 @@
-import { BrandWordmark } from "../../../components/branding/BrandWordmark";
+import { BrandLogo } from "../../../components/branding/BrandLogo";
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
@@ -238,7 +238,7 @@ export default function StoreSetupPage() {
     <div className="seller-app setup-app">
       <header className="setup-header">
         <Link to="/seller/shop">
-          <BrandWordmark />
+          <BrandLogo />
         </Link>
         <div className="setup-dots" aria-label={`Setup stage ${stage} of 4`}>
           {[0, 1, 2, 3].map((index) => (

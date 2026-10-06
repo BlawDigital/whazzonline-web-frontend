@@ -37,6 +37,7 @@ import AddProductPage from "./features/seller/pages/AddProductPage";
 import SellerActivityPage from "./features/seller/pages/SellerActivityPage";
 import { useGetCurrentUserQuery } from "./api/auth.api";
 import { isSeller } from "./features/seller/api/sellerApi";
+import { PageMetadata } from "./shared/seo/RouteMetadata";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
@@ -66,6 +67,7 @@ export default function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <PageMetadata />
         <Routes>
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>

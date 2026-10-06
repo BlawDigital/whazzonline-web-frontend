@@ -10,6 +10,7 @@ export type StoreProfile = {
   address: string;
   landmark?: string;
   description: string;
+  about?: string | null;
   logoUrl?: string;
   bannerUrl?: string;
   cacUrl?: string;
@@ -22,6 +23,7 @@ export type StoreProfile = {
   reviewStatus: string;
   sellerType?: string;
   trustReviewCount?: number;
+  trusteeCount?: number;
   trustReviews?: { id: string; reason: string; reviewerName: string }[];
 };
 export type Variant = {
@@ -50,6 +52,7 @@ export type SellerProduct = {
   status: string;
   createdAt: string;
   likeCount?: number;
+  salesCount?: number;
 };
 export type Storefront = {
   profile: StoreProfile;

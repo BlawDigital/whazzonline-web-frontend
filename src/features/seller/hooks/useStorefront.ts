@@ -11,7 +11,7 @@ export function useStorefront() {
   useEffect(() => {
     const controller = new AbortController();
     sellerRequest<Storefront>(
-      `/vendors/${user.id}/storefront`,
+      `/vendors/${user.id}/manage-storefront`,
       token,
       "GET",
       undefined,
