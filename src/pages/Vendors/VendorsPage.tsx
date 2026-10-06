@@ -146,7 +146,7 @@ export default function VendorsPage() {
           <div className="mb-5 flex items-end justify-between">
             <div>
               <h2 className="text-xl font-bold text-gray-900">
-                New from Verified Vendors
+                New from Verified Merchants
               </h2>
 
               <p className="mt-1 text-sm text-gray-500">100% Trusted</p>
@@ -167,7 +167,7 @@ export default function VendorsPage() {
         {/* Top Sellers */}
         <section className="mb-12">
           <div className="mb-5">
-            <h2 className="text-xl font-bold text-gray-900">Top Sellers</h2>
+            <h2 className="text-xl font-bold text-gray-900">Scroll to discover more</h2>
 
             <p className="mt-1 text-sm text-gray-500">Up to 50% off</p>
           </div>
