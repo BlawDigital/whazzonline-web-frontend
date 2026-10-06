@@ -123,7 +123,6 @@ export default function VendorDetailsPage() {
     ? filteredProducts
     : filteredProducts.slice(0, 8);
   const isAbout = activeTab === "About";
-  const isTrustees = activeTab === "Trustees";
   const isReview = activeTab === "Review";
   const isTrustees = activeTab === "Trustees";
   const isMap = activeTab === "Map";
