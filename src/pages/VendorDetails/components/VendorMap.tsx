@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from "react-leaflet";
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  TileLayer,
+  Tooltip,
+} from "react-leaflet";
+import { divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin, X } from "lucide-react";
 
@@ -7,7 +14,23 @@ import type { Vendor } from "../../../types/vendor";
 import { searchAddress } from "../../../services/osmLocation";
 import { MediaImage } from "../../../shared/media/MediaImage";
 
-export function VendorMap({ vendor }: { vendor: Vendor }) {
+const storePin = divIcon({
+  className: "store-map-pin",
+  html: '<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 43C13 35 2 24 2 17a16 16 0 0 1 32 0c0 7-11 18-16 26Z" fill="#28B8E9"/><circle cx="18" cy="17" r="7" fill="#F4F4F4"/></svg>',
+  iconSize: [36, 44],
+  iconAnchor: [18, 44],
+  tooltipAnchor: [0, -38],
+});
+
+export function VendorMap({
+  vendor,
+  showPhoto = true,
+  markerStyle = "circle",
+}: {
+  vendor: Vendor;
+  showPhoto?: boolean;
+  markerStyle?: "circle" | "pin";
+}) {
   const [point, setPoint] = useState<{
     latitude: number;
     longitude: number;
@@ -56,19 +79,30 @@ export function VendorMap({ vendor }: { vendor: Vendor }) {
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            <CircleMarker
-              center={[point.latitude, point.longitude]}
-              radius={12}
-              pathOptions={{
-                color: "#0284c7",
-                fillColor: "#38bdf8",
-                fillOpacity: 1,
-              }}
-            >
-              <Tooltip permanent direction="top">
-                {approximate ? `${vendor.name} · area` : vendor.name}
-              </Tooltip>
-            </CircleMarker>
+            {markerStyle === "pin" ? (
+              <Marker
+                position={[point.latitude, point.longitude]}
+                icon={storePin}
+              >
+                <Tooltip permanent direction="top" className="store-map-label">
+                  {approximate ? `${vendor.name} · area` : vendor.name}
+                </Tooltip>
+              </Marker>
+            ) : (
+              <CircleMarker
+                center={[point.latitude, point.longitude]}
+                radius={12}
+                pathOptions={{
+                  color: "#0284c7",
+                  fillColor: "#38bdf8",
+                  fillOpacity: 1,
+                }}
+              >
+                <Tooltip permanent direction="top">
+                  {approximate ? `${vendor.name} · area` : vendor.name}
+                </Tooltip>
+              </CircleMarker>
+            )}
           </MapContainer>
         ) : (
           <div className="grid h-full place-items-center px-6 text-center text-sm text-gray-600">
@@ -81,19 +115,21 @@ export function VendorMap({ vendor }: { vendor: Vendor }) {
         {vendor.mapAddress || vendor.location}
         {approximate ? " · Approximate area" : ""}
       </p>
-      <button
-        className="mt-4 flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-        onClick={() => setOpen(true)}
-        type="button"
-      >
-        <MediaImage
-          src={vendor.logo || vendor.image}
-          kind="avatar"
-          alt=""
-          className="h-6 w-6 rounded-full object-cover"
-        />
-        View store photo
-      </button>
+      {showPhoto && (
+        <button
+          className="mt-4 flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          <MediaImage
+            src={vendor.logo || vendor.image}
+            kind="avatar"
+            alt=""
+            className="h-6 w-6 rounded-full object-cover"
+          />
+          View store photo
+        </button>
+      )}
       {open ? (
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-4"

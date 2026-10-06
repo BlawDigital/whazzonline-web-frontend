@@ -11,7 +11,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
-import logo from "../../../src/assets/images/logo.jpg";
+import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
@@ -31,6 +31,17 @@ export default function AppHeader({
 
   const { data: currentUser, isLoading: isLoadingUser } =
     useGetCurrentUserQuery();
+  const user = currentUser?.user ?? currentUser;
+  const accountName =
+    user?.fullName ||
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    "User";
+  const accountType =
+    user?.registrationType === "BUYER" || user?.role === "CUSTOMER"
+      ? "Buyer"
+      : user?.role
+        ? String(user.role).toLowerCase().replace(/_/g, " ")
+        : "Buyer";
 
   const navigation = [
     {
@@ -71,7 +82,7 @@ export default function AppHeader({
   if (isSeller(currentUser?.user ?? currentUser)) return <SellerHeader />;
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
-      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">
+      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:gap-x-5 lg:px-8">
         {/* Logo */}
         <button
           type="button"
@@ -79,22 +90,18 @@ export default function AppHeader({
           className="shrink-0"
           aria-label="WhazzOnline"
         >
-          <img
-            src={logo}
-            alt="WhazzOnline"
-            className="h-9 w-auto object-contain sm:h-10"
-          />
+          <BrandLogo />
         </button>
 
         {title && (
-          <div className="hidden shrink-0 lg:block">
+          <div className="hidden shrink-0 2xl:block">
             <h1 className="text-lg font-semibold text-white">{title}</h1>
           </div>
         )}
 
         {/* Search */}
-        <div className="relative min-w-0 flex-1">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70 sm:h-5 sm:w-5" />
+        <div className="relative min-w-0 flex-1 lg:order-last lg:basis-full 2xl:order-none 2xl:basis-0">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 sm:h-5 sm:w-5" />
 
           <input
             type="search"
@@ -110,7 +117,10 @@ export default function AppHeader({
         </div>
 
         {/* Desktop Navigation */}
-        <nav className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
+        <nav
+          aria-label="Desktop navigation"
+          className="ml-auto hidden min-w-0 flex-1 items-center justify-end gap-1 lg:flex xl:gap-3 2xl:flex-none"
+        >
           {navigation.map((item) => {
             const isActive = location.pathname.startsWith(item.path);
             const Icon = item.icon;
@@ -146,7 +156,8 @@ export default function AppHeader({
         <button
           type="button"
           onClick={() => navigate("/profile")}
-          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-white/10"
+          aria-label={`Your profile, ${accountName}, ${accountType}`}
+          className="flex max-w-[240px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1 pr-2 transition hover:bg-white/10"
         >
           <MediaImage
             src={
@@ -156,27 +167,22 @@ export default function AppHeader({
             }
             kind="avatar"
             alt={
-              currentUser?.user?.fullName ||
-              currentUser?.fullName ||
-              "Profile"
+              currentUser?.user?.fullName || currentUser?.fullName || "Profile"
             }
-            className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
+            className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
           />
 
-          <div className="hidden text-left xl:block">
-            <p className="text-sm font-semibold leading-tight text-white">
+          <div className="hidden min-w-0 max-w-[180px] whitespace-normal text-left md:block">
+            <p className="break-words text-sm font-semibold leading-tight text-white">
               {isLoadingUser ? (
-                <LoadingSkeleton
-                  variant="inline"
-                  label="Loading account"
-                />
+                <LoadingSkeleton variant="inline" label="Loading account" />
               ) : (
-                currentUser?.firstName || "User"
+                accountName
               )}
             </p>
 
-            <p className="mt-0.5 text-xs leading-tight text-white/80">
-              {currentUser?.role || "Buyer"}
+            <p className="mt-0.5 break-words text-xs capitalize leading-tight text-white/80">
+              {accountType}
             </p>
           </div>
         </button>

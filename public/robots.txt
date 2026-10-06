@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /onboarding
+Disallow: /seller/
+Disallow: /profile
+Disallow: /checkout/
+Disallow: /cart
+Disallow: /chat
+Disallow: /orders/

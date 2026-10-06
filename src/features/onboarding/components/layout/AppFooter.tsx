@@ -2,29 +2,29 @@ import { useNavigate } from "react-router-dom";
 import facebook from "../../../../assets/images/facebook.png";
 import instagram from "../../../../assets/images/instagram.png";
 import linkedIn from "../../../../assets/images/linkedIn.png";
-import { BrandWordmark } from "../../../../components/branding/BrandWordmark";
+import { BrandLogo } from "../../../../components/branding/BrandLogo";
 
 export default function AppFooter() {
   const navigate = useNavigate();
   return (
-    <footer className="border-t border-gray-200 bg-[#F4F4F4]">
+    <footer className="border-t border-white/10 bg-[#085E55]">
       <div className="mx-auto w-full max-w-[1600px] px-5 pt-10 sm:px-8 lg:px-10">
         {/* Logo */}
         <div className="pt-2">
-          <BrandWordmark />
+          <BrandLogo />
         </div>
 
         {/* Main footer */}
         <div className="grid grid-cols-1 gap-10 pb-12 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {/* Marketplace */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Marketplace</h3>
+            <h3 className="text-lg font-semibold text-white">Marketplace</h3>
 
             <div className="mt-5 space-y-3">
               <button
                 type="button"
                 onClick={() => navigate("/vendors")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Buy on WhazzOnline
               </button>
@@ -32,7 +32,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/sell")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Sell on WhazzOnline
               </button>
@@ -40,7 +40,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/business")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 WhazzOnline for Business
               </button>
@@ -48,18 +48,16 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/brand-protection")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Brand Protection
               </button>
-
-
             </div>
           </div>
 
           {/* Companies */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-900">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
               Companies
             </h3>
 
@@ -67,7 +65,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/about")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 About Us
               </button>
@@ -75,7 +73,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/careers")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Careers
               </button>
@@ -83,7 +81,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/sustainability")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Sustainability
               </button>
@@ -91,7 +89,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/contact")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Contact
               </button>
@@ -100,7 +98,7 @@ export default function AppFooter() {
 
           {/* Legal */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-900">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
               Legal
             </h3>
 
@@ -108,7 +106,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/privacy")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Privacy Policy
               </button>
@@ -116,7 +114,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/terms")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Terms of Service
               </button>
@@ -124,7 +122,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/cookies")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Cookie Policy
               </button>
@@ -133,7 +131,7 @@ export default function AppFooter() {
 
           {/* Resources */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-900">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
               Resources
             </h3>
 
@@ -141,7 +139,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/support")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Support Center
               </button>
@@ -149,7 +147,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/shipping-returns")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Shipping & Returns
               </button>
@@ -157,7 +155,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/faqs")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 FAQs
               </button>
@@ -165,7 +163,7 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/payment-methods")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Payment method
               </button>
@@ -173,17 +171,15 @@ export default function AppFooter() {
               <button
                 type="button"
                 onClick={() => navigate("/contact")}
-                className="block text-sm text-gray-500 transition hover:text-gray-900"
+                className="block text-sm text-white/70 transition hover:text-white"
               >
                 Contact Us
               </button>
             </div>
           </div>
-
-
         </div>
         {/* Bottom */}
-        <div className="mt-12 flex items-center justify-between border-t border-gray-200 pb-10 pt-6">
+        <div className="mt-12 flex items-center justify-between border-t border-white/10 pb-10 pt-6">
           <p className="text-sm text-gray-400">
             © {new Date().getFullYear()} WhazzOnline Inc. All rights reserved.
           </p>

@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react";
 
-import { BrandMark } from "../../../../shared/components/BrandMark";
+import { BrandLogo } from "../../../../components/branding/BrandLogo";
 import { ProgressDots } from "./ProgressDots";
 
 type OnboardingShellProps = PropsWithChildren<{
@@ -24,7 +24,7 @@ export function OnboardingShell({
       >
         {showHeader ? (
           <header className="absolute inset-x-0 top-0 z-10 flex h-20 items-start justify-between px-7 pt-6 sm:px-12 sm:pt-7">
-            <BrandMark />
+            <BrandLogo />
             {typeof progress === "number" ? (
               <ProgressDots active={progress} />
             ) : null}

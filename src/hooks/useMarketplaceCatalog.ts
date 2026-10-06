@@ -27,6 +27,7 @@ type CatalogVendor = {
   id: string;
   name: string;
   description?: string;
+  about?: string;
   coverUri?: string;
   logoUri?: string;
   location?: string;
@@ -101,6 +102,7 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     featuredProductId: item.featuredProductId,
     name: item.name,
     description: item.description || "",
+    about: item.about || "",
     image: resolveMediaUrl(item.coverUri || item.logoUri),
     logo: resolveMediaUrl(item.logoUri),
     verified: item.verified || false,

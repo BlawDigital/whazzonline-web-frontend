@@ -7,9 +7,10 @@ import {
   OrderIcon,
   MarketplaceIcon,
 } from "../../../../assets/icons";
-import { BrandWordmark } from "../../../../components/branding/BrandWordmark";
+import { BrandLogo } from "../../../../components/branding/BrandLogo";
 import { NavLink, useLocation } from "react-router-dom";
 import "../../styles/seller.css";
+import "../../styles/storefront.css";
 const links = [
   { label: "Shop", to: "/seller/shop", icon: ShopIcon },
   { label: "Offers", to: "/seller/offers", icon: OffersIcon },
@@ -25,7 +26,7 @@ export function SellerHeader() {
     <header className="seller-header">
       <div>
         <NavLink to="/seller/shop">
-          <BrandWordmark />
+          <BrandLogo />
         </NavLink>
         <nav aria-label="Seller navigation">
           {links.map(({ label, to, icon: Icon }) => (
