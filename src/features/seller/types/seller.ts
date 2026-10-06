@@ -1,4 +1,9 @@
 export type StoreProfile = {
+  isBusiness?: boolean;
+  socialLinks?: { label: string; url: string }[];
+  representativeName?: string | null;
+  representativeRole?: string | null;
+  representativeBio?: string | null;
   id: string;
   userId: string;
   storeName: string;
@@ -34,6 +39,8 @@ export type Variant = {
   imageIndexes?: number[];
 };
 export type SellerProduct = {
+  aisleId?: string;
+  aisle?: { name: string } | null;
   id: string;
   vendorProfileId: string;
   name: string;

@@ -30,7 +30,7 @@ export function StoreHero({ store }: { store: Storefront }) {
                 <BadgeCheck color="#0095ff" size={22} />
               )}
             </h1>
-            <p>{profile.description}</p>
+            <p className="line-clamp-3">{profile.description}</p>
             <p className="muted">
               {profile.category} · <MapPin size={15} /> {profile.city},{" "}
               {profile.state}

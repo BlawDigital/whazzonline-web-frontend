@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { useGetCurrentUserQuery } from "../../../api/auth.api";
+import { isSeller } from "../../seller/api/sellerApi";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -43,6 +46,11 @@ export function ChatWorkspace({
 }: {
   initialConversationId?: string;
 }) {
+  const { data: account } = useGetCurrentUserQuery();
+  const user = account?.user ?? account;
+  const business =
+    user?.registrationType === "BUSINESS" || user?.role === "BUSINESS";
+  const [productFilter, setProductFilter] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ConversationFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -58,13 +66,15 @@ export function ChatWorkspace({
   const conversations = useMemo(
     () =>
       (data?.conversations ?? []).filter((conversation) => {
+        if (productFilter && conversation.productId !== productFilter)
+          return false;
         if (filter === "unread" && !conversation.unreadCount) return false;
         if (filter === "favorites" && !conversation.favorite) return false;
         return `${conversation.name} ${conversation.preview} ${conversation.subject ?? ""}`
           .toLowerCase()
           .includes(query.toLowerCase());
       }),
-    [data, filter, query],
+    [data, filter, query, productFilter],
   );
   const activeConversationId = selectedId ?? undefined;
   const selectedConversation = data?.conversations.find(
@@ -148,6 +158,42 @@ export function ChatWorkspace({
           />
         </label>
 
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          {isSeller(user) && (
+            <Link
+              className="rounded-full bg-green-50 px-5 py-2 text-green-700"
+              to="/seller/orders"
+            >
+              Orders
+            </Link>
+          )}
+          {business && (
+            <label>
+              Organize by product{" "}
+              <select
+                className="rounded border p-2"
+                value={productFilter}
+                onChange={(event) => setProductFilter(event.target.value)}
+              >
+                <option value="">All conversations</option>
+                {Array.from(
+                  new Map(
+                    (data?.conversations || [])
+                      .filter((item) => item.productId)
+                      .map((item) => [
+                        item.productId,
+                        item.productName || item.subject || "Product",
+                      ]),
+                  ),
+                ).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
         <section className="mt-5 overflow-hidden rounded-xl border border-[#e5e5e5] bg-white lg:grid lg:h-[680px] lg:grid-cols-[400px_minmax(0,1fr)]">
           <aside
             className={`${activeConversationId ? "hidden lg:flex" : "flex"} min-h-[640px] flex-col border-r border-[#e8e8e8] lg:min-h-0`}

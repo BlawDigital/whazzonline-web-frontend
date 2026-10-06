@@ -1,4 +1,3 @@
-import { SellerHeader } from "../../features/seller/components/layout/SellerHeader";
 import { isSeller } from "../../features/seller/api/sellerApi";
 import {
   MessageCircle,
@@ -45,16 +44,8 @@ export default function AppHeader({
 
   const navigation = [
     {
-      label:
-        (currentUser?.user ?? currentUser)?.registrationType === "SELLER" ||
-        (currentUser?.user ?? currentUser)?.registrationType === "BUSINESS"
-          ? "Shop"
-          : "Vendors",
-      path:
-        (currentUser?.user ?? currentUser)?.registrationType === "SELLER" ||
-        (currentUser?.user ?? currentUser)?.registrationType === "BUSINESS"
-          ? "/seller/shop"
-          : "/vendors",
+      label: "Home",
+      path: "/vendors",
       icon: Store,
     },
     {
@@ -79,7 +70,6 @@ export default function AppHeader({
     },
   ];
 
-  if (isSeller(currentUser?.user ?? currentUser)) return <SellerHeader />;
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:gap-x-5 lg:px-8">
@@ -155,7 +145,7 @@ export default function AppHeader({
         {/* Profile */}
         <button
           type="button"
-          onClick={() => navigate("/profile")}
+          onClick={() => navigate(isSeller(user) ? "/seller/shop" : "/profile")}
           aria-label={`Your profile, ${accountName}, ${accountType}`}
           className="flex max-w-[240px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1 pr-2 transition hover:bg-white/10"
         >
@@ -173,13 +163,13 @@ export default function AppHeader({
           />
 
           <div className="hidden min-w-0 max-w-[180px] whitespace-normal text-left md:block">
-            <p className="break-words text-sm font-semibold leading-tight text-white">
+            <div className="break-words text-sm font-semibold leading-tight text-white">
               {isLoadingUser ? (
                 <LoadingSkeleton variant="inline" label="Loading account" />
               ) : (
                 accountName
               )}
-            </p>
+            </div>
 
             <p className="mt-0.5 break-words text-xs capitalize leading-tight text-white/80">
               {accountType}

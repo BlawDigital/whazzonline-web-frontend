@@ -1,3 +1,4 @@
+import { CategoryCheckboxes } from "../../../../shared/components/CategoryCheckboxes";
 import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -24,13 +25,16 @@ export function StoreProducts({
   store,
   token,
   reload,
+  aisleNames = [],
 }: {
+  aisleNames?: string[];
   tab: string;
   store: Storefront;
   token: string;
   reload: () => void;
 }) {
   const [search, setSearch] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [filters, setFilters] = useState(initialStoreFilters);
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(16);
@@ -69,7 +73,10 @@ export function StoreProducts({
   }, [tab, token, store.profile.userId]);
   const categories = [
     ...new Set(
-      store.products.map((product) => product.mainCategory || product.category),
+      store.products.flatMap((product) => [
+        product.category,
+        ...(product.subCategories || []),
+      ]),
     ),
   ]
     .filter(Boolean)
@@ -82,12 +89,24 @@ export function StoreProducts({
       .filter(
         (product) =>
           product.status === filters.status &&
+          (!selectedCategories.length ||
+            selectedCategories.some((name) =>
+              [product.category, ...(product.subCategories || [])].includes(
+                name,
+              ),
+            )) &&
+          (!aisleNames.length ||
+            aisleNames.includes(product.aisle?.name || "")) &&
           (!search ||
             `${product.name} ${product.mainCategory} ${product.category}`
               .toLowerCase()
               .includes(search.trim().toLowerCase())) &&
           (!filters.category ||
-            (product.mainCategory || product.category) === filters.category) &&
+            [
+              product.mainCategory,
+              product.category,
+              ...(product.subCategories || []),
+            ].includes(filters.category)) &&
           (filters.stock === "all" ||
             (filters.stock === "in"
               ? product.quantity > 0
@@ -106,9 +125,18 @@ export function StoreProducts({
               ? (b.salesCount ?? 0) - (a.salesCount ?? 0)
               : Date.parse(b.createdAt) - Date.parse(a.createdAt),
       );
-  }, [store.products, tab, search, filters, offers]);
+  }, [
+    store.products,
+    tab,
+    search,
+    filters,
+    offers,
+    aisleNames,
+    selectedCategories,
+  ]);
   const filtered =
     !!search ||
+    !!selectedCategories.length ||
     !!filters.category ||
     filters.status !== "ACTIVE" ||
     filters.stock !== "all";
@@ -141,25 +169,30 @@ export function StoreProducts({
         <span>{products.length} items found</span>
       </div>
       {tab === "Category" && categories.length > 0 && (
-        <div className="seller-tabs store-category-pills">
-          <button
-            className={!filters.category ? "active" : ""}
-            onClick={() => setFilters({ ...filters, category: "" })}
-          >
-            All categories
-          </button>
-          {categories.map((name) => (
-            <button
-              key={name}
-              className={filters.category === name ? "active" : ""}
-              onClick={() => {
-                setFilters({ ...filters, category: name });
-                setVisible(16);
-              }}
+        <div className="my-5 flex flex-wrap items-center gap-4">
+          <CategoryCheckboxes
+            categories={categories}
+            selected={selectedCategories}
+            onChange={(values) => {
+              setSelectedCategories(values);
+              setVisible(16);
+            }}
+          />
+          <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">
+            Sort by:
+            <select
+              aria-label="Sort products"
+              className="rounded-md border border-gray-200 px-3 py-2"
+              value={filters.sort}
+              onChange={(event) =>
+                setFilters({ ...filters, sort: event.target.value })
+              }
             >
-              {name}
-            </button>
-          ))}
+              <option value="recent">Newest</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
+          </label>
         </div>
       )}
       {error && (

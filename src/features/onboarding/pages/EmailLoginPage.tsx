@@ -70,7 +70,7 @@ export function EmailLoginPage() {
         response.user.registrationType === "SELLER" ||
           response.user.registrationType === "BUSINESS"
           ? response.user.vendorSetupCompleted
-            ? "/seller/shop"
+            ? "/vendors"
             : "/seller/setup"
           : from?.pathname
             ? `${from.pathname}${from.search ?? ""}`

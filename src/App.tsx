@@ -1,3 +1,4 @@
+import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
 import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
 import SellerProductPage from "./features/seller/pages/SellerProductPage";
@@ -52,7 +53,7 @@ function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
       to={
         isSeller(user)
           ? user.vendorSetupCompleted
-            ? "/seller/shop"
+            ? "/vendors"
             : "/seller/setup"
           : "/vendors"
       }
@@ -68,6 +69,7 @@ export default function App() {
     <CartProvider>
       <BrowserRouter>
         <PageMetadata />
+        <FloatingNotifications />
         <Routes>
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>

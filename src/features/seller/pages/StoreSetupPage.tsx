@@ -38,6 +38,10 @@ export default function StoreSetupPage() {
   } = useGetCurrentUserQuery(undefined, { skip: !token });
   const user: AuthUser | undefined = data?.user ?? data;
   const navigate = useNavigate();
+  const [representativeName, setRepresentativeName] = useState("");
+  const [representativeRole, setRepresentativeRole] = useState(
+    "Authorized representative",
+  );
   const [step, setStep] = useState<Step>("intro");
   const [details, setDetails] = useState(initial);
   const [profile, setProfile] = useState<StoreProfile | null>(null);
@@ -294,7 +298,7 @@ export default function StoreSetupPage() {
             </p>
             <button
               className="seller-button green"
-              onClick={() => navigate("/seller/shop", { replace: true })}
+              onClick={() => navigate("/vendors", { replace: true })}
             >
               Go to your shop
             </button>
@@ -374,7 +378,12 @@ export default function StoreSetupPage() {
                     `${path}/submit`,
                     token,
                     "POST",
-                    { sellerType, termsAccepted: true },
+                    {
+                      sellerType,
+                      termsAccepted: true,
+                      representativeName: representativeName.trim(),
+                      representativeRole,
+                    },
                   );
                   if (!saved.setupCompleted)
                     throw new Error(
@@ -404,6 +413,40 @@ export default function StoreSetupPage() {
               accepted={accepted}
               setAccepted={setAccepted}
             />
+            {step === "terms" && (
+              <div className="my-5 grid gap-4">
+                <label>
+                  CEO or authorized representative
+                  <input
+                    className="mt-2 block w-full rounded-lg border p-3"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    value={representativeName}
+                    onChange={(event) =>
+                      setRepresentativeName(event.target.value)
+                    }
+                  />
+                </label>
+                <label>
+                  Role
+                  <select
+                    className="ml-3 rounded border p-2"
+                    value={representativeRole}
+                    onChange={(event) =>
+                      setRepresentativeRole(event.target.value)
+                    }
+                  >
+                    <option>CEO</option>
+                    <option>Authorized representative</option>
+                  </select>
+                </label>
+                <p className="text-sm text-gray-500">
+                  Every merchant must name a CEO or authorized representative.
+                  These details appear in About.
+                </p>
+              </div>
+            )}
             {error && (
               <p className="seller-error" role="alert">
                 {error}

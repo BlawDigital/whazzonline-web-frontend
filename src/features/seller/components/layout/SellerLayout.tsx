@@ -1,5 +1,6 @@
-import { SellerHeader } from "./SellerHeader";
-import { Navigate, Outlet } from "react-router-dom";
+import AppHeader from "../../../../components/layout/AppHeader";
+import { MerchantProfileTabs } from "../../../profile/components/MerchantProfileTabs";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../../api/auth.api";
 import { useAppSelector } from "../../../../app/hooks";
 import type { AuthUser } from "../../../../types/auth/auth";
@@ -9,6 +10,7 @@ import "../../styles/seller.css";
 
 export type SellerContext = { user: AuthUser; token: string };
 export function SellerLayout() {
+  const location = useLocation();
   const token = useAppSelector((state) => state.auth.accessToken);
   const { data, isLoading, error, refetch } = useGetCurrentUserQuery(
     undefined,
@@ -32,7 +34,10 @@ export function SellerLayout() {
   if (!isSeller(user)) return <Navigate to="/vendors" replace />;
   return (
     <div className="seller-app">
-      <SellerHeader />
+      <AppHeader />
+      {location.pathname === "/seller/shop" && (
+        <MerchantProfileTabs active="products" />
+      )}
       <Outlet context={{ user, token } satisfies SellerContext} />
       <AppFooter />
     </div>

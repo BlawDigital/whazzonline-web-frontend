@@ -85,9 +85,7 @@ export function VerificationPage({
           response.user.registrationType === "BUSINESS"
         ) {
           navigate(
-            response.user.vendorSetupCompleted
-              ? "/seller/shop"
-              : "/seller/setup",
+            response.user.vendorSetupCompleted ? "/vendors" : "/seller/setup",
             { replace: true },
           );
           return;
