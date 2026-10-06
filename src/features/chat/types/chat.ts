@@ -1,6 +1,7 @@
 export type ConversationFilter = "all" | "unread" | "favorites";
 
 export interface Conversation {
+  orderId?: string;
   productId?: string;
   productName?: string;
   avatarUri?: string;

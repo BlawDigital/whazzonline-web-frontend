@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import VendorCard from "../../components/vendors/VendorCard";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
@@ -28,9 +28,10 @@ const categories = [
 
 export default function VendorsPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [category, setCategory] = useState("All");
   const [expanded, setExpanded] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => params.get("q") ?? "");
   const { vendors, products, loading, error } = useMarketplaceCatalog();
 
   const filteredVendors = vendors.filter(

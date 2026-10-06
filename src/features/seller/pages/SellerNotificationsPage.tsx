@@ -145,8 +145,23 @@ export default function SellerNotificationsPage() {
                     </Link>
                   )}
                   {n.orderId && (
-                    <Link to={`/seller/orders?order=${n.orderId}`}>
+                    <Link
+                      to={`/seller/orders/${n.orderId}`}
+                      onClick={() => {
+                        if (!n.read) void state.markRead([n.id]);
+                      }}
+                    >
                       View order
+                    </Link>
+                  )}
+                  {n.ticketId && (
+                    <Link
+                      to={`/seller/support/${n.ticketId}`}
+                      onClick={() => {
+                        if (!n.read) void state.markRead([n.id]);
+                      }}
+                    >
+                      View support reply
                     </Link>
                   )}
                   {!n.read && (

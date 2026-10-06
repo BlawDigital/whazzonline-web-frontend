@@ -12,6 +12,7 @@ export type SellerNotification = {
   read: boolean;
   orderId?: string;
   productId?: string;
+  ticketId?: string;
 };
 export type NotificationFeed = {
   notifications: SellerNotification[];

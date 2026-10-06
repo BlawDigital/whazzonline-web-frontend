@@ -352,10 +352,22 @@ export function ChatWorkspace({
                       ) : null}
                     </div>
                     <p className="mt-0.5 text-[14px] font-[400] text-[#666666]">
-                      View vendor
+                      {isSeller(user) ? "Customer" : "Vendor"}
                     </p>
                   </div>
                   <div className="ml-auto flex gap-2">
+                    {selectedConversation.orderId && (
+                      <Link
+                        className="rounded-full bg-green-50 px-3 py-2 text-xs text-green-700"
+                        to={
+                          isSeller(user)
+                            ? `/seller/orders/${selectedConversation.orderId}`
+                            : `/orders/${selectedConversation.orderId}`
+                        }
+                      >
+                        View Order
+                      </Link>
+                    )}
                     <button
                       type="button"
                       aria-label="Search conversation"

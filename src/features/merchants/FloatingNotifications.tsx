@@ -13,6 +13,7 @@ type Feed = {
     read: boolean;
     orderId?: string;
     merchantId?: string;
+    ticketId?: string;
   }[];
 };
 export function FloatingNotifications() {
@@ -137,16 +138,18 @@ export function FloatingNotifications() {
               >
                 <h3 className="font-medium">{item.title}</h3>
                 <p className="mt-2 text-sm text-gray-600">{item.body}</p>
-                {(item.merchantId || item.orderId) && (
+                {(item.merchantId || item.orderId || item.ticketId) && (
                   <Link
                     onClick={() => setOpen(false)}
                     className="mt-3 block text-sm text-green-700"
                     to={
-                      item.merchantId
-                        ? `/vendors/${item.merchantId}`
-                        : seller
-                          ? `/seller/orders`
-                          : `/orders/${item.orderId}`
+                      item.ticketId && seller
+                        ? `/seller/support/${item.ticketId}`
+                        : item.merchantId
+                          ? `/vendors/${item.merchantId}`
+                          : seller
+                            ? `/seller/orders/${item.orderId}`
+                            : `/orders/${item.orderId}`
                     }
                   >
                     View update

@@ -7,6 +7,7 @@ import { StoreAbout } from "../components/store/StoreAbout";
 import { MerchantFeed } from "../../merchants/MerchantContent";
 import { StoreTrustees } from "../components/store/StoreTrustees";
 import { StoreLocation } from "../components/store/StoreLocation";
+import "../styles/storefront.css";
 const tabs = ["All Products", "Category", "About", "Trustees", "Map"];
 export default function SellerShopPage() {
   const { store, error, loading, reload, token } = useStorefront();
