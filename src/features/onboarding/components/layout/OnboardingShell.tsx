@@ -1,6 +1,5 @@
 import type { PropsWithChildren } from "react";
 
-import { BrandLogo } from "../../../../components/branding/BrandLogo";
 import { ProgressDots } from "./ProgressDots";
 import { BrandMark } from "../../../../shared/components/BrandMark";
 
