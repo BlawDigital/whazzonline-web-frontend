@@ -1,4 +1,9 @@
 export interface Vendor {
+  isBusiness?: boolean;
+  socialLinks?: { label: string; url: string }[];
+  representativeName?: string | null;
+  representativeRole?: string | null;
+  representativeBio?: string | null;
   featuredProductId?: string | null;
   id: string;
   name: string;
@@ -25,6 +30,9 @@ export interface VendorTrustReview {
 }
 
 export interface Product {
+  categoryPath?: string[];
+  reviewAverage?: number;
+  reviewCount?: number;
   id: string;
   vendorId: string;
   name: string;

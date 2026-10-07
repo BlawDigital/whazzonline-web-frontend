@@ -50,12 +50,15 @@
   color: #687181;
 }
 .store-product-search {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 15px;
   flex: 1;
 }
 .store-search-input {
+  flex: 0 1 340px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 13px;
@@ -74,6 +77,8 @@
   background: transparent;
 }
 .store-filter-button {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -82,6 +87,13 @@
   background: #f4f4f4;
   padding: 10px;
   font-size: 11px;
+}
+.store-search-input svg,
+.store-products-toolbar > span {
+  flex-shrink: 0;
+}
+.store-products-toolbar > span {
+  white-space: nowrap;
 }
 .store-products:not(.with-feature) .store-empty-products {
   min-height: 410px;
@@ -309,7 +321,9 @@
   border: none;
   box-shadow: none;
   color: #222;
-  font: 500 20px Poppins, sans-serif;
+  font:
+    500 20px Poppins,
+    sans-serif;
 }
 .store-map-label.leaflet-tooltip::before {
   display: none;

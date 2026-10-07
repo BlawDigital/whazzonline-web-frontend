@@ -4,6 +4,9 @@ import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
 import { resolveMediaUrl } from "../shared/media/resolveMediaUrl";
 
 type CatalogProduct = {
+  categoryPath?: string[];
+  reviewAverage?: number;
+  reviewCount?: number;
   id: string;
   vendorId: string;
   name: string;
@@ -23,6 +26,11 @@ type CatalogProduct = {
 };
 
 type CatalogVendor = {
+  isBusiness?: boolean;
+  socialLinks?: { label: string; url: string }[];
+  representativeName?: string;
+  representativeRole?: string;
+  representativeBio?: string;
   featuredProductId?: string | null;
   id: string;
   name: string;
@@ -53,6 +61,9 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       ? (item.variants as Array<{ color?: string; size?: string }>)
       : [];
     return {
+      categoryPath: item.categoryPath,
+      reviewAverage: item.reviewAverage,
+      reviewCount: item.reviewCount,
       id: item.id,
       vendorId: item.vendorId,
       name: item.name,
@@ -103,6 +114,11 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     name: item.name,
     description: item.description || "",
     about: item.about || "",
+    isBusiness: item.isBusiness,
+    socialLinks: item.socialLinks,
+    representativeName: item.representativeName,
+    representativeRole: item.representativeRole,
+    representativeBio: item.representativeBio,
     image: resolveMediaUrl(item.coverUri || item.logoUri),
     logo: resolveMediaUrl(item.logoUri),
     verified: item.verified || false,

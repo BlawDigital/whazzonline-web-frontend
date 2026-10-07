@@ -9,7 +9,7 @@ import { NavLink } from "react-router-dom";
 
 const navigationItems = [
   {
-    label: "Vendors",
+    label: "Home",
     icon: Store,
     path: "/vendors",
   },
@@ -21,7 +21,7 @@ const navigationItems = [
   {
     label: "Chat",
     icon: MessageCircle,
-    path: "/chats",
+    path: "/chat",
   },
   {
     label: "Marketplace",

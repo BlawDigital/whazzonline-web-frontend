@@ -1,3 +1,4 @@
+import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
 import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
 import SellerProductPage from "./features/seller/pages/SellerProductPage";
@@ -34,7 +35,14 @@ import { SellerLayout } from "./features/seller/components/layout/SellerLayout";
 import StoreSetupPage from "./features/seller/pages/StoreSetupPage";
 import SellerShopPage from "./features/seller/pages/SellerShopPage";
 import AddProductPage from "./features/seller/pages/AddProductPage";
-import SellerActivityPage from "./features/seller/pages/SellerActivityPage";
+import SellerOrdersPage from "./features/seller/orders/pages/SellerOrdersPage";
+import SellerOrderDetailPage from "./features/seller/orders/pages/SellerOrderDetailPage";
+import SellerOrderStatusPage from "./features/seller/orders/pages/SellerOrderStatusPage";
+import SellerOrderDeliveryPage from "./features/seller/orders/pages/SellerOrderDeliveryPage";
+import SellerRequestDeliveryPage from "./features/seller/orders/pages/SellerRequestDeliveryPage";
+import SellerOrderDisputePage from "./features/seller/orders/pages/SellerOrderDisputePage";
+import SellerSupportPage from "./features/seller/orders/pages/SellerSupportPage";
+import SellerSupportTicketPage from "./features/seller/orders/pages/SellerSupportTicketPage";
 import { useGetCurrentUserQuery } from "./api/auth.api";
 import { isSeller } from "./features/seller/api/sellerApi";
 import { PageMetadata } from "./shared/seo/RouteMetadata";
@@ -52,7 +60,7 @@ function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
       to={
         isSeller(user)
           ? user.vendorSetupCompleted
-            ? "/seller/shop"
+            ? "/vendors"
             : "/seller/setup"
           : "/vendors"
       }
@@ -68,6 +76,7 @@ export default function App() {
     <CartProvider>
       <BrowserRouter>
         <PageMetadata />
+        <FloatingNotifications />
         <Routes>
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
@@ -78,9 +87,31 @@ export default function App() {
             />
             <Route path="/seller/products/new" element={<AddProductPage />} />
             <Route path="/seller/offers" element={<SellerOffersPage />} />
+            <Route path="/seller/orders" element={<SellerOrdersPage />} />
             <Route
-              path="/seller/orders"
-              element={<SellerActivityPage kind="orders" />}
+              path="/seller/orders/:orderId"
+              element={<SellerOrderDetailPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/status"
+              element={<SellerOrderStatusPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/delivery"
+              element={<SellerOrderDeliveryPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/request-delivery"
+              element={<SellerRequestDeliveryPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/report"
+              element={<SellerOrderDisputePage />}
+            />
+            <Route path="/seller/support" element={<SellerSupportPage />} />
+            <Route
+              path="/seller/support/:ticketId"
+              element={<SellerSupportTicketPage />}
             />
             <Route
               path="/seller/notifications"

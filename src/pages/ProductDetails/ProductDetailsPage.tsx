@@ -1,3 +1,4 @@
+import { ProductReviews } from "../../features/merchants/ProductReviews";
 import { useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -97,6 +98,7 @@ export default function ProductDetailsPage() {
         </section>
 
         <ProductDescription product={product} />
+        <ProductReviews productId={product.id} />
 
         <RecommendedProducts
           onSelect={(nextProduct) => {

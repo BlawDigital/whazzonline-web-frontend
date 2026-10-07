@@ -15,6 +15,7 @@ import {
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
+import { MerchantProfileTabs } from "../../features/profile/components/MerchantProfileTabs";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
   authApi,
@@ -142,7 +143,7 @@ function ProfileMain({
         >
           Edit Profile
         </button>
-    </div >
+      </div>
       <div className="mt-7 grid gap-7 lg:grid-cols-2 xl:gap-12">
         <section className="rounded-[20px] border border-gray-200 p-6 sm:p-8">
           <div className="flex items-center justify-between">
@@ -287,6 +288,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
+      <MerchantProfileTabs active="profile" />
       <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
         <aside
           aria-label="Profile navigation"
