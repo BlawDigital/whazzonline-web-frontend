@@ -1,4 +1,4 @@
-import logo from "../../assets/images/logo3.png";
+import logo from "../../assets/images/logo2.png";
 
 export function BrandLogo() {
   return (
