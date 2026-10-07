@@ -16,7 +16,7 @@ export function MerchantProfileTabs({
     >
       {[
         { id: "profile", label: "Profile", path: "/profile" },
-        { id: "products", label: "My products", path: "/seller/shop" },
+        { id: "products", label: "Shop", path: "/seller/shop" },
       ].map((tab) => (
         <Link
           key={tab.id}

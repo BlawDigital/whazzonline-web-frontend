@@ -49,35 +49,35 @@ export default function VendorsPage() {
       <AppHeader searchValue={search} onSearchChange={setSearch} />
 
       {/* Categories */}
+
       <div className="border-b border-gray-200 bg-white">
-        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 overflow-x-auto scrollbar-none py-4">
+        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-3 sm:gap-3 sm:py-4">
             {(expanded ? categories : categories.slice(0, 3)).map((name) => (
               <button
                 key={name}
                 type="button"
                 onClick={() => setCategory(name)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                  category === name
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${category === name
                     ? "bg-[#27AE60] text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                }`}
+                  }`}
               >
                 {name}
               </button>
             ))}
+
             <button
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
-              className="shrink-0 rounded-full border px-4 py-2 text-sm"
+              className="shrink-0 rounded-full border px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
             >
               {expanded ? "Fewer categories ↑" : "All categories ↓"}
             </button>
           </div>
         </div>
       </div>
-
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
         <FeaturedProductsBanner
           products={products.filter((p) =>
