@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "./shared/components/LoadingSkeleton";
 import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
 import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
@@ -28,6 +29,7 @@ import CheckoutPage from "./features/checkout/pages/CheckoutPage";
 import ChatPage from "./features/chat/pages/ChatPage";
 import ChatConversationPage from "./features/chat/pages/ChatConversationPage";
 import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
+import OrdersPage from "./features/orders/pages/OrdersPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
@@ -54,7 +56,7 @@ function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   });
   const user = data?.user ?? data;
   if (accessToken && isLoading)
-    return <p role="status">Loading your account…</p>;
+    return <LoadingSkeleton label="Loading your account" />;
   return accessToken ? (
     <Navigate
       to={
@@ -191,13 +193,13 @@ export default function App() {
           <Route path="*" element={<Navigate to="/vendors" replace />} />
           {/* Profile */}
           <Route element={<ProtectedRoute />}>
-
             <Route path="/chat" element={<ChatPage />} />
             <Route
               path="/chat/:conversationId"
               element={<ChatConversationPage />}
             />
             <Route path="/chat/vendor/:vendorId" element={<StartChatPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
             <Route
               path="/orders/:orderId/return"
@@ -228,9 +230,6 @@ export default function App() {
           </Route>
           <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
           <Route path="/marketplace" element={<MarketplacePage />} />
-
-
-
         </Routes>
       </BrowserRouter>
     </CartProvider>

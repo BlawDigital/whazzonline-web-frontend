@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-
 import {
   useRegisterMutation,
   useSendPhoneOtpMutation,
@@ -16,27 +15,22 @@ import { setCredentials } from "../../../store/authSlice";
 import { OtpCodeInput } from "../components/auth/OtpCodeInput";
 import type { OnboardingRole } from "../types/onboarding";
 import { maskPhone } from "../utils/phone";
-
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 120;
-
 type VerificationPageProps = {
   authMode: "signup" | "signin";
   phone: string;
   role: OnboardingRole | null;
   onVerified: () => void;
 };
-
 const registrationTypes = {
   buyer: "BUYER",
   seller: "SELLER",
   business: "BUSINESS",
 } as const;
-
 function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
-
 export function VerificationPage({
   authMode,
   phone,
@@ -52,7 +46,6 @@ export function VerificationPage({
   const [registerPhoneAccount, { isLoading: isRegistering }] =
     useRegisterMutation();
   const [resendOtp, { isLoading: isResending }] = useSendPhoneOtpMutation();
-
   useEffect(() => {
     if (secondsLeft === 0) return;
     const timer = window.setInterval(
@@ -61,7 +54,6 @@ export function VerificationPage({
     );
     return () => window.clearInterval(timer);
   }, [secondsLeft]);
-
   const verify = async () => {
     try {
       const response = await verifyOtp({
@@ -123,7 +115,6 @@ export function VerificationPage({
       );
     }
   };
-
   const resend = async () => {
     try {
       await resendOtp({ phone }).unwrap();
@@ -139,7 +130,6 @@ export function VerificationPage({
       );
     }
   };
-
   return (
     <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-105 rounded-[18px] bg-white p-8 shadow-card sm:p-10">

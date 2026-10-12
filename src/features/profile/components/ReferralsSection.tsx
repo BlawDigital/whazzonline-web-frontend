@@ -12,7 +12,6 @@ import {
   ReferralRulesPage,
   ReferralStatusPage,
 } from "./ReferralPages";
-
 export function ReferralsSection({ userId }: { userId: string }) {
   const { data, isLoading, isError, refetch } = useGetReferralsQuery(userId);
   const [selected, setSelected] = useState<Referral | null>(null);

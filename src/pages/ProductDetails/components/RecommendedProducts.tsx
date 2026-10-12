@@ -1,16 +1,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
-
 import type { Product } from "../../../types/vendor";
 import { MediaImage } from "../../../shared/media/MediaImage";
-
 type RecommendedProductsProps = {
   onSelect: (product: Product) => void;
   products: Product[];
 };
-
 const formatPrice = (price: number) => `₦${price.toLocaleString("en-NG")}`;
-
 export function RecommendedProducts({
   onSelect,
   products,
@@ -18,7 +14,6 @@ export function RecommendedProducts({
   const scroller = useRef<HTMLDivElement>(null);
   const scroll = (direction: number) =>
     scroller.current?.scrollBy({ behavior: "smooth", left: direction * 420 });
-
   return (
     <section className="mt-20 sm:mt-28">
       <div className="flex items-center justify-between gap-4">
@@ -55,11 +50,11 @@ export function RecommendedProducts({
             onClick={() => onSelect(product)}
             type="button"
           >
-            <div className="aspect-square overflow-hidden rounded-xl bg-[#f7f7f7] p-3">
+            <div className="aspect-square overflow-hidden rounded-xl bg-[#f7f7f7]">
               <MediaImage
                 alt={product.name}
                 kind="product"
-                className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 loading="lazy"
                 src={product.image}
               />

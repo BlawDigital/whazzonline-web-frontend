@@ -1,5 +1,4 @@
 import { MediaImage } from "../../shared/media/MediaImage";
-
 export interface ProductCardProps {
   image: string;
   imageAlt?: string;
@@ -9,7 +8,6 @@ export interface ProductCardProps {
   description: string;
   meta?: string;
 }
-
 function HistoryIcon() {
   return (
     <svg
@@ -28,7 +26,6 @@ function HistoryIcon() {
     </svg>
   );
 }
-
 export default function OfferCard({
   image,
   imageAlt = "",
@@ -41,12 +38,12 @@ export default function OfferCard({
   return (
     <article className="flex w-91 min-w-41.25 flex-none grow-0 flex-col items-start gap-5 rounded-[10px] bg-white p-6 shadow-[0px_4px_8px_rgba(0,0,0,0.15)]">
       {/* Image frame */}
-      <div className="relative h-73 w-full flex-none grow-0 rounded-[5px] border-[2.44046px] border-solid border-[#F4F4F4] bg-[#F8F8F8]">
+      <div className="relative aspect-square overflow-hidden w-full flex-none grow-0 rounded-[5px] border-[2.44046px] border-solid border-[#F4F4F4] bg-[#F8F8F8]">
         <MediaImage
           src={image}
           kind="product"
           alt={imageAlt}
-          className="absolute left-[calc(50%-245px/2+0.5px)] top-[calc(50%-212px/2)] h-53 w-61.25 object-contain"
+          className="h-full w-full object-cover"
         />
 
         {badge && (

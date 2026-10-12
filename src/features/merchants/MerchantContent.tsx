@@ -1,8 +1,8 @@
+import { CroppedMediaField } from "../../shared/media/CroppedMediaField";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppSelector } from "../../app/hooks";
 import { sellerRequest } from "../seller/api/sellerApi";
-
 export type MerchantPost = {
   id: string;
   title: string;
@@ -11,7 +11,10 @@ export type MerchantPost = {
   mediaUrl: string;
   mediaType: string;
   trusted: boolean;
-  merchant: { userId: string; storeName: string };
+  merchant: {
+    userId: string;
+    storeName: string;
+  };
 };
 export function MerchantFeed({
   kind,
@@ -31,6 +34,7 @@ export function MerchantFeed({
   isBusiness?: boolean;
 }) {
   const token = useAppSelector((state) => state.auth.accessToken) ?? "";
+  const [media, setMedia] = useState<File | null>(null);
   const [items, setItems] = useState<MerchantPost[]>([]);
   const [more, setMore] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -47,7 +51,10 @@ export function MerchantFeed({
       verified: String(verified),
       ...(merchantId ? { merchantId } : {}),
     });
-    sellerRequest<{ items: MerchantPost[]; hasMore: boolean }>(
+    sellerRequest<{
+      items: MerchantPost[];
+      hasMore: boolean;
+    }>(
       `/merchants/${token ? "feed" : `${merchantId}/content`}?${query}`,
       token,
       "GET",
@@ -66,14 +73,20 @@ export function MerchantFeed({
   }, [kind, merchantId, savedOnly, verified, token, revision]);
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!media) {
+      setError("Choose and preview your media before publishing.");
+      return;
+    }
     setBusy(true);
     setError("");
     const form = event.currentTarget;
     try {
       const data = new FormData(form);
       data.set("kind", kind);
+      data.set("media", media);
       await sellerRequest("/merchants/content", token, "POST", data);
       form.reset();
+      setMedia(null);
       setRevision((value) => value + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Upload failed.");
@@ -258,20 +271,11 @@ export function MerchantFeed({
                 className="block w-full rounded-lg border p-3"
               />
             </label>
-            <label>
-              {kind === "SCROLL" ? "Video" : "Image or video"}
-              <input
-                name="media"
-                type="file"
-                accept={
-                  kind === "SCROLL"
-                    ? "video/mp4,video/quicktime,video/webm"
-                    : "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
-                }
-                required
-                className="block"
-              />
-            </label>
+            <CroppedMediaField
+              value={media}
+              onChange={setMedia}
+              videoOnly={kind === "SCROLL"}
+            />
             <p className="text-sm text-gray-500">Maximum 50 MB.</p>
             <button
               disabled={busy}
@@ -285,7 +289,6 @@ export function MerchantFeed({
     </section>
   );
 }
-
 export function SaveMerchant({ merchantId }: { merchantId: string }) {
   const token = useAppSelector((state) => state.auth.accessToken) ?? "";
   const [saved, setSaved] = useState(false);
@@ -294,7 +297,9 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
   useEffect(() => {
     let active = true;
     if (token)
-      sellerRequest<{ merchantIds: string[] }>("/merchants/contacts", token)
+      sellerRequest<{
+        merchantIds: string[];
+      }>("/merchants/contacts", token)
         .then((data) => {
           if (active) setSaved(data.merchantIds.includes(merchantId));
         })

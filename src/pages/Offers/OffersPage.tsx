@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
@@ -21,8 +22,17 @@ type Offer = {
   deliveryFee?: number | null;
   minimumOrderValue?: number | null;
   applicableLocations: string[];
-  vendorProfile: { userId: string; storeName: string };
-  products: { product: { id: string; name: string; status: string } }[];
+  vendorProfile: {
+    userId: string;
+    storeName: string;
+  };
+  products: {
+    product: {
+      id: string;
+      name: string;
+      status: string;
+    };
+  }[];
 };
 const money = (value: number) => `₦${value.toLocaleString()}`;
 function offerDetails(offer: Offer) {
@@ -58,13 +68,9 @@ export default function ProductsPage() {
     const abort = new AbortController();
     if (token)
       Promise.all([
-        sellerRequest<{ merchantIds: string[] }>(
-          "/merchants/contacts",
-          token,
-          "GET",
-          undefined,
-          abort.signal,
-        ),
+        sellerRequest<{
+          merchantIds: string[];
+        }>("/merchants/contacts", token, "GET", undefined, abort.signal),
         sellerRequest<Offer[]>(
           "/merchants/offers",
           token,
@@ -118,7 +124,7 @@ export default function ProductsPage() {
         )}
         {loading && (
           <p role="status" className="mt-4">
-            Loading offers…
+            <LoadingSkeleton label="Loading offers" />
           </p>
         )}
         <div className="mt-6 grid gap-4 md:grid-cols-3">

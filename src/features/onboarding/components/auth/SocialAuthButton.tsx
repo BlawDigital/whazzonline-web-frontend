@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-
 type SocialAuthButtonProps = {
   icon: ReactNode;
   label: string;
   onClick: () => void;
 };
-
 export function SocialAuthButton({
   icon,
   label,

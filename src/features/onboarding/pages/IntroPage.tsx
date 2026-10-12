@@ -1,15 +1,9 @@
 import { Button } from "../../../shared/components/Button";
-
 import { TextLink } from "../../../shared/components/TextLink";
-
 import type { IntroStep } from "../types/onboarding";
-
 import { ChatShoppingVisual } from "../components/visuals/ChatShoppingVisual";
-
 import { CommerceCollage } from "../components/visuals/CommerceCollage";
-
 import { VerifiedSellerVisual } from "../components/visuals/VerifiedSellerVisual";
-
 type IntroPageProps = {
   index: number;
   onNext: () => void;
@@ -17,13 +11,11 @@ type IntroPageProps = {
   onSkip: () => void;
   step: IntroStep;
 };
-
 const visuals = {
   commerce: CommerceCollage,
   protected: VerifiedSellerVisual,
   "chat-commerce": ChatShoppingVisual,
 };
-
 export function IntroPage({
   index,
   onNext,
@@ -32,7 +24,6 @@ export function IntroPage({
   step,
 }: IntroPageProps) {
   const Visual = visuals[step.id];
-
   return (
     <div className="flex min-h-dvh w-full translate-y-10 flex-col px-5 py-8 sm:px-8 sm:py-12 md:grid md:grid-cols-[minmax(280px,520px)_minmax(320px,520px)] md:items-center md:justify-center md:gap-12 lg:gap-20 lg:px-12">
       {/* Visual */}

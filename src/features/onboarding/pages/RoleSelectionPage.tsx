@@ -1,19 +1,15 @@
 import { ShoppingBag, Store, Tag } from "lucide-react";
-
 import { Button } from "../../../shared/components/Button";
 import { TextLink } from "../../../shared/components/TextLink";
 import { ROLE_OPTIONS } from "../constants/onboarding";
 import type { OnboardingRole, RoleOption } from "../types/onboarding";
-
 type RoleSelectionPageProps = {
   onContinue: () => void;
   onSelect: (role: OnboardingRole) => void;
   onSignIn: () => void;
   selectedRole: OnboardingRole | null;
 };
-
 const icons = { bag: ShoppingBag, tag: Tag, store: Store };
-
 function RoleCard({
   option,
   selected,
@@ -27,9 +23,7 @@ function RoleCard({
   return (
     <button
       aria-pressed={selected}
-      className={`min-h-48 rounded-card border bg-white p-6 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-        selected ? "border-brand ring-1 ring-brand" : "border-transparent"
-      }`}
+      className={`min-h-48 rounded-card border bg-white p-6 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${selected ? "border-brand ring-1 ring-brand" : "border-transparent"}`}
       onClick={onSelect}
       type="button"
     >
@@ -47,7 +41,6 @@ function RoleCard({
     </button>
   );
 }
-
 export function RoleSelectionPage({
   onContinue,
   onSelect,

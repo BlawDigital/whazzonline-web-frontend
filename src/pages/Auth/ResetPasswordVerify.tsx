@@ -2,37 +2,25 @@ import { useRef, useState } from "react";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
-
 import { useVerifyPasswordResetMutation } from "../../api/auth.api";
-
 export default function ResetPasswordVerifyPage() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const email = location.state?.email as string | undefined;
-
   const [code, setCode] = useState<string[]>(["", "", "", "", "", ""]);
-
   const [error, setError] = useState("");
-
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
   const [verifyPasswordReset, { isLoading }] = useVerifyPasswordResetMutation();
-
   const handleChange = (index: number, value: string) => {
     const digit = value.replace(/\D/g, "").slice(-1);
-
     const updatedCode = [...code];
     updatedCode[index] = digit;
-
     setCode(updatedCode);
     setError("");
-
     if (digit && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
-
   const handleKeyDown = (
     index: number,
     event: React.KeyboardEvent<HTMLInputElement>,
@@ -41,51 +29,38 @@ export default function ResetPasswordVerifyPage() {
       inputRefs.current[index - 1]?.focus();
     }
   };
-
   const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-
     const pastedCode = event.clipboardData
       .getData("text")
       .replace(/\D/g, "")
       .slice(0, 6);
-
     if (!pastedCode) return;
-
     const updatedCode = ["", "", "", "", "", ""];
-
     pastedCode.split("").forEach((digit, index) => {
       updatedCode[index] = digit;
     });
-
     setCode(updatedCode);
     setError("");
-
     const nextIndex = Math.min(pastedCode.length, 5);
     inputRefs.current[nextIndex]?.focus();
   };
-
   const handleVerify = async () => {
     setError("");
-
     if (!email) {
       setError("Your reset session has expired. Please request a new code.");
       return;
     }
-
     const verificationCode = code.join("");
-
     if (verificationCode.length !== 6) {
       setError("Please enter the 6-digit reset code.");
       return;
     }
-
     try {
       await verifyPasswordReset({
         email,
         code: verificationCode,
       }).unwrap();
-
       navigate("/auth/reset-password/new", {
         state: {
           email,
@@ -95,11 +70,9 @@ export default function ResetPasswordVerifyPage() {
     } catch (error: any) {
       const message =
         error?.data?.message || "The reset code is invalid or has expired.";
-
       setError(Array.isArray(message) ? message[0] : message);
     }
   };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5">

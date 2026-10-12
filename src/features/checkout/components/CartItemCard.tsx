@@ -19,12 +19,12 @@ export function CartItemCard({
 }: Props) {
   return (
     <article className="grid gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:grid-cols-[140px_1fr_auto] sm:items-center sm:p-5">
-      <div className="flex h-36 items-center justify-center rounded-[5px] bg-[#F8F8F8] sm:h-35 sm:w-38">
+      <div className="aspect-square h-36 w-36 overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-35 sm:w-35">
         <MediaImage
           src={item.product.image}
           kind="product"
           alt=""
-          className="h-full w-full object-contain p-3"
+          className="h-full w-full object-cover"
         />
       </div>
 

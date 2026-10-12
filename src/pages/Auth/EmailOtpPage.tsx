@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
-
 import {
   useRegisterMutation,
   useSendEmailOtpMutation,
   useVerifyEmailOtpMutation,
 } from "../../api/auth.api";
-
 interface RegistrationState {
   firstName: string;
   lastName: string;
@@ -16,48 +14,33 @@ interface RegistrationState {
   password: string;
   registrationType: "BUYER" | "SELLER" | "BUSINESS";
 }
-
 interface ApiError {
   data?: {
     message?: string | string[];
   };
 }
-
 function maskEmail(email: string): string {
   const [local, domain] = email.split("@");
-
   if (!local || !domain) {
     return email;
   }
-
   if (local.length <= 2) {
     return `${local[0] ?? ""}***@${domain}`;
   }
-
   return `${local.slice(0, 3)}***@${domain}`;
 }
-
 export default function EmailRegistrationOtpPage() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const state = location.state as RegistrationState | null;
-
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
-
   const [secondsLeft, setSecondsLeft] = useState(120);
-
   const [error, setError] = useState("");
-
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-
   const [verifyEmailOtp, { isLoading: isVerifying }] =
     useVerifyEmailOtpMutation();
-
   const [sendEmailOtp, { isLoading: isResending }] = useSendEmailOtpMutation();
-
   const [register, { isLoading: isRegistering }] = useRegisterMutation();
-
   /*
    * Make sure we actually have registration
    * information.
@@ -69,7 +52,6 @@ export default function EmailRegistrationOtpPage() {
       });
     }
   }, [state?.email, state?.phone, navigate]);
-
   /*
    * Start the 2-minute countdown.
    */
@@ -77,47 +59,37 @@ export default function EmailRegistrationOtpPage() {
     if (secondsLeft <= 0) {
       return;
     }
-
     const timer = window.setInterval(() => {
       setSecondsLeft((current) => {
         if (current <= 1) {
           window.clearInterval(timer);
           return 0;
         }
-
         return current - 1;
       });
     }, 1000);
-
     return () => {
       window.clearInterval(timer);
     };
   }, [secondsLeft]);
-
   if (!state?.email || !state?.phone) {
     return null;
   }
-
   const handleOtpChange = (index: number, value: string) => {
     const digits = value.replace(/\D/g, "");
-
     if (!digits) {
       const updatedOtp = [...otp];
       updatedOtp[index] = "";
       setOtp(updatedOtp);
       return;
     }
-
     const updatedOtp = [...otp];
-
     /*
      * Handle normal single-digit input.
      */
     updatedOtp[index] = digits[0];
-
     setOtp(updatedOtp);
     setError("");
-
     /*
      * Automatically move to the next box.
      */
@@ -125,7 +97,6 @@ export default function EmailRegistrationOtpPage() {
       inputRefs.current[index + 1]?.focus();
     }
   };
-
   const handleKeyDown = (
     index: number,
     event: React.KeyboardEvent<HTMLInputElement>,
@@ -134,46 +105,33 @@ export default function EmailRegistrationOtpPage() {
       inputRefs.current[index - 1]?.focus();
     }
   };
-
   const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-
     const pastedCode = event.clipboardData
       .getData("text")
       .replace(/\D/g, "")
       .slice(0, 6);
-
     if (!pastedCode) {
       return;
     }
-
     const updatedOtp = ["", "", "", "", "", ""];
-
     pastedCode.split("").forEach((digit, index) => {
       updatedOtp[index] = digit;
     });
-
     setOtp(updatedOtp);
     setError("");
-
     const focusIndex = Math.min(pastedCode.length, 5);
-
     inputRefs.current[focusIndex]?.focus();
   };
-
   const handleVerify = async () => {
     const code = otp.join("");
-
     if (code.length !== 6) {
       setError("Please enter the 6-digit verification code.");
       return;
     }
-
     try {
       setError("");
-
       console.log("Verifying email OTP:", state.email);
-
       /*
        * FIRST:
        * Verify the email.
@@ -182,9 +140,7 @@ export default function EmailRegistrationOtpPage() {
         email: state.email,
         code,
       }).unwrap();
-
       console.log("Email verified successfully.");
-
       /*
        * SECOND:
        * Only now create the account.
@@ -197,19 +153,14 @@ export default function EmailRegistrationOtpPage() {
         phone: state.phone,
         registrationType: state.registrationType,
       }).unwrap();
-
       console.log("Account created successfully.");
-
       navigate("/vendors", {
         replace: true,
       });
     } catch (err: unknown) {
       console.error("Email verification failed:", err);
-
       const apiError = err as ApiError;
-
       const message = apiError.data?.message;
-
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
@@ -217,33 +168,24 @@ export default function EmailRegistrationOtpPage() {
       }
     }
   };
-
   const handleResend = async () => {
     if (secondsLeft > 0 || isResending) {
       return;
     }
-
     try {
       setError("");
-
       await sendEmailOtp({
         email: state.email,
       }).unwrap();
-
       setOtp(["", "", "", "", "", ""]);
-
       setSecondsLeft(120);
-
       window.setTimeout(() => {
         inputRefs.current[0]?.focus();
       }, 50);
     } catch (err: unknown) {
       console.error("Failed to resend email OTP:", err);
-
       const apiError = err as ApiError;
-
       const message = apiError.data?.message;
-
       if (Array.isArray(message)) {
         setError(message.join(", "));
       } else {
@@ -251,17 +193,12 @@ export default function EmailRegistrationOtpPage() {
       }
     }
   };
-
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
-
     const remainingSeconds = seconds % 60;
-
     return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
   };
-
   const isSubmitting = isVerifying || isRegistering;
-
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
@@ -295,20 +232,7 @@ export default function EmailRegistrationOtpPage() {
                 onChange={(event) => handleOtpChange(index, event.target.value)}
                 onKeyDown={(event) => handleKeyDown(index, event)}
                 onPaste={handlePaste}
-                className="
-                  h-14
-                  w-12
-                  rounded-[10px]
-                  bg-[#F5F5F5]
-                  text-center
-                  text-xl
-                  font-semibold
-                  text-gray-900
-                  outline-none
-                  transition
-                  focus:ring-2
-                  focus:ring-green-100
-                "
+                className="&#xD;&#xA;                  h-14&#xD;&#xA;                  w-12&#xD;&#xA;                  rounded-[10px]&#xD;&#xA;                  bg-[#F5F5F5]&#xD;&#xA;                  text-center&#xD;&#xA;                  text-xl&#xD;&#xA;                  font-semibold&#xD;&#xA;                  text-gray-900&#xD;&#xA;                  outline-none&#xD;&#xA;                  transition&#xD;&#xA;                  focus:ring-2&#xD;&#xA;                  focus:ring-green-100&#xD;&#xA;                "
               />
             ))}
           </div>
@@ -334,17 +258,7 @@ export default function EmailRegistrationOtpPage() {
             type="button"
             onClick={handleResend}
             disabled={secondsLeft > 0 || isResending}
-            className="
-              mt-4
-              w-full
-              text-center
-              text-sm
-              font-medium
-              text-gray-700
-              hover:text-black
-              disabled:cursor-not-allowed
-              disabled:text-gray-300
-            "
+            className="&#xD;&#xA;              mt-4&#xD;&#xA;              w-full&#xD;&#xA;              text-center&#xD;&#xA;              text-sm&#xD;&#xA;              font-medium&#xD;&#xA;              text-gray-700&#xD;&#xA;              hover:text-black&#xD;&#xA;              disabled:cursor-not-allowed&#xD;&#xA;              disabled:text-gray-300&#xD;&#xA;            "
           >
             {isResending ? (
               <LoadingSkeleton variant="inline" label="Sending code" />
@@ -359,23 +273,7 @@ export default function EmailRegistrationOtpPage() {
             type="button"
             onClick={handleVerify}
             disabled={isSubmitting}
-            className="
-              mt-8
-              flex
-              h-12
-              w-full
-              items-center
-              justify-center
-              rounded-[50px]
-              bg-black
-              text-sm
-              font-semibold
-              text-white
-              transition
-              hover:bg-gray-800
-              disabled:cursor-not-allowed
-              disabled:bg-gray-300
-            "
+            className="&#xD;&#xA;              mt-8&#xD;&#xA;              flex&#xD;&#xA;              h-12&#xD;&#xA;              w-full&#xD;&#xA;              items-center&#xD;&#xA;              justify-center&#xD;&#xA;              rounded-[50px]&#xD;&#xA;              bg-black&#xD;&#xA;              text-sm&#xD;&#xA;              font-semibold&#xD;&#xA;              text-white&#xD;&#xA;              transition&#xD;&#xA;              hover:bg-gray-800&#xD;&#xA;              disabled:cursor-not-allowed&#xD;&#xA;              disabled:bg-gray-300&#xD;&#xA;            "
           >
             {isVerifying ? (
               <LoadingSkeleton variant="inline" label="Verifying" />
@@ -389,15 +287,7 @@ export default function EmailRegistrationOtpPage() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="
-              mt-6
-              w-full
-              text-center
-              text-sm
-              font-medium
-              text-gray-500
-              hover:text-gray-900
-            "
+            className="&#xD;&#xA;              mt-6&#xD;&#xA;              w-full&#xD;&#xA;              text-center&#xD;&#xA;              text-sm&#xD;&#xA;              font-medium&#xD;&#xA;              text-gray-500&#xD;&#xA;              hover:text-gray-900&#xD;&#xA;            "
           >
             Go back
           </button>

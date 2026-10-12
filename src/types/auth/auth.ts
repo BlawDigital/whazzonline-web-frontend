@@ -27,6 +27,7 @@ export interface RegisterRequest {
 }
 
 export interface AuthUser {
+  merchantStoreName?: string | null;
   vendorSetupCompleted?: boolean;
   id: string;
   createdAt: string;

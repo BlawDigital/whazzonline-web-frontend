@@ -1,5 +1,4 @@
 import { LogOut, X } from "lucide-react";
-
 export function SignOutDialog({
   onCancel,
   onConfirm,

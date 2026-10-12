@@ -1,10 +1,8 @@
 import { Minus, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-
 import { ChatIcon } from "../../../assets/icons";
 import type { Product, Vendor } from "../../../types/vendor";
 import { SellerSummaryCard } from "./SellerSummaryCard";
-
 type ProductPurchasePanelProps = {
   onAdd: () => void;
   onDecrease: () => void;
@@ -15,9 +13,7 @@ type ProductPurchasePanelProps = {
   quantity: number;
   vendor: Vendor;
 };
-
 const formatPrice = (price: number) => `₦${price.toLocaleString("en-NG")}`;
-
 export function ProductPurchasePanel({
   onAdd,
   onDecrease,
@@ -34,7 +30,6 @@ export function ProductPurchasePanel({
   const [selectedSize, setSelectedSize] = useState(sizes[0]);
   const displayQuantity = Math.max(1, quantity);
   const total = product.price * displayQuantity;
-
   return (
     <div className="lg:pt-7">
       <h1 className="max-w-lg text-2xl font-bold uppercase leading-[1.08] tracking-tight text-[#1C1C1C] sm:text-3xl lg:text-[36px]">

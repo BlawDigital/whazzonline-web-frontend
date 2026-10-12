@@ -1,5 +1,4 @@
 import { CircleOff, ShieldCheck } from "lucide-react";
-
 export function StoreEmptyIcon({ kind }: { kind: string }) {
   if (kind === "About" || kind === "Review") {
     return (
@@ -8,7 +7,11 @@ export function StoreEmptyIcon({ kind }: { kind: string }) {
         height="100"
         viewBox="0 0 100 100"
         aria-hidden="true"
-        className={kind === "Review" ? "store-review-empty-icon" : undefined}
+        className={
+          kind === "Review"
+            ? "store-review-empty-icon [transform:rotate(10deg)]"
+            : undefined
+        }
       >
         <rect x="8" y="4" width="84" height="92" rx="8" fill="currentColor" />
         <path

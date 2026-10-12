@@ -1,7 +1,6 @@
 import { PackageOpen, Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
 import { useGetCartQuery } from "../../../api/commerce.api";
 import { useCart } from "../../../context/CartContext";
 import { useMarketplaceCatalog } from "../../../hooks/useMarketplaceCatalog";
@@ -14,7 +13,6 @@ import { formatNaira } from "../utils/currency";
 import { toOrderPreview } from "../../orders/useOrderPreview";
 import { MediaImage } from "../../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-
 function OrderCard({
   order,
   completed,
@@ -40,7 +38,7 @@ function OrderCard({
             src={order.image}
             kind="product"
             alt=""
-            className="h-full w-full object-contain p-3"
+            className="h-full w-full object-cover"
           />
         </div>
         <div className="min-w-0">
@@ -82,7 +80,6 @@ function OrderCard({
     </article>
   );
 }
-
 export default function CartPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -123,9 +120,8 @@ export default function CartPage() {
   } = useGetCartQuery();
   const ongoing = (serverCart?.ongoingOrders || []).map(toOrderPreview);
   const completed = (serverCart?.completedOrders || []).map(toOrderPreview);
-
   return (
-    <CommerceLayout> 
+    <CommerceLayout>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 sm:py-12 lg:px-10">
         {ordersError ? (
           <p role="alert" className="text-sm text-red-600">

@@ -213,7 +213,6 @@
 //   );
 // }
 
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -253,24 +252,18 @@ const registrationTypes = {
   business: "BUSINESS",
 } as const;
 
-export function OnboardingFlow({
-  entry = "intro",
-}: OnboardingFlowProps) {
+export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [registerAccount, { isLoading: isRegistering }] =
-    useRegisterMutation();
+  const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
 
-  const [authMethod, setAuthMethod] = useState<"phone" | "email">(
-    () =>
-      new URLSearchParams(window.location.search).get("method") === "email"
-        ? "email"
-        : "phone",
+  const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
+    new URLSearchParams(window.location.search).get("method") === "email"
+      ? "email"
+      : "phone",
   );
-
- 
 
   const { authMode, phone, role, step } = useAppSelector(
     (state) => state.onboarding,
@@ -352,9 +345,7 @@ export function OnboardingFlow({
       } | null
     )?.from;
 
-    return from?.pathname
-      ? `${from.pathname}${from.search ?? ""}`
-      : "/vendors";
+    return from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors";
   })();
 
   const enterExperience = (destination = "/vendors") => {
@@ -392,10 +383,7 @@ export function OnboardingFlow({
     }
   };
 
-  const registerEmailAccount = async (
-    email: string,
-    password: string,
-  ) => {
+  const registerEmailAccount = async (email: string, password: string) => {
     try {
       const registration = await registerAccount({
         email,
@@ -502,9 +490,7 @@ export function OnboardingFlow({
         />
       ) : null}
 
-      {step === 5 &&
-      authMethod === "email" &&
-      authMode === "signup" ? (
+      {step === 5 && authMethod === "email" && authMode === "signup" ? (
         <EmailSignupPage
           onContinue={(email, password) => {
             void registerEmailAccount(email, password);
@@ -512,9 +498,7 @@ export function OnboardingFlow({
         />
       ) : null}
 
-      {step === 5 &&
-      authMethod === "email" &&
-      authMode === "signin" ? (
+      {step === 5 && authMethod === "email" && authMode === "signin" ? (
         <EmailLoginPage />
       ) : null}
 
@@ -535,17 +519,13 @@ export function OnboardingFlow({
       ) : null}
 
       {step === 7 && authMode === "signin" ? (
-        <AuthSuccessPage
-          onContinue={() => enterExperience(returnPath)}
-        />
+        <AuthSuccessPage onContinue={() => enterExperience(returnPath)} />
       ) : null}
 
       {isRegistering ? (
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-black/10">
           <div className="rounded-xl bg-white px-6 py-4 shadow-card">
-            <p className="text-sm text-ink">
-              Creating your account...
-            </p>
+            <p className="text-sm text-ink">Creating your account...</p>
           </div>
         </div>
       ) : null}

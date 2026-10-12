@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStorefront } from "../hooks/useStorefront";
@@ -9,7 +10,10 @@ type Offer = {
   type: string;
   status: string;
   endsAt: string;
-  products: { id: string; name: string }[];
+  products: {
+    id: string;
+    name: string;
+  }[];
 };
 export default function SellerOffersPage() {
   const {
@@ -44,18 +48,18 @@ export default function SellerOffersPage() {
     return () => controller.abort();
   }, [user.id, token, revision]);
   return (
-    <main className="seller-container seller-tab-content">
+    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-tab-content min-h-[400px] [padding:25px_0] leading-[1.8] [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:mb-[15px] [&_article]:[border-bottom:1px_solid_#eee] [&_article]:[padding:15px_0]">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Offers</h1>
         <button
-          className="seller-button green"
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
           onClick={() => setCreating(true)}
           disabled={!store}
         >
           Create offer
         </button>
       </div>
-      {(loading || pending) && <p role="status">Loading offers…</p>}
+      {(loading || pending) && <LoadingSkeleton label="Loading offers" />}
       {(error || storeError) && (
         <p role="alert">
           {error || storeError}
@@ -104,7 +108,7 @@ export default function SellerOffersPage() {
                 {p.promoEndsAt ? new Date(p.promoEndsAt).toLocaleString() : ""}
               </p>
               <Link
-                className="seller-button outline"
+                className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
                 to={`/seller/products/${p.id}`}
               >
                 Edit promotion
@@ -126,7 +130,7 @@ export default function SellerOffersPage() {
                   <Link
                     key={p.id}
                     to={`/seller/products/${p.id}`}
-                    className="seller-button outline"
+                    className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
                   >
                     Manage {p.name}
                   </Link>

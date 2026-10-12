@@ -1,11 +1,9 @@
 import { Button } from "../../../shared/components/Button";
 import { TextLink } from "../../../shared/components/TextLink";
-
 type ProfilePromptPageProps = {
   onCompleteProfile: () => void;
   onSkip: () => void;
 };
-
 export function ProfilePromptPage({
   onCompleteProfile,
   onSkip,

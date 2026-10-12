@@ -15,7 +15,6 @@ import {
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
-import { MerchantProfileTabs } from "../../features/profile/components/MerchantProfileTabs";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
   authApi,
@@ -31,7 +30,6 @@ import { ReferralsSection } from "../../features/profile/components/ReferralsSec
 import { SignOutDialog } from "../../features/profile/components/SignOutDialog";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import type { UpdateProfileRequest } from "../../types/auth/auth";
-
 type ProfileUser = {
   id: string;
   firstName?: string | null;
@@ -53,7 +51,13 @@ type Section =
   | "about"
   | "faqs"
   | "settings";
-const groups: { title: string; links: { key: Section; label: string }[] }[] = [
+const groups: {
+  title: string;
+  links: {
+    key: Section;
+    label: string;
+  }[];
+}[] = [
   {
     title: "Personal",
     links: [
@@ -288,7 +292,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
-      <MerchantProfileTabs active="profile" />
       <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
         <aside
           aria-label="Profile navigation"

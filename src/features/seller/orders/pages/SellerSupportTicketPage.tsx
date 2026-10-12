@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "../../../../shared/components/LoadingSkeleton";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSellerResource } from "../useSellerResource";
@@ -65,12 +66,12 @@ export default function SellerSupportTicketPage() {
     }
   }
   return (
-    <main className="seller-container order-action-page">
+    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] order-action-page pt-[36px] pb-[54px] [color:#202020] text-[14px] [&_button:disabled]:cursor-default [&_button:disabled]:[background:#fff] [&_button:disabled]:[color:#aaa] [&_button:disabled]:[opacity:1] [&_button:disabled]:[border-color:#eaeaea] max-[600px]:pt-[24px] max-[600px]:pb-[36px] [&_.seller-button.primary]:[background:#22b162] [&_.seller-button.primary]:[color:white] [&_.seller-button.primary]:[border:1px_solid_#22b162] [&_.seller-button.secondary]:[background:white] [&_.seller-button.secondary]:[color:#252525] [&_.seller-button.secondary]:[border:1px_solid_#eee]">
       <OrderHeading to="/seller/support">Merchant Support</OrderHeading>
       <OrderError error={state.error || error} retry={state.reload} />
       {ticket ? (
         <>
-          <section className="order-panel order-ticket-heading">
+          <section className="order-panel [border:1px_solid_#efefef] rounded-[18px] p-[18px] [background:white] [&_h2]:text-[15px] [&_h2]:font-medium [&_h2]:[margin:0_0_20px] order-ticket-heading max-w-[780px] mb-[20px] [&_p]:[color:#777] [&_p]:mb-[12px] [&_a]:[color:#22b162]">
             <h2>{ticket.subject}</h2>
             <p>
               {ticket.category} · {ticket.status}
@@ -80,7 +81,7 @@ export default function SellerSupportTicketPage() {
             )}
           </section>
           <section
-            className="order-panel order-support-messages"
+            className="order-panel [border:1px_solid_#efefef] rounded-[18px] p-[18px] [background:white] [&_h2]:text-[15px] [&_h2]:font-medium [&_h2]:[margin:0_0_20px] order-support-messages max-w-[780px] mb-[20px] flex flex-col gap-[15px] [&_article]:max-w-[90%] [&_article]:[padding:12px_16px] [&_article]:rounded-[14px] [&_article]:[background:#f7f7f7] [&_article]:[align-self:start] [&_article.outgoing]:[align-self:end] [&_article.outgoing]:[background:#f3faf6] [&_p]:whitespace-pre-wrap [&_p]:[overflow-wrap:anywhere] [&_p]:[color:#666] [&_p]:[margin:5px_0_8px] [&_strong]:text-[12px] [&_small]:block [&_small]:text-[11px] [&_small]:[color:#999] [&_button]:block [&_button]:[color:#16844a] [&_button]:underline [&_button]:[margin:5px_0] [&_button]:[overflow-wrap:anywhere]"
             aria-label="Support messages"
           >
             {ticket.messages?.map((message) => (
@@ -104,7 +105,7 @@ export default function SellerSupportTicketPage() {
           </section>
           <form
             onSubmit={(e) => void send(e)}
-            className="order-panel order-support-form"
+            className="order-panel [border:1px_solid_#efefef] rounded-[18px] p-[18px] [background:white] [&_h2]:text-[15px] [&_h2]:font-medium [&_h2]:[margin:0_0_20px] order-support-form max-w-[780px] grid gap-[22px] [margin:28px_0] [&_label]:grid [&_label]:gap-[10px] [&_label]:text-[13px] [&_label]:[color:#666] [&_input]:[background:#f8f8f8] [&_input]:[border:1px_solid_#eee] [&_input]:p-[12px] [&_input]:rounded-[8px] [&_input]:w-[100%] [&_input]:min-w-0 [&_input]:[color:#333] [&_select]:[background:#f8f8f8] [&_select]:[border:1px_solid_#eee] [&_select]:p-[12px] [&_select]:rounded-[8px] [&_select]:w-[100%] [&_select]:min-w-0 [&_select]:[color:#333] [&_textarea]:[background:#f8f8f8] [&_textarea]:[border:1px_solid_#eee] [&_textarea]:p-[12px] [&_textarea]:rounded-[8px] [&_textarea]:w-[100%] [&_textarea]:min-w-0 [&_textarea]:[color:#333] [&_textarea]:min-h-[140px] [&_textarea]:resize-y [&_.seller-button]:[justify-self:start] [&_.seller-button]:min-w-[200px]"
           >
             <label>
               Reply
@@ -137,7 +138,7 @@ export default function SellerSupportTicketPage() {
               />
             </label>
             <button
-              className="seller-button primary"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
               disabled={busy || (!text.trim() && !files.length)}
             >
               {busy ? "Sending…" : "Send Message"}
@@ -145,7 +146,7 @@ export default function SellerSupportTicketPage() {
           </form>
         </>
       ) : (
-        !state.error && <p role="status">Loading support conversation…</p>
+        !state.error && <LoadingSkeleton label="Loading support conversation" />
       )}
     </main>
   );
