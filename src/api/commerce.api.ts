@@ -1,15 +1,9 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 import type { RootState } from "../store/store";
-import type {
-  CheckoutReceipt,
-  DeliveryAddress,
-  PaymentMethod,
-} from "../features/checkout/types/checkout";
-import type {
-  ReportIssueType,
-  ReturnReason,
-} from "../features/checkout/types/checkout";
+import type { CheckoutReceipt, DeliveryAddress, PaymentMethod, } from "../features/checkout/types/checkout";
+import type { ReportIssueType, ReturnReason, } from "../features/checkout/types/checkout";
+import type { GuestCheckoutRequest, GuestCheckoutResponse } from "../dto/guest.dto";
 
 export interface ServerCartItem {
   id: string;
@@ -37,6 +31,12 @@ export interface CartSnapshot {
   completedOrders: ServerOrder[];
 }
 
+export interface PaymentVerificationResponse {
+  id: string;
+  paymentStatus: string;
+  status: string;
+  total: number;
+}
 export const commerceApi = createApi({
   reducerPath: "commerceApi",
   baseQuery: fetchBaseQuery({
@@ -108,7 +108,18 @@ export const commerceApi = createApi({
       query: (body) => ({ url: "/buyer/order-issues", method: "POST", body }),
       invalidatesTags: ["Cart"],
     }),
+    guestCheckout: builder.mutation<GuestCheckoutResponse, GuestCheckoutRequest>({
+      query: (body) => ({
+        url: "/buyer/guest-checkout",
+        method: "POST",
+        body,
+      }),
+    }),
+    verifyPaystackPayment: builder.query<PaymentVerificationResponse, string>({
+      query: (reference) => `/buyer/payment/verify/${encodeURIComponent(reference)}`,
+    }),
   }),
+
 });
 
 export const {
@@ -119,4 +130,6 @@ export const {
   useCheckoutMutation,
   useCreateReturnMutation,
   useReportOrderIssueMutation,
+  useGuestCheckoutMutation,
+  useVerifyPaystackPaymentQuery,
 } = commerceApi;

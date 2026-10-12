@@ -1,6 +1,12 @@
+
 export type CartTab = "new" | "ongoing" | "completed";
 
-export type PaymentMethod = "wallet" | "card" | "bank" | "bnpl";
+export type PaymentMethod =
+  | "wallet"
+  | "card"
+  | "bank"
+  | "bnpl"
+  | "pay_on_delivery";
 
 export interface DeliveryAddress {
   label: string;
@@ -10,8 +16,11 @@ export interface DeliveryAddress {
 
 export interface CheckoutReceipt {
   id: string;
-  paymentStatus: "simulated";
+  paymentStatus: "pending" | "paid";
+  paymentMethod: PaymentMethod;
   total: number;
+  reference: string;
+  authorizationUrl: string | null;
 }
 
 export interface OrderPreview {

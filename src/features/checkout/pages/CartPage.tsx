@@ -125,7 +125,7 @@ export default function CartPage() {
   const completed = (serverCart?.completedOrders || []).map(toOrderPreview);
 
   return (
-    <CommerceLayout>
+    <CommerceLayout> 
       <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 sm:py-12 lg:px-10">
         {ordersError ? (
           <p role="alert" className="text-sm text-red-600">

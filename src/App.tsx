@@ -46,7 +46,7 @@ import SellerSupportTicketPage from "./features/seller/orders/pages/SellerSuppor
 import { useGetCurrentUserQuery } from "./api/auth.api";
 import { isSeller } from "./features/seller/api/sellerApi";
 import { PageMetadata } from "./shared/seo/RouteMetadata";
-
+import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
   const { data, isLoading } = useGetCurrentUserQuery(undefined, {
@@ -169,19 +169,29 @@ export default function App() {
             path="/auth/register/email/verify"
             element={<EmailVerificationFormPage />}
           />
+          {/* These routes are public now for guest purchase */}
+
+          <Route
+            path="/checkout/delivery-address"
+            element={<DeliveryAddressPage />}
+          />
+          <Route
+            path="/checkout/delivery-location"
+            element={<DeliveryLocationPage />}
+          />
+          <Route path="/checkout/payment" element={<CheckoutPage />} />
+
+          {/* paystack callback */}
+          <Route
+            path="/checkout/payment/callback"
+            element={<PaystackCallbackPage />}
+          />
+
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/vendors" replace />} />
           {/* Profile */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/checkout/delivery-address"
-              element={<DeliveryAddressPage />}
-            />
-            <Route
-              path="/checkout/delivery-location"
-              element={<DeliveryLocationPage />}
-            />
-            <Route path="/checkout/payment" element={<CheckoutPage />} />
+
             <Route path="/chat" element={<ChatPage />} />
             <Route
               path="/chat/:conversationId"
@@ -218,6 +228,9 @@ export default function App() {
           </Route>
           <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
           <Route path="/marketplace" element={<MarketplacePage />} />
+
+
+
         </Routes>
       </BrowserRouter>
     </CartProvider>

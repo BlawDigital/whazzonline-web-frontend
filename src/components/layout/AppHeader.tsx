@@ -17,11 +17,7 @@ import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
 import "./appHeader.css";
-interface AppHeaderProps {
-  title?: string;
-  searchValue?: string;
-  onSearchChange?: (value: string) => void;
-}
+interface AppHeaderProps { title?: string; searchValue?: string; onSearchChange?: (value: string) => void; }
 export default function AppHeader({
   title,
   searchValue,
@@ -33,10 +29,7 @@ export default function AppHeader({
   const [searchDraft, setSearchDraft] = useState("");
   const searchOpen = searchPath === location.pathname;
   const searchToggle = useRef<HTMLButtonElement>(null);
-  function closeSearch() {
-    setSearchPath(undefined);
-    requestAnimationFrame(() => searchToggle.current?.focus());
-  }
+  function closeSearch() { setSearchPath(undefined); requestAnimationFrame(() => searchToggle.current?.focus()); }
   const { itemCount } = useCart();
 
   const { data: currentUser, isLoading: isLoadingUser } =
@@ -83,7 +76,10 @@ export default function AppHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
-      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:flex-nowrap lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
+
+      <div className="mx-auto flex h-12 w-full max-w-[1600px] items-center gap-x-3 px-3 sm:h-20 sm:gap-x-5 sm:px-6 lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
+
+
         {/* Logo */}
         <button
           type="button"
@@ -152,9 +148,9 @@ export default function AppHeader({
             aria-expanded={false}
             aria-controls="header-search"
             onClick={() => setSearchPath(location.pathname)}
-            className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+            className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white sm:h-11 sm:w-11"
           >
-            <Search size={21} />
+            <Search size={19} />
           </button>
         )}
 
@@ -173,11 +169,10 @@ export default function AppHeader({
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${
-                    isActive
-                      ? "bg-white text-[#055744]"
-                      : "text-white/90 hover:bg-white/10 hover:text-white"
-                  }`}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${isActive
+                    ? "bg-white text-[#055744]"
+                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                    }`}
                 >
                   <span className="relative">
                     <Icon className="h-4 w-4" />
@@ -204,7 +199,7 @@ export default function AppHeader({
               navigate(isSeller(user) ? "/seller/shop" : "/profile")
             }
             aria-label={`Your profile, ${accountName}, ${accountType}`}
-            className="flex max-w-[240px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1 pr-2 transition hover:bg-white/10 lg:max-w-[170px] xl:max-w-[200px] 2xl:max-w-[240px]"
+            className="flex max-w-60 shrink-0 items-center gap-2 rounded-2xl py-1 pl-1 pr-2 transition hover:bg-white/10 lg:max-w-42.5 xl:max-w-50 2xl:max-w-60"
           >
             <MediaImage
               src={
@@ -218,11 +213,11 @@ export default function AppHeader({
                 currentUser?.fullName ||
                 "Profile"
               }
-              className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
+              className="h-8 w-8 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
             />
 
-            <div className="hidden min-w-0 max-w-[180px] whitespace-normal text-left md:block">
-              <div className="break-words text-sm font-semibold leading-tight text-white">
+            <div className="hidden min-w-0 max-w-45 whitespace-normal text-left md:block">
+              <div className="wrap-break-word text-sm font-semibold leading-tight text-white">
                 {isLoadingUser ? (
                   <LoadingSkeleton variant="inline" label="Loading account" />
                 ) : (
@@ -230,7 +225,7 @@ export default function AppHeader({
                 )}
               </div>
 
-              <p className="mt-0.5 break-words text-xs capitalize leading-tight text-white/80">
+              <p className="mt-0.5 wrap-break-word text-xs capitalize leading-tight text-white/80">
                 {accountType}
               </p>
             </div>
@@ -257,11 +252,10 @@ export default function AppHeader({
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${
-                active
-                  ? "font-semibold text-[#055744]"
-                  : "text-gray-600 hover:text-[#055744]"
-              }`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${active
+                ? "font-semibold text-[#055744]"
+                : "text-gray-600 hover:text-[#055744]"
+                }`}
             >
               <span className="relative">
                 <Icon size={14} />
