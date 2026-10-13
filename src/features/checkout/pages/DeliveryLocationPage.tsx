@@ -1,12 +1,10 @@
 import { MapPin, Search } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-
 import { reverseAddress, searchAddress } from "../../../services/osmLocation";
 import { CommerceLayout } from "../components/CommerceLayout";
 import { DeliveryMap } from "../components/DeliveryMap";
 import type { DeliveryAddress } from "../types/checkout";
-
 function isAddress(value: unknown): value is DeliveryAddress {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Partial<DeliveryAddress>;
@@ -19,18 +17,20 @@ function isAddress(value: unknown): value is DeliveryAddress {
     Number.isFinite(candidate.longitude)
   );
 }
-
 export default function DeliveryLocationPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const initial = (location.state as { address?: unknown } | null)?.address;
+  const initial = (
+    location.state as {
+      address?: unknown;
+    } | null
+  )?.address;
   const [address, setAddress] = useState<DeliveryAddress | null>(
     isAddress(initial) ? initial : null,
   );
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const findAddress = async () => {
     setError(null);
     setBusy(true);
@@ -51,7 +51,6 @@ export default function DeliveryLocationPage() {
       setBusy(false);
     }
   };
-
   const choosePoint = async (latitude: number, longitude: number) => {
     setError(null);
     setBusy(true);
@@ -72,7 +71,6 @@ export default function DeliveryLocationPage() {
       setBusy(false);
     }
   };
-
   return (
     <CommerceLayout>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 lg:px-10">

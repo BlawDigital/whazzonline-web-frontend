@@ -48,7 +48,7 @@ function ProductTile({
         kind="product"
         alt={product.name}
         loading="lazy"
-        className="aspect-[2.3/1] w-full bg-[#ededed] object-cover transition duration-300 group-hover:scale-[1.02]"
+        className="aspect-square w-full bg-[#ededed] object-cover transition duration-300 group-hover:scale-[1.02]"
       />
       <div className="space-y-0.5 px-2 pb-3 pt-2">
         <p className="truncate text-xs font-semibold text-[#242424]">

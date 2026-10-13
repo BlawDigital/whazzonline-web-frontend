@@ -16,11 +16,11 @@ export function ProductMediaGallery({ product }: { product: Product }) {
 
   return (
     <div>
-      <div className="aspect-square overflow-hidden rounded-2xl bg-[#f7f7f7] p-5 sm:p-10">
+      <div className="aspect-square overflow-hidden rounded-2xl bg-[#f7f7f7]">
         <MediaImage
           alt={product.name}
           kind="product"
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
           src={activeImage.src}
         />
       </div>
@@ -30,7 +30,7 @@ export function ProductMediaGallery({ product }: { product: Product }) {
           return (
             <button
               aria-label={`View ${product.name} image ${gallery.indexOf(image) + 1}`}
-              className={`aspect-[1.15/1] overflow-hidden rounded-xl border bg-[#f7f7f7] p-2 transition ${isActive ? "border-[#27AE60] ring-1 ring-[#27AE60]" : "border-transparent hover:border-gray-300"}`}
+              className={`aspect-square overflow-hidden rounded-xl border bg-[#f7f7f7] transition ${isActive ? "border-[#27AE60] ring-1 ring-[#27AE60]" : "border-transparent hover:border-gray-300"}`}
               key={image.id}
               onClick={() => setSelectedImage(image.id)}
               type="button"
@@ -38,7 +38,7 @@ export function ProductMediaGallery({ product }: { product: Product }) {
               <MediaImage
                 alt=""
                 kind="product"
-                className="h-full w-full object-contain"
+                className="h-full w-full object-cover"
                 src={image.src}
               />
             </button>

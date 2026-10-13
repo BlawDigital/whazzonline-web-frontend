@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStorefront } from "../hooks/useStorefront";
@@ -54,33 +55,36 @@ export default function SellerProductPage() {
   }
   if (loading)
     return (
-      <main className="seller-loading" role="status">
-        Loading product…
+      <main
+        className="seller-loading min-h-[65vh] flex items-center justify-center gap-[20px] flex-col"
+        role="status"
+      >
+        <LoadingSkeleton label="Loading product" />
       </main>
     );
   if (loadError)
     return (
-      <main className="seller-loading">
+      <main className="seller-loading min-h-[65vh] flex items-center justify-center gap-[20px] flex-col">
         <p role="alert">{loadError}</p>
         <button onClick={reload}>Try again</button>
       </main>
     );
   if (!product || !store)
     return (
-      <main className="seller-loading">
+      <main className="seller-loading min-h-[65vh] flex items-center justify-center gap-[20px] flex-col">
         <p>Product not found.</p>
         <Link to="/seller/shop">Back to shop</Link>
       </main>
     );
   return (
-    <main className="seller-container seller-product-page">
+    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-product-page pt-[25px] pb-[50px]">
       <Link to="/seller/shop">← Back to shop</Link>
-      <div className="product-management">
+      <div className="product-management flex gap-[12px] items-center flex-wrap [margin:20px_0_30px] [&_>_span]:mr-[auto] [&_>_span]:[color:#777] [&_.seller-button]:[padding:10px_20px] [&_.seller-button]:text-[12px]">
         <span>
           {product.status === "ARCHIVED" ? "Archived product" : "Live product"}
         </span>
         <button
-          className="seller-button outline"
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
           onClick={() => {
             if (!editing)
               setForm({
@@ -100,7 +104,7 @@ export default function SellerProductPage() {
         </button>
         {product.status === "ARCHIVED" && (
           <button
-            className="seller-button green"
+            className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
             disabled={busy}
             onClick={() => void act("activate")}
           >
@@ -108,14 +112,14 @@ export default function SellerProductPage() {
           </button>
         )}
         <button
-          className="seller-button outline"
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
           disabled={busy || product.status === "ARCHIVED"}
           onClick={() => void act("archive")}
         >
           Archive product
         </button>
         <button
-          className="seller-button outline"
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
           disabled={busy}
           onClick={() => {
             if (window.confirm(`Delete ${product.name} from your store?`))
@@ -132,13 +136,16 @@ export default function SellerProductPage() {
         onSaved={reload}
       />
       {error && (
-        <p role="alert" className="seller-error">
+        <p
+          role="alert"
+          className="seller-error [color:#b42318] text-[14px] [margin:20px_auto] text-center max-w-[640px] [&_button]:ml-[15px] [&_button]:underline"
+        >
           {error}
         </p>
       )}
       {editing ? (
         <form
-          className="product-edit-form"
+          className="product-edit-form max-w-[640px] [margin:30px_auto] [border:1px_solid_#eee] rounded-[24px] p-[30px] [&_label]:block [&_label]:text-[13px] [&_label]:mb-[20px] [&_input]:block [&_input]:w-[100%] [&_input]:[background:#f5f5f5] [&_input]:rounded-[8px] [&_input]:mt-[8px] [&_input]:p-[14px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[background:#f5f5f5] [&_textarea]:rounded-[8px] [&_textarea]:mt-[8px] [&_textarea]:p-[14px] [&_textarea]:min-h-[150px] [&_button]:w-[100%]"
           onSubmit={(e) => {
             e.preventDefault();
             void act("save");
@@ -211,7 +218,10 @@ export default function SellerProductPage() {
               />
             </label>
           ))}
-          <button disabled={busy} className="seller-button green">
+          <button
+            disabled={busy}
+            className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
+          >
             {busy ? "Saving…" : "Save changes"}
           </button>
         </form>

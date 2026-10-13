@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../api/auth.api";
+import { ChatsOrdersTabs } from "./ChatsOrdersTabs";
 import { isSeller } from "../../seller/api/sellerApi";
 import {
   ArrowLeft,
@@ -144,7 +145,7 @@ export function ChatWorkspace({
   return (
     <CommerceLayout>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <h1 className="text-[28px] font-[700] sm:text-[30px]">Chats</h1>
+        <ChatsOrdersTabs active="chats" />
         <label className="relative mt-6 block w-full lg:max-w-[460px]">
           <Search
             className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4A5565]"
@@ -159,14 +160,6 @@ export function ChatWorkspace({
         </label>
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          {isSeller(user) && (
-            <Link
-              className="rounded-full bg-green-50 px-5 py-2 text-green-700"
-              to="/seller/orders"
-            >
-              Orders
-            </Link>
-          )}
           {business && (
             <label>
               Organize by product{" "}

@@ -36,7 +36,6 @@ export function StoreContentEditor({
         "PATCH",
         fields,
       );
-
       const images = new FormData();
       for (const name of ["logo", "banner"]) {
         const file = (form.elements.namedItem(name) as HTMLInputElement)
@@ -63,28 +62,31 @@ export function StoreContentEditor({
   return (
     <div className="store-content-editor">
       {/* <button
-        className="seller-button outline"
-        onClick={() => {
-          if (!editing)
-            setFields({
-              storeName: profile.storeName,
-              category: profile.category,
-              subCategory: profile.subCategory,
-              description: profile.description,
-              state: profile.state,
-              city: profile.city,
-              lga: profile.lga,
-              address: profile.address,
-              landmark: profile.landmark ?? "",
-            });
-          setEditing(!editing);
-          setError("");
-        }}
-      >
-        {editing ? "Cancel store editing" : "Edit store"}
-      </button> */}
+          className="seller-button outline"
+          onClick={() => {
+            if (!editing)
+              setFields({
+                storeName: profile.storeName,
+                category: profile.category,
+                subCategory: profile.subCategory,
+                description: profile.description,
+                state: profile.state,
+                city: profile.city,
+                lga: profile.lga,
+                address: profile.address,
+                landmark: profile.landmark ?? "",
+              });
+            setEditing(!editing);
+            setError("");
+          }}
+        >
+          {editing ? "Cancel store editing" : "Edit store"}
+        </button> */}
       {editing && (
-        <form className="product-edit-form" onSubmit={(e) => void save(e)}>
+        <form
+          className="product-edit-form max-w-[640px] [margin:30px_auto] [border:1px_solid_#eee] rounded-[24px] p-[30px] [&_label]:block [&_label]:text-[13px] [&_label]:mb-[20px] [&_input]:block [&_input]:w-[100%] [&_input]:[background:#f5f5f5] [&_input]:rounded-[8px] [&_input]:mt-[8px] [&_input]:p-[14px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[background:#f5f5f5] [&_textarea]:rounded-[8px] [&_textarea]:mt-[8px] [&_textarea]:p-[14px] [&_textarea]:min-h-[150px] [&_button]:w-[100%]"
+          onSubmit={(e) => void save(e)}
+        >
           {Object.entries(fields).map(([key, value]) => (
             <label key={key}>
               {(
@@ -141,11 +143,17 @@ export function StoreContentEditor({
             />
           </label>
           {error && (
-            <p role="alert" className="seller-error">
+            <p
+              role="alert"
+              className="seller-error [color:#b42318] text-[14px] [margin:20px_auto] text-center max-w-[640px] [&_button]:ml-[15px] [&_button]:underline"
+            >
               {error}
             </p>
           )}
-          <button className="seller-button green" disabled={busy}>
+          <button
+            className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
+            disabled={busy}
+          >
             {busy ? "Saving…" : "Save store changes"}
           </button>
         </form>

@@ -7,41 +7,30 @@ import {
   useUploadAvatarMutation,
 } from "../../api/auth.api";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
-
 export default function CompleteProfileStep4() {
   const navigate = useNavigate();
-
   const fileInputRef = useRef<HTMLInputElement>(null);
-
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
-
   const { data: currentUser, isLoading: isLoadingUser } =
     useGetCurrentUserQuery();
-
   const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
-
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
       setError("Please select an image.");
       return;
     }
-
     if (file.size > 5 * 1024 * 1024) {
       setError("Image must be smaller than 5 MB.");
       return;
     }
-
     setError("");
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
   };
-
   useEffect(() => {
     return () => {
       if (preview) {
@@ -49,33 +38,26 @@ export default function CompleteProfileStep4() {
       }
     };
   }, [preview]);
-
   const handleContinue = async () => {
     if (!photo || isUploading) {
       return;
     }
-
     if (!currentUser?.id) {
       setError("We couldn't identify your account. Please try again.");
       return;
     }
-
     setError("");
-
     try {
       await uploadAvatar({
         userId: currentUser.id,
         avatar: photo,
       }).unwrap();
-
       navigate("/profile");
     } catch (error) {
       console.error("Failed to upload avatar:", error);
-
       setError("We couldn't upload your photo. Please try again.");
     }
   };
-
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">

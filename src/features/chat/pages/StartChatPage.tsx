@@ -1,12 +1,10 @@
 import { MessageCircleMore } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-
 import { useStartConversationMutation } from "../../../api/messaging.api";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-
 export default function StartChatPage() {
   const navigate = useNavigate();
   const { vendorId = "" } = useParams();
@@ -14,7 +12,6 @@ export default function StartChatPage() {
   const [startConversation] = useStartConversationMutation();
   const started = useRef(false);
   const [error, setError] = useState<string | null>(null);
-
   useEffect(() => {
     if (!vendorId || started.current) return;
     started.current = true;
@@ -37,7 +34,6 @@ export default function StartChatPage() {
         ),
       );
   }, [navigate, searchParams, startConversation, vendorId]);
-
   return (
     <CommerceLayout>
       <main className="mx-auto grid min-h-[62vh] w-full max-w-xl place-items-center px-5 text-center">

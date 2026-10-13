@@ -11,11 +11,11 @@ const formatPrice = (price: number) => `₦${price.toLocaleString("en-NG")}`;
 export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
   return (
     <button
-      className="group min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 text-left shadow-[0_3px_10px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27AE60] sm:p-3"
+      className="group min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-[0_3px_10px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_24px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27AE60]"
       onClick={onClick}
       type="button"
     >
-      <div className="relative aspect-[1.12/1] overflow-hidden rounded-lg bg-[#f7f7f7] p-3 sm:p-5">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-[#f7f7f7]">
         {product.originalPrice && product.originalPrice > product.price ? (
           <span className="absolute left-3 top-3 z-10 rounded-full bg-orange-500 px-2 py-1 text-[10px] font-bold text-white">
             SAVE {Math.round((1 - product.price / product.originalPrice) * 100)}
@@ -25,7 +25,7 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
         <MediaImage
           kind="product"
           alt={product.name}
-          className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           loading="lazy"
           src={product.image}
         />
@@ -42,7 +42,10 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
         <h3 className="mt-1 line-clamp-2 min-h-8 text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
           {product.name}
         </h3>
-        <p className="mt-2 text-xs text-gray-500">★ {(product.reviewAverage || 0).toFixed(1)} · {product.reviewCount || 0} reviews</p>
+        <p className="mt-2 text-xs text-gray-500">
+          ★ {(product.reviewAverage || 0).toFixed(1)} ·{" "}
+          {product.reviewCount || 0} reviews
+        </p>
         {product.offerEndsAt ? (
           <p className="mt-1 text-xs text-orange-600">
             Offer ends {new Date(product.offerEndsAt).toLocaleDateString()}

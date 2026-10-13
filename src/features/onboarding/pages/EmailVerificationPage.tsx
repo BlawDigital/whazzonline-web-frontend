@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-
 import {
   useRegisterMutation,
   useSendEmailOtpMutation,
@@ -13,25 +12,20 @@ import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
 import { setCredentials } from "../../../store/authSlice";
 import { OtpCodeInput } from "../components/auth/OtpCodeInput";
-
 const RESEND_SECONDS = 120;
-
 function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
-
 function maskEmail(email: string) {
   const [local, domain] = email.split("@");
-  if (!local || !domain) return email; 
+  if (!local || !domain) return email;
   return `${local.slice(0, 2)}${"*".repeat(Math.max(3, local.length - 2))}@${domain}`;
 }
-
 type EmailVerificationPageProps = {
   email: string;
   onVerified: () => void;
   password: string;
 };
-
 export function EmailVerificationPage({
   email,
   onVerified,
@@ -47,7 +41,6 @@ export function EmailVerificationPage({
     useRegisterMutation();
   const [resendEmailOtp, { isLoading: isResending }] =
     useSendEmailOtpMutation();
-
   useEffect(() => {
     if (secondsLeft === 0) return;
     const timer = window.setInterval(
@@ -56,7 +49,6 @@ export function EmailVerificationPage({
     );
     return () => window.clearInterval(timer);
   }, [secondsLeft]);
-
   const verify = async () => {
     setError(null);
     try {
@@ -81,7 +73,6 @@ export function EmailVerificationPage({
       );
     }
   };
-
   const resend = async () => {
     setError(null);
     try {
@@ -97,7 +88,6 @@ export function EmailVerificationPage({
       );
     }
   };
-
   return (
     <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-105 rounded-[18px] bg-white p-8 shadow-card sm:p-10">

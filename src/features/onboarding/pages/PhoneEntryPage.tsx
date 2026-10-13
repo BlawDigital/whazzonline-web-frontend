@@ -1,7 +1,6 @@
 // import { ChevronDown } from "lucide-react";
 // import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 // import { useState } from "react";
-
 // import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 // import { Button } from "../../../shared/components/Button";
 // import { ErrorMessage } from "../../../shared/components/ErrorMessage";
@@ -14,13 +13,11 @@
 //   isValidPhone,
 //   toInternationalPhone,
 // } from "../utils/phone";
-
 // type PhoneEntryPageProps = {
 //   initialPhone: string;
 //   onContinue: (phone: string) => void;
 //   onSignIn: () => void;
 // };
-
 // export function PhoneEntryPage({
 //   initialPhone,
 //   onContinue,
@@ -32,7 +29,6 @@
 //   const [hasBlurred, setHasBlurred] = useState(false);
 //   const [error, setError] = useState<string | null>(null);
 //   const [sendOtp, { isLoading }] = useSendPhoneOtpMutation();
-
 //   const submit = async () => {
 //     const internationalPhone = toInternationalPhone(phone, country.iso);
 //     try {
@@ -47,7 +43,6 @@
 //       );
 //     }
 //   };
-
 //   return (
 //     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
 //       <section className="w-full max-w-[450px] rounded-[18px] bg-white p-8 shadow-card sm:p-10">
@@ -58,7 +53,6 @@
 //           Your phone number is your Whazzonline identity. We&apos;ll send a
 //           quick verification code to confirm it&apos;s you.
 //         </p>
-
 //         <label
 //           className="mt-6 block text-sm font-medium text-ink"
 //           htmlFor="phone"
@@ -94,13 +88,11 @@
 //             value={phone}
 //           />
 //         </div>
-
 //         {hasBlurred && phone && !isValidPhone(phone, country.iso) ? (
 //           <p className="mt-2 text-[9px] text-red-600" role="alert">
 //             Enter a valid {country.name} phone number.
 //           </p>
 //         ) : null}
-
 //         <div className="mt-3 rounded-control bg-surface-subtle px-4 py-3 text-[9px] leading-relaxed text-ink-muted">
 //           We will never share your number with vendors or third parties without
 //           your consent.
@@ -138,11 +130,8 @@
 //     </div>
 //   );
 // }
-
-
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
@@ -156,14 +145,12 @@ import {
   isValidPhone,
   toInternationalPhone,
 } from "../utils/phone";
-
 type PhoneEntryPageProps = {
   initialPhone: string;
   onContinue: (phone: string) => void;
   onSignIn: () => void;
   sendOtp?: boolean;
 };
-
 export function PhoneEntryPage({
   initialPhone,
   onContinue,
@@ -175,19 +162,15 @@ export function PhoneEntryPage({
   const [pickerVisible, setPickerVisible] = useState(false);
   const [hasBlurred, setHasBlurred] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const [sendPhoneOtp, { isLoading }] = useSendPhoneOtpMutation();
-
   const submit = async () => {
     const internationalPhone = toInternationalPhone(phone, country.iso);
-
     // Temporary registration bypass:
     // do not send or require an OTP during signup.
     if (!sendOtp) {
       onContinue(internationalPhone);
       return;
     }
-
     // Normal sign-in flow:
     // send the OTP before continuing to verification.
     try {
@@ -202,7 +185,6 @@ export function PhoneEntryPage({
       );
     }
   };
-
   return (
     <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-112.5 rounded-[18px] bg-white p-8 shadow-card sm:p-10">
@@ -236,9 +218,7 @@ export function PhoneEntryPage({
               src={getFlagUrl(country.iso)}
             />
 
-            <span className="text-sm text-[#36414c]">
-              {country.dialCode}
-            </span>
+            <span className="text-sm text-[#36414c]">{country.dialCode}</span>
 
             <ChevronDown className="h-3 w-3 text-ink-muted" />
           </button>
@@ -265,8 +245,8 @@ export function PhoneEntryPage({
         ) : null}
 
         <div className="mt-3 rounded-control bg-surface-subtle px-4 py-3 text-[9px] leading-relaxed text-ink-muted">
-          We will never share your number with vendors or third parties
-          without your consent.
+          We will never share your number with vendors or third parties without
+          your consent.
         </div>
 
         <ErrorMessage message={error} />

@@ -62,7 +62,10 @@ export function CreateOfferForm({
     }
   }
   return (
-    <form className="product-edit-form" onSubmit={(e) => void save(e)}>
+    <form
+      className="product-edit-form max-w-[640px] [margin:30px_auto] [border:1px_solid_#eee] rounded-[24px] p-[30px] [&_label]:block [&_label]:text-[13px] [&_label]:mb-[20px] [&_input]:block [&_input]:w-[100%] [&_input]:[background:#f5f5f5] [&_input]:rounded-[8px] [&_input]:mt-[8px] [&_input]:p-[14px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[background:#f5f5f5] [&_textarea]:rounded-[8px] [&_textarea]:mt-[8px] [&_textarea]:p-[14px] [&_textarea]:min-h-[150px] [&_button]:w-[100%]"
+      onSubmit={(e) => void save(e)}
+    >
       <h2>Create offer</h2>
       <label>
         Offer type
@@ -196,20 +199,23 @@ export function CreateOfferForm({
         </select>
       </label>
       {error && (
-        <p role="alert" className="seller-error">
+        <p
+          role="alert"
+          className="seller-error [color:#b42318] text-[14px] [margin:20px_auto] text-center max-w-[640px] [&_button]:ml-[15px] [&_button]:underline"
+        >
           {error}
         </p>
       )}
       <div className="flex gap-3">
         <button
-          className="seller-button green"
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
           disabled={busy || !selected.length}
         >
           {busy ? "Publishing…" : "Publish offer"}
         </button>
         <button
           type="button"
-          className="seller-button outline"
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
           disabled={busy}
           onClick={onCancel}
         >

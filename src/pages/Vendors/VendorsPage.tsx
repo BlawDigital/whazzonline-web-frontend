@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
+import { WhazzStories } from "../../features/merchants/WhazzStories";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import VendorCard from "../../components/vendors/VendorCard";
@@ -58,10 +59,11 @@ export default function VendorsPage() {
                 key={name}
                 type="button"
                 onClick={() => setCategory(name)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${category === name
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${
+                  category === name
                     ? "bg-[#27AE60] text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                  }`}
+                }`}
               >
                 {name}
               </button>
@@ -79,6 +81,7 @@ export default function VendorsPage() {
         </div>
       </div>
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
+        <WhazzStories />
         <FeaturedProductsBanner
           products={products.filter((p) =>
             vendors.some((v) => v.featuredProductId === p.id),
@@ -166,11 +169,6 @@ export default function VendorsPage() {
           </div>
         </section>
 
-        <MerchantFeed
-          kind="STORY"
-          savedOnly
-          title="Whazz Stories · Your contacts"
-        />
         <MerchantFeed
           kind="STORY"
           verified

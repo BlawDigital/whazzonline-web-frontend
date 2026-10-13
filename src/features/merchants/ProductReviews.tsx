@@ -8,7 +8,9 @@ type Reviews = {
     id: string;
     rating: number;
     comment: string;
-    user: { firstName?: string };
+    user: {
+      firstName?: string;
+    };
   }[];
 };
 export function ProductReviews({ productId }: { productId: string }) {

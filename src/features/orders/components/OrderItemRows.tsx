@@ -41,7 +41,7 @@ export function OrderItemRows({
                   src={item.image}
                   kind="product"
                   alt=""
-                  className="h-full w-full object-contain p-2"
+                  className="h-full w-full object-cover"
                 />
               </div>
               <div className="min-w-0">

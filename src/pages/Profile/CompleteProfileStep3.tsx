@@ -6,13 +6,10 @@ import {
 } from "../../api/auth.api";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-
 export default function CompleteProfileStep3() {
   const navigate = useNavigate();
-
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [error, setError] = useState("");
-
   const [
     getMyInterests,
     {
@@ -21,29 +18,24 @@ export default function CompleteProfileStep3() {
       isError: isInterestsError,
     },
   ] = useLazyGetMyInterestsQuery();
-
   const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
-
   /*
    * Load available interests.
    */
   useEffect(() => {
     getMyInterests();
   }, [getMyInterests]);
-
   /*
    * Preselect interests that are already selected.
    */
   useEffect(() => {
     if (interests.length === 0) return;
-
     setSelectedInterests(
       interests
         .filter((interest) => interest.isSelected)
         .map((interest) => interest.slug),
     );
   }, [interests]);
-
   /*
    * Toggle an interest.
    */
@@ -53,10 +45,8 @@ export default function CompleteProfileStep3() {
         ? current.filter((slug) => slug !== interestSlug)
         : [...current, interestSlug],
     );
-
     setError("");
   };
-
   /*
    * Save interests and continue.
    */
@@ -64,22 +54,17 @@ export default function CompleteProfileStep3() {
     if (selectedInterests.length === 0 || isSaving) {
       return;
     }
-
     setError("");
-
     try {
       await updateProfile({
         interests: selectedInterests,
       }).unwrap();
-
       navigate("/profile/complete/4");
     } catch (error) {
       console.error("Failed to save interests:", error);
-
       setError("We couldn't save your interests. Please try again.");
     }
   };
-
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">
@@ -120,7 +105,6 @@ export default function CompleteProfileStep3() {
             <div className="mt-8 flex flex-wrap gap-3">
               {interests.map((interest) => {
                 const isSelected = selectedInterests.includes(interest.slug);
-
                 return (
                   <button
                     key={interest.id}
@@ -128,9 +112,7 @@ export default function CompleteProfileStep3() {
                     onClick={() => toggleInterest(interest.slug)}
                     aria-pressed={isSelected}
                     disabled={isSaving}
-                    className={`inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200 ${
-                      isSaving ? "cursor-not-allowed opacity-70" : ""
-                    }`}
+                    className={`inline-flex items-center gap-2 rounded-full bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-200 ${isSaving ? "cursor-not-allowed opacity-70" : ""}`}
                   >
                     <span>{interest.name}</span>
 

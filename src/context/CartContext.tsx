@@ -5,15 +5,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
 import type { Product } from "../types/vendor";
 import { CartToast } from "../components/cart/CartToast";
-
 export interface CartItem {
   product: Product;
   quantity: number;
 }
-
 interface CartContextValue {
   items: CartItem[];
   addToCart: (product: Product) => void;
@@ -26,13 +23,10 @@ interface CartContextValue {
   itemCount: number;
   subtotal: number;
 }
-
 const CartContext = createContext<CartContextValue | undefined>(undefined);
-
 interface CartProviderProps {
   children: ReactNode;
 }
-
 export function CartProvider({ children }: CartProviderProps) {
   const [toastProduct, setToastProduct] = useState<Product | null>(null);
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -43,24 +37,20 @@ export function CartProvider({ children }: CartProviderProps) {
       return [];
     }
   });
-
   useEffect(() => {
     localStorage.setItem("whazzonline-cart", JSON.stringify(items));
   }, [items]);
-
   useEffect(() => {
     if (!toastProduct) return;
     const timeout = window.setTimeout(() => setToastProduct(null), 4500);
     return () => window.clearTimeout(timeout);
   }, [toastProduct]);
-
   const addToCart = (product: Product) => {
     setToastProduct({ ...product });
     setItems((currentItems) => {
       const existingItem = currentItems.find(
         (item) => item.product.id === product.id,
       );
-
       if (existingItem) {
         return currentItems.map((item) =>
           item.product.id === product.id
@@ -71,7 +61,6 @@ export function CartProvider({ children }: CartProviderProps) {
             : item,
         );
       }
-
       return [
         ...currentItems,
         {
@@ -81,7 +70,6 @@ export function CartProvider({ children }: CartProviderProps) {
       ];
     });
   };
-
   const increaseQuantity = (productId: string) => {
     setItems((currentItems) =>
       currentItems.map((item) =>
@@ -94,7 +82,6 @@ export function CartProvider({ children }: CartProviderProps) {
       ),
     );
   };
-
   const decreaseQuantity = (productId: string) => {
     setItems((currentItems) =>
       currentItems
@@ -109,29 +96,22 @@ export function CartProvider({ children }: CartProviderProps) {
         .filter((item) => item.quantity > 0),
     );
   };
-
   const removeFromCart = (productId: string) => {
     setItems((currentItems) =>
       currentItems.filter((item) => item.product.id !== productId),
     );
   };
-
   const clearCart = () => setItems([]);
-
   const getQuantity = (productId: string) => {
     return items.find((item) => item.product.id === productId)?.quantity ?? 0;
   };
-
   const getItemTotal = (productId: string) => {
     const item = items.find((item) => item.product.id === productId);
-
     if (!item) {
       return 0;
     }
-
     return item.product.price * item.quantity;
   };
-
   const value = {
     items,
     addToCart,
@@ -147,7 +127,6 @@ export function CartProvider({ children }: CartProviderProps) {
       0,
     ),
   };
-
   return (
     <CartContext.Provider value={value}>
       {children}
@@ -160,14 +139,11 @@ export function CartProvider({ children }: CartProviderProps) {
     </CartContext.Provider>
   );
 }
-
 // eslint-disable-next-line react-refresh/only-export-components
 export function useCart() {
   const context = useContext(CartContext);
-
   if (!context) {
     throw new Error("useCart must be used inside CartProvider");
   }
-
   return context;
 }

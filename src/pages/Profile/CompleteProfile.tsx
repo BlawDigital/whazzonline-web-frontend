@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import {
   useGetCurrentUserQuery,
   useUpdateProfileMutation,
 } from "../../api/auth.api";
-
 import Name from "../../assets/images/greenBackground.png";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-
 const NIGERIAN_STATES = [
   "Abia",
   "Adamawa",
@@ -49,7 +46,6 @@ const NIGERIAN_STATES = [
   "Zamfara",
   "Federal Capital Territory",
 ];
-
 const CITIES_BY_STATE: Record<string, string[]> = {
   Lagos: [
     "Ikeja",
@@ -68,19 +64,15 @@ const CITIES_BY_STATE: Record<string, string[]> = {
   Kano: ["Kano", "Wudil", "Bichi", "Dambatta"],
   Kaduna: ["Kaduna", "Zaria", "Kafanchan", "Birnin Gwari"],
 };
-
 export default function CompleteProfilePage() {
   const navigate = useNavigate();
-
   const {
     data: user,
     isLoading: isLoadingUser,
     isError: isUserError,
   } = useGetCurrentUserQuery();
-
   const [updateProfile, { isLoading: isUpdatingProfile }] =
     useUpdateProfileMutation();
-
   const [fullName, setFullName] = useState("");
   const [day, setDay] = useState("");
   const [month, setMonth] = useState("");
@@ -88,53 +80,38 @@ export default function CompleteProfilePage() {
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [updateError, setUpdateError] = useState("");
-
   useEffect(() => {
     if (!user) return;
-
     const existingFullName = [user.firstName, user.lastName]
       .filter(Boolean)
       .join(" ");
-
     setFullName(existingFullName);
-
     setState(user.state ?? "");
     setCity(user.city ?? "");
-
     if (user.dateOfBirth) {
       const [existingYear, existingMonth, existingDay] =
         user.dateOfBirth.split("-");
-
       setYear(existingYear ?? "");
       setMonth(existingMonth ?? "");
       setDay(existingDay ?? "");
     }
   }, [user]);
-
   const availableCities = state ? CITIES_BY_STATE[state] || [] : [];
-
   const canContinue = fullName.trim().length > 2 && state !== "" && city !== "";
-
   const handleStateChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setState(event.target.value);
     setCity("");
   };
-
   const handleContinue = async () => {
     if (!canContinue || isUpdatingProfile) return;
-
     setUpdateError("");
-
     const nameParts = fullName.trim().split(/\s+/);
-
     const firstName = nameParts[0];
     const lastName = nameParts.slice(1).join(" ");
-
     const dateOfBirth =
       day && month && year
         ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`
         : undefined;
-
     try {
       await updateProfile({
         firstName,
@@ -143,18 +120,15 @@ export default function CompleteProfilePage() {
         state,
         city,
       }).unwrap();
-
       navigate("/profile/complete/2");
     } catch (error: any) {
       console.error("Failed to update profile:", error);
-
       setUpdateError(
         error?.data?.message ||
           "We couldn't update your profile. Please try again.",
       );
     }
   };
-
   if (isLoadingUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
@@ -166,7 +140,6 @@ export default function CompleteProfilePage() {
       </div>
     );
   }
-
   if (isUserError || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white px-5">
@@ -182,7 +155,6 @@ export default function CompleteProfilePage() {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">

@@ -1,6 +1,5 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-
 type PasswordFieldProps = {
   autoComplete: "current-password" | "new-password";
   label: string;
@@ -9,7 +8,6 @@ type PasswordFieldProps = {
   value: string;
   className?: string;
 };
-
 export function PasswordField({
   autoComplete,
   label,
@@ -19,7 +17,6 @@ export function PasswordField({
   className = "",
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
-
   return (
     <label className="block text-sm font-medium text-ink sm:text-base">
       {label}

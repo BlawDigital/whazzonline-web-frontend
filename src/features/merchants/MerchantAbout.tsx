@@ -3,7 +3,10 @@ import { sellerRequest } from "../seller/api/sellerApi";
 export type MerchantAboutData = {
   description: string;
   about?: string | null;
-  socialLinks?: { label: string; url: string }[];
+  socialLinks?: {
+    label: string;
+    url: string;
+  }[];
   representativeName?: string | null;
   representativeRole?: string | null;
   representativeBio?: string | null;

@@ -1,6 +1,5 @@
 import { Mail, Phone } from "lucide-react";
 import { useState } from "react";
-
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
@@ -10,14 +9,12 @@ import {
   FacebookIcon,
   GoogleIcon,
 } from "../components/auth/SocialIcons";
-
 type SignInMethodPageProps = {
   onGuest: () => void;
   onEmail: () => void;
   onPhone: () => void;
   onSignUp: () => void;
 };
-
 export function SignInMethodPage({
   onGuest,
   onEmail,
@@ -29,7 +26,6 @@ export function SignInMethodPage({
     setMessage(
       "This sign-in option will be available soon. Please use your phone for now.",
     );
-
   return (
     <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-102.5 rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">

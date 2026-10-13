@@ -16,10 +16,8 @@ import {
 } from "../api/profileFinanceApi";
 import { formatMoney, TransactionList } from "./TransactionList";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-
 type Status = "ALL" | WalletTransaction["status"];
 const pageSize = 10;
-
 export function WalletSection({ userId }: { userId: string }) {
   const wallet = useGetWalletQuery(userId);
   const transactions = useGetWalletTransactionsQuery(userId);

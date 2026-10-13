@@ -11,24 +11,18 @@ import { useLoginMutation } from "../../api/auth.api";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-
 type RegistrationType = "BUYER" | "SELLER" | "BUSINESS";
 export default function AuthPage() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const isLogin = location.pathname === "/auth/login";
   const dispatch = useDispatch();
-
   const [login, { isLoading: isLoginLoading }] = useLoginMutation();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-
   const [registrationType, setRegistrationType] =
     useState<RegistrationType | null>(null);
-
   if (!isLogin) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -175,7 +169,6 @@ export default function AuthPage() {
             disabled={!registrationType}
             onClick={() => {
               if (!registrationType) return;
-
               // We'll use this selection in the next registration step.
               console.log("Registration type:", registrationType);
               navigate("/auth/register/method", {
@@ -216,7 +209,6 @@ export default function AuthPage() {
       </div>
     );
   }
-
   {
     /* Login form */
   }
@@ -296,24 +288,20 @@ export default function AuthPage() {
             disabled={isLoginLoading || !email.trim() || !password}
             onClick={async () => {
               setLoginError("");
-
               if (!email.trim() || !password) {
                 setLoginError("Please enter your email and password.");
                 return;
               }
-
               try {
                 const response = await login({
                   email: email.trim(),
                   password,
                 }).unwrap();
-
                 dispatch(
                   setCredentials({
                     accessToken: response.accessToken,
                   }),
                 );
-
                 const redirectPath =
                   (
                     location.state as {
@@ -322,7 +310,6 @@ export default function AuthPage() {
                       };
                     } | null
                   )?.from?.pathname || "/";
-
                 navigate(redirectPath, {
                   replace: true,
                 });
@@ -330,7 +317,6 @@ export default function AuthPage() {
                 const message =
                   error?.data?.message ||
                   "Unable to log in. Please check your email and password.";
-
                 setLoginError(Array.isArray(message) ? message[0] : message);
               }
             }}
