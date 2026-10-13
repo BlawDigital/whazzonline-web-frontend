@@ -256,7 +256,7 @@ export function WalletSection({ userId }: { userId: string }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="account-copy-title"
-            className="w-full max-w-md rounded-[20px] bg-white p-6 shadow-xl sm:p-8"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-md overflow-auto rounded-[20px] bg-white p-6 shadow-xl sm:p-8"
           >
             <div className="flex items-center justify-between">
               <h2 id="account-copy-title" className="text-lg font-semibold">

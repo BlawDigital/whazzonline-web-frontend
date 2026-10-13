@@ -1,5 +1,7 @@
 import { PackageOpen, Plus } from "lucide-react";
 import { useState } from "react";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../../store/store";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useGetCartQuery } from "../../../api/commerce.api";
 import { useCart } from "../../../context/CartContext";
@@ -81,6 +83,7 @@ function OrderCard({
   );
 }
 export default function CartPage() {
+  const token = useSelector((state: RootState) => state.auth.accessToken);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
@@ -117,13 +120,17 @@ export default function CartPage() {
     data: serverCart,
     isLoading: ordersLoading,
     error: ordersError,
-  } = useGetCartQuery();
-  const ongoing = (serverCart?.ongoingOrders || []).map(toOrderPreview);
-  const completed = (serverCart?.completedOrders || []).map(toOrderPreview);
+  } = useGetCartQuery(undefined, { skip: !token });
+  const ongoing = (token ? serverCart?.ongoingOrders || [] : []).map(
+    toOrderPreview,
+  );
+  const completed = (token ? serverCart?.completedOrders || [] : []).map(
+    toOrderPreview,
+  );
   return (
     <CommerceLayout>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 sm:py-12 lg:px-10">
-        {ordersError ? (
+        {token && ordersError ? (
           <p role="alert" className="text-sm text-red-600">
             We could not load your saved cart and orders.
           </p>
