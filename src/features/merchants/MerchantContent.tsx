@@ -150,7 +150,7 @@ export function MerchantFeed({
         </p>
       )}
       {(token || merchantId) && !items.length && !error && (
-        <p className="my-4 text-sm text-gray-500">
+        <p className="my-4 text-[12px] text-gray-500">
           {savedOnly
             ? "Save merchant contacts to see their Stories here."
             : "No updates yet."}
@@ -164,7 +164,7 @@ export function MerchantFeed({
           >
             {post.mediaType === "VIDEO" ? (
               <video
-                className="aspect-[4/3] w-full bg-black"
+                className="aspect-4/3 w-full bg-black"
                 src={post.mediaUrl}
                 controls
                 playsInline
@@ -172,7 +172,7 @@ export function MerchantFeed({
               />
             ) : (
               <img
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-4/3 w-full object-cover"
                 src={post.mediaUrl}
                 alt={post.title}
                 loading="lazy"
@@ -335,8 +335,9 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
           disabled={busy}
           aria-pressed={saved}
           onClick={() => void toggle()}
-          className="rounded-full border border-green-600 px-5 py-2 text-green-700"
+          className="rounded-full border border-green-600 px-5 py-2 text-[12px] text-green-700"
         >
+
           {busy
             ? "Saving…"
             : saved
@@ -344,9 +345,11 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
               : "Save merchant contact"}
         </button>
       ) : (
-        <Link to="/auth/login">Sign in to save this merchant</Link>
+        <Link to="/auth/login" className="text-[12px]">
+          Sign in to save this merchant
+        </Link>
       )}
-      <p className="mt-2 text-sm text-gray-500">
+      <p className="mt-2 text-sm text-gray-500 text-[12px]">
         Save this contact for regular offers and Stories on Home.
       </p>
       {error && (

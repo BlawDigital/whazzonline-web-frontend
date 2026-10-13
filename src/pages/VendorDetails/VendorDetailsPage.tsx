@@ -137,7 +137,7 @@ export default function VendorDetailsPage() {
           <div className="flex min-w-max gap-2">
             {storeTabs.map((tab) => (
               <button
-                className={`rounded-full px-4 py-2 text-[14px] font-normal transition sm:px-5 sm:text-[16px] ${
+                className={`rounded-full px-4 py-2 text-[12px] font-normal transition sm:px-5 sm:text-[12px] ${
                   activeTab === tab
                     ? "bg-[#27AE600D] text-[#27AE60]"
                     : "bg-[#F4F4F4] text-[#4A5565] hover:bg-gray-100"
