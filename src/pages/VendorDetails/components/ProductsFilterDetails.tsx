@@ -53,7 +53,9 @@ function Checkbox({
             : "border-[#4A5565]/50 bg-white"
         }`}
       >
-        {checked && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
+        {checked && (
+          <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
+        )}
       </span>
       <span className="whitespace-nowrap font-['Poppins'] text-base font-normal leading-[22px] text-[#4A5565]">
         {label}

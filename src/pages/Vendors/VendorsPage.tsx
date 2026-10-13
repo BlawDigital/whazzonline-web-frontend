@@ -1,11 +1,13 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { MerchantFeed } from "../../features/merchants/MerchantContent";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import VendorCard from "../../components/vendors/VendorCard";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
-import { FeaturedVendorBanner } from "./components/FeaturedVendorBanner";
+import { FeaturedProductsBanner } from "../../components/commerce/FeaturedProductsBanner";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 const categories = [
@@ -26,42 +28,70 @@ const categories = [
 
 export default function VendorsPage() {
   const navigate = useNavigate();
-  const { vendors, loading, error } = useMarketplaceCatalog();
+  const [params] = useSearchParams();
+  const [category, setCategory] = useState("All");
+  const [expanded, setExpanded] = useState(false);
+  const [search, setSearch] = useState(() => params.get("q") ?? "");
+  const { vendors, products, loading, error } = useMarketplaceCatalog();
 
+  const filteredVendors = vendors.filter(
+    (vendor) =>
+      (category === "All" ||
+        vendor.categories.some((value) =>
+          value.toLowerCase().includes(category.toLowerCase()),
+        )) &&
+      `${vendor.name} ${vendor.categories.join(" ")} ${vendor.location}`
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppHeader />
+      <AppHeader searchValue={search} onSearchChange={setSearch} />
 
       {/* Categories */}
+
       <div className="border-b border-gray-200 bg-white">
-        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 overflow-x-auto scrollbar-none py-4">
-            {categories.map((category, index) => (
+        <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-3 sm:gap-3 sm:py-4">
+            {(expanded ? categories : categories.slice(0, 3)).map((name) => (
               <button
-                key={category}
+                key={name}
                 type="button"
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
-                  index === 0
+                onClick={() => setCategory(name)}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${category === name
                     ? "bg-[#27AE60] text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                }`}
+                  }`}
               >
-                {category}
+                {name}
               </button>
             ))}
+
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+              className="shrink-0 rounded-full border px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
+            >
+              {expanded ? "Fewer categories ↑" : "All categories ↓"}
+            </button>
           </div>
         </div>
       </div>
-
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
-        <FeaturedVendorBanner
-          vendors={
-            vendors.filter((vendor) => vendor.verified).length
-              ? vendors.filter((vendor) => vendor.verified)
-              : vendors
-          }
+        <FeaturedProductsBanner
+          products={products.filter((p) =>
+            vendors.some((v) => v.featuredProductId === p.id),
+          )}
         />
-        {loading ? <LoadingSkeleton variant="cards" count={4} label="Loading vendors" className="my-8" /> : null}
+        {loading ? (
+          <LoadingSkeleton
+            variant="cards"
+            count={4}
+            label="Loading vendors"
+            className="my-8"
+          />
+        ) : null}
         {error ? (
           <p role="alert" className="text-red-600">
             {error}
@@ -103,7 +133,7 @@ export default function VendorsPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {vendors.map((vendor) => (
+            {filteredVendors.map((vendor) => (
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
@@ -126,7 +156,7 @@ export default function VendorsPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {vendors.map((vendor) => (
+            {filteredVendors.map((vendor) => (
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}
@@ -136,39 +166,30 @@ export default function VendorsPage() {
           </div>
         </section>
 
-        {/* Verified Vendors */}
-        <section className="mb-12">
-          <div className="mb-5 flex items-end justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">
-                New from Verified Vendors
-              </h2>
-
-              <p className="mt-1 text-sm text-gray-500">100% Trusted</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {vendors.map((vendor) => (
-              <VendorCard
-                key={vendor.id}
-                vendor={vendor}
-                onClick={() => navigate(`/vendors/${vendor.id}`)}
-              />
-            ))}
-          </div>
-        </section>
-
+        <MerchantFeed
+          kind="STORY"
+          savedOnly
+          title="Whazz Stories · Your contacts"
+        />
+        <MerchantFeed
+          kind="STORY"
+          verified
+          title="New from Verified Merchants"
+        />
         {/* Top Sellers */}
         <section className="mb-12">
           <div className="mb-5">
-            <h2 className="text-xl font-bold text-gray-900">Top Sellers</h2>
+            <h2 className="text-xl font-bold text-gray-900">
+              Scroll to discover more
+            </h2>
 
-            <p className="mt-1 text-sm text-gray-500">Up to 50% off</p>
+            <p className="mt-1 text-sm text-gray-500">
+              Discover merchants and their products
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {vendors.map((vendor) => (
+            {filteredVendors.map((vendor) => (
               <VendorCard
                 key={vendor.id}
                 vendor={vendor}

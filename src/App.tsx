@@ -1,9 +1,12 @@
+import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
+import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
+import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
+import SellerProductPage from "./features/seller/pages/SellerProductPage";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import VendorsPage from "./pages/Vendors/VendorsPage";
 import VendorDetailsPage from "./pages/VendorDetails/VendorDetailsPage";
 import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
-import RegistrationMethodPage from "./pages/Auth/RegistrationMethodPage";
 import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
@@ -28,11 +31,41 @@ import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
+import { SellerLayout } from "./features/seller/components/layout/SellerLayout";
+import StoreSetupPage from "./features/seller/pages/StoreSetupPage";
+import SellerShopPage from "./features/seller/pages/SellerShopPage";
+import AddProductPage from "./features/seller/pages/AddProductPage";
+import SellerOrdersPage from "./features/seller/orders/pages/SellerOrdersPage";
+import SellerOrderDetailPage from "./features/seller/orders/pages/SellerOrderDetailPage";
+import SellerOrderStatusPage from "./features/seller/orders/pages/SellerOrderStatusPage";
+import SellerOrderDeliveryPage from "./features/seller/orders/pages/SellerOrderDeliveryPage";
+import SellerRequestDeliveryPage from "./features/seller/orders/pages/SellerRequestDeliveryPage";
+import SellerOrderDisputePage from "./features/seller/orders/pages/SellerOrderDisputePage";
+import SellerSupportPage from "./features/seller/orders/pages/SellerSupportPage";
+import SellerSupportTicketPage from "./features/seller/orders/pages/SellerSupportTicketPage";
+import { useGetCurrentUserQuery } from "./api/auth.api";
+import { isSeller } from "./features/seller/api/sellerApi";
+import { PageMetadata } from "./shared/seo/RouteMetadata";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
+  const { data, isLoading } = useGetCurrentUserQuery(undefined, {
+    skip: !accessToken,
+  });
+  const user = data?.user ?? data;
+  if (accessToken && isLoading)
+    return <p role="status">Loading your account…</p>;
   return accessToken ? (
-    <Navigate to="/vendors" replace />
+    <Navigate
+      to={
+        isSeller(user)
+          ? user.vendorSetupCompleted
+            ? "/vendors"
+            : "/seller/setup"
+          : "/vendors"
+      }
+      replace
+    />
   ) : (
     <OnboardingFlow entry={entry} />
   );
@@ -42,7 +75,50 @@ export default function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <PageMetadata />
+        <FloatingNotifications />
         <Routes>
+          <Route path="/seller/setup" element={<StoreSetupPage />} />
+          <Route element={<SellerLayout />}>
+            <Route path="/seller/shop" element={<SellerShopPage />} />
+            <Route
+              path="/seller/products/:productId"
+              element={<SellerProductPage />}
+            />
+            <Route path="/seller/products/new" element={<AddProductPage />} />
+            <Route path="/seller/offers" element={<SellerOffersPage />} />
+            <Route path="/seller/orders" element={<SellerOrdersPage />} />
+            <Route
+              path="/seller/orders/:orderId"
+              element={<SellerOrderDetailPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/status"
+              element={<SellerOrderStatusPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/delivery"
+              element={<SellerOrderDeliveryPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/request-delivery"
+              element={<SellerRequestDeliveryPage />}
+            />
+            <Route
+              path="/seller/orders/:orderId/report"
+              element={<SellerOrderDisputePage />}
+            />
+            <Route path="/seller/support" element={<SellerSupportPage />} />
+            <Route
+              path="/seller/support/:ticketId"
+              element={<SellerSupportTicketPage />}
+            />
+            <Route
+              path="/seller/notifications"
+              element={<SellerNotificationsPage />}
+            />
+          </Route>
+          <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
           <Route path="/" element={<GuestOnboarding />} />
 
           <Route path="/onboarding" element={<GuestOnboarding />} />
@@ -79,7 +155,7 @@ export default function App() {
 
           <Route
             path="/auth/register/method"
-            element={<RegistrationMethodPage />}
+            element={<GuestOnboarding entry="signup" />}
           />
           <Route
             path="/auth/register/phone/verify"

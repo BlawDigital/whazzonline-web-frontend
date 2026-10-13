@@ -1,26 +1,26 @@
 import type { Product } from "../../../types/vendor";
 
 export function ProductDescription({ product }: { product: Product }) {
-  const details = [
+  const legacyDetails = [
     {
       label: "Specification",
-      value:
-        product.specification ??
-        "Premium specifications selected for durability, everyday comfort, and reliable performance.",
+      value: product.specification,
     },
     {
       label: "Style",
-      value:
-        product.style ??
-        "A clean contemporary style designed to work across casual and formal settings.",
+      value: product.style,
     },
     {
       label: "Pattern",
-      value:
-        product.pattern ??
-        "A refined finish with subtle detailing and a timeless, easy-to-pair appearance.",
+      value: product.pattern,
     },
   ];
+  const details = product.specifications
+    ? Object.entries(product.specifications).map(([label, value]) => ({
+        label,
+        value,
+      }))
+    : legacyDetails.filter((detail) => detail.value);
 
   return (
     <section className="mt-12 max-w-2xl sm:mt-16">
@@ -28,8 +28,7 @@ export function ProductDescription({ product }: { product: Product }) {
         Product Description
       </h2>
       <p className="mt-3 text-xs leading-6 text-gray-600 sm:text-sm sm:leading-7">
-        {product.description ??
-          `A carefully selected ${product.name.toLowerCase()} made for dependable everyday use. It combines considered details, lasting quality, and a modern finish that fits naturally into your lifestyle.`}
+        {product.description || "No product description has been provided."}
       </p>
       <dl className="mt-8 grid gap-7 sm:grid-cols-1 lg:grid-cols-2">
         {details.map((detail) => (

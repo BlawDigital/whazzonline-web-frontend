@@ -376,11 +376,13 @@ export default function PhoneRegistrationOtpPage() {
               disabled:text-gray-300
             "
           >
-            {isResending
-              ? <LoadingSkeleton variant="inline" label="Sending code" />
-              : secondsLeft > 0
-                ? "Didn't get it? Resend code"
-                : "Resend code"}
+            {isResending ? (
+              <LoadingSkeleton variant="inline" label="Sending code" />
+            ) : secondsLeft > 0 ? (
+              "Didn't get it? Resend code"
+            ) : (
+              "Resend code"
+            )}
           </button>
 
           <button
@@ -405,7 +407,11 @@ export default function PhoneRegistrationOtpPage() {
               disabled:bg-gray-300
             "
           >
-            {isVerifying ? <LoadingSkeleton variant="inline" label="Verifying" /> : "Verify"}
+            {isVerifying ? (
+              <LoadingSkeleton variant="inline" label="Verifying" />
+            ) : (
+              "Verify"
+            )}
           </button>
 
           <button

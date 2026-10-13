@@ -222,7 +222,11 @@ export default function CompleteProfileStep2() {
   if (isLoadingUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
-        <LoadingSkeleton variant="profile" label="Loading your profile" className="w-full max-w-2xl p-5" />
+        <LoadingSkeleton
+          variant="profile"
+          label="Loading your profile"
+          className="w-full max-w-2xl p-5"
+        />
       </div>
     );
   }
@@ -338,7 +342,11 @@ export default function CompleteProfileStep2() {
                       : "cursor-not-allowed bg-gray-300"
                   }`}
                 >
-                  {isSendingOtp ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
+                  {isSendingOtp ? (
+                    <LoadingSkeleton variant="inline" label="Sending code" />
+                  ) : (
+                    "Continue"
+                  )}
                 </button>
               </>
             ) : (
@@ -388,7 +396,11 @@ export default function CompleteProfileStep2() {
                       : "cursor-not-allowed bg-gray-300"
                   }`}
                 >
-                  {isVerifying ? <LoadingSkeleton variant="inline" label="Verifying code" /> : "Verify"}
+                  {isVerifying ? (
+                    <LoadingSkeleton variant="inline" label="Verifying code" />
+                  ) : (
+                    "Verify"
+                  )}
                 </button>
 
                 {/* Change Email */}

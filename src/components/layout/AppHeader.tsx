@@ -1,3 +1,4 @@
+import { isSeller } from "../../features/seller/api/sellerApi";
 import {
   MessageCircle,
   Search,
@@ -5,14 +6,17 @@ import {
   ShoppingCart,
   Store,
   Tag,
+  X,
 } from "lucide-react";
+import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
-import logo from "../../../src/assets/images/logo.png";
+import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
+import "./appHeader.css";
 interface AppHeaderProps {
   title?: string;
   searchValue?: string;
@@ -25,20 +29,39 @@ export default function AppHeader({
 }: AppHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchPath, setSearchPath] = useState<string>();
+  const [searchDraft, setSearchDraft] = useState("");
+  const searchOpen = searchPath === location.pathname;
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  function closeSearch() {
+    setSearchPath(undefined);
+    requestAnimationFrame(() => searchToggle.current?.focus());
+  }
   const { itemCount } = useCart();
+
   const { data: currentUser, isLoading: isLoadingUser } =
     useGetCurrentUserQuery();
+  const user = currentUser?.user ?? currentUser;
+  const accountName =
+    user?.fullName ||
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    "User";
+  const accountType =
+    user?.registrationType === "BUYER" || user?.role === "CUSTOMER"
+      ? "Buyer"
+      : user?.role
+        ? String(user.role).toLowerCase().replace(/_/g, " ")
+        : "Buyer";
 
   const navigation = [
     {
-      label: "Vendors",
+      label: "Home",
       path: "/vendors",
       icon: Store,
-      active: "green",
     },
     {
       label: "Offers",
-      path: "/offers",
+      path: isSeller(user) ? "/seller/offers" : "/offers",
       icon: Tag,
     },
     {
@@ -59,8 +82,8 @@ export default function AppHeader({
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white">
-      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:gap-7 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
+      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:flex-nowrap lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
         {/* Logo */}
         <button
           type="button"
@@ -68,100 +91,162 @@ export default function AppHeader({
           className="shrink-0"
           aria-label="WhazzOnline"
         >
-          <img
-            src={logo}
-            alt="WhazzOnline"
-            className="h-9 w-auto object-contain sm:h-10"
-          />
+          <BrandLogo />
         </button>
-        {title && (
-          <div className="hidden shrink-0 lg:block">
-            <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
+
+        {title && !searchOpen && (
+          <div className="hidden shrink-0 2xl:block">
+            <h1 className="text-lg font-semibold text-white">{title}</h1>
           </div>
         )}
 
         {/* Search */}
-        <div className="relative min-w-0 flex-1">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 sm:h-5 sm:w-5" />
+        {searchOpen ? (
+          <div
+            className="app-header-search relative min-w-0 flex-1"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}
+          >
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 sm:h-5 sm:w-5" />
 
-          <input
-            type="search"
-            value={searchValue}
-            onChange={
-              onSearchChange
-                ? (event) => onSearchChange(event.target.value)
-                : undefined
-            }
-            placeholder="Search vendor by name, category, or location..."
-            className="h-10 w-full rounded-full bg-gray-100 pl-10 pr-4 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-gray-200 sm:h-11 sm:pl-12 sm:text-sm"
-          />
-        </div>
-
-        {/* Navigation */}
-        <nav className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
-          {navigation.map((item) => {
-            const isActive = location.pathname.startsWith(item.path);
-
-            const Icon = item.icon;
-
-            return (
-              <button
-                key={item.path}
-                type="button"
-                onClick={() => navigate(item.path)}
-                className={`flex items-center gap-2 whitespace-nowrap text-sm font-medium transition ${isActive ? "text-[#27AE60]" : "text-gray-500 hover:text-gray-900"}`}
-              >
-                <span className="relative">
-                  <Icon className="h-4 w-4" />
-                  {item.path === "/cart" && itemCount > 0 && (
-                    <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
-                      {itemCount > 99 ? "99+" : itemCount}
-                    </span>
-                  )}
-                </span>
-
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-        {/* Profile */}
-        <button
-          type="button"
-          onClick={() => navigate("/profile")}
-          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100"
-        >
-          <MediaImage
-            src={
-              currentUser?.user?.avatarUrl ||
-              currentUser?.avatarUrl ||
-              profileImage
-            }
-            kind="avatar"
-            alt={
-              currentUser?.user?.fullName || currentUser?.fullName || "Profile"
-            }
-            className="h-9 w-9 rounded-full object-cover sm:h-10 sm:w-10"
-          />
-
-          <div className="hidden text-left xl:block">
-            <p className="text-sm font-semibold leading-tight text-gray-900">
-              {isLoadingUser ? <LoadingSkeleton variant="inline" label="Loading account" /> : currentUser?.firstName || "User"}
-            </p>
-
-            <p className="mt-0.5 text-xs leading-tight text-gray-500">
-              {currentUser?.role || "Buyer"}
-            </p>
+            <input
+              id="header-search"
+              autoFocus
+              aria-label="Search vendor by name, category, or location"
+              type="search"
+              value={searchValue ?? searchDraft}
+              onChange={(event) => {
+                if (onSearchChange) onSearchChange(event.target.value);
+                else setSearchDraft(event.target.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !onSearchChange) {
+                  event.preventDefault();
+                  navigate(
+                    `/vendors?q=${encodeURIComponent(searchDraft.trim())}`,
+                  );
+                  closeSearch();
+                }
+              }}
+              placeholder="Search vendor by name, category, or location..."
+              className="h-10 w-full rounded-full bg-gray-100 pl-10 pr-12 text-xs text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-gray-200 sm:h-11 sm:pl-12 sm:text-sm"
+            />
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={closeSearch}
+              className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-gray-600 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-[#27AE60]"
+            >
+              <X size={19} />
+            </button>
           </div>
-        </button>
+        ) : (
+          <button
+            ref={searchToggle}
+            type="button"
+            aria-label="Open search"
+            aria-expanded={false}
+            aria-controls="header-search"
+            onClick={() => setSearchPath(location.pathname)}
+            className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <Search size={21} />
+          </button>
+        )}
+
+        {/* Desktop Navigation */}
+        {!searchOpen && (
+          <nav
+            aria-label="Desktop navigation"
+            className="hidden shrink-0 items-center justify-end lg:flex lg:gap-0 xl:gap-1 2xl:gap-3"
+          >
+            {navigation.map((item) => {
+              const isActive = location.pathname.startsWith(item.path);
+              const Icon = item.icon;
+
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${
+                    isActive
+                      ? "bg-white text-[#055744]"
+                      : "text-white/90 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon className="h-4 w-4" />
+
+                    {item.path === "/cart" && itemCount > 0 && (
+                      <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
+                        {itemCount > 99 ? "99+" : itemCount}
+                      </span>
+                    )}
+                  </span>
+
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Profile */}
+        {!searchOpen && (
+          <button
+            type="button"
+            onClick={() =>
+              navigate(isSeller(user) ? "/seller/shop" : "/profile")
+            }
+            aria-label={`Your profile, ${accountName}, ${accountType}`}
+            className="flex max-w-[240px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1 pr-2 transition hover:bg-white/10 lg:max-w-[170px] xl:max-w-[200px] 2xl:max-w-[240px]"
+          >
+            <MediaImage
+              src={
+                currentUser?.user?.avatarUrl ||
+                currentUser?.avatarUrl ||
+                profileImage
+              }
+              kind="avatar"
+              alt={
+                currentUser?.user?.fullName ||
+                currentUser?.fullName ||
+                "Profile"
+              }
+              className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
+            />
+
+            <div className="hidden min-w-0 max-w-[180px] whitespace-normal text-left md:block">
+              <div className="break-words text-sm font-semibold leading-tight text-white">
+                {isLoadingUser ? (
+                  <LoadingSkeleton variant="inline" label="Loading account" />
+                ) : (
+                  accountName
+                )}
+              </div>
+
+              <p className="mt-0.5 break-words text-xs capitalize leading-tight text-white/80">
+                {accountType}
+              </p>
+            </div>
+          </button>
+        )}
       </div>
+
+      {/* Mobile Navigation */}
       <nav
         aria-label="Main navigation"
-        className="flex gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2 lg:hidden [scrollbar-width:none]"
+        className="flex gap-5 overflow-x-auto border-t border-gray-200 bg-white px-4 py-2 lg:hidden scrollbar-none"
       >
         {navigation.map((item) => {
           const Icon = item.icon;
           const active = location.pathname.startsWith(item.path);
+
           return (
             <button
               key={item.path}
@@ -172,16 +257,22 @@ export default function AppHeader({
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs ${active ? "font-semibold text-[#27AE60]" : "text-gray-600"}`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${
+                active
+                  ? "font-semibold text-[#055744]"
+                  : "text-gray-600 hover:text-[#055744]"
+              }`}
             >
               <span className="relative">
                 <Icon size={14} />
+
                 {item.path === "/cart" && itemCount > 0 && (
                   <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
                     {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
               </span>
+
               {item.label}
             </button>
           );

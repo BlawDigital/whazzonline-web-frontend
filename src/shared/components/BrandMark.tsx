@@ -1,11 +1,11 @@
-type BrandMarkProps = { className?: string };
+import logo from "../../assets/images/logo2.png";
 
-export function BrandMark({ className = "" }: BrandMarkProps) {
+export function BrandMark() {
   return (
-    <span
-      className={`text-[22px] font-semibold tracking-[-0.02em] text-ink ${className}`}
-    >
-      Whazzonline
-    </span>
+    <img
+      src={logo}
+      alt="WhazzOnline"
+      className="h-auto w-30 object-contain"
+    />
   );
 }

@@ -27,6 +27,7 @@ export interface RegisterRequest {
 }
 
 export interface AuthUser {
+  vendorSetupCompleted?: boolean;
   id: string;
   createdAt: string;
   updatedAt: string;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 
 import {
@@ -43,6 +44,7 @@ export function VerificationPage({
   onVerified,
 }: VerificationPageProps) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [code, setCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +80,16 @@ export function VerificationPage({
           return;
         }
         dispatch(setCredentials({ accessToken: response.accessToken }));
+        if (
+          response.user.registrationType === "SELLER" ||
+          response.user.registrationType === "BUSINESS"
+        ) {
+          navigate(
+            response.user.vendorSetupCompleted ? "/vendors" : "/seller/setup",
+            { replace: true },
+          );
+          return;
+        }
       } else {
         if (response.user) {
           setError(
@@ -96,6 +108,10 @@ export function VerificationPage({
           registrationType: registrationTypes[role],
         }).unwrap();
         dispatch(setCredentials({ accessToken: registration.accessToken }));
+        if (role !== "buyer") {
+          navigate("/seller/setup", { replace: true });
+          return;
+        }
       }
       onVerified();
     } catch (requestError) {
@@ -125,8 +141,8 @@ export function VerificationPage({
   };
 
   return (
-    <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
-      <section className="w-full max-w-[420px] rounded-[18px] bg-white p-8 shadow-card sm:p-10">
+    <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
+      <section className="w-full max-w-105 rounded-[18px] bg-white p-8 shadow-card sm:p-10">
         <h1 className="text-[21px] font-medium tracking-[-0.04em] text-ink">
           Enter your verification code.
         </h1>
@@ -157,7 +173,11 @@ export function VerificationPage({
           disabled={code.length !== OTP_LENGTH || isLoading || isRegistering}
           onClick={() => void verify()}
         >
-          {isLoading || isRegistering ? <LoadingSkeleton variant="inline" label="Verifying code" /> : "Verify"}
+          {isLoading || isRegistering ? (
+            <LoadingSkeleton variant="inline" label="Verifying code" />
+          ) : (
+            "Verify"
+          )}
         </Button>
       </section>
     </div>

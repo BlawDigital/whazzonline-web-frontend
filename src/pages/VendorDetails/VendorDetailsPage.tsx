@@ -1,3 +1,5 @@
+import { CategoryCheckboxes } from "../../shared/components/CategoryCheckboxes";
+import { FeaturedProductsBanner } from "../../components/commerce/FeaturedProductsBanner";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -10,19 +12,14 @@ import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
 import { VendorMap } from "./components/VendorMap";
 import { VendorTrustees } from "./components/VendorTrustees";
-import VendorReviews from "./VendorReviews";
+import {
+  MerchantFeed,
+  SaveMerchant,
+} from "../../features/merchants/MerchantContent";
+import { MerchantAbout } from "../../features/merchants/MerchantAbout";
+import { MerchantAisles } from "../../features/merchants/MerchantAisles";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-const storeTabs = [
-  "All Products",
-  "Category",
-  "New In",
-  "Best Sellers",
-  "Offers",
-  "Review",
-  "About",
-  "Trustees",
-  "Map",
-];
+const storeTabs = ["All Products", "Category", "About", "Trustees", "Map"];
 
 export default function VendorDetailsPage() {
   const { vendors, products, loading, error } = useMarketplaceCatalog();
@@ -32,7 +29,8 @@ export default function VendorDetailsPage() {
   const [loved, setLoved] = useState(false);
   const [search, setSearch] = useState("");
   const [showAll, setShowAll] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [aisleNames, setAisleNames] = useState<string[]>([]);
   const [sort, setSort] = useState("Newest");
 
   const vendor = vendors.find((item) => item.id === vendorId);
@@ -56,39 +54,27 @@ export default function VendorDetailsPage() {
         product.category.toLowerCase().includes(normalizedSearch);
       const matchesCategory =
         activeTab !== "Category" ||
-        selectedCategory === "All" ||
-        selectedCategory === product.category;
-      const matchesOffer =
-        activeTab !== "Offers" ||
-        Boolean(product.originalPrice && product.originalPrice > product.price);
-      return matchesSearch && matchesCategory && matchesOffer;
+        !selectedCategories.length ||
+        selectedCategories.includes(product.category);
+      const matchesAisle =
+        !aisleNames.length ||
+        aisleNames.some((name) =>
+          [product.category, ...(product.categoryPath || [])].includes(name),
+        );
+      return matchesSearch && matchesCategory && matchesAisle;
     });
-    if (activeTab === "Best Sellers")
-      return [...filtered].sort(
-        (a, b) => (b.salesCount || 0) - (a.salesCount || 0),
-      );
-    if (activeTab === "New In")
-      return [...filtered].sort(
-        (a, b) =>
-          (({ today: 3, "this-week": 2, "this-month": 1 })[
-            b.dateListed as "today"
-          ] || 0) -
-          ({ today: 3, "this-week": 2, "this-month": 1 }[
-            a.dateListed as "today"
-          ] || 0),
-      );
     if (sort === "Price: Low to High")
       return [...filtered].sort((a, b) => a.price - b.price);
     if (sort === "Price: High to Low")
       return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
-  }, [activeTab, search, selectedCategory, sort, vendorProducts]);
+  }, [activeTab, search, selectedCategories, sort, vendorProducts, aisleNames]);
 
   if (loading)
     return (
       <>
         <AppHeader />
-        <main className="mx-auto max-w-[1360px] px-5 py-10">
+        <main className="mx-auto max-w-340 px-5 py-10">
           <LoadingSkeleton variant="details" label="Loading vendor" />
           <LoadingSkeleton
             variant="cards"
@@ -123,7 +109,7 @@ export default function VendorDetailsPage() {
     ? filteredProducts
     : filteredProducts.slice(0, 8);
   const isAbout = activeTab === "About";
-  const isReview = activeTab === "Review";
+  // const isTrustees = activeTab === "Trustees";
   const isTrustees = activeTab === "Trustees";
   const isMap = activeTab === "Map";
 
@@ -146,6 +132,7 @@ export default function VendorDetailsPage() {
           vendor={vendor}
         />
 
+        <SaveMerchant merchantId={vendor.id} />
         <div className="mt-7 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
           <div className="flex min-w-max gap-2">
             {storeTabs.map((tab) => (
@@ -155,7 +142,7 @@ export default function VendorDetailsPage() {
                     ? "bg-[#27AE600D] text-[#27AE60]"
                     : "bg-[#F4F4F4] text-[#4A5565] hover:bg-gray-100"
                 }`}
-                key={tab}
+                key={tab === "Category" && vendor.isBusiness ? "Aisle" : tab}
                 onClick={() => {
                   setActiveTab(tab);
                   setShowAll(false);
@@ -163,26 +150,25 @@ export default function VendorDetailsPage() {
                 }}
                 type="button"
               >
-                {tab}
+                {tab === "Category" && vendor.isBusiness ? "Aisle" : tab}
               </button>
             ))}
           </div>
         </div>
 
         {isAbout ? (
-          <section className="mt-8 sm:p-8">
-            <p className="text-sm leading-8 text-gray-600 sm:text-base">
-              {vendor.about || vendor.description}
-            </p>
-          </section>
-        ) : isReview ? (
-          <VendorReviews vendor={vendor} />
+          <MerchantAbout profile={vendor} />
         ) : isTrustees ? (
           <VendorTrustees vendor={vendor} />
         ) : isMap ? (
           <VendorMap vendor={vendor} />
         ) : (
           <>
+            <FeaturedProductsBanner
+              products={products.filter(
+                (p) => p.id === vendor.featuredProductId,
+              )}
+            />
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label className="relative block w-full max-w-md">
                 <span className="sr-only">Search store products</span>
@@ -203,26 +189,31 @@ export default function VendorDetailsPage() {
               </p>
             </div>
 
+            {activeTab === "Category" && vendor.isBusiness && (
+              <MerchantAisles
+                merchantId={vendor.id}
+                business={!!vendor.isBusiness}
+                onSelect={setAisleNames}
+              />
+            )}
+            {aisleNames.length > 0 && (
+              <button
+                className="mt-4 text-green-700"
+                onClick={() => setAisleNames([])}
+              >
+                Clear aisle filter
+              </button>
+            )}
             {activeTab === "Category" ? (
               <div className="mt-5 flex flex-wrap items-center gap-4">
-                {categories.map((category) => (
-                  <label
-                    key={category}
-                    className="flex cursor-pointer items-center gap-2 text-xs text-gray-600 sm:text-sm"
-                  >
-                    <input
-                      className="accent-[#27AE60]"
-                      type="radio"
-                      name="vendor-category"
-                      checked={selectedCategory === category}
-                      onChange={() => {
-                        setSelectedCategory(category);
-                        setShowAll(false);
-                      }}
-                    />
-                    {category}
-                  </label>
-                ))}
+                <CategoryCheckboxes
+                  categories={categories}
+                  selected={selectedCategories}
+                  onChange={(values) => {
+                    setSelectedCategories(values);
+                    setShowAll(false);
+                  }}
+                />
                 <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">
                   Sort by:{" "}
                   <select
@@ -255,9 +246,7 @@ export default function VendorDetailsPage() {
               </section>
             ) : (
               <div className="mt-8 rounded-2xl border border-dashed border-gray-300 px-6 py-16 text-center text-sm text-gray-500">
-                {activeTab === "Offers"
-                  ? "This store has no active offers right now."
-                  : "No products match your search or category."}
+                No products match your search or category.
               </div>
             )}
 
@@ -274,9 +263,7 @@ export default function VendorDetailsPage() {
 
               <button
                 className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                onClick={() =>
-                  window.scrollTo({ top: 0, behavior: "smooth" })
-                }
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 type="button"
               >
                 Back to Top
@@ -285,7 +272,7 @@ export default function VendorDetailsPage() {
           </>
         )}
 
-        {isAbout || isReview || isTrustees || isMap ? (
+        {isAbout || isTrustees || isMap ? (
           <div className="mt-12 flex justify-center">
             <button
               className="rounded-full border border-gray-200 px-7 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
@@ -296,6 +283,22 @@ export default function VendorDetailsPage() {
             </button>
           </div>
         ) : null}
+        {activeTab === "All Products" && (
+          <>
+            <MerchantFeed
+              kind="STORY"
+              merchantId={vendor.id}
+              title="Whazz Stories"
+            />
+            {vendor.isBusiness && (
+              <MerchantFeed
+                kind="SCROLL"
+                merchantId={vendor.id}
+                title="Scroll for Merchant’s Updates"
+              />
+            )}
+          </>
+        )}
       </main>
 
       <AppFooter />

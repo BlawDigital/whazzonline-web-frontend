@@ -178,9 +178,11 @@ export default function CheckoutPage() {
               onClick={() => void submit()}
               className="h-12 w-full max-w-xs rounded-xl bg-[#24b56a] text-sm font-semibold text-white hover:bg-[#1f9e5d] disabled:cursor-not-allowed disabled:bg-[#a7d8bd]"
             >
-              {isLoading || isSyncing
-                ? <LoadingSkeleton variant="inline" label="Processing order" />
-                : "Place order"}
+              {isLoading || isSyncing ? (
+                <LoadingSkeleton variant="inline" label="Processing order" />
+              ) : (
+                "Place order"
+              )}
             </button>
           </div>
         </section>

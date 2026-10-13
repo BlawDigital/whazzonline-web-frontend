@@ -186,7 +186,11 @@ export default function EmailRegistrationPage() {
             onClick={handleContinue}
             className="flex h-12 w-full items-center justify-center rounded-[50px] bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isLoading ? <LoadingSkeleton variant="inline" label="Sending code" /> : "Continue"}
+            {isLoading ? (
+              <LoadingSkeleton variant="inline" label="Sending code" />
+            ) : (
+              "Continue"
+            )}
           </button>
 
           {/* Sign in */}

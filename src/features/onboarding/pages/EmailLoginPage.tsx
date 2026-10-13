@@ -67,7 +67,14 @@ export function EmailLoginPage() {
         } | null
       )?.from;
       navigate(
-        from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors",
+        response.user.registrationType === "SELLER" ||
+          response.user.registrationType === "BUSINESS"
+          ? response.user.vendorSetupCompleted
+            ? "/vendors"
+            : "/seller/setup"
+          : from?.pathname
+            ? `${from.pathname}${from.search ?? ""}`
+            : "/vendors",
         { replace: true },
       );
     } catch (requestError) {
@@ -80,11 +87,11 @@ export function EmailLoginPage() {
     }
   };
 
-  const inputClassName =
-  "mt-2 h-12 w-full rounded-xl border border-gray-500 bg-white px-4 text-sm text-gray-900 " +
-  "outline-none placeholder:text-gray-500 " +
-  "focus:border-brand focus:ring-2 focus:ring-brand " +
-  "aria-[invalid=true]:border-red-600 sm:h-14 sm:text-base";
+  // const inputClassName =
+  // "mt-2 h-12 w-full rounded-xl border border-gray-500 bg-white px-4 text-sm text-gray-900 " +
+  // "outline-none placeholder:text-gray-500 " +
+  // "focus:border-brand focus:ring-2 focus:ring-brand " +
+  // "aria-[invalid=true]:border-red-600 sm:h-14 sm:text-base";
 
   return (
     <div className="flex min-h-dvh w-full items-center justify-center px-4 py-6 sm:px-6 sm:py-10">

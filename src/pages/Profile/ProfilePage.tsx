@@ -15,6 +15,7 @@ import {
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
+import { MerchantProfileTabs } from "../../features/profile/components/MerchantProfileTabs";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
   authApi,
@@ -101,36 +102,44 @@ function ProfileMain({
       : null;
   return (
     <>
-      <div className="flex flex-wrap items-center gap-5 rounded-[22px] bg-[#fafafa] p-6 sm:gap-8 sm:p-8">
-        <div className="relative shrink-0">
-          <MediaImage
-            src={user.avatarUrl}
-            kind="avatar"
-            alt={name}
-            className="h-24 w-24 rounded-full object-cover sm:h-28 sm:w-28"
-          />
-          <button
-            type="button"
-            aria-label="Upload profile photo"
-            onClick={onAvatar}
-            className="absolute -bottom-1 -right-1 rounded-full border-4 border-white bg-[#f4f4f4] p-2 text-gray-600 hover:bg-gray-200"
-          >
-            <Camera size={16} />
-          </button>
+      <div className="rounded-[22px] bg-[#fafafa] p-5 sm:p-8">
+        <div className="flex items-center gap-4 sm:gap-8">
+          <div className="relative shrink-0">
+            <MediaImage
+              src={user.avatarUrl}
+              kind="avatar"
+              alt={name}
+              className="h-20 w-20 rounded-full object-cover sm:h-28 sm:w-28"
+            />
+
+            <button
+              type="button"
+              aria-label="Upload profile photo"
+              onClick={onAvatar}
+              className="absolute -bottom-1 -right-1 rounded-full border-4 border-white bg-[#f4f4f4] p-2 text-gray-600 hover:bg-gray-200"
+            >
+              <Camera size={16} />
+            </button>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold leading-tight text-gray-900 sm:text-3xl">
+              {name}
+            </h1>
+
+            <p className="mt-2 truncate text-xs text-gray-500 sm:text-sm">
+              Member ID:{" "}
+              <span className="font-semibold">
+                {user.id.slice(0, 12).toUpperCase()}
+              </span>
+            </p>
+          </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-bold sm:text-3xl">{name}</h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Member ID:{" "}
-            <span className="font-semibold">
-              {user.id.slice(0, 12).toUpperCase()}
-            </span>
-          </p>
-        </div>
+
         <button
           type="button"
           onClick={onEdit}
-          className="rounded-lg bg-black px-6 py-3 text-xs font-semibold text-white hover:bg-gray-800"
+          className="mt-5 w-full rounded-lg bg-black px-6 py-3 text-xs font-semibold text-white hover:bg-gray-800 sm:mt-6 sm:w-auto"
         >
           Edit Profile
         </button>
@@ -279,6 +288,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
+      <MerchantProfileTabs active="profile" />
       <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
         <aside
           aria-label="Profile navigation"
@@ -438,7 +448,7 @@ export default function ProfilePage() {
         />
       )}
       {editing && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4">
+        <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/45 p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Edit Profile</h2>
@@ -492,7 +502,11 @@ export default function ProfilePage() {
                 disabled={saving}
                 className="rounded-lg bg-[#27ae60] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2"
               >
-                {saving ? <LoadingSkeleton variant="inline" label="Saving profile" /> : "Save changes"}
+                {saving ? (
+                  <LoadingSkeleton variant="inline" label="Saving profile" />
+                ) : (
+                  "Save changes"
+                )}
               </button>
             </form>
           </div>

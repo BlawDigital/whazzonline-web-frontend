@@ -68,11 +68,16 @@ export const profileFinanceApi = createApi({
     getReferrals: builder.query<ReferralOverview, string>({
       query: (userId) => `/users/${encodeURIComponent(userId)}/referrals`,
     }),
-    getReferralDetail: builder.query<Referral, { userId: string; referralId: string }>({
-      query: ({ userId, referralId }) => `/users/${encodeURIComponent(userId)}/referrals/details/${encodeURIComponent(referralId)}`,
+    getReferralDetail: builder.query<
+      Referral,
+      { userId: string; referralId: string }
+    >({
+      query: ({ userId, referralId }) =>
+        `/users/${encodeURIComponent(userId)}/referrals/details/${encodeURIComponent(referralId)}`,
     }),
     getReferralRewards: builder.query<WalletTransaction[], string>({
-      query: (userId) => `/users/${encodeURIComponent(userId)}/referrals/rewards`,
+      query: (userId) =>
+        `/users/${encodeURIComponent(userId)}/referrals/rewards`,
     }),
   }),
 });
