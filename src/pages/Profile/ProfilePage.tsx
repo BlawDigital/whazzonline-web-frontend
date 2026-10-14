@@ -307,7 +307,11 @@ export default function ProfilePage() {
                   <button
                     key={link.key}
                     type="button"
-                    onClick={() => setSection(link.key)}
+                    onClick={() =>
+                      link.key === "referrals"
+                        ? navigate("/referrals")
+                        : setSection(link.key)
+                    }
                     className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm ${section === link.key ? "bg-[#f5f5f5] font-semibold text-gray-900" : "text-gray-500 hover:bg-gray-50"}`}
                   >
                     <ChevronDown size={13} />
@@ -371,7 +375,17 @@ export default function ProfilePage() {
               </button>
             </div>
           ) : section === "wallet" ? (
-            <WalletSection userId={user.id} />
+            <div>
+              {user.registrationType !== "BUYER" && (
+                <button
+                  onClick={() => navigate("/subscription")}
+                  className="mb-4 text-sm text-[#21b163]"
+                >
+                  Merchant subscription
+                </button>
+              )}
+              <WalletSection userId={user.id} />
+            </div>
           ) : section === "referrals" ? (
             <ReferralsSection userId={user.id} />
           ) : section === "profile" ? (
