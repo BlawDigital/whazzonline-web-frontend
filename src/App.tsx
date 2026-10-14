@@ -20,7 +20,7 @@ import ResetPasswordPage from "./pages/Auth/ResetPassword";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
 import { useAppSelector } from "./app/hooks";
-import ProductsPage from "./pages/Offers/OffersPage";
+import { CreateOfferFlow } from "./pages/Offers/flow/CreateOfferFlow";
 import CartPage from "./features/checkout/pages/CartPage";
 import DeliveryAddressPage from "./features/checkout/pages/DeliveryAddressPage";
 import DeliveryLocationPage from "./features/checkout/pages/DeliveryLocationPage";
@@ -77,7 +77,9 @@ export default function App() {
       <BrowserRouter>
         <PageMetadata />
         <FloatingNotifications />
+
         <Routes>
+        <Route path="/offers/create" element={<CreateOfferFlow />} />
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
             <Route path="/seller/shop" element={<SellerShopPage />} />
@@ -123,7 +125,7 @@ export default function App() {
 
           <Route path="/onboarding" element={<GuestOnboarding />} />
           {/* Offers */}
-          <Route path="/offers" element={<ProductsPage />} />
+
           {/* Vendors */}
           <Route path="/vendors" element={<VendorsPage />} />
 
