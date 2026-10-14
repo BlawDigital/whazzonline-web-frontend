@@ -1,6 +1,11 @@
-import type { DeliveryAddress, PaymentMethod } from "../features/checkout/types/checkout";
+import type {
+  DeliveryAddress,
+  PaymentMethod,
+} from "../features/checkout/types/checkout";
 
 export interface GuestCheckoutRequest {
+  idempotencyKey?: string;
+  guestAccessToken?: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -17,9 +22,12 @@ export interface GuestCheckoutRequest {
 }
 
 export interface GuestCheckoutResponse {
+  invoices: import("../features/invoices/invoiceApi").InvoiceBatch["invoices"];
+  guestAccessToken?: string;
   id: string;
   paymentStatus: string;
   total: number;
   reference: string;
-  authorizationUrl: string;
+  authorizationUrl: null;
+  paymentMethod: PaymentMethod;
 }

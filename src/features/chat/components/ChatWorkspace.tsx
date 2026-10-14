@@ -1,3 +1,4 @@
+import { SendInvoiceDialog } from "../../invoices/SendInvoiceDialog";
 import { Link } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../api/auth.api";
 import { ChatsOrdersTabs } from "./ChatsOrdersTabs";
@@ -57,6 +58,7 @@ export function ChatWorkspace({
   const [selectedId, setSelectedId] = useState<string | null>(
     initialConversationId ?? null,
   );
+  const [invoiceDialog, setInvoiceDialog] = useState(false);
   const [draft, setDraft] = useState("");
   const [attachment, setAttachment] = useState<File | null>(null);
   const [composerError, setComposerError] = useState<string | null>(null);
@@ -349,6 +351,14 @@ export function ChatWorkspace({
                     </p>
                   </div>
                   <div className="ml-auto flex gap-2">
+                    {selectedConversation.vendorId === user?.id && (
+                      <button
+                        onClick={() => setInvoiceDialog(true)}
+                        className="rounded-full bg-[#21b163] px-3 py-2 text-xs font-semibold text-white"
+                      >
+                        Send invoice
+                      </button>
+                    )}
                     {selectedConversation.orderId && (
                       <Link
                         className="rounded-full bg-green-50 px-3 py-2 text-xs text-green-700"
@@ -501,6 +511,12 @@ export function ChatWorkspace({
           </div>
         </section>
       </main>
+      {invoiceDialog && activeConversationId && (
+        <SendInvoiceDialog
+          conversationId={activeConversationId}
+          onClose={() => setInvoiceDialog(false)}
+        />
+      )}
     </CommerceLayout>
   );
 }

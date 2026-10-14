@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
@@ -383,6 +383,14 @@ export default function ProfilePage() {
                 >
                   Merchant subscription
                 </button>
+              )}
+              {user.registrationType !== "BUYER" && (
+                <Link
+                  to="/merchant/payments"
+                  className="mb-4 block text-sm text-[#21b163]"
+                >
+                  Merchant payment account
+                </Link>
               )}
               <WalletSection userId={user.id} />
             </div>

@@ -1,3 +1,6 @@
+import InvoicePage from "./features/invoices/InvoicePage";
+import InvoiceBatchPage from "./features/invoices/InvoiceBatchPage";
+import MerchantPaymentsPage from "./features/invoices/MerchantPaymentsPage";
 import { LoadingSkeleton } from "./shared/components/LoadingSkeleton";
 import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
@@ -148,6 +151,8 @@ export default function App() {
           />
 
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
+          <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
 
           <Route
             path="/auth/login"
@@ -214,6 +219,10 @@ export default function App() {
               element={<ReportOrderPage />}
             />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route
+              path="/merchant/payments"
+              element={<MerchantPaymentsPage />}
+            />
             <Route path="/referrals" element={<ReferralsPage />} />
             <Route path="/referrals/:view" element={<ReferralsPage />} />
             <Route

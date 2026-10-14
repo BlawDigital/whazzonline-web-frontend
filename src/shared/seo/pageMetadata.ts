@@ -4,7 +4,7 @@ export const SITE_DESCRIPTION =
 
 export function getPageMetadata(pathname: string) {
   const privatePage =
-    /^\/(auth|onboarding|profile|seller|checkout|cart|chat|orders|sell|referrals|subscription|ref)(\/|$)/.test(
+    /^\/(auth|onboarding|profile|seller|checkout|cart|chat|orders|sell|referrals|subscription|ref|invoices|merchant)(\/|$)/.test(
       pathname,
     );
   const productPage =

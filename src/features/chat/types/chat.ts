@@ -21,6 +21,7 @@ export interface Conversation {
 }
 
 export interface ChatMessage {
+  invoiceId?: string;
   clientMessageId?: string;
   conversationId: string;
   direction: "incoming" | "outgoing";

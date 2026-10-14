@@ -1,5 +1,3 @@
-import { CreditCard } from "lucide-react";
-
 import { DELIVERY_FEE, SERVICE_CHARGE } from "../constants/checkout";
 import { formatNaira } from "../utils/currency";
 
@@ -34,7 +32,7 @@ export function OrderSummaryCard({
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span>Delivery Fee</span>
+          <span>Delivery fee if agreed with merchant</span>
           <span className="text-left font-medium text-[16px] text-[#1C1C1C]">
             {formatNaira(DELIVERY_FEE)}
           </span>
@@ -73,24 +71,10 @@ export function OrderSummaryCard({
           ) : null}
         </div>
       ) : null}
-      <div
-        className="mt-5 flex flex-nowrap items-center justify-center gap-2 text-[#888]"
-        aria-label="Accepted payment cards"
-      >
-        {["VISA", "MC", "PAY"].map((label) => (
-          <span
-            key={label}
-            className="grid h-5 min-w-8 place-items-center rounded bg-[#8f8f8f] px-1 text-[7px] font-bold text-white"
-          >
-            {label}
-          </span>
-        ))}
-        <CreditCard
-          fill="#8f8f8f"
-          color="#FFFFFF"
-          className="h-10 w-8 shrink-0"
-        />
-      </div>
+      <p className="mt-5 text-center text-xs text-gray-500">
+        Pay the merchant directly.
+      </p>
     </section>
   );
 }
+
