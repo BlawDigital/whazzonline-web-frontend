@@ -11,7 +11,7 @@ import { MerchantFeed } from "../../merchants/MerchantContent";
 import { StoreTrustees } from "../components/store/StoreTrustees";
 import { StoreLocation } from "../components/store/StoreLocation";
 
-const tabs = ["All Products", "Category", "Abou", "Trustees", "Map"];
+const tabs = ["All Products", "Category", "About", "Trustees", "Map"];
 export default function SellerShopPage() {
   const { store, error, loading, reload, token } = useStorefront();
   const [tab, setTab] = useState("All Products");
@@ -19,7 +19,7 @@ export default function SellerShopPage() {
   if (loading && !store)
     return (
       <main
-        className="seller-loading min-h-[65vh] flex items-center justify-center gap-[20px] flex-col"
+        className="seller-loading min-h-[65vh] flex items-center justify-center gap-5 flex-col"
         role="status"
       >
         <LoadingSkeleton label="Loading your shop" />
@@ -27,7 +27,7 @@ export default function SellerShopPage() {
     );
   if (error || !store)
     return (
-      <main className="seller-loading min-h-[65vh] flex items-center justify-center gap-[20px] flex-col">
+      <main className="seller-loading min-h-[65vh] flex items-center justify-center gap-5 flex-col">
         <p role="alert">{error || "Store unavailable"}</p>
         <button onClick={reload}>Try again</button>
         <Link to="/seller/setup">Set up your store</Link>
@@ -36,7 +36,7 @@ export default function SellerShopPage() {
   if (!store.profile.setupCompleted)
     return <Navigate to="/seller/setup" replace />;
   return (
-    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-shop pt-[28px] pb-[45px] [&_.seller-store-hero]:h-[360px] [&_.seller-hero-bottom]:min-h-[204px] [&_.seller-hero-bottom]:pt-[80px] [&_.seller-hero-actions]:items-center [&_.seller-hero-actions]:mr-[5%] [&_.seller-tabs]:overflow-visible [&_.seller-tabs]:flex-wrap [&_.seller-tabs_>_button.active]:[background:#22b162] [&_.seller-tabs_>_button.active]:[color:white] [&_.store-category-menu_summary.active]:[background:#22b162] [&_.store-category-menu_summary.active]:[color:white] max-[700px]:[&_.seller-store-hero]:h-[370px] max-[700px]:[&_.seller-hero-bottom]:pt-[48px] max-[700px]:[&_.seller-hero-actions]:m-[0] max-[700px]:[&_.seller-hero-actions]:gap-[8px]">
+    <main className="seller-container max-w-360 w-[88.4%] m-auto max-[800px]:w-[92%] seller-shop pt-7 pb-11.25 [&_.seller-store-hero]:h-90 [&_.seller-hero-bottom]:min-h-51 [&_.seller-hero-bottom]:pt-20 [&_.seller-hero-actions]:items-center [&_.seller-hero-actions]:mr-[5%] [&_.seller-tabs_>_button.active]:[background:#22b162] [&_.seller-tabs_>_button.active]:text-[white] [&_.store-category-menu_summary.active]:[background:#22b162] [&_.store-category-menu_summary.active]:text-[white] max-[700px]:[&_.seller-store-hero]:h-92.5 max-[700px]:[&_.seller-hero-bottom]:pt-12 max-[700px]:[&_.seller-hero-actions]:m-0 max-[700px]:[&_.seller-hero-actions]:gap-2">
       <StoreHero
         store={store}
         token={token}
@@ -56,14 +56,14 @@ export default function SellerShopPage() {
         </p>
       )}
       <div
-        className="seller-tabs flex flex-nowrap items-center overflow-x-auto gap-[7px] [margin:28px_0_23px] whitespace-nowrap [&_button]:rounded-[999px] [&_button]:[background:#f4f4f4] [&_button]:[color:#687181] [&_button]:[padding:5px_15px] [&_button]:text-[11px] [&_button]:font-normal [&_button]:shrink-0 [&_.active]:[background:#22b16208] [&_.active]:[color:#22b162]"
+        className="seller-tabs flex flex-nowrap items-center overflow-x-auto gap-1.75 m-[28px_0_23px] whitespace-nowrap [&_button]:rounded-[999px] [&_button]:[background:#f4f4f4] [&_button]:text-[#687181] [&_button]:p-[5px_15px] [&_button]:shrink-0 [&_.active]:[background:#22b16208] [&_.active]:text-[#22b162]"
         aria-label="Store sections"
       >
         {tabs.map((label) =>
           label === "Category" ? (
             <details
               key={label}
-              className="store-category-menu relative [&_summary]:flex [&_summary]:gap-[8px] [&_summary]:items-center [&_summary]:cursor-pointer [&_summary]:[list-style:none] [&_summary]:rounded-[999px] [&_summary]:[padding:5px_15px] [&_summary]:[background:#f4f4f4] [&_summary]:[color:#687181] [&_summary]:text-[11px] [&_summary]:font-normal [&_summary]:shrink-0 [&_summary::-webkit-details-marker]:hidden"
+              className="store-category-menu relative shrink-0 [&_summary]:flex [&_summary]:gap-2 [&_summary]:items-center [&_summary]:cursor-pointer [&_summary]:[list-style:none] [&_summary]:rounded-[999px] [&_summary]:p-[5px_15px] [&_summary]:[background:#f4f4f4] [&_summary]:text-[#687181] [&_summary]:text-[11px] [&_summary]:font-normal [&_summary]:shrink-0 [&_summary::-webkit-details-marker]:hidden"
             >
               <summary
                 id="store-tab-Category"
@@ -81,7 +81,7 @@ export default function SellerShopPage() {
                 </span>
                 <ChevronDown size={14} />
               </summary>
-              <div className="store-category-options absolute z-[10] left-[0] [top:calc(100%_+_8px)] min-w-[220px] [max-width:min(360px,_80vw)] max-h-[320px] overflow-auto p-[18px] [border:1px_solid_#eee] rounded-[14px] [background:white] [box-shadow:0_10px_30px_#0001] [&_>_*]:flex-col [&_>_*]:items-start">
+              <div className="store-category-options absolute z-10 left-0 top-[calc(100%+8px)] min-w-55 max-w-[min(360px,80vw)] max-h-80 overflow-auto p-4.5 [border:1px_solid_#eee] rounded-[14px] [background:white] [box-shadow:0_10px_30px_#0001] *:flex-col *:items-start">
                 <CategoryCheckboxes
                   categories={[
                     ...new Set(

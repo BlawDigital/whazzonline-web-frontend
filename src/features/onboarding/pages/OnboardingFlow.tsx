@@ -260,10 +260,8 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
 
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
-    new URLSearchParams(window.location.search).get("method") === "email"
-      ? "email"
-      : "phone",
-  );
+    new URLSearchParams(window.location.search).get("method") === "email" ? "email" : "phone",);
+  const [pendingRegistration, setPendingRegistration] = useState<{ accessToken: string; } | null>(null);
 
   const { authMode, phone, role, step } = useAppSelector(
     (state) => state.onboarding,
@@ -275,7 +273,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     const base = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
     if (base) {
-      void fetch(`${base}/buyer/marketplace`).catch(() => {});
+      void fetch(`${base}/buyer/marketplace`).catch(() => { });
     }
   }, [authMode, step]);
 
@@ -383,7 +381,10 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     }
   };
 
-  const registerEmailAccount = async (email: string, password: string) => {
+  const registerEmailAccount = async (
+    email: string,
+    password: string,
+  ): Promise<void> => {
     try {
       const registration = await registerAccount({
         email,
@@ -391,22 +392,34 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         registrationType: "BUYER",
       }).unwrap();
 
-      dispatch(
-        setCredentials({
-          accessToken: registration.accessToken,
-        }),
+      // Keep the credentials pending until the user acknowledges success.
+      setPendingRegistration({
+        accessToken: registration.accessToken,
+      });
+    } catch (requestError) {
+      const message = getApiErrorMessage(
+        requestError,
+        "We could not create your account. Please try again.",
       );
 
-      dispatch(setStep(7));
-    } catch (requestError) {
-      console.error(
-        "Email registration failed:",
-        getApiErrorMessage(
-          requestError,
-          "We could not create your account. Please try again.",
-        ),
-      );
+      console.error("Email registration failed:", message);
+
+      // Pass the failure back to EmailSignupPage.
+      throw new Error(message);
     }
+  };
+
+  const completeEmailRegistration = () => {
+    if (!pendingRegistration) return;
+
+    dispatch(
+      setCredentials({
+        accessToken: pendingRegistration.accessToken,
+      }),
+    );
+
+    setPendingRegistration(null);
+    dispatch(setStep(7));
   };
 
   if (step <= 2) {
@@ -492,9 +505,8 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
 
       {step === 5 && authMethod === "email" && authMode === "signup" ? (
         <EmailSignupPage
-          onContinue={(email, password) => {
-            void registerEmailAccount(email, password);
-          }}
+          onContinue={registerEmailAccount}
+          onSuccessContinue={completeEmailRegistration}
         />
       ) : null}
 

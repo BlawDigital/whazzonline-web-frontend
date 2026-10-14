@@ -18,7 +18,7 @@ export function PasswordField({
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
   return (
-    <label className="block text-sm font-medium text-ink sm:text-base">
+    <label className="block text-[15px] text-ink">
       {label}
 
       <span
@@ -26,7 +26,7 @@ export function PasswordField({
       >
         <input
           autoComplete={autoComplete}
-          className="h-full min-w-0 flex-1 bg-transparent text-base text-[#17212b] outline-none placeholder:text-[#59636f]"
+          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-[#17212b] outline-none placeholder:text-[#59636f]"
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           type={visible ? "text" : "password"}

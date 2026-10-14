@@ -1,13 +1,17 @@
 import { isSeller } from "../../features/seller/api/sellerApi";
 import {
-  MessageCircle,
   Search,
-  ShoppingBag,
-  ShoppingCart,
-  Store,
-  Tag,
   X,
 } from "lucide-react";
+import vendorIcon from "../../assets/images/vendor.png";
+import cart from "../../assets/images/cart.png";
+import chat from "../../assets/images/chat.png";
+import offer from "../../assets/images/offer.png";
+import marketPlace from "../../assets/images/market.png";
+
+
+
+
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
@@ -57,27 +61,27 @@ export default function AppHeader({
     {
       label: "Home",
       path: "/vendors",
-      icon: Store,
+      icon: vendorIcon,
     },
     {
       label: "Offers",
       path: isSeller(user) ? "/seller/offers" : "/offers",
-      icon: Tag,
+      icon: offer,
     },
     {
       label: "Chats & Orders",
       path: "/chat",
-      icon: MessageCircle,
+      icon: chat,
     },
     {
       label: "Marketplace",
       path: "/marketplace",
-      icon: ShoppingBag,
+      icon: marketPlace,
     },
     {
       label: "Cart",
       path: "/cart",
-      icon: ShoppingCart,
+      icon: cart,
     },
   ];
   const merchantProfileActive =
@@ -174,20 +178,23 @@ export default function AppHeader({
           >
             {navigation.map((item) => {
               const isActive = navigationActive(item.path);
-              const Icon = item.icon;
               return (
                 <button
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${
-                    isActive
-                      ? "bg-white text-[#055744]"
-                      : "text-white/90 hover:bg-white/10 hover:text-white"
-                  }`}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-4xl px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${isActive
+                    ? "bg-[#F7D118] text-[#055744]"
+                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                    }`}
                 >
                   <span className="relative">
-                    <Icon className="h-4 w-4" />
+                    <img
+                      src={item.icon}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-5 w-5 object-contain brightness-0 invert"
+                    />
 
                     {item.path === "/cart" && itemCount > 0 && (
                       <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
@@ -212,7 +219,7 @@ export default function AppHeader({
             }
             aria-label={`Your profile, ${accountName}, ${accountType}`}
             aria-current={merchantProfileActive ? "page" : undefined}
-            className={`flex max-w-[240px] shrink-0 items-center gap-3 py-1 pl-4 pr-1 transition hover:bg-white/10 lg:max-w-[170px] xl:max-w-[200px] 2xl:max-w-[240px] ${isSeller(user) ? `flex-row-reverse border-l-2 ${merchantProfileActive ? "border-[#FFD92F]" : "border-white/15"}` : "rounded-2xl"}`}
+            className={`flex max-w-60 shrink-0 items-center gap-3 py-1 pl-4 pr-1 transition hover:bg-white/10 lg:max-w-42.5 xl:max-w-50 2xl:max-w-60 ${isSeller(user) ? `flex-row-reverse border-l-2 ${merchantProfileActive ? "border-[#FFD92F]" : "border-white/15"}` : "rounded-2xl"}`}
           >
             <MediaImage
               src={
@@ -230,9 +237,9 @@ export default function AppHeader({
             />
 
             <div
-              className={`hidden min-w-0 max-w-[180px] whitespace-normal md:block ${isSeller(user) ? "text-right" : "text-left"}`}
+              className={`hidden min-w-0 max-w-45 whitespace-normal md:block ${isSeller(user) ? "text-right" : "text-left"}`}
             >
-              <div className="break-words text-sm font-semibold leading-tight text-white">
+              <div className="wrap-break-word text-sm font-semibold leading-tight text-white">
                 {isLoadingUser ? (
                   <LoadingSkeleton variant="inline" label="Loading account" />
                 ) : (
@@ -241,7 +248,7 @@ export default function AppHeader({
               </div>
 
               <p
-                className={`mt-0.5 break-words text-xs leading-tight text-white/80 ${isSeller(user) ? "uppercase" : "capitalize"}`}
+                className={`mt-0.5 wrap-break-word text-xs leading-tight text-white/80 ${isSeller(user) ? "uppercase" : "capitalize"}`}
               >
                 {accountType}
               </p>
@@ -256,7 +263,6 @@ export default function AppHeader({
         className="flex gap-5 overflow-x-auto border-t border-gray-200 bg-white px-4 py-2 lg:hidden scrollbar-none"
       >
         {navigation.map((item) => {
-          const Icon = item.icon;
           const active = navigationActive(item.path);
           return (
             <button
@@ -268,15 +274,19 @@ export default function AppHeader({
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${
-                active
-                  ? "font-semibold text-[#055744]"
-                  : "text-gray-600 hover:text-[#055744]"
-              }`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${active
+                ? "font-semibold text-[#055744]"
+                : "text-gray-600 hover:text-[#055744]"
+                }`}
             >
               <span className="relative">
-                <Icon size={14} />
 
+                <img
+                  src={item.icon}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-5 w-5 object-contain brightness-0 opacity-50"
+                />
                 {item.path === "/cart" && itemCount > 0 && (
                   <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
                     {itemCount > 99 ? "99+" : itemCount}

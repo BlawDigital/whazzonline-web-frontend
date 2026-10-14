@@ -225,7 +225,6 @@ export function WhazzStories() {
       className="whazz-stories [margin:0_0_32px] [color:#242424] [&_h2]:text-[20px] [&_h2]:font-bold [&_h2]:mb-[16px] [&_>_p]:text-[13px] [&_>_p]:[color:#777] [&_>_p]:mb-[12px]"
       aria-label="Whazz Stories"
     >
-      <h2>Whazz Stories</h2>
       {feed.error && (
         <p role="alert">
           {feed.error}{" "}
