@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
 import { WhazzStories } from "../../features/merchants/WhazzStories";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -29,25 +29,77 @@ const categories = [
 
 export default function VendorsPage() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [category, setCategory] = useState("All");
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState(() => params.get("q") ?? "");
   const { vendors, products, loading, error } = useMarketplaceCatalog();
 
-  const filteredVendors = vendors.filter(
-    (vendor) =>
-      (category === "All" ||
-        vendor.categories.some((value) =>
-          value.toLowerCase().includes(category.toLowerCase()),
-        )) &&
-      `${vendor.name} ${vendor.categories.join(" ")} ${vendor.location}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
-  );
+
+  useEffect(() => {
+    setSearch(params.get("q") ?? "");
+  }, [params]);
+
+  const searchQuery = search.trim().toLowerCase();
+
+  const filteredVendors = vendors.filter((vendor) => {
+    const matchesCategory =
+      category === "All" ||
+      vendor.categories.some((value) =>
+        value.toLowerCase().includes(category.toLowerCase()),
+      );
+
+    if (!matchesCategory) return false;
+    if (!searchQuery) return true;
+
+    const matchesVendor = [
+      vendor.name,
+      vendor.description,
+      vendor.about,
+      vendor.location,
+      ...vendor.categories,
+    ]
+      .filter((value): value is string => typeof value === "string")
+      .some((value) => value.toLowerCase().includes(searchQuery));
+
+    const matchesProduct = products.some((product) => {
+      if (product.vendorId !== vendor.id) return false;
+
+      const productSearchFields: (string | undefined)[] = [
+        product.name,
+        product.category,
+        product.description,
+        ...(product.categoryPath ?? []),
+        ...(product.colors ?? []),
+        ...(product.sizes ?? []),
+      ];
+
+      return productSearchFields
+        .filter((value): value is string => typeof value === "string")
+        .some((value) => value.toLowerCase().includes(searchQuery));
+    });
+
+    // This return was missing from your code.
+    return matchesVendor || matchesProduct;
+  });
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppHeader searchValue={search} onSearchChange={setSearch} />
+      <AppHeader
+        searchValue={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+
+          const nextParams = new URLSearchParams(params);
+
+          if (value.trim()) {
+            nextParams.set("q", value);
+          } else {
+            nextParams.delete("q");
+          }
+
+          setParams(nextParams, { replace: true });
+        }}
+      />
 
       {/* Categories */}
 
@@ -59,11 +111,10 @@ export default function VendorsPage() {
                 key={name}
                 type="button"
                 onClick={() => setCategory(name)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${
-                  category === name
-                    ? "bg-[#27AE60] text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                }`}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${category === name
+                  ? "bg-[#27AE60] text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                  }`}
               >
                 {name}
               </button>

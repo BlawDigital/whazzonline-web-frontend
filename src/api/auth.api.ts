@@ -16,6 +16,31 @@ import type {
 
 console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
 
+export interface ProductLikeListResponse {
+  productIds: string[];
+}
+
+export interface ProductLikeMutationResponse {
+  liked: boolean;
+  likeCount: number;
+}
+
+export interface ProductComment {
+  id: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    avatarUrl: string | null;
+  };
+}
+
+
+
+
 export const authApi = createApi({
   reducerPath: "authApi",
 
@@ -37,8 +62,12 @@ export const authApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["CurrentUser"],
 
+  tagTypes: [
+    "CurrentUser",
+    "ProductLikes",
+    "ProductComments",
+  ],
   endpoints: (builder) => ({
     sendPhoneOtp: builder.mutation<OtpResponse, SendPhoneOtpRequest>({
       query: (body) => ({
@@ -184,6 +213,60 @@ export const authApi = createApi({
           password,
         },
       }),
+
+    }),
+    getMyProductLikes: builder.query<ProductLikeListResponse, void>({
+      query: () => ({
+        url: "/products/me/likes",
+        method: "GET",
+      }),
+      providesTags: [{ type: "ProductLikes", id: "LIST" }],
+    }),
+
+    likeProduct: builder.mutation<
+      ProductLikeMutationResponse,
+      string
+    >({
+      query: (productId) => ({
+        url: `/products/${encodeURIComponent(productId)}/like`,
+        method: "POST",
+      }),
+      invalidatesTags: [{ type: "ProductLikes", id: "LIST" }],
+    }),
+
+    unlikeProduct: builder.mutation<
+      ProductLikeMutationResponse,
+      string
+    >({
+      query: (productId) => ({
+        url: `/products/${encodeURIComponent(productId)}/like`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "ProductLikes", id: "LIST" }],
+    }),
+
+    getProductComments: builder.query<ProductComment[], string>({
+      query: (productId) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, productId) => [
+        { type: "ProductComments", id: productId },
+      ],
+    }),
+
+    createProductComment: builder.mutation<
+      ProductComment,
+      { productId: string; content: string }
+    >({
+      query: ({ productId, content }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments`,
+        method: "POST",
+        body: { content },
+      }),
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
     }),
   }),
 });
@@ -205,4 +288,10 @@ export const {
   useRequestPasswordResetMutation,
   useVerifyPasswordResetMutation,
   useUpdatePasswordResetMutation,
+
+  useGetMyProductLikesQuery,
+  useLikeProductMutation,
+  useUnlikeProductMutation,
+  useGetProductCommentsQuery,
+  useCreateProductCommentMutation,
 } = authApi;

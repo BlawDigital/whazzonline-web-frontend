@@ -2,7 +2,7 @@ import type { Product } from "../../types/vendor";
 
 export const products: Product[] = [
   // =====================================================
-  // TECHWORLD — Vendor 1
+  // TECHWORLD — Vendor 1 
   // =====================================================
 
   {

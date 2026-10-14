@@ -37,7 +37,7 @@ export default function ProductDetailsPage() {
     return (
       <>
         <AppHeader />
-        <main className="mx-auto max-w-[1360px] px-5 py-10">
+        <main className="mx-auto max-w-340 px-5 py-10">
           <LoadingSkeleton variant="details" label="Loading product" />
         </main>
         <AppFooter />
@@ -71,7 +71,7 @@ export default function ProductDetailsPage() {
     <div className="min-h-screen bg-white">
       <AppHeader />
 
-      <main className="mx-auto w-full max-w-[1360px] px-4 pb-24 pt-7 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-340 px-4 pb-24 pt-7 sm:px-6 lg:px-8">
         <CommerceBreadcrumb
           items={[
             { label: "Home", to: "/vendors" },
