@@ -65,6 +65,7 @@ export function WalletSection({ userId }: { userId: string }) {
     );
   const summary = wallet.data;
   const copyAccount = async () => {
+    if (!summary.accountNumber) return;
     try {
       await navigator.clipboard.writeText(summary.accountNumber);
       setCopied(true);
@@ -113,11 +114,18 @@ export function WalletSection({ userId }: { userId: string }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <button
+                disabled={!summary.accountNumber}
                 onClick={() => setModal(true)}
                 className="flex items-center gap-2 rounded-xl bg-[#e9f7ef] px-5 py-3 text-sm font-semibold text-[#24b565]"
               >
                 <CirclePlus size={19} /> Add Money
               </button>
+              {!summary.accountNumber && (
+                <p className="text-xs text-gray-500">
+                  Wallet funding account is not connected yet. Goods payments
+                  use the merchant invoice.
+                </p>
+              )}
               <button
                 onClick={() => setWithdrawNotice(true)}
                 className="rounded-xl bg-[#24b565] px-7 py-3 text-sm font-semibold text-white"
@@ -256,7 +264,7 @@ export function WalletSection({ userId }: { userId: string }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="account-copy-title"
-            className="w-full max-w-md rounded-[20px] bg-white p-6 shadow-xl sm:p-8"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-md overflow-auto rounded-[20px] bg-white p-6 shadow-xl sm:p-8"
           >
             <div className="flex items-center justify-between">
               <h2 id="account-copy-title" className="text-lg font-semibold">

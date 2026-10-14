@@ -1,10 +1,4 @@
-
-import {
-  Banknote,
-  Building2,
-  CreditCard,
-  WalletCards,
-} from "lucide-react";
+import { Banknote, Building2, CreditCard } from "lucide-react";
 
 import type { PaymentMethod } from "../types/checkout";
 
@@ -15,34 +9,17 @@ const methods: Array<{
   description: string;
 }> = [
   {
-    id: "wallet",
-    label: "Wallet",
-    icon: WalletCards,
-    description: "Pay using your wallet",
-  },
-  {
-    id: "card",
-    label: "Card",
-    icon: CreditCard,
-    description: "Pay with your debit or credit card",
-  },
-  {
     id: "bank",
-    label: "Bank transfer",
+    label: "Merchant bank transfer",
     icon: Building2,
-    description: "Pay through bank transfer",
-  },
-  {
-    id: "bnpl",
-    label: "BNPL",
-    icon: CreditCard,
-    description: "Buy now, pay later",
+    description:
+      "Receive an invoice and pay the merchant directly",
   },
   {
     id: "pay_on_delivery",
-    label: "Pay on Delivery",
+    label: "Pay on delivery",
     icon: Banknote,
-    description: "Pay when your order arrives",
+    description: "Agree payment on delivery with the merchant",
   },
 ];
 
@@ -73,9 +50,7 @@ export function PaymentMethodSelector({
           >
             <Icon size={18} className="shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">
-                {method.label}
-              </span>
+              <span className="block text-sm font-medium">{method.label}</span>
               <span className="mt-1 block text-xs text-[#777]">
                 {method.description}
               </span>

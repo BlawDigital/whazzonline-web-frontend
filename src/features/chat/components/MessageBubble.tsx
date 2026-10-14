@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { formatNaira } from "../../checkout/utils/currency";
 import type { ChatMessage } from "../types/chat";
 import { MediaImage } from "../../../shared/media/MediaImage";
@@ -20,6 +21,14 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
         <div
           className={`rounded-2xl px-4 py-3 ${outgoing ? "rounded-br-md bg-[#20ad65] text-white" : "rounded-bl-md bg-white text-[#222] shadow-sm"}`}
         >
+          {message.invoiceId && (
+            <Link
+              to={`/invoices/${message.invoiceId}`}
+              className="mb-3 block rounded-lg border border-current/20 px-3 py-2 text-sm font-semibold"
+            >
+              View invoice / receipt ›
+            </Link>
+          )}
           {message.productContext ? (
             <div className="mb-3 flex items-center gap-3 rounded-xl bg-white p-3 text-[#222]">
               <MediaImage

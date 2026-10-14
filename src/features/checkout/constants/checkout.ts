@@ -1,6 +1,6 @@
 // Keep the summary aligned with CommerceService's current checkout fees.
-export const DELIVERY_FEE = 13;
-export const SERVICE_CHARGE = 6;
+export const DELIVERY_FEE = 0;
+export const SERVICE_CHARGE = 0;
 
 export const RETURN_REASONS = [
   "Item is damaged or defective",
@@ -19,3 +19,5 @@ export const REPORT_ISSUE_TYPES = [
   "Counterfeit product",
   "Unmatched product",
 ] as const;
+
+

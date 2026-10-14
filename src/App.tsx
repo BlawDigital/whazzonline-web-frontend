@@ -1,3 +1,6 @@
+import InvoicePage from "./features/invoices/InvoicePage";
+import InvoiceBatchPage from "./features/invoices/InvoiceBatchPage";
+import MerchantPaymentsPage from "./features/invoices/MerchantPaymentsPage";
 import { LoadingSkeleton } from "./shared/components/LoadingSkeleton";
 import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
@@ -11,6 +14,9 @@ import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
 import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
+import ReferralsPage from "./features/referrals/ReferralsPage";
+import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
+import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CompleteProfilePage from "./pages/Profile/CompleteProfile";
@@ -120,6 +126,7 @@ export default function App() {
               element={<SellerNotificationsPage />}
             />
           </Route>
+          <Route path="/ref/:code" element={<ReferralInvitationPage />} />
           <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
           <Route path="/" element={<GuestOnboarding />} />
 
@@ -144,6 +151,8 @@ export default function App() {
           />
 
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
+          <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
 
           <Route
             path="/auth/login"
@@ -210,6 +219,16 @@ export default function App() {
               element={<ReportOrderPage />}
             />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route
+              path="/merchant/payments"
+              element={<MerchantPaymentsPage />}
+            />
+            <Route path="/referrals" element={<ReferralsPage />} />
+            <Route path="/referrals/:view" element={<ReferralsPage />} />
+            <Route
+              path="/subscription"
+              element={<MerchantSubscriptionPage />}
+            />
           </Route>
           {/* Profile */}
           <Route element={<ProtectedRoute />}>

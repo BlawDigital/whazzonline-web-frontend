@@ -50,6 +50,7 @@ export interface SellerOrder {
   total: number;
   paymentMethod: string;
   paymentStatus: string;
+  invoiceId?: string;
   history: OrderEvent[];
   issues: {
     id: string;
@@ -96,3 +97,4 @@ export interface SupportTicket {
     attachments: { id: string; name: string; url: string }[];
   }[];
 }
+

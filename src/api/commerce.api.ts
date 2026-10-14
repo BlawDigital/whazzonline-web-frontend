@@ -1,9 +1,19 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 import type { RootState } from "../store/store";
-import type { CheckoutReceipt, DeliveryAddress, PaymentMethod, } from "../features/checkout/types/checkout";
-import type { ReportIssueType, ReturnReason, } from "../features/checkout/types/checkout";
-import type { GuestCheckoutRequest, GuestCheckoutResponse } from "../dto/guest.dto";
+import type {
+  CheckoutReceipt,
+  DeliveryAddress,
+  PaymentMethod,
+} from "../features/checkout/types/checkout";
+import type {
+  ReportIssueType,
+  ReturnReason,
+} from "../features/checkout/types/checkout";
+import type {
+  GuestCheckoutRequest,
+  GuestCheckoutResponse,
+} from "../dto/guest.dto";
 
 export interface ServerCartItem {
   id: string;
@@ -18,6 +28,7 @@ export interface ServerCartItem {
 }
 
 export interface ServerOrder {
+  invoices?: { id: string; number: string; status: string; total: number }[];
   id: string;
   status: string;
   total: number;
@@ -76,6 +87,7 @@ export const commerceApi = createApi({
       CheckoutReceipt,
       {
         address: DeliveryAddress;
+        idempotencyKey?: string;
         cartSelection: Array<{ cartItemId: string; quantity: number }>;
         paymentMethod: PaymentMethod;
       }
@@ -108,7 +120,10 @@ export const commerceApi = createApi({
       query: (body) => ({ url: "/buyer/order-issues", method: "POST", body }),
       invalidatesTags: ["Cart"],
     }),
-    guestCheckout: builder.mutation<GuestCheckoutResponse, GuestCheckoutRequest>({
+    guestCheckout: builder.mutation<
+      GuestCheckoutResponse,
+      GuestCheckoutRequest
+    >({
       query: (body) => ({
         url: "/buyer/guest-checkout",
         method: "POST",
@@ -116,10 +131,10 @@ export const commerceApi = createApi({
       }),
     }),
     verifyPaystackPayment: builder.query<PaymentVerificationResponse, string>({
-      query: (reference) => `/buyer/payment/verify/${encodeURIComponent(reference)}`,
+      query: (reference) =>
+        `/buyer/payment/verify/${encodeURIComponent(reference)}`,
     }),
   }),
-
 });
 
 export const {

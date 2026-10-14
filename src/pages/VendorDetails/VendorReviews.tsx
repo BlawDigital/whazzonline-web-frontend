@@ -269,7 +269,7 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
             role="dialog"
             aria-modal="true"
             aria-label="Review submitted"
-            className="w-full max-w-sm rounded-xl bg-white p-7 text-center shadow-xl"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-sm overflow-auto rounded-xl bg-white p-7 text-center shadow-xl"
           >
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#27AE60] text-white">
               <Check size={34} />
