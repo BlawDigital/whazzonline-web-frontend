@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 
 import { ProgressDots } from "./ProgressDots";
-import { BrandMark } from "../../../../shared/components/BrandMark";
+import { BrandMark } from "../../../../components/branding/BrandMark";
 
 type OnboardingShellProps = PropsWithChildren<{
   progress?: number;

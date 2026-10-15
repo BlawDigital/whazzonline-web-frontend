@@ -1,5 +1,5 @@
-import { BrandLogo } from "../../../components/branding/BrandLogo";
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
+
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { useAppSelector } from "../../../app/hooks";
 import type { AuthUser } from "../../../types/auth/auth";
 import { isSeller, sellerRequest, type StoreProfile } from "../api/sellerApi";
 import { IdentityUpload } from "../components/setup/IdentityUpload";
+import { BrandMark } from "../../../components/branding/BrandMark";
 
 type Step =
   | "intro"
@@ -245,7 +246,7 @@ export default function StoreSetupPage() {
     <div className="seller-app text-[#202020] [background:#fff] min-h-screen font-[Poppins,sans-serif] [&_button]:[font:inherit] [&_input]:[font:inherit] [&_select]:[font:inherit] [&_textarea]:[font:inherit] [&_button:not(:disabled)]:cursor-pointer [&_summary]:cursor-pointer [&_label:has(input[type='file'])]:cursor-pointer [&_button:disabled]:opacity-[0.5] [&_button:disabled]:cursor-wait [&_button:focus-visible]:[outline:2px_solid_#23b363] [&_button:focus-visible]:outline-offset-[3px] [&_a:focus-visible]:[outline:2px_solid_#23b363] [&_a:focus-visible]:outline-offset-[3px] [&_input:focus-visible]:[outline:2px_solid_#23b363] [&_input:focus-visible]:outline-offset-[3px] [&_select:focus-visible]:[outline:2px_solid_#23b363] [&_select:focus-visible]:outline-offset-[3px] [&_textarea:focus-visible]:[outline:2px_solid_#23b363] [&_textarea:focus-visible]:outline-offset-[3px] setup-app">
       <header className="setup-header [&_img]:w-27.5 [&_img]:h-auto p-[28px_3.8%] flex justify-between items-center min-[1700px]:[&_img]:w-27.5 max-[800px]:p-6">
         <Link to="/seller/shop">
-          <BrandLogo />
+          <BrandMark />
         </Link>
         <div
           className="setup-dots flex items-center gap-2.25 [&_span]:w-2 [&_span]:h-2 [&_span]:rounded-[50%] [&_span]:[background:#eaeaea] [&_span.active]:w-6.75 [&_span.active]:[background:#22b162]"
