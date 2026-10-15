@@ -1,4 +1,5 @@
 import InvoicePage from "./features/invoices/InvoicePage";
+import { RouteScrollReset } from "./shared/navigation/RouteScrollReset";
 import InvoiceBatchPage from "./features/invoices/InvoiceBatchPage";
 import MerchantPaymentsPage from "./features/invoices/MerchantPaymentsPage";
 import { LoadingSkeleton } from "./shared/components/LoadingSkeleton";
@@ -83,6 +84,7 @@ export default function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <RouteScrollReset />
         <PageMetadata />
         <FloatingNotifications />
         <Routes>
