@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
 import { resolveMediaUrl } from "../shared/media/resolveMediaUrl";
 
+
 type CatalogProduct = {
   categoryPath?: string[];
   reviewAverage?: number;
@@ -20,11 +21,11 @@ type CatalogProduct = {
   specifications?: unknown;
   variants?: unknown;
   likeCount?: number;
+  commentCount?: number;
   salesCount?: number;
   dateListed?: string;
   offerEndsAt?: string;
 };
-
 type CatalogVendor = {
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
@@ -75,7 +76,8 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       description: item.description,
       dateListed: item.dateListed,
       offerEndsAt: item.offerEndsAt,
-      likeCount: item.likeCount,
+      likeCount: item.likeCount ?? 0,
+      commentCount: item.commentCount ?? 0,
       salesCount: item.salesCount,
       specification:
         typeof item.specifications === "string"
@@ -83,14 +85,14 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
           : undefined,
       specifications:
         item.specifications &&
-        typeof item.specifications === "object" &&
-        !Array.isArray(item.specifications)
+          typeof item.specifications === "object" &&
+          !Array.isArray(item.specifications)
           ? Object.fromEntries(
-              Object.entries(item.specifications).filter(
-                (entry): entry is [string, string] =>
-                  typeof entry[1] === "string",
-              ),
-            )
+            Object.entries(item.specifications).filter(
+              (entry): entry is [string, string] =>
+                typeof entry[1] === "string",
+            ),
+          )
           : undefined,
       colors: [
         ...new Set(

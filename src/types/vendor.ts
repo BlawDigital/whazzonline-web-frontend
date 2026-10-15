@@ -52,5 +52,6 @@ export interface Product {
   dateListed?: string;
   offerEndsAt?: string;
   likeCount?: number;
+  commentCount?: number;
   salesCount?: number;
 }

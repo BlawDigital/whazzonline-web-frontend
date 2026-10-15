@@ -9,10 +9,7 @@ import chat from "../../assets/images/chat.png";
 import offer from "../../assets/images/offer.png";
 import marketPlace from "../../assets/images/market.png";
 
-
-
-
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
@@ -95,6 +92,20 @@ export default function AppHeader({
     (path === "/chat" &&
       (location.pathname.startsWith("/seller/orders") ||
         location.pathname.startsWith("/orders")));
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const query = (searchValue ?? searchDraft).trim();
+
+    navigate(
+      query
+        ? `/vendors?q=${encodeURIComponent(query)}`
+        : "/vendors",
+    );
+
+    setSearchPath(undefined);
+  };
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:flex-nowrap lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
@@ -109,9 +120,20 @@ export default function AppHeader({
         </button>
 
         {title && !searchOpen && (
-          <div className="hidden shrink-0 2xl:block">
-            <h1 className="text-lg font-semibold text-white">{title}</h1>
-          </div>
+          // <div className="hidden shrink-0 2xl:block">
+          //   <h1 className="text-lg font-semibold text-white">{title}</h1>
+          // </div>
+          <form
+            role="search"
+            onSubmit={submitSearch}
+            className="origin-right relative min-w-0 flex-1 motion-safe:transition-all motion-safe:duration-200"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}
+          ></form>
         )}
 
         {/* Search */}
@@ -266,6 +288,7 @@ export default function AppHeader({
       >
         {navigation.map((item) => {
           const active = navigationActive(item.path);
+
           return (
             <button
               key={item.path}
@@ -276,19 +299,29 @@ export default function AppHeader({
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${active
-                ? "font-semibold text-[#055744]"
-                : "text-gray-600 hover:text-[#055744]"
+              aria-current={active ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition-colors ${active
+                ? "font-semibold text-[#27AE60]"
+                : "text-gray-700 hover:text-[#27AE60]"
                 }`}
             >
               <span className="relative">
-
-                <img
-                  src={item.icon}
-                  alt=""
+                <span
                   aria-hidden="true"
-                  className="h-5 w-5 object-contain brightness-0 opacity-50"
+                  className={`block h-5 w-5 shrink-0 bg-current transition-colors ${active ? "text-[#27AE60]" : "text-gray-700"
+                    }`}
+                  style={{
+                    maskImage: `url(${item.icon})`,
+                    WebkitMaskImage: `url(${item.icon})`,
+                    maskRepeat: "no-repeat",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskPosition: "center",
+                    WebkitMaskPosition: "center",
+                    maskSize: "contain",
+                    WebkitMaskSize: "contain",
+                  }}
                 />
+
                 {item.path === "/cart" && itemCount > 0 && (
                   <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
                     {itemCount > 99 ? "99+" : itemCount}
