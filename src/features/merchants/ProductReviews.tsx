@@ -11,6 +11,7 @@ import { resolveMediaUrl } from "../../shared/media/resolveMediaUrl";
 
 interface ProductReviewsProps {
   productId: string;
+   allowReview?: boolean;
 }
 
 function formatCommentDate(value: string) {
@@ -23,7 +24,7 @@ function formatCommentDate(value: string) {
   }).format(date);
 }
 
-export function ProductReviews({ productId }: ProductReviewsProps) {
+export function ProductReviews({ productId, allowReview=true, }: ProductReviewsProps) {
   const navigate = useNavigate();
 
   const accessToken = useSelector((state) => {
@@ -115,7 +116,7 @@ export function ProductReviews({ productId }: ProductReviewsProps) {
         </div>
       </div>
 
-      {accessToken ? (
+      {!allowReview ? null : accessToken ? (
         <form onSubmit={handleSubmit} className="mt-6">
           <label
             htmlFor="product-comment"
