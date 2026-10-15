@@ -212,7 +212,7 @@ export function MerchantFeed({
       </div>
       {!expanded && items.length > 3 && (
         <button
-          className="mt-5 rounded-full border px-5 py-2"
+          className="mt-5 rounded-full border border-gray-200 px-5 py-2"
           onClick={() => setExpanded(true)}
         >
           View more
@@ -221,7 +221,7 @@ export function MerchantFeed({
       {expanded && more && (
         <button
           disabled={busy}
-          className="mt-5 rounded-full border px-5 py-2"
+          className="mt-5 rounded-full border border-gray-200 px-5 py-2"
           onClick={() => void loadMore()}
         >
           Load more
@@ -243,12 +243,12 @@ export function MerchantFeed({
                 required
                 minLength={2}
                 maxLength={120}
-                className="block w-full rounded-lg border p-3"
+                className="block w-full rounded-lg border border-gray-200 p-3"
               />
             </label>
             <label>
               Topic
-              <select name="topic" className="ml-3 rounded border p-2">
+              <select name="topic" className="ml-3 rounded border border-gray-200 p-2">
                 {[
                   "UPDATE",
                   "NEW_IN",
@@ -268,7 +268,7 @@ export function MerchantFeed({
               <textarea
                 name="caption"
                 maxLength={3000}
-                className="block w-full rounded-lg border p-3"
+                className="block w-full rounded-lg border border-gray-200 p-3"
               />
             </label>
             <CroppedMediaField

@@ -83,7 +83,7 @@ export function MerchantAbout({
               required
               minLength={10}
               maxLength={300}
-              className="block w-full rounded-lg border p-3"
+              className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
           <label>
@@ -93,7 +93,7 @@ export function MerchantAbout({
               defaultValue={profile.about || ""}
               maxLength={10000}
               rows={10}
-              className="block w-full rounded-lg border p-3"
+              className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
           <label>
@@ -104,7 +104,7 @@ export function MerchantAbout({
               minLength={2}
               maxLength={120}
               defaultValue={profile.representativeName || ""}
-              className="block w-full rounded-lg border p-3"
+              className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
           <label>
@@ -126,7 +126,7 @@ export function MerchantAbout({
               name="bio"
               defaultValue={profile.representativeBio || ""}
               maxLength={2000}
-              className="block w-full rounded-lg border p-3"
+              className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
           <label>
@@ -140,7 +140,7 @@ export function MerchantAbout({
               }
               placeholder="Instagram | https://instagram.com/your-shop"
               rows={5}
-              className="block w-full rounded-lg border p-3"
+              className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
           <p className="text-sm text-gray-500">

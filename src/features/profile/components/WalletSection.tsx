@@ -235,7 +235,7 @@ export function WalletSection({ userId }: { userId: string }) {
               aria-label="Previous page"
               disabled={page === 1}
               onClick={() => setPage((n) => n - 1)}
-              className="rounded-lg border p-2 disabled:opacity-40"
+              className="rounded-lg border border-gray-200 p-2 disabled:opacity-40"
             >
               <ChevronLeft size={17} />
             </button>
@@ -246,7 +246,7 @@ export function WalletSection({ userId }: { userId: string }) {
               aria-label="Next page"
               disabled={page === pages}
               onClick={() => setPage((n) => n + 1)}
-              className="rounded-lg border p-2 disabled:opacity-40"
+              className="rounded-lg border border-gray-200 p-2 disabled:opacity-40"
             >
               <ChevronRight size={17} />
             </button>

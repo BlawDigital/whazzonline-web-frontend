@@ -78,7 +78,7 @@ export default function DeliveryLocationPage() {
           Location
         </p>
         {!address ? (
-          <div className="mt-6 rounded-xl border bg-white p-8 text-center">
+          <div className="mt-6 rounded-xl border border-gray-200 bg-white p-8 text-center">
             <h1 className="text-lg font-semibold">
               Choose a real delivery location
             </h1>

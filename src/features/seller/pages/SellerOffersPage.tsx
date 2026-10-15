@@ -1,20 +1,9 @@
-import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { useStorefront } from "../hooks/useStorefront";
-import { sellerRequest, priceOf, naira } from "../api/sellerApi";
+import { sellerRequest } from "../api/sellerApi";
 import { CreateOfferForm } from "../components/products/CreateOfferForm";
-type Offer = {
-  id: string;
-  name?: string;
-  type: string;
-  status: string;
-  endsAt: string;
-  products: {
-    id: string;
-    name: string;
-  }[];
-};
+import { OffersHub } from "../../offers/OffersHub";
+import type { Offer } from "../../offers/offerModels";
 export default function SellerOffersPage() {
   const {
     store,
@@ -25,49 +14,50 @@ export default function SellerOffersPage() {
     reload,
   } = useStorefront();
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [creating, setCreating] = useState(false);
-  const [revision, setRevision] = useState(0);
-  const [error, setError] = useState("");
   const [pending, setPending] = useState(true);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState<Offer>();
   useEffect(() => {
-    const controller = new AbortController();
-    void sellerRequest<Offer[]>(
+    const abort = new AbortController();
+    sellerRequest<Offer[]>(
       `/vendors/${user.id}/offers`,
       token,
       "GET",
       undefined,
-      controller.signal,
+      abort.signal,
     )
-      .then(setOffers)
+      .then((data) => {
+        setOffers(data);
+        setError("");
+      })
       .catch((cause) => {
-        if (!controller.signal.aborted) setError(cause.message);
+        if (!abort.signal.aborted) setError(cause.message);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setPending(false);
+        if (!abort.signal.aborted) setPending(false);
       });
-    return () => controller.abort();
+    return () => abort.abort();
   }, [user.id, token, revision]);
+  function saved() {
+    setCreating(false);
+    setDraft(undefined);
+    setPending(true);
+    setRevision((n) => n + 1);
+    reload();
+    window.scrollTo({ top: 0 });
+  }
   return (
-    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-tab-content min-h-[400px] [padding:25px_0] leading-[1.8] [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:mb-[15px] [&_article]:[border-bottom:1px_solid_#eee] [&_article]:[padding:15px_0]">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Offers</h1>
-        <button
-          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
-          onClick={() => setCreating(true)}
-          disabled={!store}
-        >
-          Create offer
-        </button>
-      </div>
-      {(loading || pending) && <LoadingSkeleton label="Loading offers" />}
+    <main className="mx-auto min-h-[65vh] w-[88.4%] max-w-[1440px] pb-12 pt-7 text-[#202020] sm:pb-14">
       {(error || storeError) && (
-        <p role="alert">
-          {error || storeError}
+        <p role="alert" className="mb-6 text-sm text-red-700">
+          {error || storeError}{" "}
           <button
+            className="underline"
             onClick={() => {
-              setError("");
               setPending(true);
-              setRevision((r) => r + 1);
+              setRevision((n) => n + 1);
               reload();
             }}
           >
@@ -75,72 +65,39 @@ export default function SellerOffersPage() {
           </button>
         </p>
       )}
-      {creating && store && (
+      {creating && store ? (
         <CreateOfferForm
+          key={draft?.id || "new"}
           products={store.products}
+          profile={store.profile}
           userId={user.id}
           token={token}
-          onCancel={() => setCreating(false)}
-          onSaved={() => {
+          initialOffer={draft}
+          onRefresh={reload}
+          onSaved={saved}
+          onCancel={() => {
             setCreating(false);
-            setRevision((r) => r + 1);
-            reload();
+            setDraft(undefined);
+          }}
+        />
+      ) : (
+        <OffersHub
+          token={token}
+          ownOffers={offers.map((o) => ({
+            ...o,
+            vendorProfile: store?.profile,
+          }))}
+          loading={loading || pending}
+          onCreate={() => {
+            setDraft(undefined);
+            setCreating(true);
+          }}
+          onDraft={(offer) => {
+            setDraft(offer);
+            setCreating(true);
           }}
         />
       )}
-      {!creating &&
-        store?.products
-          .filter(
-            (p) =>
-              p.status === "ACTIVE" &&
-              priceOf(p) < p.unitPrice &&
-              !offers.some(
-                (o) =>
-                  o.status === "ACTIVE" &&
-                  o.products.some((item) => item.id === p.id),
-              ),
-          )
-          .map((p) => (
-            <article key={p.id}>
-              <h2>{p.name}</h2>
-              <p>
-                Product promotion · {naira(priceOf(p))} · Ends{" "}
-                {p.promoEndsAt ? new Date(p.promoEndsAt).toLocaleString() : ""}
-              </p>
-              <Link
-                className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
-                to={`/seller/products/${p.id}`}
-              >
-                Edit promotion
-              </Link>
-            </article>
-          ))}
-      {!pending &&
-        !error &&
-        !creating &&
-        (offers.length ? (
-          offers.map((offer) => (
-            <article key={offer.id}>
-              <h2>{offer.name || offer.type.replaceAll("_", " ")}</h2>
-              <p>
-                {offer.status} · Ends {new Date(offer.endsAt).toLocaleString()}
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {offer.products.map((p) => (
-                  <Link
-                    key={p.id}
-                    to={`/seller/products/${p.id}`}
-                    className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] outline"
-                  >
-                    Manage {p.name}
-                  </Link>
-                ))}
-              </div>
-            </article>
-          ))
-        ) : (
-          <p>No offers yet. Create an offer for your in-stock products.</p>
-        ))}
     </main>
   );
 }

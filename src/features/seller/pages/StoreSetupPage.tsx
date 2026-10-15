@@ -286,7 +286,7 @@ export default function StoreSetupPage() {
                 start with the basics.
               </p>
               <button
-                className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
+                className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
                 onClick={() => setStep("business")}
               >
                 Start setup
@@ -306,7 +306,7 @@ export default function StoreSetupPage() {
               back to you in 2 days.
             </p>
             <button
-              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
               onClick={() => navigate("/vendors", { replace: true })}
             >
               Go to your shop
@@ -431,7 +431,7 @@ export default function StoreSetupPage() {
                 <label>
                   CEO or authorized representative
                   <input
-                    className="mt-2 block w-full rounded-lg border p-3"
+                    className="mt-2 block w-full rounded-lg border border-gray-200 p-3"
                     required
                     minLength={2}
                     maxLength={120}
@@ -444,7 +444,7 @@ export default function StoreSetupPage() {
                 <label>
                   Role
                   <select
-                    className="ml-3 rounded border p-2"
+                    className="ml-3 rounded border border-gray-200 p-2"
                     value={representativeRole}
                     onChange={(event) =>
                       setRepresentativeRole(event.target.value)
@@ -469,7 +469,7 @@ export default function StoreSetupPage() {
               </p>
             )}
             <button
-              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
               disabled={busy || (step === "terms" && !accepted)}
             >
               {busy

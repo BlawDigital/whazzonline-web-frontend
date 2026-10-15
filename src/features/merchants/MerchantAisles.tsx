@@ -48,7 +48,7 @@ export function MerchantAisles({
   return (
     <section className="my-5">
       <details>
-        <summary className="cursor-pointer rounded-full border px-5 py-3 text-green-700">
+        <summary className="cursor-pointer rounded-full border border-gray-200 px-5 py-3 text-green-700">
           {business ? "Browse aisles" : "Browse categories"} ↓
         </summary>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">

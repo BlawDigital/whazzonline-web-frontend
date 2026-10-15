@@ -124,7 +124,7 @@ export default function VendorsPage() {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
-              className="shrink-0 rounded-full border px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
+              className="shrink-0 rounded-full border border-gray-200 px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
             >
               {expanded ? "Fewer categories ↑" : "All categories ↓"}
             </button>

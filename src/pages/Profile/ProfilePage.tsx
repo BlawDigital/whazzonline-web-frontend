@@ -364,7 +364,7 @@ export default function ProfilePage() {
           {isLoading ? (
             <LoadingSkeleton variant="profile" label="Loading your profile" />
           ) : isError || !user ? (
-            <div role="alert" className="rounded-xl border p-6">
+            <div role="alert" className="rounded-xl border border-gray-200 p-6">
               <p>We couldn't load your profile. Please try again.</p>
               <button
                 type="button"
