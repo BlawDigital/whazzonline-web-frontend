@@ -1,3 +1,9 @@
+import {
+  getCheckoutAttempt,
+  saveCheckoutAttempt,
+  clearCheckoutAttempt,
+} from "../utils/checkoutAttempt";
+import { storeInvoices } from "../../invoices/invoiceApi";
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -26,6 +32,21 @@ export default function CheckoutPage() {
   const { items, itemCount, subtotal, clearCart } = useCart();
   const accessToken = useSelector((state: RootState) => state.auth.accessToken);
   const isGuest = !accessToken;
+  const ownerId = (() => {
+    try {
+      return accessToken
+        ? (
+            JSON.parse(
+              atob(
+                accessToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"),
+              ),
+            ) as { sub: string }
+          ).sub
+        : "guest";
+    } catch {
+      return "guest";
+    }
+  })();
   const [guestDetails, setGuestDetails] = useState({
     firstName: "",
     lastName: "",
@@ -93,6 +114,17 @@ export default function CheckoutPage() {
         );
         return;
       }
+      const attempt = getCheckoutAttempt(
+        JSON.stringify({
+          ownerId: ownerId ?? "guest",
+          items: items.map((i) => [i.product.id, i.quantity]),
+          address,
+          paymentMethod,
+          guest: isGuest ? guestDetails : null,
+        }),
+      );
+      const checkoutKey = attempt.key,
+        guestAccessToken = attempt.token;
       // Guest checkout
       if (isGuest) {
         const { firstName, lastName, email, phone } = guestDetails;
@@ -106,6 +138,8 @@ export default function CheckoutPage() {
           return;
         }
         const receipt = await guestCheckout({
+          idempotencyKey: checkoutKey,
+          guestAccessToken,
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           email: email.trim(),
@@ -117,75 +151,71 @@ export default function CheckoutPage() {
             quantity,
           })),
         }).unwrap();
-        // Online payment: redirect to Paystack.
-        if (receipt.authorizationUrl) {
-          window.location.assign(receipt.authorizationUrl);
-          return;
-        }
-        // A missing URL is expected only for Pay on Delivery.
-        if (paymentMethod !== "pay_on_delivery") {
-          throw new Error("Paystack did not return a payment URL.");
-        }
-        // The guest order was successfully created.
+        storeInvoices(receipt);
+        clearCheckoutAttempt();
         clearCart();
-        navigate("/cart?tab=ongoing", { replace: true });
+        navigate("/checkout/invoices?order=" + receipt.id, {
+          replace: true,
+          state: receipt,
+        });
         return;
       }
       // Authenticated checkout:
       // Synchronize the selected frontend cart items with the backend.
-      const currentCart = await refetchCart().unwrap();
-      const checkoutItems = await Promise.all(
-        items.map(async ({ product, quantity }) => {
-          const existing = currentCart.items.find(
-            (item) => item.productId === product.id,
-          );
-          if (existing) {
-            if (existing.quantity !== quantity) {
-              await updateCartItem({
-                id: existing.id,
-                quantity,
-              }).unwrap();
+      let selection = attempt.selection;
+      if (!selection) {
+        const currentCart = await refetchCart().unwrap();
+        const checkoutItems = await Promise.all(
+          items.map(async ({ product, quantity }) => {
+            const existing = currentCart.items.find(
+              (item) => item.productId === product.id,
+            );
+            if (existing) {
+              if (existing.quantity !== quantity) {
+                await updateCartItem({
+                  id: existing.id,
+                  quantity,
+                }).unwrap();
+              }
+              return { ...existing, quantity };
             }
-            return { ...existing, quantity };
-          }
-          return addCartItem({
-            productId: product.id,
-            vendorId: product.vendorId,
-            vendorName: "",
-            name: product.name,
-            imageUri: product.image,
-            unitPrice: product.price,
-            quantity,
-            deliveryAddress: address.label,
-          }).unwrap();
-        }),
-      );
-      if (!checkoutItems.length) {
-        setError(
-          "Your cart is empty. Add an item before continuing to checkout.",
+            return addCartItem({
+              productId: product.id,
+              vendorId: product.vendorId,
+              vendorName: "",
+              name: product.name,
+              imageUri: product.image,
+              unitPrice: product.price,
+              quantity,
+              deliveryAddress: address.label,
+            }).unwrap();
+          }),
         );
-        return;
-      }
-      const receipt = await checkout({
-        address,
-        cartSelection: checkoutItems.map((item) => ({
+        if (!checkoutItems.length) {
+          setError(
+            "Your cart is empty. Add an item before continuing to checkout.",
+          );
+          return;
+        }
+        selection = checkoutItems.map((item) => ({
           cartItemId: item.id,
           quantity: item.quantity,
-        })),
+        }));
+        saveCheckoutAttempt({ ...attempt, selection });
+      }
+      const receipt = await checkout({
+        idempotencyKey: checkoutKey,
+        address,
+        cartSelection: selection,
         paymentMethod,
       }).unwrap();
-      // Online payment: keep the cart until payment is verified.
-      if (receipt.authorizationUrl) {
-        window.location.assign(receipt.authorizationUrl);
-        return;
-      }
-      // Pay on Delivery: the backend has already created the order
-      // and removed the ordered items from the backend cart.
-      if (paymentMethod !== "pay_on_delivery") {
-        throw new Error("Paystack did not return a payment URL.");
-      }
+      storeInvoices(receipt);
+      clearCheckoutAttempt();
       clearCart();
-      navigate("/cart?tab=ongoing", { replace: true });
+      navigate("/checkout/invoices?order=" + receipt.id, {
+        replace: true,
+        state: receipt,
+      });
     } catch (requestError) {
       setError(
         getApiErrorMessage(
@@ -307,7 +337,7 @@ export default function CheckoutPage() {
             <p>
               {paymentMethod === "pay_on_delivery"
                 ? "You will pay for your order when it arrives. Please ensure your delivery contact details are correct."
-                : "You will be redirected to Paystack to complete your payment securely. Your order will only be confirmed after payment is verified."}
+                : "You will receive an invoice for each merchant, with bank details. Your receipt appears after the merchant confirms payment."}
             </p>
           </div>
 

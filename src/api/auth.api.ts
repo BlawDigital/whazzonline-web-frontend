@@ -1,3 +1,8 @@
+import {
+  referralRegistration,
+  readInvitation,
+  clearInvitation,
+} from "../features/referrals/referralInvitation";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type {
   LoginRequest,
@@ -105,10 +110,18 @@ export const authApi = createApi({
       }),
     }),
     register: builder.mutation<RegisterResponse, RegisterRequest>({
+      async onQueryStarted(_, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          clearInvitation();
+        } catch {
+          /* Keeping invitation for a registration retry here. */
+        }
+      },
       query: (body) => ({
         url: "/auth/register",
         method: "POST",
-        body,
+        body: referralRegistration(body, readInvitation()),
       }),
     }),
 

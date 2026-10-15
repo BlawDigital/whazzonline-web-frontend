@@ -156,7 +156,7 @@ export default function VendorsPage() {
         <section className="mb-10">
           <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+              <h1 className="mt-1 text-[20px] font-semibold leading-7 tracking-tight text-gray-900 sm:text-[24px] sm:leading-8">
                 Complete your profile
               </h1>
 

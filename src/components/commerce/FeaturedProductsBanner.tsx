@@ -30,9 +30,9 @@ export function FeaturedProductsBanner({ products }: { products: Product[] }) {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-green-400">
               Featured on Whazzonline
             </p>
-            <h1 className="line-clamp-2 text-2xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+            <h2 className="line-clamp-2 text-[20px] font-semibold leading-tight sm:text-[26px] lg:text-[32px]">
               {featured.name}
-            </h1>
+            </h2>
             <p className="mt-3 hidden text-sm text-gray-300 sm:block">
               Explore this product from a Whazzonline vendor
             </p>

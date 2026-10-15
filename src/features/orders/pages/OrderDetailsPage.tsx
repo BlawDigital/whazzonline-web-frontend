@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { CommerceBreadcrumb } from "../../../shared/components/CommerceBreadcrumb";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
@@ -53,6 +53,7 @@ export default function OrderDetailsPage() {
             {(location.state as { notice: string }).notice}
           </p>
         ) : null}
+        {order.invoices?.map(invoice => <Link key={invoice.id} to={`/invoices/${invoice.id}`} className="mt-5 mr-3 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white">{invoice.status === "PAID" ? "View receipt" : "View merchant invoice"}</Link>)}
         <div className="mt-8 flex items-center justify-between">
           <h1 className="text-lg font-semibold">Your Items</h1>
           <p className="text-sm font-semibold">ID {order.id}</p>
@@ -109,3 +110,4 @@ export default function OrderDetailsPage() {
     </CommerceLayout>
   );
 }
+

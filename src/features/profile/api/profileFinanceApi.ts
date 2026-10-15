@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { RootState } from "../../../store/store";
-
 export type WalletSummary = {
   accountName: string;
   accountNumber: string;
@@ -9,7 +8,6 @@ export type WalletSummary = {
   mainBalance: number;
   referralBonus: number;
 };
-
 export type WalletTransaction = {
   id: string;
   type: string;
@@ -17,8 +15,8 @@ export type WalletTransaction = {
   description: string;
   status: "COMPLETED" | "PENDING" | "FAILED";
   createdAt: string;
+  referralReward?: { referralId: string } | null;
 };
-
 export type Referral = {
   id: string;
   refereeName: string;
@@ -26,6 +24,15 @@ export type Referral = {
   status: "COMPLETED" | "PENDING";
   createdAt: string;
   completedAt: string | null;
+  paidPayments: number;
+  nextRewardPayment: number;
+  legacy: boolean;
+  vendor: {
+    id: string | null;
+    name: string;
+    avatarUrl: string | null;
+    phone: string | null;
+  };
   progress: {
     id: string;
     label: string;
@@ -34,19 +41,50 @@ export type Referral = {
     description: string | null;
   }[];
 };
-
 export type ReferralOverview = {
   referralLink: string;
+  eligible: boolean;
   summary: {
     pending: number;
     successful: number;
     total: number;
     totalRewards: number;
+    thisWeek: number;
+    lastReferralAt: string | null;
   };
   walletReferralBonus: number;
+  availableBalance: number;
   referrals: Referral[];
 };
-
+export type ReferralRules = {
+  eligibility: string;
+  steps: { title: string; text: string }[];
+  terms: string;
+};
+export type ReferralPage<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+type ListQuery = {
+  userId: string;
+  page: number;
+  q: string;
+  status?: "COMPLETED" | "PENDING";
+};
+export type Subscription = {
+  canPay: boolean;
+  name: string;
+  amount: number;
+  currency: string;
+  trialEndsAt: string;
+  paidPayments: number;
+  nextPeriod: number;
+  dueAt: string;
+};
+const base = (userId: string) =>
+  `/users/${encodeURIComponent(userId)}/referrals`;
 export const profileFinanceApi = createApi({
   reducerPath: "profileFinanceApi",
   baseQuery: fetchBaseQuery({
@@ -57,35 +95,85 @@ export const profileFinanceApi = createApi({
       return headers;
     },
   }),
+  tagTypes: ["Referrals", "Wallet", "Subscription"],
   endpoints: (builder) => ({
     getWallet: builder.query<WalletSummary, string>({
-      query: (userId) => `/users/${encodeURIComponent(userId)}/wallet`,
+      query: (id) => `/users/${encodeURIComponent(id)}/wallet`,
+      providesTags: ["Wallet"],
     }),
     getWalletTransactions: builder.query<WalletTransaction[], string>({
-      query: (userId) =>
-        `/users/${encodeURIComponent(userId)}/wallet/transactions`,
+      query: (id) => `/users/${encodeURIComponent(id)}/wallet/transactions`,
+      providesTags: ["Wallet"],
     }),
     getReferrals: builder.query<ReferralOverview, string>({
-      query: (userId) => `/users/${encodeURIComponent(userId)}/referrals`,
+      query: (id) => ({ url: base(id), params: { compact: "true" } }),
+      providesTags: ["Referrals"],
     }),
     getReferralDetail: builder.query<
       Referral,
       { userId: string; referralId: string }
     >({
       query: ({ userId, referralId }) =>
-        `/users/${encodeURIComponent(userId)}/referrals/details/${encodeURIComponent(referralId)}`,
+        `${base(userId)}/details/${encodeURIComponent(referralId)}`,
+      providesTags: ["Referrals"],
     }),
     getReferralRewards: builder.query<WalletTransaction[], string>({
-      query: (userId) =>
-        `/users/${encodeURIComponent(userId)}/referrals/rewards`,
+      query: (id) => `${base(id)}/rewards`,
+      providesTags: ["Referrals"],
+    }),
+    getReferralStatus: builder.query<ReferralPage<Referral>, ListQuery>({
+      query: ({ userId, ...params }) => ({
+        url: `${base(userId)}/status`,
+        params,
+      }),
+      providesTags: ["Referrals"],
+    }),
+    getReferralHistory: builder.query<
+      ReferralPage<WalletTransaction>,
+      ListQuery
+    >({
+      query: ({ userId, ...params }) => ({
+        url: `${base(userId)}/reward-history`,
+        params,
+      }),
+      providesTags: ["Referrals"],
+    }),
+    getReferralRules: builder.query<ReferralRules, string>({
+      query: (id) => `${base(id)}/rules`,
+    }),
+    resolveReferral: builder.query<{ code: string; name: string }, string>({
+      query: (code) => `/referrals/invitations/${encodeURIComponent(code)}`,
+    }),
+    getSubscription: builder.query<Subscription, void>({
+      query: () => "/merchant-subscription",
+      providesTags: ["Subscription"],
+    }),
+    subscriptionCheckout: builder.mutation<
+      { url: string; reference: string },
+      void
+    >({
+      query: () => ({ url: "/merchant-subscription/checkout", method: "POST" }),
+    }),
+    verifySubscription: builder.mutation<{ paid: boolean }, string>({
+      query: (reference) => ({
+        url: `/merchant-subscription/verify/${encodeURIComponent(reference)}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Referrals", "Wallet", "Subscription"],
     }),
   }),
 });
-
 export const {
   useGetWalletQuery,
   useGetWalletTransactionsQuery,
   useGetReferralsQuery,
   useGetReferralDetailQuery,
   useGetReferralRewardsQuery,
+  useGetReferralStatusQuery,
+  useGetReferralHistoryQuery,
+  useGetReferralRulesQuery,
+  useResolveReferralQuery,
+  useGetSubscriptionQuery,
+  useSubscriptionCheckoutMutation,
+  useVerifySubscriptionMutation,
 } = profileFinanceApi;

@@ -4,6 +4,7 @@ import type { OrderPreview } from "../checkout/types/checkout";
 export function toOrderPreview(order: ServerOrder): OrderPreview {
   return {
     id: order.id,
+    invoices: order.invoices,
     status: order.status === "delivered" ? "completed" : "ongoing",
     total: order.total,
     itemCount: order.items.reduce((total, item) => total + item.quantity, 0),
@@ -29,3 +30,4 @@ export function useOrderPreview(orderId?: string) {
   ].find((entry) => entry.id === orderId);
   return { order: order ? toOrderPreview(order) : null, isLoading, error };
 }
+

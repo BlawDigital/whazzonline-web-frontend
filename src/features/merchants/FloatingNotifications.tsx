@@ -72,7 +72,7 @@ export function FloatingNotifications() {
         type="button"
         aria-label={`Notifications${feed?.unreadCount ? `, ${feed.unreadCount} unread` : ""}`}
         onClick={() => setOpen(true)}
-        className="fixed bottom-24 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#085E55] text-white shadow-lg"
+        className="print:hidden fixed bottom-24 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#085E55] text-white shadow-lg"
       >
         <Bell size={23} />
         {!!feed?.unreadCount && (
@@ -163,3 +163,4 @@ export function FloatingNotifications() {
     </>
   );
 }
+

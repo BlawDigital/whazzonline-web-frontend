@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Globe, UserRound } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
 import { sellerRequest } from "../seller/api/sellerApi";
 export type MerchantAboutData = {
   description: string;
@@ -67,9 +69,12 @@ export function MerchantAbout({
     }
   }
   return (
-    <section className="my-8 rounded-2xl bg-gray-50 p-6 sm:p-10">
+    <section className="my-8 text-[14px] font-normal leading-6 text-[#242424]">
       {editing ? (
-        <form className="grid gap-4" onSubmit={(event) => void save(event)}>
+        <form
+          className="grid max-w-4xl gap-5 rounded-2xl border border-gray-100 bg-[#FAFAFA] p-5 text-[13px] leading-5 sm:p-7 [&_label]:grid [&_label]:gap-2 [&_input]:text-[13px] [&_textarea]:text-[13px] [&_select]:text-[13px]"
+          onSubmit={(event) => void save(event)}
+        >
           <label>
             Profile introduction
             <textarea
@@ -109,7 +114,7 @@ export function MerchantAbout({
               defaultValue={
                 profile.representativeRole || "Authorized representative"
               }
-              className="ml-3 rounded border p-2"
+              className="w-full rounded-lg border border-gray-200 bg-white p-3"
             >
               <option>CEO</option>
               <option>Authorized representative</option>
@@ -149,7 +154,7 @@ export function MerchantAbout({
           <div className="flex gap-4">
             <button
               disabled={busy}
-              className="rounded-full bg-green-600 px-6 py-3 text-white"
+              className="rounded-full bg-[#22B162] px-6 py-2.5 text-[13px] font-medium text-white"
             >
               {busy ? "Saving…" : "Save About"}
             </button>
@@ -164,54 +169,102 @@ export function MerchantAbout({
         </form>
       ) : (
         <>
-          <p className="text-sm font-medium uppercase text-green-700">
-            About this merchant
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold">Our story</h2>
-          <p className="mt-4 whitespace-pre-wrap leading-8 text-gray-600">
-            {profile.about || profile.description}
-          </p>
-          <div className="mt-8 rounded-xl bg-white p-5">
-            <h3 className="font-semibold">The person behind the business</h3>
-            {profile.representativeName ? (
-              <>
-                <p className="mt-3 font-medium">{profile.representativeName}</p>
-                <p className="text-sm text-green-700">
-                  {profile.representativeRole}
-                </p>
-                <p className="mt-3 whitespace-pre-wrap text-gray-600">
-                  {profile.representativeBio}
-                </p>
-              </>
-            ) : (
-              <p className="mt-3 text-gray-500">
-                Representative details have not been added yet.
-              </p>
-            )}
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {profile.socialLinks
-              ?.filter((link) => /^https?:\/\//i.test(link.url))
-              .map((link) => (
-                <a
-                  key={link.url}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border bg-white px-5 py-2 text-green-700"
-                >
-                  {link.label}
-                </a>
-              ))}
-          </div>
           {userId && (
-            <button
-              onClick={() => setEditing(true)}
-              className="mt-6 rounded-full bg-green-600 px-6 py-3 text-white"
-            >
-              Edit About
-            </button>
+            <div className="mb-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="rounded-lg bg-[#22B162] px-5 py-2 text-[13px] font-semibold leading-5 text-white"
+              >
+                Edit
+              </button>
+            </div>
           )}
+          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+            <div className="min-w-0">
+              <h2 className="text-[22px] font-semibold leading-8 sm:text-[24px]">
+                Our story
+              </h2>
+              <p className="mt-5 whitespace-pre-wrap break-words text-[14px] font-normal leading-[1.9] text-[#555555]">
+                {profile.about || profile.description}
+              </p>
+              {!!profile.socialLinks?.some((link) =>
+                /^https?:\/\//i.test(link.url),
+              ) && (
+                <div className="mt-8">
+                  <h3 className="text-[14px] font-semibold leading-5">
+                    CONNECT WITH US
+                  </h3>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    {profile.socialLinks
+                      .filter((link) => /^https?:\/\//i.test(link.url))
+                      .map((link) => {
+                        const social = /instagram|facebook|twitter|\bx\b/i.test(
+                          link.label,
+                        );
+                        const Icon = /instagram/i.test(link.label)
+                          ? FaInstagram
+                          : /facebook/i.test(link.label)
+                            ? FaFacebookF
+                            : /twitter|\bx\b/i.test(link.label)
+                              ? FaTwitter
+                              : Globe;
+                        return (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={link.label}
+                            className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-[#F4F4F4] text-[13px] leading-5 text-[#242424] hover:bg-gray-200 ${social ? "w-10" : "px-4"}`}
+                          >
+                            <Icon size={18} aria-hidden="true" />
+                            {!social && link.label}
+                          </a>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+            </div>
+            <aside
+              className="min-w-0 rounded-2xl border border-gray-100 bg-[#FAFAFA] p-5 sm:p-7"
+              aria-label="Business representative"
+            >
+              <h3 className="w-fit border-b border-gray-200 pb-3 text-[18px] font-semibold leading-6">
+                {profile.representativeRole === "CEO"
+                  ? "CEO Profile"
+                  : "Representative Profile"}
+              </h3>
+              {profile.representativeName ? (
+                <>
+                  <div className="mt-6 flex items-center gap-5">
+                    <span
+                      aria-hidden="true"
+                      className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-[#E8F5ED] text-[#22B162]"
+                    >
+                      <UserRound size={32} />
+                    </span>
+                    <div className="min-w-0">
+                      <h4 className="break-words text-[18px] font-semibold leading-6">
+                        {profile.representativeName}
+                      </h4>
+                      <p className="mt-1.5 break-words text-[13px] font-normal leading-5 text-[#22B162]">
+                        {profile.representativeRole}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-6 whitespace-pre-wrap break-words text-[14px] font-normal leading-6 text-[#666666]">
+                    {profile.representativeBio}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-5 text-[13px] font-normal leading-6 text-gray-500">
+                  Representative details have not been added yet.
+                </p>
+              )}
+            </aside>
+          </div>
         </>
       )}
     </section>

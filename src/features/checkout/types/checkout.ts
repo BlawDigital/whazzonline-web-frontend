@@ -1,12 +1,7 @@
-
 export type CartTab = "new" | "ongoing" | "completed";
 
 export type PaymentMethod =
-  | "wallet"
-  | "card"
-  | "bank"
-  | "bnpl"
-  | "pay_on_delivery";
+  "wallet" | "card" | "bank" | "bnpl" | "pay_on_delivery";
 
 export interface DeliveryAddress {
   label: string;
@@ -15,6 +10,8 @@ export interface DeliveryAddress {
 }
 
 export interface CheckoutReceipt {
+  invoices: import("../../invoices/invoiceApi").InvoiceBatch["invoices"];
+  guestAccessToken?: string;
   id: string;
   paymentStatus: "pending" | "paid";
   paymentMethod: PaymentMethod;
@@ -24,6 +21,7 @@ export interface CheckoutReceipt {
 }
 
 export interface OrderPreview {
+  invoices?: { id: string; number: string; status: string; total: number }[];
   id: string;
   status: "ongoing" | "completed";
   total: number;

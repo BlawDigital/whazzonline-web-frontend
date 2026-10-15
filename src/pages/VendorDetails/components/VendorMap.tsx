@@ -137,7 +137,7 @@ export function VendorMap({
           onClick={() => setOpen(false)}
         >
           <div
-            className="relative w-full max-w-lg"
+            className="relative w-[min(32rem,calc(100dvh-112px))] max-w-full"
             role="dialog"
             aria-modal="true"
             aria-label={`${vendor.name} photo`}

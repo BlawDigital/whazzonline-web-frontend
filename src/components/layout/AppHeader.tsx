@@ -17,6 +17,7 @@ import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
+import { useAppSelector } from "../../app/hooks";
 
 interface AppHeaderProps {
   title?: string;
@@ -39,14 +40,15 @@ export default function AppHeader({
     requestAnimationFrame(() => searchToggle.current?.focus());
   }
   const { itemCount } = useCart();
+  const token = useAppSelector((state) => state.auth.accessToken);
   const { data: currentUser, isLoading: isLoadingUser } =
-    useGetCurrentUserQuery();
+    useGetCurrentUserQuery(undefined, { skip: !token });
   const user = currentUser?.user ?? currentUser;
   const accountName =
     (isSeller(user) && user?.merchantStoreName) ||
     user?.fullName ||
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
-    "User";
+    (token ? "User" : "Guest");
   const accountType = isSeller(user)
     ? "Merchant"
     : user?.registrationType === "BUYER" || user?.role === "CUSTOMER"

@@ -1,0 +1,50 @@
+import { Link, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useResolveReferralQuery } from "../profile/api/profileFinanceApi";
+import { CommerceLayout } from "../checkout/components/CommerceLayout";
+import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
+export default function ReferralInvitationPage() {
+  const { code = "" } = useParams();
+  const { data, isLoading, isError, refetch } = useResolveReferralQuery(code);
+  useEffect(() => {
+    if (data) sessionStorage.setItem("whazz-referral-code", data.code);
+  }, [data]);
+  return (
+    <CommerceLayout>
+      <main className="mx-auto grid min-h-[65vh] max-w-xl place-items-center px-5 py-12 text-center">
+        {isLoading ? (
+          <LoadingSkeleton label="Loading invitation" />
+        ) : isError ? (
+          <div>
+            <h1 className="text-2xl font-semibold">Invitation unavailable</h1>
+            <p className="mt-3 text-sm text-gray-500">
+              This link is invalid or no longer active.
+            </p>
+            <button
+              onClick={() => refetch()}
+              className="mt-5 text-sm text-[#21b163]"
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <div>
+            <h1 className="text-2xl font-semibold">
+              You’re invited to Whazzonline
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-gray-500">
+              {data?.name} invited you to open your merchant store. Your first
+              subscription month is free.
+            </p>
+            <Link
+              to="/sell"
+              className="mt-6 inline-block rounded-full bg-[#21b163] px-8 py-3 text-sm font-semibold text-white"
+            >
+              Create a merchant account
+            </Link>
+          </div>
+        )}
+      </main>
+    </CommerceLayout>
+  );
+}
