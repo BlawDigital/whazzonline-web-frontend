@@ -141,14 +141,14 @@ export function OrderDecisionDialog({
           <div className="order-decision-actions flex gap-[50px] justify-center [margin:24px_0_0] [&_.seller-button]:min-w-[170px] [&_.seller-button]:rounded-[5px] [&_.seller-button]:[border:1px_solid_#eaeaea] [&_.primary]:[border-color:#22b162] max-[600px]:gap-[16px] max-[600px]:[&_.seller-button]:min-w-0 max-[600px]:[&_.seller-button]:[flex:1] max-[600px]:[&_.seller-button]:text-[13px]">
             <button
               disabled={busy}
-              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
               onClick={onClose}
             >
               Cancel
             </button>
             <button
               disabled={busy}
-              className={`seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] ${decision === "reject" ? "danger" : "primary"}`}
+              className={`seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] ${decision === "reject" ? "danger" : "primary"}`}
               onClick={() => void confirm()}
             >
               {busy ? "Saving…" : "Confirm"}

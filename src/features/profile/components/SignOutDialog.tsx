@@ -33,7 +33,7 @@ export function SignOutDialog({
         <h2 id="sign-out-title" className="mt-5 text-xl font-semibold">
           Sign Out?
         </h2>
-        <p id="sign-out-description" className="mt-2 text-sm text-gray-500">
+        <p id="sign-out-description" className="mt-2 text-sm text-gray-500 max-w-[280px] mx-auto">
           Are you sure you want to log out of your account?
         </p>
         <div className="mt-8 grid gap-3">

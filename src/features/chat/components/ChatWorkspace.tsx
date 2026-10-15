@@ -166,7 +166,7 @@ export function ChatWorkspace({
             <label>
               Organize by product{" "}
               <select
-                className="rounded border p-2"
+                className="rounded border border-gray-200 p-2"
                 value={productFilter}
                 onChange={(event) => setProductFilter(event.target.value)}
               >

@@ -129,7 +129,7 @@ export default function ProductsPage() {
         )}
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {offers.map((offer) => (
-            <article className="rounded-xl border bg-white p-5" key={offer.id}>
+            <article className="rounded-xl border border-gray-200 bg-white p-5" key={offer.id}>
               <h2 className="font-semibold">
                 {offer.name || offer.type.replaceAll("_", " ")}
               </h2>

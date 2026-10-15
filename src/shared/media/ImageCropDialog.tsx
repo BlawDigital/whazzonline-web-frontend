@@ -144,7 +144,7 @@ export function ImageCropDialog({
           type="button"
           disabled={busy}
           onClick={onCancel}
-          className="rounded-full border px-5 py-2"
+          className="rounded-full border border-gray-200 px-5 py-2"
         >
           Cancel
         </button>

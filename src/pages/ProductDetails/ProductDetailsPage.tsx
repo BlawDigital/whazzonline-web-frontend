@@ -98,7 +98,7 @@ export default function ProductDetailsPage() {
         </section>
 
         <ProductDescription product={product} />
-        <ProductReviews productId={product.id} />
+        <ProductReviews key={product.id} productId={product.id} />
 
         <RecommendedProducts
           onSelect={(nextProduct) => {

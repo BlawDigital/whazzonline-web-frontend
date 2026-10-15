@@ -106,14 +106,14 @@ export default function SellerOrderDetailPage() {
               </section>
               <div className="order-decision-actions flex gap-[50px] justify-center [margin:24px_0_0] [&_.seller-button]:min-w-[170px] [&_.seller-button]:rounded-[5px] [&_.seller-button]:[border:1px_solid_#eaeaea] [&_.primary]:[border-color:#22b162] max-[600px]:gap-[16px] max-[600px]:[&_.seller-button]:min-w-0 max-[600px]:[&_.seller-button]:[flex:1] max-[600px]:[&_.seller-button]:text-[13px]">
                 <button
-                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
+                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
                   disabled={order.status !== "pending"}
                   onClick={() => setDecision("reject")}
                 >
                   Reject Order
                 </button>
                 <button
-                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
+                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
                   disabled={order.status !== "pending"}
                   onClick={() => setDecision("accept")}
                 >
@@ -182,7 +182,7 @@ export default function SellerOrderDetailPage() {
               </div>
               <div className="order-management-actions grid gap-[13px] justify-center mt-[32px] [&_.seller-button]:w-[290px] [&_.seller-button]:max-w-[100%] [&_.seller-button]:min-h-[46px] [&_.secondary]:[border:1px_solid_#f0f0f0] [&_.secondary]:[background:white]">
                 <Link
-                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
+                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
                   to={`/seller/orders/${order.id}/delivery`}
                 >
                   Track Delivery
@@ -191,7 +191,7 @@ export default function SellerOrderDetailPage() {
                   <>
           {order.invoiceId && <Link to={`/invoices/${order.invoiceId}`} className="mb-5 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white">View invoice / Confirm payment</Link>}
                     <Link
-                      className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
+                      className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
                       to={`/seller/orders/${order.id}/request-delivery`}
                     >
                       {order.deliveryRequest
@@ -199,7 +199,7 @@ export default function SellerOrderDetailPage() {
                         : "Request Delivery"}
                     </Link>
                     <Link
-                      className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
+                      className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
                       to={`/seller/orders/${order.id}/status`}
                     >
                       Update Status

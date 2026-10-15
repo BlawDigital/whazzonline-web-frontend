@@ -88,7 +88,7 @@ export default function SellerRequestDeliveryPage() {
                   · {info.statusLabel}
                 </p>
                 <Link
-                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
+                  className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary"
                   to={`/seller/orders/${orderId}/delivery`}
                 >
                   Track Delivery
@@ -140,7 +140,7 @@ export default function SellerRequestDeliveryPage() {
           </div>
           {!info.request && (
             <button
-              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.outline]:[border:1px_solid_#d0d0d0] [&.outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary order-action-submit flex [margin:40px_auto_10px] w-[360px] max-w-[100%] min-h-[56px] text-[16px] justify-center max-[600px]:min-h-[48px] max-[600px]:text-[14px]"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] primary order-action-submit flex [margin:40px_auto_10px] w-[360px] max-w-[100%] min-h-[56px] text-[16px] justify-center max-[600px]:min-h-[48px] max-[600px]:text-[14px]"
               disabled={!canBook || busy}
               onClick={() => void confirm()}
             >
