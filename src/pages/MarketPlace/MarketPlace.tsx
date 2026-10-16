@@ -35,6 +35,10 @@ function ProductTile({
   vendor?: Vendor;
 }) {
   const navigate = useNavigate();
+
+
+
+
   return (
     <button
       type="button"
@@ -90,17 +94,28 @@ export default function MarketplacePage() {
       }),
     [category, products, search, vendors],
   );
+  function categoryLabel(key: string) {
+    if (key === "all") return "All";
+    if (labels[key]) return labels[key];
+
+    return key
+      .replace(/[-_]+/g, " ")
+      .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+  }
+
+
+
   const sections = useMemo(() => {
     const ordered =
       category === "all"
         ? [
-            "cars",
-            "phones",
-            "beauty",
-            "home",
-            "fashion",
-            ...new Set(selected.map(group)),
-          ]
+          "cars",
+          "phones",
+          "beauty",
+          "home",
+          "fashion",
+          ...new Set(selected.map(group)),
+        ]
         : [category];
     return [...new Set(ordered)]
       .map((key) => ({
@@ -122,7 +137,7 @@ export default function MarketplacePage() {
         <div
           role="group"
           aria-label="Product categories"
-          className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]"
+          className="flex gap-2 overflow-x-auto pb-2 scrollbar-none"
         >
           {categories.map((key) => (
             <button
@@ -135,7 +150,7 @@ export default function MarketplacePage() {
               }}
               className={`shrink-0 rounded-full px-4 py-1.5 text-xs transition ${category === key ? "bg-green-50 font-semibold text-green-600" : "bg-[#f5f5f5] text-gray-500 hover:bg-gray-200"}`}
             >
-              {key === "all" ? "All" : labels[key] || key}
+              {categoryLabel(key)}
             </button>
           ))}
         </div>
@@ -166,10 +181,10 @@ export default function MarketplacePage() {
           <section
             key={key}
             className="mt-9 sm:mt-12"
-            aria-label={labels[key] || key}
+            aria-label={categoryLabel(key)}
           >
             <h2 className="text-xl font-semibold sm:text-2xl">
-              {key === "phones" ? "Smartphone deals" : labels[key] || key}
+              {key === "phones" ? "Smartphone deals" : categoryLabel(key)}
             </h2>
             {key === "phones" && (
               <p className="mt-1 text-xs text-gray-500">
