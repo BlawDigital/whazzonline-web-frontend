@@ -186,10 +186,11 @@ export function OffersHub({
                 setStatus(value);
                 setOwnPage(1);
               }}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-xs ${status === value
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs ${
+                status === value
                   ? "bg-[#f0faf5] text-[#22b162]"
                   : "bg-[#f5f5f5] text-[#7b8390]"
-                }`}
+              }`}
             >
               {label}
             </button>
@@ -265,11 +266,9 @@ export function OffersHub({
         </section>
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
-        <h2 className="text-xl font-semibold sm:text-2xl">
-        Saved Merchants
-        </h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">Saved Merchants</h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
-          Check out other offers from your saved Merchants
+          Check out offers from your saved merchants
         </p>
         {!token ? (
           <p className="my-10 text-sm text-gray-500">

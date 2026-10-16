@@ -1,3 +1,4 @@
+import { PasswordInput } from "../../../shared/components/PasswordInput";
 // import { ChevronDown } from "lucide-react";
 // import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 // import { useState } from "react";
@@ -22,7 +23,7 @@
 //   initialPhone,
 //   onContinue,
 //   onSignIn,
-// }: PhoneEntryPageProps) { 
+// }: PhoneEntryPageProps) {
 //   const [phone, setPhone] = useState(initialPhone);
 //   const [country, setCountry] = useState(() => getCountryByIso("NG"));
 //   const [pickerVisible, setPickerVisible] = useState(false);
@@ -131,7 +132,6 @@
 //   );
 // }
 
-
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
@@ -152,6 +152,7 @@ type PhoneEntryPageProps = {
   initialPhone: string;
   authMode: "signin" | "signup";
   isLoading?: boolean;
+  error?: string;
   onContinue: (phone: string, password?: string) => void;
   onSignIn: () => void;
 };
@@ -160,6 +161,7 @@ export function PhoneEntryPage({
   initialPhone,
   authMode,
   isLoading = false,
+  error,
   onContinue,
   onSignIn,
 }: PhoneEntryPageProps) {
@@ -192,6 +194,11 @@ export function PhoneEntryPage({
         <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
           What's your phone number?
         </h1>
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
 
         <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">
           {isSignup
@@ -219,9 +226,7 @@ export function PhoneEntryPage({
               src={getFlagUrl(country.iso)}
             />
 
-            <span className="text-sm text-[#36414c]">
-              {country.dialCode}
-            </span>
+            <span className="text-sm text-[#36414c]">{country.dialCode}</span>
 
             <ChevronDown className="h-3 w-3 text-ink-muted" />
           </button>
@@ -255,14 +260,14 @@ export function PhoneEntryPage({
               Create password
             </label>
 
-            <input
+            <PasswordInput
               autoComplete="new-password"
               className="mt-2 h-12 w-full rounded-control border border-[#89929d] bg-white px-3 text-sm text-[#17212b] outline-none focus:border-[#14854b] focus:ring-2 focus:ring-[#27AE60]/30"
               id="phone-password"
               minLength={8}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="At least 8 characters"
-              type="password"
+
               value={password}
             />
 

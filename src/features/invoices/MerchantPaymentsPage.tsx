@@ -1,3 +1,4 @@
+import { PasswordInput } from "../../shared/components/PasswordInput";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CommerceLayout } from "../checkout/components/CommerceLayout";
@@ -131,9 +132,9 @@ export default function MerchantPaymentsPage() {
                 >
                   <label className="block text-xs text-gray-500">
                     Your merchant Paystack secret key
-                    <input
+                    <PasswordInput
                       required
-                      type="password"
+
                       autoComplete="off"
                       value={secretKey}
                       onChange={(e) => setSecretKey(e.target.value)}

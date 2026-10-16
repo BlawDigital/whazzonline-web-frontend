@@ -196,7 +196,7 @@ function ProfileMain({
                   Change Password
                 </strong>
                 <small className="text-xs text-gray-400">
-                  Reset your password by email
+                  Reset your password by email or phone
                 </small>
               </span>
               <ChevronRight size={16} />

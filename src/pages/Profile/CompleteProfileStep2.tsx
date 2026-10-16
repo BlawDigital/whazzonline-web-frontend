@@ -24,6 +24,9 @@ export default function CompleteProfileStep2() {
   const [otpSent, setOtpSent] = useState(false);
   const [error, setError] = useState("");
   const [otpTimeLeft, setOtpTimeLeft] = useState(120);
+  const emailAlreadyVerified =
+    !!user?.emailVerified &&
+    email.trim().toLowerCase() === user.email?.toLowerCase();
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
   useEffect(() => {
     if (!user) return;
@@ -124,6 +127,10 @@ export default function CompleteProfileStep2() {
   const handleContinue = async () => {
     if (!user) return;
     setError("");
+    if (!otpSent && emailAlreadyVerified) {
+      navigate("/profile/complete/3");
+      return;
+    }
     // STEP 2A:
     // Send verification code
     if (!otpSent) {
@@ -214,7 +221,9 @@ export default function CompleteProfileStep2() {
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-gray-500">
-                A 6 digit verification code will be sent to your email address.
+                {emailAlreadyVerified
+                  ? "Your email is already verified. Continue to choose your interests."
+                  : "A 6 digit verification code will be sent to your email address."}
               </p>
             </div>
           ) : (

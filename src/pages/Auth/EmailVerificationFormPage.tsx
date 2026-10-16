@@ -9,6 +9,7 @@ import {
   useLoginMutation,
 } from "../../api/auth.api";
 import { setCredentials } from "../../store/authSlice";
+import { accountDestination } from "../../features/onboarding/authDestination";
 interface RegistrationState {
   firstName: string;
   lastName: string;
@@ -271,7 +272,7 @@ export default function EmailVerificationFormPage() {
        * STEP 5:
        * Registration is complete.
        */
-      navigate("/vendors", {
+      navigate(accountDestination(loginResponse.user, { registration: true }), {
         replace: true,
       });
     } catch (err: unknown) {
