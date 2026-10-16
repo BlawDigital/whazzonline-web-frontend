@@ -172,10 +172,11 @@ export function OffersHub({
           </button>
         )}
       </div>
+
       {ownOffers && (
         <nav
           aria-label="Offer status"
-          className="mb-6 mt-7 flex flex-wrap gap-2"
+          className="mb-6 mt-7 flex max-w-full flex-nowrap gap-2 overflow-x-auto overflow-y-hidden whitespace-nowrap pb-2"
         >
           {statuses.map(([label, value]) => (
             <button
@@ -185,13 +186,17 @@ export function OffersHub({
                 setStatus(value);
                 setOwnPage(1);
               }}
-              className={`rounded-full px-4 py-1.5 text-xs ${status === value ? "bg-[#f0faf5] text-[#22b162]" : "bg-[#f5f5f5] text-[#7b8390]"}`}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs ${status === value
+                  ? "bg-[#f0faf5] text-[#22b162]"
+                  : "bg-[#f5f5f5] text-[#7b8390]"
+                }`}
             >
               {label}
             </button>
           ))}
         </nav>
       )}
+
       <div className={ownOffers ? "" : "mt-7"}>
         <OfferSearch
           search={search}
@@ -261,10 +266,10 @@ export function OffersHub({
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
         <h2 className="text-xl font-semibold sm:text-2xl">
-          For Merchants saved as contact
+        Saved Merchants
         </h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
-          Check out other offers from your saved contact
+          Check out other offers from your saved Merchants
         </p>
         {!token ? (
           <p className="my-10 text-sm text-gray-500">
@@ -310,7 +315,7 @@ export function OffersHub({
             return (
               <article
                 key={p.userId}
-                className="w-[265px] shrink-0 overflow-hidden rounded-2xl bg-[#f5f5f5] text-left"
+                className="w-66.25 shrink-0 overflow-hidden rounded-2xl bg-[#f5f5f5] text-left"
               >
                 <button
                   onClick={() => setView(offer)}

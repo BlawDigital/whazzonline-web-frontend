@@ -16,12 +16,12 @@ export default function OffersPage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins,sans-serif] text-[#202020]">
       <AppHeader />
-      <main className="mx-auto min-h-[65vh] w-[88.4%] max-w-[1440px] pb-12 pt-7 sm:pb-14">
+      <main className="mx-auto min-h-[65vh] w-[88.4%] max-w-360 pb-12 pt-7 sm:pb-14">
         {token && isLoading ? (
           <LoadingSkeleton label="Loading offers" />
         ) : (
           <OffersHub token={token} />
-        )}
+        )}  
       </main>
       <AppFooter />
     </div>
