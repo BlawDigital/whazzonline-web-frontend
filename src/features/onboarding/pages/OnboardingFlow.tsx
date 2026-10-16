@@ -240,7 +240,7 @@ import { PhoneEntryPage } from "./PhoneEntryPage";
 import { ProfilePromptPage } from "./ProfilePromptPage";
 import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
-import { VerificationPage } from "./VerificationPage";
+// import { VerificationPage } from "./VerificationPage";
 import { PhonePasswordPage } from "./PhonePasswordPage";
 
 type OnboardingFlowProps = {
