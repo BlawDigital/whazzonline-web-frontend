@@ -3,9 +3,11 @@ import { MapPin, Minus, Plus, Trash2 } from "lucide-react";
 import type { CartItem } from "../../../context/CartContext";
 import { formatNaira } from "../utils/currency";
 import { MediaImage } from "../../../shared/media/MediaImage";
+import type { Vendor } from "../../../types/vendor";
 
 type Props = {
   item: CartItem;
+  vendor?: Vendor;
   onDecrease: () => void;
   onIncrease: () => void;
   onRemove: () => void;
@@ -13,10 +15,13 @@ type Props = {
 
 export function CartItemCard({
   item,
+  vendor,
   onDecrease,
   onIncrease,
   onRemove,
 }: Props) {
+
+
   return (
     <article className="grid gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:grid-cols-[140px_1fr_auto] sm:items-center sm:p-5">
       <div className="aspect-square h-36 w-36 overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-35 sm:w-35">
@@ -29,10 +34,11 @@ export function CartItemCard({
       </div>
 
       <div className="min-w-0">
-        <h2 className="truncate text-sm font-[700] uppercase text-[#1C1C1C] sm:text-base">
+        <h2 className="truncate text-sm font-bold uppercase text-[#1C1C1C] sm:text-base">
           {item.product.name}
         </h2>
-        <p className="mt-1 text-xs text-[#777]">Store: Oden Luxury Store</p>
+        <p className="mt-1 text-xs text-[#777]">Store: {vendor?.name ?? "Unknwon store"}
+        </p>
         <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-[#555] sm:text-xs">
           <MapPin className="mt-0.5 shrink-0 text-[#20ad65]" size={15} />
           Delivery to 50 Avon building, Toyin street, Ikeja, Lagos

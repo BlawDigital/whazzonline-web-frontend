@@ -102,6 +102,7 @@ export default function CartPage() {
   } = useCart();
   const {
     products,
+    vendors,
     loading: catalogLoading,
     error: catalogError,
   } = useMarketplaceCatalog();
@@ -172,6 +173,7 @@ export default function CartPage() {
                   <CartItemCard
                     key={item.product.id}
                     item={item}
+                    vendor={vendors.find((vendor)=> vendor.id === item.product.vendorId)}
                     onDecrease={() => decreaseQuantity(item.product.id)}
                     onIncrease={() => increaseQuantity(item.product.id)}
                     onRemove={() => removeFromCart(item.product.id)}
