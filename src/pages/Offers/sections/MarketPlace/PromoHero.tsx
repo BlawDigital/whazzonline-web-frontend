@@ -11,9 +11,9 @@ interface Props {
 }
 
 export function PromoHero({
-  heading = 'Shop by Category',
-  message = 'Scan business cards, import from LinkedIn, Instagram & more',
-  ctaLabel = 'Scan business cards',
+  heading = 'My offers',
+  message = 'No offers created yet',
+  ctaLabel = 'Create an ofer',
   onCta,
 }: Props) {
   return (
@@ -26,7 +26,7 @@ export function PromoHero({
       {/* Frame 2147227872 — centered promo card (gap 26) */}
       <div className="flex w-full flex-col items-center justify-end gap-6.5">
         {/* Frame 2147227875 — icon + text + button (418 × 196, gap 16) */}
-        <div className="flex w-[418px] max-w-full flex-col items-center gap-4">
+        <div className="flex w-104.5 max-w-full flex-col items-center gap-4">
           {/* Heart container — 150 × 150 with gift glyph */}
           <div className="flex h-37.5 w-37.5 items-center justify-center">
             <Gift

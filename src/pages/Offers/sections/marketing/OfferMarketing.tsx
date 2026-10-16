@@ -3,7 +3,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Image } from 'iconsax-react';
 import { StepLayout } from '../../components/ui/StepLayout';
-import { StepHeader } from '../../components/ui/StepHeadet';
+import { StepHeader } from '../../components/ui/StepHeader';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import ProgressBar from '../../components/ui/ProgressBar';
 

@@ -14,7 +14,6 @@ interface Props {
   thumbnails?: string[];
   runsFor?: string;
   startsAt?: string;
-  /* ── Discount inputs (from the config step) ── */
   discountKind?: 'percentage' | 'fixed';
   discountValue?: string;
   originalPrice?: number;
@@ -23,21 +22,20 @@ interface Props {
 }
 
 export function OfferProductView({
-  pageTitle = '',
-  productName = '',
-  sku = '',
+  pageTitle = 'Product Preview',
+  productName = 'Product Name',
+  sku = 'SKU: —',
   inStock = true,
   heroImageUrl,
   thumbnails,
-  runsFor = '',
-  startsAt = '',
+  runsFor = '—',
+  startsAt = '—',
   discountKind = 'percentage',
   discountValue = '',
   originalPrice = 18500,
   onContinue,
-  continueLabel = '',
+  continueLabel = 'Publish offer',
 }: Props) {
-  /* ── Compute price + discount % from the discount inputs ── */
   const { price, discountPercent } = useMemo(() => {
     const input = Number(discountValue) || 0;
 
@@ -50,7 +48,6 @@ export function OfferProductView({
       return { price: final, discountPercent: Math.round(input) };
     }
 
-    // fixed amount off
     const final = Math.max(0, originalPrice - input);
     const percent =
       originalPrice > 0
@@ -68,24 +65,20 @@ export function OfferProductView({
   const activeImage = gallery[activeIndex] ?? heroImageUrl;
 
   return (
-    <div className="mx-auto flex w-full max-w-[749px] flex-col items-center gap-16">
+    <div className="mx-auto flex w-full max-w-187.25 flex-col items-center gap-16">
       <ProgressBar currentStep={5} totalSteps={5} />
 
-      {/* ── Frame 2147227825 — page title ── */}
       <h1 className="w-full font-body text-[32px] font-medium leading-none tracking-[-1px] text-[#1C1C1C]">
         {pageTitle}
       </h1>
 
-      {/* ── Frame 2147228421 — content wrapper ── */}
       <div className="flex w-full flex-col items-start gap-8">
-        {/* ── Frame 2147228420 ── */}
         <div className="flex w-full flex-col items-start gap-10">
-          {/* ── Frame 2147228419 ── */}
           <div className="flex w-full flex-col items-start gap-8">
-            {/* ── Frame 2147228142 — gallery ── */}
+            {/* Gallery */}
             <div className="flex w-full flex-col items-center gap-6">
               <div
-                className="flex h-[600px] w-full items-center justify-center overflow-hidden rounded-[30px] border-[2.44046px] border-[#F4F4F4] bg-[#F8F8F8]"
+                className="flex h-150 w-full items-center justify-center overflow-hidden rounded-[30px] border-[2.44046px] border-[#F4F4F4] bg-[#F8F8F8]"
                 style={
                   activeImage
                     ? {
@@ -98,18 +91,18 @@ export function OfferProductView({
                 }
               >
                 {!activeImage && (
-                  <div className="h-[530px] w-[613px] max-w-full rounded bg-[linear-gradient(135deg,#e8e8e8_0%,#d4d4d4_100%)]" />
+                  <div className="h-132.5 w-153.25 max-w-full rounded bg-[linear-gradient(135deg,#e8e8e8_0%,#d4d4d4_100%)]" />
                 )}
               </div>
 
-              {/* Thumbnails — Frame 2147228141 */}
+              {/* Thumbnails */}
               <div className="flex items-center gap-5">
                 {gallery.slice(0, 4).map((thumb, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setActiveIndex(i)}
-                    className={`flex h-[150px] w-[150px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border-[2.44046px] bg-[#F8F8F8] transition-colors ${
+                    className={`flex h-37.5 w-37.5 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-[2.44046px] bg-[#F8F8F8] transition-colors ${
                       i === activeIndex
                         ? 'border-[#27AE60]'
                         : 'border-[#F4F4F4]'
@@ -126,17 +119,17 @@ export function OfferProductView({
                     }
                   >
                     {!thumb && (
-                      <div className="h-[106px] w-[122px] rounded bg-[linear-gradient(135deg,#ececec_0%,#dadada_100%)]" />
+                      <div className="h-26.5 w-30.5 rounded bg-[linear-gradient(135deg,#ececec_0%,#dadada_100%)]" />
                     )}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* ── Frame 2147228156 — product info ── */}
-            <div className="flex w-[406px] flex-col items-start gap-9">
+            {/* Product info */}
+            <div className="flex w-101.5 flex-col items-start gap-9">
               <div className="flex w-full flex-col items-start gap-2">
-                <h2 className="w-full font-body text-[36px] font-bold leading-[45px] text-[#1C1C1C]">
+                <h2 className="w-full font-body text-[36px] font-bold leading-11.25 text-[#1C1C1C]">
                   {productName}
                 </h2>
 
@@ -155,7 +148,7 @@ export function OfferProductView({
                 </div>
               </div>
 
-              {/* ── Frame 2147228143 — price row ── */}
+              {/* Price row */}
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-4">
                   <span className="font-body text-[30px] font-bold leading-6 text-[#1C1C1C]">
@@ -166,10 +159,9 @@ export function OfferProductView({
                   </span>
                 </div>
 
-                {/* Discount pill — only when there's a discount */}
                 {discountPercent > 0 && (
-                  <span className="flex h-[27px] w-[70px] shrink-0 items-center justify-center gap-[8.36px] rounded-[25.0769px] bg-[rgba(39,174,96,0.1)] px-3 py-[5px]">
-                    <span className="font-body text-[10px] font-bold leading-[22px] text-[#27AE60]">
+                  <span className="flex h-6.75 w-17.5 shrink-0 items-center justify-center gap-[8.36px] rounded-[25.0769px] bg-[rgba(39,174,96,0.1)] px-3 py-1.25">
+                    <span className="font-body text-[10px] font-bold leading-5.5 text-[#27AE60]">
                       −{discountPercent}%
                     </span>
                   </span>
@@ -178,52 +170,52 @@ export function OfferProductView({
             </div>
           </div>
 
-          {/* ── Frame 2147228418 — details ── */}
+          {/* Details */}
           <div className="flex w-full flex-col items-start gap-6">
-            {/* Block 1 — Frame 2147227678 */}
+            {/* Block 1 — Start time */}
             <div className="flex w-full flex-col items-start gap-2">
-              <p className="w-full font-body text-[14px] leading-[26px] text-[#1C1C1C]">
+              <p className="w-full font-body text-[14px] leading-6.5 text-[#1C1C1C]">
                 Start time
               </p>
               <div className="flex items-start gap-2.5">
                 <div className="flex items-center gap-4">
-                  <span className="w-10 font-body text-[14px] leading-[26px] text-[#B2B2B2]">
+                  <span className="w-10 font-body text-[14px] leading-6.5 text-[#B2B2B2]">
                     For:
                   </span>
-                  <span className="w-[78px] font-body text-[14px] leading-[26px] text-[#1C1C1C]">
+                  <span className="w-19.5 font-body text-[14px] leading-6.5 text-[#1C1C1C]">
                     {runsFor}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="w-[41px] font-body text-[14px] leading-[26px] text-[#B2B2B2]">
+                  <span className="w-10.25 font-body text-[14px] leading-6.5 text-[#B2B2B2]">
                     End time
                   </span>
-                  <span className="w-14 font-body text-[14px] leading-[26px] text-[#1C1C1C]">
+                  <span className="w-14 font-body text-[14px] leading-6.5 text-[#1C1C1C]">
                     {startsAt}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Block 2 — Frame 2147228413 */}
+            {/* Block 2 — Pricing */}
             <div className="flex w-full flex-col items-start gap-2">
-              <p className="w-full font-body text-[14px] leading-[26px] text-[#1C1C1C]">
+              <p className="w-full font-body text-[14px] leading-6.5 text-[#1C1C1C]">
                 Pricing
               </p>
               <div className="flex items-start gap-2.5">
                 <div className="flex items-center gap-4">
-                  <span className="w-10 font-body text-[14px] leading-[26px] text-[#B2B2B2]">
+                  <span className="w-10 font-body text-[14px] leading-6.5 text-[#B2B2B2]">
                     Price:
                   </span>
-                  <span className="w-[78px] font-body text-[14px] leading-[26px] text-[#1C1C1C]">
+                  <span className="w-19.5 font-body text-[14px] leading-6.5 text-[#1C1C1C]">
                     ₦{price.toLocaleString()}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="w-[41px] font-body text-[14px] leading-[26px] text-[#B2B2B2]">
+                  <span className="w-10.25 font-body text-[14px] leading-6.5 text-[#B2B2B2]">
                     Was:
                   </span>
-                  <span className="w-14 font-body text-[14px] leading-[26px] text-[#1C1C1C] line-through">
+                  <span className="w-14 font-body text-[14px] leading-6.5 text-[#1C1C1C] line-through">
                     ₦{originalPrice.toLocaleString()}
                   </span>
                 </div>
@@ -232,7 +224,6 @@ export function OfferProductView({
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex w-full items-center justify-center">
           <PrimaryButton width="sm" onClick={onContinue}>
             {continueLabel}

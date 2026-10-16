@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { StepLayout } from '../../components/ui/StepLayout'
-import { StepHeader } from '../../components/ui/StepHeadet';
+import { StepHeader } from '../../components/ui/StepHeader';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { FormSection } from '../../components/ui/FormSection';
 import { DisabledField } from '../../components/ui/DisabledField';
@@ -41,14 +41,14 @@ export function DeliveryConfig({
   const [minimumOrder, setMinimumOrder] = useState('');
 
   const deliveryOptions: { id: DeliveryKind; label: string }[] = [
-    { id: 'free',    label: 'Free delivery on every order' },
-    { id: 'reduced', label: 'Reduced delivery — customer pays a portion' },
+    { id: 'free',    label: 'Free delivery - buyer pays nothing' },
+    { id: 'reduced', label: 'Reduced delivery — set a flat delivery fee' },
   ];
 
   const locationOptions: { id: Location; label: string }[] = [
-    { id: 'lagos',      label: 'Lagos only' },
-    { id: 'nationwide', label: 'Nationwide' },
-    { id: 'pickup',     label: 'Store pickup only' },
+    { id: 'lagos',      label: 'Local only - within my area' },
+    { id: 'nationwide', label: 'State only - within [State]' },
+    { id: 'pickup',     label: 'National - across Nigeria ' },
   ];
 
   const isReduced = kind === 'reduced';

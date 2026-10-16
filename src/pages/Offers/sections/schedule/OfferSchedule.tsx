@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { StepLayout } from '../../components/ui/StepLayout';
-import { StepHeader } from '../../components/ui/StepHeadet';
+import { StepHeader } from '../../components/ui/StepHeader';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { FormSection } from '../../components/ui/FormSection';
 import { RadioRow } from '../../components/ui/RadioRow';
@@ -13,13 +13,10 @@ import {
   ClockIcon,
   ChevronRightIcon,
 } from '../../components/icons';
-import { OfferScheduleReview } from './OfferScheduleReview';
-import ProgressBar from '../../components/ui/ProgressBar';
 
 /* ─── Types ─── */
 type Duration  = '24 hours' | '48 hours' | '72 hours' | '100 hours';
 type StartWhen = 'immediately' | 'later';
-type View      = 'schedule' | 'review';
 
 interface Props {
   initialDuration?: Duration;
@@ -68,12 +65,12 @@ export function OfferSchedule({
   onContinue,
   continueLabel = 'Continue',
 }: Props) {
-  const [view, setView] = useState<View>('schedule');
-
   const [duration, setDuration] = useState<Duration>(initialDuration);
   const [startWhen, setStartWhen] = useState<StartWhen>(initialStartWhen);
-  const [date, setDate] = useState<string>(initialDate);
-  const [time, setTime] = useState<string>(initialTime);
+
+  /* Value-only — no setters needed since this view is read-only */
+  const [date] = useState<string>(initialDate);
+  const [time] = useState<string>(initialTime);
 
   /* Formatted values */
   const formattedDate = new Date(date).toLocaleDateString('en-US', {
@@ -93,39 +90,17 @@ export function OfferSchedule({
     year: 'numeric',
   });
 
-  const openReview     = () => setView('review');
-  const backToSchedule = () => setView('schedule');
-  const submit         = () => onContinue?.({ duration, startWhen, date, time });
+  const submit = () => onContinue?.({ duration, startWhen, date, time });
 
-  /* ─── Review view (Frame 2147228416) ─── */
-  if (view === 'review') {
-    return (
-      <StepLayout maxWidth="lg">
-        <ProgressBar currentStep={4} totalSteps={5} />
-        <OfferScheduleReview
-          duration={duration}
-          startWhen={startWhen}
-          date={date}
-          time={time}
-          onContinue={submit}
-          onBack={backToSchedule}
-          continueLabel={continueLabel}
-        />
-      </StepLayout>
-    );
-  }
-
-  /* ─── Schedule view ─── */
   return (
     <StepLayout maxWidth="lg">
-      <ProgressBar currentStep={4} totalSteps={5} />
       <StepHeader
-        title="How long should this offer run"
+        title="Schedule your offer"
         subtitle="Choose when buyers can start and stop seeing this offer."
       />
 
       <div className="flex w-full flex-col items-end gap-10 rounded-5 border border-[#EAEAEA] p-9">
-        {/* ── Duration ── */}
+        {/* Duration */}
         <FormSection heading="How long should this offer run?">
           <div className="flex w-full flex-col items-start gap-2">
             {DURATION_OPTIONS.map(({ id, label }) => (
@@ -146,7 +121,7 @@ export function OfferSchedule({
           </div>
         </FormSection>
 
-        {/* ── Start behavior ── */}
+        {/* Start behavior */}
         <FormSection heading="Start time">
           <div className="flex w-full flex-col items-start gap-2">
             {START_OPTIONS.map(({ id, label }) => (
@@ -167,7 +142,7 @@ export function OfferSchedule({
           </div>
         </FormSection>
 
-        {/* ── "Immediately" → compact summary (Frame 2147227678) ── */}
+        {/* Immediate → compact summary */}
         {startWhen === 'immediately' && (
           <FormSection heading="Date & time">
             <div className="flex flex-col gap-2.5">
@@ -183,10 +158,9 @@ export function OfferSchedule({
           </FormSection>
         )}
 
-        {/* ── "Later" → Frame 2147227709 picker panel ── */}
+        {/* Later → Frame 2147227709 picker panel */}
         {startWhen === 'later' && (
           <div className="flex w-full flex-col items-center gap-5 rounded-5 border border-[#EAEAEA] p-5">
-            {/* Header */}
             <div className="flex w-full flex-col items-center gap-1.5">
               <h3 className="font-body text-base font-semibold leading-[120%] tracking-[-0.5px] text-[#1C1C1C]">
                 Select Date &amp; Time
@@ -196,23 +170,19 @@ export function OfferSchedule({
               </p>
             </div>
 
-            {/* Fields */}
             <div className="flex w-full flex-col items-start gap-3">
-              {/* Date row → opens review */}
+              {/* Date row */}
               <div className="flex w-full flex-col items-start gap-1.5">
-                <span className="font-body text-xs font-medium uppercase leading-[18px] tracking-[0.5px] text-[#8A8A8A]">
+                <span className="font-body text-xs font-medium uppercase leading-4.5 tracking-[0.5px] text-[#8A8A8A]">
                   Date
                 </span>
-
                 <button
                   type="button"
-                  onClick={openReview}
                   className="flex h-13 w-full items-center gap-3 rounded-3 bg-[#F8F8F8] px-4 text-left transition-colors hover:bg-[#F2F2F2]"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2 bg-[#EFEFEF]">
                     <CalendarIcon size={16} />
                   </span>
-
                   <span className="flex flex-1 flex-col gap-px">
                     <span className="font-body text-[15px] font-medium leading-[120%] text-[#1C1C1C]">
                       {formattedDate}
@@ -221,26 +191,22 @@ export function OfferSchedule({
                       Tap to change date
                     </span>
                   </span>
-
                   <ChevronRightIcon size={16} />
                 </button>
               </div>
 
-              {/* Time row → opens review */}
+              {/* Time row */}
               <div className="flex w-full flex-col items-start gap-1.5">
-                <span className="font-body text-xs font-medium uppercase leading-[18px] tracking-[0.5px] text-[#8A8A8A]">
+                <span className="font-body text-xs font-medium uppercase leading-4.5 tracking-[0.5px] text-[#8A8A8A]">
                   Time
                 </span>
-
                 <button
                   type="button"
-                  onClick={openReview}
                   className="flex h-13 w-full items-center gap-3 rounded-3 bg-[#F8F8F8] px-4 text-left transition-colors hover:bg-[#F2F2F2]"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2 bg-[#EFEFEF]">
                     <ClockIcon size={16} />
                   </span>
-
                   <span className="flex flex-1 flex-col gap-px">
                     <span className="font-body text-[15px] font-medium leading-[120%] text-[#1C1C1C]">
                       {formattedTime}
@@ -249,7 +215,6 @@ export function OfferSchedule({
                       Tap to change time
                     </span>
                   </span>
-
                   <ChevronRightIcon size={16} />
                 </button>
               </div>
@@ -260,12 +225,7 @@ export function OfferSchedule({
 
       {/* Footer */}
       <div className="flex items-center justify-center">
-        <PrimaryButton
-          width="sm"
-          onClick={() =>
-            onContinue?.({ duration, startWhen, date, time })
-          }
-        >
+        <PrimaryButton width="sm" onClick={submit}>
           {continueLabel}
         </PrimaryButton>
       </div>

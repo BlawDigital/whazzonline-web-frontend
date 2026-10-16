@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { StepLayout } from '../../components/ui/StepLayout';
-import { StepHeader } from '../../components/ui/StepHeadet';
+import { StepHeader } from '../../components/ui/StepHeader';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { FormSection } from '../../components/ui/FormSection';
 import { DisabledField } from '../../components/ui/DisabledField';
@@ -13,6 +13,7 @@ import {
   RadioUncheckedIcon,
 } from '../../components/icons';
 
+/* ─── Types ─── */
 type DiscountKind = 'percentage' | 'fixed' | 'bogo';
 
 interface Props {
@@ -51,7 +52,7 @@ export function FlashSalesConfig({
   return (
     <StepLayout maxWidth="lg">
       <StepHeader
-        title="Set up your offer details"
+        title="Set up your flash sale"
         subtitle="Flash sales work best with a steep discount and a short window. The combination of a high saving and limited time is what drives buyers to act immediately."
         subtitleWidth="w-full"
       />
@@ -82,19 +83,33 @@ export function FlashSalesConfig({
         {/* ── Discount value ── */}
         <FormSection heading="Discount value">
           <DisabledField
-            label={kind === 'percentage' ? 'Enter percentage' : 'Enter amount (₦)'}
+            label={
+              kind === 'percentage'
+                ? 'Enter percentage'
+                : kind === 'fixed'
+                  ? 'Enter amount (₦)'
+                  : 'Buy-one-get-one free'
+            }
           >
             <input
               type="text"
+              inputMode="numeric"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder={kind === 'percentage' ? 'e.g. 50' : 'e.g. 5000'}
-              className="w-full bg-transparent font-body text-sm leading-6.5 text-[#1C1C1C] outline-none placeholder:text-[#A0A0A0]"
+              onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ''))}
+              disabled={kind === 'bogo'}
+              placeholder={
+                kind === 'percentage'
+                  ? 'e.g. 50'
+                  : kind === 'fixed'
+                    ? 'e.g. 5000'
+                    : 'Not applicable for BOGO'
+              }
+              className="w-full bg-transparent font-body text-sm leading-6.5 text-[#1C1C1C] outline-none placeholder:text-[#A0A0A0] disabled:cursor-not-allowed"
             />
           </DisabledField>
         </FormSection>
 
-        {/* ── Stock limit (toggled) ── */}
+        {/* ── Stock limit ── */}
         <ToggleField
           heading="Stock limit"
           enabled={stockLimitEnabled}
@@ -103,15 +118,20 @@ export function FlashSalesConfig({
         >
           <input
             type="text"
+            inputMode="numeric"
             value={stockLimit}
-            onChange={(e) => setStockLimit(e.target.value)}
+            onChange={(e) =>
+              setStockLimit(e.target.value.replace(/[^0-9]/g, ''))
+            }
             disabled={!stockLimitEnabled}
-            placeholder={stockLimitEnabled ? 'e.g. 50' : 'Toggle on to set a limit'}
+            placeholder={
+              stockLimitEnabled ? 'e.g. 50' : 'Toggle on to set a limit'
+            }
             className="w-full bg-transparent font-body text-sm leading-6.5 text-[#1C1C1C] outline-none placeholder:text-[#A0A0A0] disabled:cursor-not-allowed"
           />
         </ToggleField>
 
-        {/* ── Maximum order value (toggled) ── */}
+        {/* ── Maximum order value ── */}
         <ToggleField
           heading="Maximum order value"
           enabled={maxOrderEnabled}
@@ -120,25 +140,67 @@ export function FlashSalesConfig({
         >
           <input
             type="text"
+            inputMode="numeric"
             value={maxOrder}
-            onChange={(e) => setMaxOrder(e.target.value)}
+            onChange={(e) =>
+              setMaxOrder(e.target.value.replace(/[^0-9]/g, ''))
+            }
             disabled={!maxOrderEnabled}
-            placeholder={maxOrderEnabled ? 'e.g. 25000' : 'Toggle on to set a cap'}
+            placeholder={
+              maxOrderEnabled ? 'e.g. 25000' : 'Toggle on to set a cap'
+            }
             className="w-full bg-transparent font-body text-sm leading-6.5 text-[#1C1C1C] outline-none placeholder:text-[#A0A0A0] disabled:cursor-not-allowed"
           />
         </ToggleField>
 
         {/* ── Discount summary ── */}
         <FormSection heading="Discount summary">
-          <DiscountSummaryCardPreview
-            originalPrice={18500}
-            value={value}
-            kind={kind}
-          />
+          <div className="flex w-full flex-col gap-2.5">
+            <div className="flex items-center gap-4 font-body text-sm leading-6.5">
+              <span className="w-20 text-[#B2B2B2]">Type:</span>
+              <span className="text-[#1C1C1C]">
+                {discountOptions.find((o) => o.id === kind)?.label ?? '—'}
+              </span>
+            </div>
+            <div className="flex items-center gap-4 font-body text-sm leading-6.5">
+              <span className="w-20 text-[#B2B2B2]">Value:</span>
+              <span className="text-[#1C1C1C]">
+                {kind === 'percentage'
+                  ? value
+                    ? `${value}%`
+                    : 'Not set'
+                  : kind === 'fixed'
+                    ? value
+                      ? `₦${Number(value).toLocaleString()}`
+                      : 'Not set'
+                    : 'BOGO'}
+              </span>
+            </div>
+            <div className="flex items-center gap-4 font-body text-sm leading-6.5">
+              <span className="w-20 text-[#B2B2B2]">Stock limit:</span>
+              <span className="text-[#1C1C1C]">
+                {stockLimitEnabled
+                  ? stockLimit
+                    ? `${stockLimit} units`
+                    : 'Not set'
+                  : 'No limit'}
+              </span>
+            </div>
+            <div className="flex items-center gap-4 font-body text-sm leading-6.5">
+              <span className="w-20 text-[#B2B2B2]">Max order:</span>
+              <span className="text-[#1C1C1C]">
+                {maxOrderEnabled
+                  ? maxOrder
+                    ? `₦${Number(maxOrder).toLocaleString()}`
+                    : 'Not set'
+                  : 'No cap'}
+              </span>
+            </div>
+          </div>
         </FormSection>
       </div>
 
-      {/* Footer — Back + Continue */}
+      {/* Footer */}
       <div className="flex items-center justify-center gap-4">
         {onBack && (
           <button
@@ -167,51 +229,5 @@ export function FlashSalesConfig({
         </PrimaryButton>
       </div>
     </StepLayout>
-  );
-}
-
-/* ── Inline preview card — computes new price from the input ── */
-function DiscountSummaryCardPreview({
-  originalPrice,
-  value,
-  kind,
-}: {
-  originalPrice: number;
-  value: string;
-  kind: DiscountKind;
-}) {
-  const n = Number(value);
-  const finalPrice =
-    !n || Number.isNaN(n)
-      ? originalPrice
-      : kind === 'percentage'
-        ? Math.max(0, Math.round(originalPrice * (1 - n / 100)))
-        : Math.max(0, originalPrice - n);
-
-  const savingsPercent =
-    finalPrice < originalPrice
-      ? Math.round(((originalPrice - finalPrice) / originalPrice) * 100)
-      : 0;
-
-  return (
-    <div className="flex w-full flex-col items-start gap-3 rounded-6 bg-[#F8F8F8] p-6">
-      <span className="font-body text-[11px] leading-4 text-[#444444]">
-        Fashion &amp; Apparel
-      </span>
-      <span className="font-body text-[21.77px] font-bold leading-8.25 text-[#1C1C1C]">
-        Linen Shirt
-      </span>
-      <span className="font-body text-[14.51px] leading-[22px] text-[#444444]">
-        Save {savingsPercent}% today
-      </span>
-      <div className="flex items-center gap-[18.14px]">
-        <span className="font-body text-[18.14px] leading-[22px] text-[rgba(28,28,28,0.3)] line-through">
-          ₦{originalPrice.toLocaleString()}
-        </span>
-        <span className="font-body text-[18.14px] leading-[22px] text-[#1C1C1C]">
-          ₦{finalPrice.toLocaleString()}
-        </span>
-      </div>
-    </div>
   );
 }

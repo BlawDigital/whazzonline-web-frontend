@@ -1,6 +1,6 @@
 'use client';
 
-import { StepHeader } from '../../components/ui/StepHeadet';
+import { StepHeader } from '../../components/ui/StepHeader';
 import { PrimaryButton } from '../../components/ui/PrimaryButton';
 import { FormSection } from '../../components/ui/FormSection';
 import { RadioRow } from '../../components/ui/RadioRow';

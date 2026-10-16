@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
+
 interface OfferField {
   id: string;
   label: string;
   placeholder: string;
-  /** "select" renders a dropdown from `options`; default is a text input */
-  type?: "select" | "number" | "text";
-  options?: string[];
+  /** All fields render as text/number inputs (no selects) */
+  type?: "number" | "text";
 }
 
 interface RecommendedProduct {
@@ -30,29 +30,27 @@ export interface OfferDetailsScreenProps {
   summary?: SummaryRow[];
   ctaLabel?: string;
   onContinue?: () => void;
-  onBack?: () => void;   // ← new
+  onBack?: () => void;
 }
 
 const FIELDS: OfferField[] = [
   {
     id: "type",
-    label: "Discount type",
-    placeholder: "Select a discount type",
-    type: "select",
-    options: ["Percentage off", "Fixed amount off", "Free delivery", "Buy one, get one"],
+    label: "Name",
+    placeholder: "input-e.g 'Buy 2, get 1 free'",
+    type: "text",
   },
   {
     id: "value",
-    label: "Discount value",
-    placeholder: "Enter a discount value",
+    label: "Bundle Price",
+    placeholder: "₦ Input — total price for the bundle",
     type: "number",
   },
   {
     id: "applies",
-    label: "Applies to",
-    placeholder: "Choose products or categories",
-    type: "select",
-    options: ["All products", "Selected products", "A category"],
+    label: "Bundle Price",
+    placeholder: "₦ Input — total price for the bundle",
+    type: "text",
   },
 ];
 
@@ -63,9 +61,9 @@ const PRODUCTS: RecommendedProduct[] = [
 ];
 
 const SUMMARY: SummaryRow[] = [
-  { id: "s1", label: "Original price", value: "₦0.00" },
-  { id: "s2", label: "Discount", value: "₦0.00" },
-  { id: "s3", label: "Offer price", value: "₦0.00" },
+  { id: "s1", label: "Individual total", value: "₦0.00" },
+  { id: "s2", label: "Bundle price", value: "₦0.00" },
+  { id: "s3", label: "Buyer saves", value: "₦0.00" },
 ];
 
 function Field({
@@ -82,7 +80,7 @@ function Field({
   disabled?: boolean;
 }) {
   const inputId = `offer-${field.id}`;
-  const control = `h-full w-full bg-transparent text-sm leading-[26px] focus:outline-none disabled:cursor-not-allowed ${font} ${
+  const control = `h-full w-full bg-transparent text-sm leading-6.5 focus:outline-none disabled:cursor-not-allowed ${font} ${
     value ? "text-[#1C1C1C]" : "text-[#A0A0A0]"
   } placeholder:text-[#A0A0A0]`;
 
@@ -96,35 +94,16 @@ function Field({
           disabled ? "opacity-40" : ""
         }`}
       >
-        {field.type === "select" ? (
-          <select
-            id={inputId}
-            value={value}
-            disabled={disabled}
-            onChange={(e) => onChange(e.target.value)}
-            className={`${control} cursor-pointer`}
-          >
-            <option value="" disabled>
-              {field.placeholder}
-            </option>
-            {field.options?.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <input
-            id={inputId}
-            type={field.type ?? "text"}
-            min={field.type === "number" ? 0 : undefined}
-            value={value}
-            disabled={disabled}
-            placeholder={field.placeholder}
-            onChange={(e) => onChange(e.target.value)}
-            className={control}
-          />
-        )}
+        <input
+          id={inputId}
+          type={field.type ?? "text"}
+          min={field.type === "number" ? 0 : undefined}
+          value={value}
+          disabled={disabled}
+          placeholder={field.placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className={control}
+        />
       </div>
     </div>
   );
@@ -185,14 +164,15 @@ function Card({ children }: { children: ReactNode }) {
 }
 
 export default function OfferDetailsScreen({
-  title = " Set your offer details",
+  title = "Set your offer details",
   subtitle = "This screen adapts based on the offer type selected in Screen 1.",
-  sectionTitle = "Bundle Sumary",
+  sectionTitle = "Bundle Summary",
   fields = FIELDS,
   products = PRODUCTS,
   summary = SUMMARY,
   ctaLabel = "Next",
   onContinue,
+  onBack,
 }: OfferDetailsScreenProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
@@ -257,13 +237,25 @@ export default function OfferDetailsScreen({
         </Card>
       </div>
 
-      <button
-        type="button"
-        onClick={onContinue}
-        className="flex h-14 w-87.5 max-w-full items-center justify-center rounded-[30px] bg-[#27AE60] px-7 font-poppins text-base text-white transition-colors hover:bg-[#219150] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27AE60] focus-visible:ring-offset-2"
-      >
-        {ctaLabel}
-      </button>
+      <div className="flex items-center justify-center gap-4">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex h-14 items-center justify-center rounded-[30px] border border-[#EAEAEA] px-8 font-poppins text-base leading-6 text-[#1C1C1C] transition-colors hover:bg-[#F4F4F4]"
+          >
+            Back
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={onContinue}
+          className="flex h-14 w-87.5 max-w-full items-center justify-center rounded-[30px] bg-[#27AE60] px-7 font-poppins text-base text-white transition-colors hover:bg-[#219150] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27AE60] focus-visible:ring-offset-2"
+        >
+          {ctaLabel}
+        </button>
+      </div>
     </section>
   );
 }

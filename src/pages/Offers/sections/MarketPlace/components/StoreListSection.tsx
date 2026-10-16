@@ -1,7 +1,7 @@
 'use client';
 
 import { storeList } from './marketplace';
-import { Pagination } from '../../..//components/ui/Pagination';
+import { Pagination } from '../../../components/ui/Pagination';
 import { StoreRow } from './StoreRow';
 
 export function StoreListSection() {
@@ -11,10 +11,10 @@ export function StoreListSection() {
       <div className="flex w-full items-center justify-between">
         <div className="flex w-125.75 max-w-full flex-col items-start">
           <h2 className="font-ui text-[32px] font-bold leading-12 tracking-[-0.8px] text-[#1C1C1C]">
-            Shop by Category
+            For Merchants saved as contact
           </h2>
           <p className="font-ui text-base leading-6 text-[#545454]">
-            Carefully curated selections for your lifestyle.
+            Check out other offers from your saved contact
           </p>
         </div>
       </div>

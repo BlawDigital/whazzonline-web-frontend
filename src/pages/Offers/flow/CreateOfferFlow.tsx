@@ -41,7 +41,7 @@ export function CreateOfferFlow() {
   } = useCreateOfferFlow();
 
   const step = (() => {
-    /* ── Step 1: type ── */
+    /* ── Step 1: offer type ── */
     if (state.step === 'type') {
       return (
         <OfferTypeSelector
@@ -63,16 +63,25 @@ export function CreateOfferFlow() {
       );
     }
 
-    /* ── Step 3: config ── */
+    /* ── Step 3: config (type-specific) ── */
     if (state.step === 'config') {
-      if (state.offerType === 'price-discount')
+      if (state.offerType === 'price-discount') {
         return <DiscountSummary onContinue={saveConfig} onBack={back} />;
-      if (state.offerType === 'bundle-deal')
-        return <OfferDetailsScreen onContinue={() => saveConfig({})} onBack={back} />;
-      if (state.offerType === 'flash-sales')
+      }
+      if (state.offerType === 'bundle-deal') {
+        return (
+          <OfferDetailsScreen
+            onContinue={() => saveConfig({})}
+            onBack={back}
+          />
+        );
+      }
+      if (state.offerType === 'flash-sales') {
         return <FlashSalesConfig onContinue={saveConfig} onBack={back} />;
-      if (state.offerType === 'free-delivery')
+      }
+      if (state.offerType === 'free-delivery') {
         return <DeliveryConfig onContinue={saveConfig} onBack={back} />;
+      }
       return <DiscountSummary onContinue={saveConfig} onBack={back} />;
     }
 
@@ -119,7 +128,7 @@ export function CreateOfferFlow() {
       );
     }
 
-    /* ── Step 7: product-view (OfferProductView) ── */
+    /* ── Step 7: product-view + publish modal ── */
     if (state.step === 'product-view') {
       const startsAt =
         state.schedule?.startWhen === 'immediately'
@@ -146,12 +155,16 @@ export function CreateOfferFlow() {
               publishOffer();
               setShowModal(true);
             }}
-            continueLabel="Continue"
+            continueLabel="Publish offer"
           />
 
           {showModal && (
             <OfferPublishedPreview
-              onClose={() => setShowModal(false)}
+              onClose={() => {
+                setShowModal(false);
+                reset();
+                navigate('/marketplace');
+              }}
             />
           )}
         </>
