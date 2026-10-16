@@ -220,7 +220,7 @@ import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useRegisterMutation } from "../../../api/auth.api";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { setCredentials } from "../../../store/authSlice";
-
+// import { PhonePasswordPage } from "./PhonePasswordPage";
 import { INTRO_STEPS } from "../constants/onboarding";
 import {
   resetOnboarding,
@@ -241,6 +241,7 @@ import { ProfilePromptPage } from "./ProfilePromptPage";
 import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
 import { VerificationPage } from "./VerificationPage";
+import { PhonePasswordPage } from "./PhonePasswordPage";
 
 type OnboardingFlowProps = {
   entry?: "intro" | "signin" | "signup";
@@ -351,7 +352,11 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     navigate(destination, { replace: true });
   };
 
-  const registerPhoneAccount = async (internationalPhone: string) => {
+
+  const registerPhoneAccount = async (
+    internationalPhone: string,
+    password: string,
+  ) => {
     if (!role) {
       console.error("Registration role is missing.");
       return;
@@ -360,6 +365,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     try {
       const registration = await registerAccount({
         phone: internationalPhone,
+        password,
         registrationType: registrationTypes[role],
       }).unwrap();
 
@@ -485,7 +491,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         />
       ) : null}
 
-      {step === 5 && authMethod === "phone" ? (
+      {/* {step === 5 && authMethod === "phone" ? (
         <PhoneEntryPage
           initialPhone={phone}
           sendOtp={authMode === "signin"}
@@ -501,7 +507,28 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
           }}
           onSignIn={signIn}
         />
+      ) : null} */}
+      {step === 5 && authMethod === "phone" ? (
+        <PhoneEntryPage
+          initialPhone={phone}
+          authMode={authMode}
+          isLoading={isRegistering}
+          onContinue={(value, password) => {
+            dispatch(setPhone(value));
+
+            if (authMode === "signup") {
+              if (!password) return;
+
+              void registerPhoneAccount(value, password);
+              return;
+            }
+
+            dispatch(setStep(6));
+          }}
+          onSignIn={signIn}
+        />
       ) : null}
+
 
       {step === 5 && authMethod === "email" && authMode === "signup" ? (
         <EmailSignupPage
@@ -514,15 +541,22 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         <EmailLoginPage />
       ) : null}
 
-      {step === 6 && authMethod === "phone" && authMode === "signin" ? (
+      {/* {step === 6 && authMethod === "phone" && authMode === "signin" ? (
         <VerificationPage
           authMode={authMode}
           onVerified={() => dispatch(setStep(7))}
           phone={phone}
           role={role}
         />
+      ) : null} */}
+      {step === 6 && authMethod === "phone" && authMode === "signin" ? (
+        <PhonePasswordPage
+          phone={phone}
+          onBack={() => dispatch(setStep(5))}
+          onSuccess={() => dispatch(setStep(7))}
+        />
       ) : null}
-
+      
       {step === 7 && authMode === "signup" ? (
         <ProfilePromptPage
           onCompleteProfile={() => navigate("/profile/complete")}

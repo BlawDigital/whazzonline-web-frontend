@@ -301,11 +301,6 @@ export default function StoreSetupPage() {
               <Check size={42} />
             </div>
             <h1>Account successfully submitted</h1>
-            <p>
-              We are reviewing your store, we will get
-              <br />
-              back to you in 2 days.
-            </p>
             <button
               className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
               onClick={() => navigate("/vendors", { replace: true })}
