@@ -1,9 +1,6 @@
-import type { FeaturedStore, StoreListItem } from '../types/marketplace';
+import type { FeaturedStore, StoreListItem } from '../../../types/marketplace';
 
-/* ─────────────────────────────────────────────────────────────
-   Vertical store list — Frame 2147228526
-   (unchanged, still the "active stores with countdown" rows)
-   ───────────────────────────────────────────────────────────── */
+/* ─── Store list rows — Frame 2147228526 ─── */
 export const storeList: StoreListItem[] = [
   {
     id: 's1',
@@ -35,10 +32,7 @@ export const storeList: StoreListItem[] = [
   },
 ];
 
-/* ─────────────────────────────────────────────────────────────
-   Featured cards — Frame 2147228015
-   (4 unique brands, each a different category + location)
-   ───────────────────────────────────────────────────────────── */
+/* ─── Featured store cards — Frame 2147228015 ─── */
 export const featuredStores: FeaturedStore[] = [
   {
     id: 'f1',

@@ -80,6 +80,7 @@ export default function App() {
 
         <Routes>
         <Route path="/offers/create" element={<CreateOfferFlow />} />
+        <Route path="/marketplace/offers" element={<MarketplacePage />} />
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
             <Route path="/seller/shop" element={<SellerShopPage />} />

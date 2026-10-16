@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { OfferType, OfferTypeTint } from '../../types/marketplace';
-import { offerTypes } from '../../data/offerTypes';
-import { LightningIcon, PackageIcon, TagIcon, TruckIcon } from '../../components/icons'
-import ProgressBar from '../../components/ui/ProgressBar';
+import type { OfferType, OfferTypeTint } from './types/marketplace';
+import { offerTypes } from './data/offerTypes';
+import { LightningIcon, PackageIcon, TagIcon, TruckIcon } from './components/icons'
+import ProgressBar from './components/ui/ProgressBar';
 
 const tintBg: Record<OfferTypeTint, string> = {
   blue:   'bg-[rgba(11,132,254,0.06)]',
@@ -44,10 +44,12 @@ export function OfferTypeSelector({
 
   return (
     // Frame 2147228408
+    
     <section className="mx-auto flex w-105 flex-col items-center gap-10">
+        <ProgressBar currentStep={1} totalSteps={5} />
+
       {/* Frame 2147227971 — header */}
       <div className="flex w-87 flex-col items-center gap-4">
-        <ProgressBar currentStep={1} totalSteps={5} />
         <h2 className="w-74 text-center font-body text-xl font-bold leading-none tracking-[-1px] text-[#1C1C1C]">
           What kind of offer is this?
         </h2>

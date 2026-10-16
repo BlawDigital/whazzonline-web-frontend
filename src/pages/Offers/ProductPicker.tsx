@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
-import type { Product } from "../../types/marketplace"
-import { products as defaultProducts } from '../../data/products';
-import { StepLayout } from "../../components/ui/StepLayout"
-import { StepHeader } from "../../components/ui/StepHeadet"
-import { PrimaryButton } from '../../components/ui/PrimaryButton';
-import { SelectedDot } from '../../components/ui/SelectableDot'
-import { SelectableCard } from '../../components/ui/SelectableCard'
-import { FilterIcon, SearchIcon } from '../../components/icons';
-import LowStockModal from "../../components/ui/LowStockModal"
-import OutOfStockModal from "../../components/ui/OutOfStock"
-import ProgressBar from '../../components/ui/ProgressBar';
+import type { Product } from "./types/marketplace"
+import { products as defaultProducts } from './data/products';
+import { StepLayout } from "./components/ui/StepLayout"
+import { StepHeader } from "./components/ui/StepHeadet"
+import { PrimaryButton } from './components/ui/PrimaryButton';
+import { SelectedDot } from './components/ui/SelectableDot'
+import { SelectableCard } from './components/ui/SelectableCard'
+import { FilterIcon, SearchIcon } from './components/icons';
+import LowStockModal from "./components/ui/LowStockModal"
+import OutOfStockModal from "./components/ui/OutOfStock"
+import ProgressBar from './components/ui/ProgressBar';
 
 interface Props {
   products?: Product[];
@@ -106,28 +106,40 @@ export function ProductPicker({
         {visible.map((product) => {
           const isSelected = selected.has(product.id);
           return (
-            <SelectableCard
-              key={product.id}
-              selected={isSelected}
-              sizeClass="h-107.25 w-full p-4 gap-5"
-              onClick={() => handleClick(product)}
-              className="shadow-[0px_4px_8px_rgba(0,0,0,0.15)]"
-            >
-              <div className="relative h-73 w-full overflow-hidden rounded-[5px] border-[2.44px] border-[#F4F4F4] bg-[#F8F8F8]">
-                {isSelected && (
-                  <SelectedDot size="md" className="absolute left-4 top-4" />
-                )}
-              </div>
+      <SelectableCard
+  key={product.id}
+  selected={isSelected}
+  sizeClass="h-107.25 w-full p-4 gap-5"
+  onClick={() => handleClick(product)}
+  className="shadow-[0px_4px_8px_rgba(0,0,0,0.15)]"
+>
+  {/* Frame 2147227723 — image tile */}
+  <div className="relative h-73 w-full overflow-hidden rounded-[5px] border-[2.44px] border-[#F4F4F4] bg-[#F8F8F8]">
+    {product.imageUrl ? (
+      <img
+        src={product.imageUrl}
+        alt={product.name}
+        className="absolute left-1/2 top-1/2 h-53 w-61.25 -translate-x-1/2 -translate-y-1/2 object-contain"
+      />
+    ) : (
+      <div className="absolute left-1/2 top-1/2 h-53 w-61.25 -translate-x-1/2 -translate-y-1/2 rounded bg-[linear-gradient(135deg,#e8e8e8_0%,#d4d4d4_100%)]" />
+    )}
 
-              <div className="flex w-full flex-col items-start">
-                <span className="truncate font-body text-xl font-semibold leading-6 text-[#1C1C1C]">
-                  {product.name}
-                </span>
-                <span className="font-body text-xl leading-7.5 text-[#444444]">
-                  ₦{product.price.toLocaleString()}
-                </span>
-              </div>
-            </SelectableCard>
+    {isSelected && (
+      <SelectedDot size="md" className="absolute left-4 top-4" />
+    )}
+  </div>
+
+  {/* Frame 2147227758 — name + price */}
+  <div className="flex w-full flex-col items-start">
+    <span className="w-full truncate font-body text-xl font-semibold leading-6 text-[#1C1C1C]">
+      {product.name}
+    </span>
+    <span className="w-full font-body text-xl leading-[30px] text-[#444444]">
+      ₦{product.price.toLocaleString()}
+    </span>
+  </div>
+</SelectableCard>
           );
         })}
       </div>

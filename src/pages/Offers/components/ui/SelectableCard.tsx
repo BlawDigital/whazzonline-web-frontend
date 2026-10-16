@@ -3,7 +3,6 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   selected: boolean;
   children: ReactNode;
-  /** Size classes, e.g. "h-50 w-50" (offer type) or "h-107.25 w-full" (product) */
   sizeClass: string;
 }
 

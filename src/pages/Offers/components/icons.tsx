@@ -16,9 +16,7 @@ import {
 } from 'lucide-react';
 
 import {
-  Radio,
-  /* ... your other iconsax imports */
-  type Icon,
+  Radio, Calendar, ArrowRight2, Clock, TickCircle
 } from 'iconsax-react';
 
 type IconsaxProps = React.ComponentProps<typeof Radio>;
@@ -108,4 +106,21 @@ export function RadioUncheckedIcon(props: IconsaxProps) {
       {...props}
     />
   );
+}
+
+export function CalendarIcon(props: IconsaxProps) {
+  return <Calendar size={16} color="#1C1C1C" variant="Linear" {...props} />;
+}
+
+export function ClockIcon(props: IconsaxProps) {
+  return <Clock size={16} color="#1C1C1C" variant="Linear" {...props} />;
+}
+
+export function ArrowRight(props: IconsaxProps) {
+  return <ArrowRight2 size={16} color="#BBBBBB" variant="Linear" {...props} />
+}
+
+
+export function TickCircleIcon(props: IconsaxProps) {
+  return <TickCircle size={65} color="#FFFFFF" variant="Bold" {...props} />;
 }

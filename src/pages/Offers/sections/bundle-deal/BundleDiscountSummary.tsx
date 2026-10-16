@@ -30,6 +30,7 @@ export interface OfferDetailsScreenProps {
   summary?: SummaryRow[];
   ctaLabel?: string;
   onContinue?: () => void;
+  onBack?: () => void;   // ← new
 }
 
 const FIELDS: OfferField[] = [
@@ -197,7 +198,7 @@ export default function OfferDetailsScreen({
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
 
   return (
-    <main className="mx-auto flex w-full max-w-224.5 flex-col items-center gap-10 px-4 py-10">
+    <section className="mx-auto flex w-full max-w-224.5 flex-col items-center gap-10 py-10">
       <div className="flex w-full flex-col items-start gap-10">
         <header className="flex w-full flex-col items-center gap-4">
           <h1 className="text-center font-poppins text-xl font-bold leading-none tracking-[-1px] text-[#1C1C1C]">
@@ -263,6 +264,6 @@ export default function OfferDetailsScreen({
       >
         {ctaLabel}
       </button>
-    </main>
+    </section>
   );
 }

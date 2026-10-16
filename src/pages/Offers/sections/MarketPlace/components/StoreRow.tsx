@@ -1,5 +1,12 @@
-import type { StoreListItem } from '../../types/marketplace';
-import { LightningIcon, PackageIcon, TagIcon, TruckIcon } from '../../components/icons';
+'use client';
+
+import type { StoreListItem } from '../../../types/marketplace';
+import {
+  LightningIcon,
+  PackageIcon,
+  TagIcon,
+  TruckIcon,
+} from '../../../components/icons';
 
 const tintClass: Record<StoreListItem['badge']['variant'], string> = {
   purple: 'bg-[rgba(177,11,254,0.06)]',
@@ -24,10 +31,8 @@ export function StoreRow({ store }: Props) {
   const isTruck = store.badge.icon === 'truck';
 
   return (
-    // Frame 2147227954 / 2147228525 / 2147228526 / 2147228527
     <article className="flex items-center gap-4 border-l border-white/10">
-      {/* Frame 2147228541 + 2147228439 — the stacked ellipses collapse
-          into a single circular avatar with a 4px green ring */}
+      {/* Avatar */}
       <div className="flex h-39.25 w-39.25 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#27AE60] bg-[#D9D9D9]">
         <span
           className="block h-35 w-35 rounded-full bg-[#F4F4F4] bg-cover bg-center"
@@ -35,13 +40,12 @@ export function StoreRow({ store }: Props) {
         />
       </div>
 
-      {/* Frame 2147227952 — info column, right-aligned */}
+      {/* Info */}
       <div className="flex flex-col items-end justify-center gap-2">
         <h3 className="whitespace-nowrap font-body text-xl font-semibold leading-5 text-black">
           {store.name}
         </h3>
 
-        {/* Frame 2147227980 — badge row */}
         <div className="flex items-center justify-center gap-2">
           <span
             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${tintClass[store.badge.variant]}`}
