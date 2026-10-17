@@ -11,7 +11,7 @@ import { resolveMediaUrl } from "../../shared/media/resolveMediaUrl";
 
 interface ProductReviewsProps {
   productId: string;
-   allowReview?: boolean;
+  allowReview?: boolean;
 }
 
 function formatCommentDate(value: string) {
@@ -24,13 +24,14 @@ function formatCommentDate(value: string) {
   }).format(date);
 }
 
-export function ProductReviews({ productId, allowReview=true, }: ProductReviewsProps) {
+export function ProductReviews({
+  productId,
+  allowReview = true,
+}: ProductReviewsProps) {
   const navigate = useNavigate();
 
   const accessToken = useSelector((state) => {
-    const auth = (
-      state as { auth?: { accessToken?: string | null } }
-    ).auth;
+    const auth = (state as { auth?: { accessToken?: string | null } }).auth;
 
     return auth?.accessToken ?? null;
   });
@@ -81,9 +82,7 @@ export function ProductReviews({ productId, allowReview=true, }: ProductReviewsP
 
       setContent("");
     } catch {
-      setSubmitError(
-        "We couldn't post your comment. Please try again.",
-      );
+      setSubmitError("We couldn't post your comment. Please try again.");
     }
   };
 
@@ -110,8 +109,7 @@ export function ProductReviews({ productId, allowReview=true, }: ProductReviewsP
         <div className="flex items-center gap-2 text-sm text-gray-500">
           <MessageCircle size={18} />
           <span>
-            {comments.length}{" "}
-            {comments.length === 1 ? "comment" : "comments"}
+            {comments.length} {comments.length === 1 ? "comment" : "comments"}
           </span>
         </div>
       </div>
@@ -197,10 +195,7 @@ export function ProductReviews({ productId, allowReview=true, }: ProductReviewsP
           </div>
         ) : comments.length === 0 ? (
           <div className="rounded-xl bg-gray-50 px-5 py-10 text-center">
-            <MessageCircle
-              size={28}
-              className="mx-auto text-gray-400"
-            />
+            <MessageCircle size={28} className="mx-auto text-gray-400" />
 
             <p className="mt-3 text-sm font-medium text-gray-800">
               No comments yet
@@ -213,10 +208,7 @@ export function ProductReviews({ productId, allowReview=true, }: ProductReviewsP
         ) : (
           <div className="divide-y divide-gray-100">
             {comments.map((comment) => {
-              const fullName = [
-                comment.user.firstName,
-                comment.user.lastName,
-              ]
+              const fullName = [comment.user.firstName, comment.user.lastName]
                 .filter(Boolean)
                 .join(" ");
 
@@ -239,10 +231,7 @@ export function ProductReviews({ productId, allowReview=true, }: ProductReviewsP
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <UserRound
-                        size={20}
-                        className="text-gray-400"
-                      />
+                      <UserRound size={20} className="text-gray-400" />
                     )}
                   </div>
 

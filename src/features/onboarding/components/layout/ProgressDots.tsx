@@ -1,10 +1,24 @@
 type ProgressDotsProps = {
-    active: number;
-    count?: number;
+  active: number;
+  count?: number;
 };
 export function ProgressDots({ active, count = 4 }: ProgressDotsProps) {
-    return (<div aria-label={`Step ${active + 1} of ${count}`} className="flex items-center gap-1.75">
-      {Array.from({ length: count }).map((_, index) => (<span key={index} className={`block shrink-0 transition-all duration-300 ${index === active
-                ? "w-7 h-2 bg-brand" : "w-2 h-2 rounded-full bg-surface-muted"}`} style={index === active ? { borderRadius: "50%" } : undefined}/>))}
-    </div>);
+  return (
+    <div
+      aria-label={`Step ${active + 1} of ${count}`}
+      className="flex items-center gap-1.75"
+    >
+      {Array.from({ length: count }).map((_, index) => (
+        <span
+          key={index}
+          className={`block shrink-0 transition-all duration-300 ${
+            index === active
+              ? "w-7 h-2 bg-brand"
+              : "w-2 h-2 rounded-full bg-surface-muted"
+          }`}
+          style={index === active ? { borderRadius: "50%" } : undefined}
+        />
+      ))}
+    </div>
+  );
 }

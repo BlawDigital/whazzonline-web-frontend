@@ -79,9 +79,18 @@ export type Subscription = {
   amount: number;
   currency: string;
   trialEndsAt: string;
+  trialActive?: boolean;
   paidPayments: number;
   nextPeriod: number;
   dueAt: string;
+  email?: string | null;
+  payments?: {
+    id: string;
+    period: number;
+    amount: number;
+    paidAt: string;
+    reference: string;
+  }[];
 };
 const base = (userId: string) =>
   `/users/${encodeURIComponent(userId)}/referrals`;

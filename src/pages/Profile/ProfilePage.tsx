@@ -326,6 +326,16 @@ export default function ProfilePage() {
               Account
             </p>
             <div className="flex gap-1 lg:block">
+              {user &&
+                (user.registrationType === "SELLER" ||
+                  user.registrationType === "BUSINESS") && (
+                  <Link
+                    to="/subscription"
+                    className="flex items-center gap-3 whitespace-nowrap px-3 py-3 text-sm text-gray-500 hover:text-gray-900"
+                  >
+                    Subscription & billing
+                  </Link>
+                )}
               <button
                 type="button"
                 onClick={() => setSection("settings")}

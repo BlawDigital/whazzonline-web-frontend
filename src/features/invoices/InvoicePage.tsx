@@ -16,6 +16,7 @@ import {
   invoiceToken,
 } from "./invoiceApi";
 import { getApiErrorMessage } from "../../core/api/getApiErrorMessage";
+import { PaymentDocumentBrand } from "../../shared/components/PaymentDocumentBrand";
 function ConfirmDialog({
   onClose,
   onConfirm,
@@ -190,6 +191,7 @@ export default function InvoicePage() {
           ) : (
             <>
               <section className="rounded-2xl border border-gray-100 p-6 sm:p-9 print:border-0">
+                <PaymentDocumentBrand />
                 <div className="flex flex-wrap justify-between gap-4">
                   <div>
                     <h1 className="text-2xl font-semibold">

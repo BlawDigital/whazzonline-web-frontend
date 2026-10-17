@@ -39,6 +39,7 @@ import ChatPage from "./features/chat/pages/ChatPage";
 import ChatConversationPage from "./features/chat/pages/ChatConversationPage";
 import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
 import OrdersPage from "./features/orders/pages/OrdersPage";
+import SupportPage from "./features/orders/pages/SupportPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
@@ -143,6 +144,7 @@ export default function App() {
           <Route path="/onboarding" element={<GuestOnboarding />} />
           {/* Offers */}
           <Route path="/offers" element={<ProductsPage />} />
+          <Route path="/support" element={<SupportPage />} />
           {/* Vendors */}
           <Route path="/vendors" element={<VendorsPage />} />
 

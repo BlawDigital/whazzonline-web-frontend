@@ -35,7 +35,6 @@ export default function VendorsPage() {
   const [search, setSearch] = useState(() => params.get("q") ?? "");
   const { vendors, products, loading, error } = useMarketplaceCatalog();
 
-
   useEffect(() => {
     setSearch(params.get("q") ?? "");
   }, [params]);
@@ -111,10 +110,11 @@ export default function VendorsPage() {
                 key={name}
                 type="button"
                 onClick={() => setCategory(name)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${category === name
-                  ? "bg-[#27AE60] text-white"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                  }`}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${
+                  category === name
+                    ? "bg-[#27AE60] text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                }`}
               >
                 {name}
               </button>

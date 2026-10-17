@@ -76,8 +76,15 @@ export function FeaturedProductPanel({
                 View product
               </Link>
             </div>
-            <img src={assetUrl(featured.imageUrls[0])} alt={featured.name} className="absolute inset-0 -z-10 h-full w-full object-cover p-0" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/40 to-transparent" />
+            <img
+              src={assetUrl(featured.imageUrls[0])}
+              alt={featured.name}
+              className="absolute inset-0 -z-10 h-full w-full object-cover p-0"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/40 to-transparent"
+            />
           </>
         )}
         <button

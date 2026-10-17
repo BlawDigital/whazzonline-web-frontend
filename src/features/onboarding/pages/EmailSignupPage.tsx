@@ -126,9 +126,15 @@ import {
   normalizeEmail,
   validateSignupPassword,
 } from "../validation/email";
-type EmailSignupPageProps = { onContinue: (email: string, password: string) => Promise<void>; onSuccessContinue: () => void; };
+type EmailSignupPageProps = {
+  onContinue: (email: string, password: string) => Promise<void>;
+  onSuccessContinue: () => void;
+};
 
-export function EmailSignupPage({ onContinue, onSuccessContinue, }: EmailSignupPageProps) {
+export function EmailSignupPage({
+  onContinue,
+  onSuccessContinue,
+}: EmailSignupPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -171,8 +177,11 @@ export function EmailSignupPage({ onContinue, onSuccessContinue, }: EmailSignupP
 
       setStatus("success");
     } catch (requestError) {
-
-      setError(requestError instanceof Error ? requestError.message : "Account creation failed. Please try again.");
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Account creation failed. Please try again.",
+      );
       setStatus("error");
     }
   };
@@ -235,9 +244,7 @@ export function EmailSignupPage({ onContinue, onSuccessContinue, }: EmailSignupP
       </section>
 
       {status === "success" && (
-        <div
-          className="fixed inset-0 z-60 grid place-items-center bg-black/40 px-4 py-6"
-        >
+        <div className="fixed inset-0 z-60 grid place-items-center bg-black/40 px-4 py-6">
           <section
             role="dialog"
             aria-modal="true"
@@ -272,10 +279,7 @@ export function EmailSignupPage({ onContinue, onSuccessContinue, }: EmailSignupP
               Your account is ready. Continue to complete your buyer profile.
             </p>
 
-            <Button
-              className="mt-6"
-              onClick={onSuccessContinue}
-            >
+            <Button className="mt-6" onClick={onSuccessContinue}>
               Continue
             </Button>
           </section>

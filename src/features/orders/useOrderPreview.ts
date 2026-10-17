@@ -30,4 +30,3 @@ export function useOrderPreview(orderId?: string) {
   ].find((entry) => entry.id === orderId);
   return { order: order ? toOrderPreview(order) : null, isLoading, error };
 }
-

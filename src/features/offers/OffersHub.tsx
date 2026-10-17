@@ -62,7 +62,7 @@ export function OffersHub({
   const [now, setNow] = useState(Date.now);
   const { vendors } = useMarketplaceCatalog();
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {

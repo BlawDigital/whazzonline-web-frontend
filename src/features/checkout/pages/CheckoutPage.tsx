@@ -26,6 +26,7 @@ import { CommerceLayout } from "../components/CommerceLayout";
 import { OrderSummaryCard } from "../components/OrderSummaryCard";
 import { PaymentMethodSelector } from "../components/PaymentMethodSelector";
 import type { DeliveryAddress, PaymentMethod } from "../types/checkout";
+import { useCartQuote } from "../hooks/useCartQuote";
 export default function CheckoutPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -81,6 +82,7 @@ export default function CheckoutPage() {
       ? selectedAddress
       : null;
   const isProcessing = isLoading || isSyncing || isGuestLoading;
+  const quote = useCartQuote(address?.label);
   const submit = async () => {
     setError(null);
     try {
@@ -98,6 +100,12 @@ export default function CheckoutPage() {
       }
       if (!items.length) {
         setError("Your cart is empty. Add an item before checkout.");
+        return;
+      }
+      if (!quote.currentData || quote.error) {
+        setError(
+          "Wait for current offer prices to load, or retry the price check below.",
+        );
         return;
       }
       const unavailable = items.find(
@@ -318,7 +326,31 @@ export default function CheckoutPage() {
         ) : null}
 
         <div className="mt-8">
-          <OrderSummaryCard compact itemCount={itemCount} subtotal={subtotal} />
+          <OrderSummaryCard
+            compact
+            itemCount={itemCount}
+            subtotal={subtotal}
+            quote={quote.currentData}
+          />
+          {!quote.currentData && !quote.error && items.length > 0 && (
+            <p role="status" className="mt-3 text-sm text-gray-500">
+              Checking current prices and offers…
+            </p>
+          )}
+          {quote.error && (
+            <p role="alert" className="mt-3 text-sm text-red-600">
+              {getApiErrorMessage(
+                quote.error,
+                "Unable to check current offer prices.",
+              )}{" "}
+              <button
+                className="underline"
+                onClick={() => void quote.refetch()}
+              >
+                Retry prices
+              </button>
+            </p>
+          )}
         </div>
 
         <section className="mt-7">
@@ -351,7 +383,12 @@ export default function CheckoutPage() {
             <button
               type="button"
               disabled={
-                isProcessing || itemCount === 0 || catalogLoading || !address
+                isProcessing ||
+                itemCount === 0 ||
+                catalogLoading ||
+                !address ||
+                !quote.currentData ||
+                !!quote.error
               }
               onClick={() => void submit()}
               className="h-12 w-full max-w-xs rounded-xl bg-[#24b56a] text-sm font-semibold text-white hover:bg-[#1f9e5d] disabled:cursor-not-allowed disabled:bg-[#a7d8bd]"

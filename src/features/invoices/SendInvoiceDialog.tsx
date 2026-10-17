@@ -61,6 +61,7 @@ export function SendInvoiceDialog({
         className="mt-5 space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (isLoading) return;
           setError("");
           void send({
             conversationId,

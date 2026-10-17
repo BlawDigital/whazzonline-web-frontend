@@ -66,14 +66,34 @@ export function offerTime(offer: Offer, now = Date.now()) {
   if (status === "DRAFT") return "Draft";
   if (status === "ENDED") return "Ended";
   if (status === "SCHEDULED")
-    return `Starts ${new Date(offer.startsAt).toLocaleDateString()}`;
-  const minutes = Math.max(
-    1,
-    Math.ceil((Date.parse(offer.endsAt) - now) / 60000),
-  );
-  return minutes < 60
-    ? `${minutes} mins Left`
-    : `${Math.ceil(minutes / 60)} hrs Left`;
+    return `Starts ${formatOfferDate(offer.startsAt)}`;
+  return `Ends in ${offerCountdown(offer.endsAt, now)}`;
+}
+export function formatOfferDate(value: string) {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+    : "Date unavailable";
+}
+export function offerCountdown(value: string, now = Date.now()) {
+  const remaining = Date.parse(value) - now;
+  if (!Number.isFinite(remaining)) return "Time unavailable";
+  if (remaining <= 0) return "Ended";
+  let seconds = Math.ceil(remaining / 1000);
+  const days = Math.floor(seconds / 86400);
+  seconds %= 86400;
+  const hours = Math.floor(seconds / 3600);
+  seconds %= 3600;
+  const minutes = Math.floor(seconds / 60);
+  seconds %= 60;
+  return `${days ? `${days}d ` : ""}${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 }
 export function offerSummary(offer: Offer) {
   if (offer.type === "BUNDLE_DEAL") return "Bundle deal";

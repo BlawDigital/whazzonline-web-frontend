@@ -1,9 +1,14 @@
 export function ChatShoppingVisual() {
-    return (<div className="relative mx-auto grid aspect-square w-full max-w-[420px] place-items-center overflow-hidden rounded-full bg-surface-subtle">
+  return (
+    <div className="relative mx-auto grid aspect-square w-full max-w-[420px] place-items-center overflow-hidden rounded-full bg-surface-subtle">
       <div className="w-[52%] rotate-[8deg] rounded-[22px] bg-white p-5 shadow-card">
         {/* Product image */}
         <div className="overflow-hidden rounded-[10px] bg-white">
-          <img alt="Red trainers shared in a shopping chat" className="block aspect-square w-full object-contain" src="https://res.cloudinary.com/sqnopokt/image/upload/v1790246647/Product_photo_1_vsnlsy.png"/>
+          <img
+            alt="Red trainers shared in a shopping chat"
+            className="block aspect-square w-full object-contain"
+            src="https://res.cloudinary.com/sqnopokt/image/upload/v1790246647/Product_photo_1_vsnlsy.png"
+          />
         </div>
 
         {/* User message */}
@@ -27,5 +32,6 @@ export function ChatShoppingVisual() {
           </div>
         </div>
       </div>
-    </div>);
+    </div>
+  );
 }

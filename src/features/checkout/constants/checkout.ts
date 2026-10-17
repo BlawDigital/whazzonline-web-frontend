@@ -19,5 +19,3 @@ export const REPORT_ISSUE_TYPES = [
   "Counterfeit product",
   "Unmatched product",
 ] as const;
-
-

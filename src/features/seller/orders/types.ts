@@ -97,4 +97,3 @@ export interface SupportTicket {
     attachments: { id: string; name: string; url: string }[];
   }[];
 }
-

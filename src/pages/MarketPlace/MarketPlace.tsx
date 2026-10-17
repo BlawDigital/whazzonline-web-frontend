@@ -36,9 +36,6 @@ function ProductTile({
 }) {
   const navigate = useNavigate();
 
-
-
-
   return (
     <button
       type="button"
@@ -103,19 +100,17 @@ export default function MarketplacePage() {
       .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
   }
 
-
-
   const sections = useMemo(() => {
     const ordered =
       category === "all"
         ? [
-          "cars",
-          "phones",
-          "beauty",
-          "home",
-          "fashion",
-          ...new Set(selected.map(group)),
-        ]
+            "cars",
+            "phones",
+            "beauty",
+            "home",
+            "fashion",
+            ...new Set(selected.map(group)),
+          ]
         : [category];
     return [...new Set(ordered)]
       .map((key) => ({

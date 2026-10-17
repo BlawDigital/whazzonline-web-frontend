@@ -1,4 +1,4 @@
-import { Check, MapPin } from "lucide-react";
+import { Check } from "lucide-react";
 
 import type { OrderLineItem } from "../../checkout/types/checkout";
 import { formatNaira } from "../../checkout/utils/currency";
@@ -59,10 +59,6 @@ export function OrderItemRows({
           </div>
         );
       })}
-      <p className="flex items-start gap-2 pt-2 text-xs text-[#666]">
-        <MapPin className="mt-0.5 shrink-0 text-[#20ad65]" size={15} /> Delivery
-        to 50 Avon building, Toyin street, Ikeja, Lagos
-      </p>
     </div>
   );
 }
