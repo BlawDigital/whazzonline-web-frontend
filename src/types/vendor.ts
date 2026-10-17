@@ -4,6 +4,7 @@ export interface Vendor {
   representativeName?: string | null;
   representativeRole?: string | null;
   representativeBio?: string | null;
+  representativePhotoUrl?: string | null;
   featuredProductId?: string | null;
   id: string;
   name: string;

@@ -6,14 +6,22 @@ export function ProductOfferEditor({
   userId,
   token,
   onSaved,
+  open,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   product: SellerProduct;
   userId: string;
   token: string;
   onSaved: () => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [price, setPrice] = useState("");
+  const [internalEditing, setInternalEditing] = useState(false);
+  const editing = open ?? internalEditing;
+  const setEditing = onOpenChange ?? setInternalEditing;
+  const [price, setPrice] = useState(String(product.promoPrice ?? ""));
   const [duration, setDuration] = useState(24);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -40,21 +48,23 @@ export function ProductOfferEditor({
   }
   return (
     <section>
-      <button
-        className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
-        disabled={product.status !== "ACTIVE"}
-        onClick={() => {
-          setPrice(String(product.promoPrice ?? ""));
-          setEditing(!editing);
-          setError("");
-        }}
-      >
-        {editing
-          ? "Cancel promotion editing"
-          : product.promoPrice
-            ? "Edit promotion"
-            : "Add promotion"}
-      </button>
+      {!hideTrigger && (
+        <button
+          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
+          disabled={product.status !== "ACTIVE"}
+          onClick={() => {
+            setPrice(String(product.promoPrice ?? ""));
+            setEditing(!editing);
+            setError("");
+          }}
+        >
+          {editing
+            ? "Cancel promotion editing"
+            : product.promoPrice
+              ? "Edit promotion"
+              : "Add promotion"}
+        </button>
+      )}
       {editing && (
         <form
           className="product-edit-form max-w-[640px] [margin:30px_auto] [border:1px_solid_#eee] rounded-[24px] p-[30px] [&_label]:block [&_label]:text-[13px] [&_label]:mb-[20px] [&_input]:block [&_input]:w-[100%] [&_input]:[background:#f5f5f5] [&_input]:rounded-[8px] [&_input]:mt-[8px] [&_input]:p-[14px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[background:#f5f5f5] [&_textarea]:rounded-[8px] [&_textarea]:mt-[8px] [&_textarea]:p-[14px] [&_textarea]:min-h-[150px] [&_button]:w-[100%]"

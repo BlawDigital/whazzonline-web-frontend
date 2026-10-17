@@ -59,13 +59,13 @@ export function FeaturedProductPanel({
         className={
           compact
             ? "store-feature-compact"
-            : "store-feature-panel h-[380px] [background:#0b0505] rounded-[16px] relative flex items-center justify-between overflow-hidden [color:white] max-[800px]:h-[250px] [&_>_img]:h-[85%] [&_>_img]:w-[45%] [&_>_img]:object-contain [&_>_img]:max-h-[320px] max-[600px]:[&_>_img]:w-[40%]"
+            : "store-feature-panel isolate h-[380px] bg-[#0b0505] rounded-2xl relative flex items-center overflow-hidden text-white max-[800px]:h-[250px]"
         }
         aria-label="Featured product"
       >
         {featured && !compact && (
           <>
-            <div className="store-feature-copy [padding:35px_50px] w-[50%] [&_small]:[color:#6cde9d] [&_h2]:text-[32px] [&_h2]:font-semibold [&_h2]:leading-[1.3] [&_h2]:[margin:12px_0] [&_p]:[margin:15px_0] max-[600px]:p-[20px] max-[600px]:w-[60%] max-[600px]:[&_h2]:text-[21px]">
+            <div className="store-feature-copy relative z-10 [padding:35px_50px] w-[60%] [&_small]:[color:#6cde9d] [&_h2]:text-[32px] [&_h2]:font-semibold [&_h2]:leading-[1.3] [&_h2]:[margin:12px_0] [&_p]:[margin:15px_0] max-[600px]:p-[20px] max-[600px]:w-[60%] max-[600px]:[&_h2]:text-[21px]">
               <small>Featured product</small>
               <h2>{featured.name}</h2>
               <p>{naira(priceOf(featured))}</p>
@@ -76,14 +76,15 @@ export function FeaturedProductPanel({
                 View product
               </Link>
             </div>
-            <img src={assetUrl(featured.imageUrls[0])} alt={featured.name} />
+            <img src={assetUrl(featured.imageUrls[0])} alt={featured.name} className="absolute inset-0 -z-10 h-full w-full object-cover p-0" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/40 to-transparent" />
           </>
         )}
         <button
           className={
             compact
               ? ""
-              : "store-feature-edit absolute right-[20px] bottom-[16px] [background:#ffffff20] [border:1px_solid_#ffffff50] rounded-[25px] [padding:8px_16px] text-[12px] max-[600px]:bottom-[10px] max-[600px]:right-[10px]"
+              : "store-feature-edit z-20 absolute right-[20px] bottom-[16px] [background:#ffffff20] [border:1px_solid_#ffffff50] rounded-[25px] [padding:8px_16px] text-[12px] max-[600px]:bottom-[10px] max-[600px]:right-[10px]"
           }
           onClick={() => {
             setSelection(store.profile.featuredProductId ?? "");

@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Globe, UserRound } from "lucide-react";
+import { Globe } from "lucide-react";
+import { MediaImage } from "../../shared/media/MediaImage";
+import { RepresentativePhotoField } from "./RepresentativePhotoField";
 import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
 import { sellerRequest } from "../seller/api/sellerApi";
 export type MerchantAboutData = {
@@ -12,6 +14,7 @@ export type MerchantAboutData = {
   representativeName?: string | null;
   representativeRole?: string | null;
   representativeBio?: string | null;
+  representativePhotoUrl?: string | null;
 };
 export function MerchantAbout({
   profile,
@@ -27,6 +30,7 @@ export function MerchantAbout({
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [photo, setPhoto] = useState<File>();
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -47,6 +51,16 @@ export function MerchantAbout({
             url: line.slice(split + 1).trim(),
           };
         });
+      if (photo) {
+        const upload = new FormData();
+        upload.append("photo", photo);
+        await sellerRequest(
+          `/vendors/${userId}/representative-photo`,
+          token || "",
+          "POST",
+          upload,
+        );
+      }
       await sellerRequest(
         `/vendors/${userId}/storefront`,
         token || "",
@@ -61,6 +75,7 @@ export function MerchantAbout({
         },
       );
       setEditing(false);
+      setPhoto(undefined);
       onSaved?.();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save.");
@@ -107,6 +122,12 @@ export function MerchantAbout({
               className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
+          <RepresentativePhotoField
+            file={photo}
+            saved={profile.representativePhotoUrl}
+            disabled={busy}
+            onChange={setPhoto}
+          />
           <label>
             Role
             <select
@@ -161,7 +182,10 @@ export function MerchantAbout({
             <button
               type="button"
               disabled={busy}
-              onClick={() => setEditing(false)}
+              onClick={() => {
+                setPhoto(undefined);
+                setEditing(false);
+              }}
             >
               Cancel
             </button>
@@ -239,12 +263,12 @@ export function MerchantAbout({
               {profile.representativeName ? (
                 <>
                   <div className="mt-6 flex items-center gap-5">
-                    <span
-                      aria-hidden="true"
-                      className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-[#E8F5ED] text-[#22B162]"
-                    >
-                      <UserRound size={32} />
-                    </span>
+                    <MediaImage
+                      kind="avatar"
+                      src={profile.representativePhotoUrl}
+                      alt={`${profile.representativeName} profile`}
+                      className="h-20 w-20 shrink-0 rounded-full object-cover"
+                    />
                     <div className="min-w-0">
                       <h4 className="break-words text-[18px] font-semibold leading-6">
                         {profile.representativeName}

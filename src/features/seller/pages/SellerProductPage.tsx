@@ -1,6 +1,7 @@
 import { ProductReviews } from "../../merchants/ProductReviews";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
+import { EllipsisVertical } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStorefront } from "../hooks/useStorefront";
 import { sellerRequest, type Variant } from "../api/sellerApi";
@@ -21,6 +22,7 @@ export default function SellerProductPage() {
     (p) => p.id === productId && p.status !== "DELETED",
   );
   const [editing, setEditing] = useState(false);
+  const [promotionEditing, setPromotionEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -80,61 +82,100 @@ export default function SellerProductPage() {
   return (
     <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-product-page pt-[25px] pb-[50px]">
       <Link to="/seller/shop">← Back to shop</Link>
-      <div className="product-management flex gap-[12px] items-center flex-wrap [margin:20px_0_30px] [&_>_span]:mr-[auto] [&_>_span]:[color:#777] [&_.seller-button]:[padding:10px_20px] [&_.seller-button]:text-[12px]">
-        <span>
+      <div className="my-5 flex items-center justify-between gap-3">
+        <span className="text-sm text-gray-500">
           {product.status === "ARCHIVED" ? "Archived product" : "Live product"}
         </span>
-        <button
-          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
-          onClick={() => {
-            if (!editing)
-              setForm({
-                name: product.name,
-                description: product.description ?? "",
-                unitPrice: product.unitPrice,
-                quantity: product.quantity,
-                variants: product.variants.map((v) => ({
-                  ...v,
-                  imageIndexes: v.imageIndexes ?? [],
-                })),
-              });
-            setEditing(!editing);
+        <details
+          className="relative"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
           }}
         >
-          {editing ? "Cancel editing" : "Edit product"}
-        </button>
-        {product.status === "ARCHIVED" && (
-          <button
-            className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
-            disabled={busy}
-            onClick={() => void act("activate")}
+          <summary
+            aria-label="Product actions"
+            className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-gray-200 hover:bg-gray-50 [&::-webkit-details-marker]:hidden"
           >
-            Restore product
-          </button>
-        )}
-        <button
-          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
-          disabled={busy || product.status === "ARCHIVED"}
-          onClick={() => void act("archive")}
-        >
-          Archive product
-        </button>
-        <button
-          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
-          disabled={busy}
-          onClick={() => {
-            if (window.confirm(`Delete ${product.name} from your store?`))
-              void act("delete");
-          }}
-        >
-          Delete product
-        </button>
+            <EllipsisVertical size={20} />
+          </summary>
+          <div
+            className="absolute right-0 top-12 z-30 grid w-56 rounded-xl border border-gray-200 bg-white p-2 shadow-xl [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-3 [&_button]:text-left [&_button]:text-sm [&_button:hover]:bg-gray-50 [&_button:disabled]:opacity-50"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest("button"))
+                event.currentTarget.closest("details")?.removeAttribute("open");
+            }}
+          >
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (!editing)
+                  setForm({
+                    name: product.name,
+                    description: product.description ?? "",
+                    unitPrice: product.unitPrice,
+                    quantity: product.quantity,
+                    variants: product.variants.map((v) => ({
+                      ...v,
+                      imageIndexes: v.imageIndexes ?? [],
+                    })),
+                  });
+                setPromotionEditing(false);
+                setEditing(!editing);
+              }}
+            >
+              {editing ? "Cancel editing" : "Edit product"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void act(product.status === "ARCHIVED" ? "activate" : "archive")
+              }
+            >
+              {product.status === "ARCHIVED"
+                ? "Restore product"
+                : "Archive product"}
+            </button>
+            <button
+              type="button"
+              disabled={busy || product.status !== "ACTIVE"}
+              onClick={() => {
+                setEditing(false);
+                setPromotionEditing(!promotionEditing);
+              }}
+            >
+              {promotionEditing
+                ? "Cancel promotion editing"
+                : product.promoPrice
+                  ? "Edit promotion"
+                  : "Add promotion"}
+            </button>
+            <button
+              type="button"
+              className="text-red-700"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm(`Delete ${product.name} from your store?`))
+                  void act("delete");
+              }}
+            >
+              Delete product
+            </button>
+          </div>
+        </details>
       </div>
       <ProductOfferEditor
         product={product}
         userId={user.id}
         token={token}
         onSaved={reload}
+        open={promotionEditing}
+        onOpenChange={setPromotionEditing}
+        hideTrigger
       />
       {error && (
         <p
