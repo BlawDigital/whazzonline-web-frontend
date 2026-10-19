@@ -248,7 +248,10 @@ export function MerchantFeed({
             </label>
             <label>
               Topic
-              <select name="topic" className="ml-3 rounded border border-gray-200 p-2">
+              <select
+                name="topic"
+                className="ml-3 rounded border border-gray-200 p-2"
+              >
                 {[
                   "UPDATE",
                   "NEW_IN",
@@ -337,7 +340,6 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
           onClick={() => void toggle()}
           className="rounded-full border border-green-600 px-5 py-2 text-[12px] text-green-700"
         >
-
           {busy
             ? "Saving…"
             : saved

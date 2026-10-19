@@ -17,51 +17,36 @@ interface ProductCardProps {
   onClick?: () => void;
 }
 
-export default function ProductCard({
-  product,
-  onClick,
-}: ProductCardProps) {
+export default function ProductCard({ product, onClick }: ProductCardProps) {
   const navigate = useNavigate();
 
   const accessToken = useSelector((state) => {
-    const auth = (
-      state as { auth?: { accessToken?: string | null } }
-    ).auth;
+    const auth = (state as { auth?: { accessToken?: string | null } }).auth;
 
     return auth?.accessToken ?? null;
   });
 
-  const {
-    data: myLikes,
-    isFetching: isFetchingLikes,
-  } = useGetMyProductLikesQuery(undefined, {
-    skip: !accessToken,
-  });
+  const { data: myLikes, isFetching: isFetchingLikes } =
+    useGetMyProductLikesQuery(undefined, {
+      skip: !accessToken,
+    });
 
-  const [likeProduct, { isLoading: isLiking }] =
-    useLikeProductMutation();
+  const [likeProduct, { isLoading: isLiking }] = useLikeProductMutation();
 
-  const [unlikeProduct, { isLoading: isUnliking }] =
-    useUnlikeProductMutation();
+  const [unlikeProduct, { isLoading: isUnliking }] = useUnlikeProductMutation();
 
-  const [likedOverride, setLikedOverride] =
-    useState<boolean | null>(null);
+  const [likedOverride, setLikedOverride] = useState<boolean | null>(null);
 
-  const [likeCount, setLikeCount] = useState(
-    product.likeCount ?? 0,
-  );
+  const [likeCount, setLikeCount] = useState(product.likeCount ?? 0);
 
   const [likeError, setLikeError] = useState("");
 
-  const likedOnServer =
-    myLikes?.productIds.includes(product.id) ?? false;
+  const likedOnServer = myLikes?.productIds.includes(product.id) ?? false;
 
   const isLiked = likedOverride ?? likedOnServer;
 
   const isBusy =
-    isLiking ||
-    isUnliking ||
-    (Boolean(accessToken) && isFetchingLikes);
+    isLiking || isUnliking || (Boolean(accessToken) && isFetchingLikes);
 
   useEffect(() => {
     setLikeCount(product.likeCount ?? 0);
@@ -69,9 +54,7 @@ export default function ProductCard({
     setLikeError("");
   }, [product.id, product.likeCount]);
 
-  const handleToggleLike = async (
-    event: MouseEvent<HTMLButtonElement>,
-  ) => {
+  const handleToggleLike = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
 
@@ -88,12 +71,7 @@ export default function ProductCard({
 
     // Update immediately for a responsive heart animation.
     setLikedOverride(nextLiked);
-    setLikeCount(
-      Math.max(
-        0,
-        previousCount + (nextLiked ? 1 : -1),
-      ),
-    );
+    setLikeCount(Math.max(0, previousCount + (nextLiked ? 1 : -1)));
     setLikeError("");
 
     try {
@@ -128,9 +106,7 @@ export default function ProductCard({
           type="button"
           onClick={handleToggleLike}
           disabled={Boolean(accessToken) && isBusy}
-          aria-label={
-            isLiked ? "Unlike product" : "Like product"
-          }
+          aria-label={isLiked ? "Unlike product" : "Like product"}
           aria-pressed={isLiked}
           title={
             !accessToken
@@ -144,29 +120,20 @@ export default function ProductCard({
           <Heart
             size={21}
             strokeWidth={2}
-            className={
-              isLiked
-                ? "fill-red-500 text-red-500"
-                : "text-gray-600"
-            }
+            className={isLiked ? "fill-red-500 text-red-500" : "text-gray-600"}
           />
         </button>
 
         {likeCount > 0 && (
           <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm">
-            <Heart
-              size={13}
-              className="fill-red-500 text-red-500"
-            />
+            <Heart size={13} className="fill-red-500 text-red-500" />
             {likeCount.toLocaleString()}
           </span>
         )}
       </div>
 
       <div className="p-4">
-        <p className="text-xs font-medium text-gray-400">
-          {product.category}
-        </p>
+        <p className="text-xs font-medium text-gray-400">{product.category}</p>
 
         <h3 className="mt-1 line-clamp-1 text-sm font-semibold text-gray-900">
           {product.name}
@@ -178,9 +145,7 @@ export default function ProductCard({
 
         <div className="mt-3 flex items-center gap-1.5 text-xs text-gray-500">
           <MessageCircle size={14} />
-          <span>
-            {product.commentCount ?? 0} comments
-          </span>
+          <span>{product.commentCount ?? 0} comments</span>
         </div>
 
         {likeError && (

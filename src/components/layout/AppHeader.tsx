@@ -1,8 +1,5 @@
 import { isSeller } from "../../features/seller/api/sellerApi";
-import {
-  Search,
-  X,
-} from "lucide-react";
+import { Search, X } from "lucide-react";
 import vendorIcon from "../../assets/images/vendor.png";
 import cart from "../../assets/images/cart.png";
 import chat from "../../assets/images/chat.png";
@@ -98,11 +95,7 @@ export default function AppHeader({
 
     const query = (searchValue ?? searchDraft).trim();
 
-    navigate(
-      query
-        ? `/vendors?q=${encodeURIComponent(query)}`
-        : "/vendors",
-    );
+    navigate(query ? `/vendors?q=${encodeURIComponent(query)}` : "/vendors");
 
     setSearchPath(undefined);
   };
@@ -207,10 +200,11 @@ export default function AppHeader({
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-4xl px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${isActive
-                    ? "bg-[#F7D118] text-[#055744]"
-                    : "text-white/90 hover:bg-white/10 hover:text-white"
-                    }`}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-4xl px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${
+                    isActive
+                      ? "bg-[#F7D118] text-[#055744]"
+                      : "text-white/90 hover:bg-white/10 hover:text-white"
+                  }`}
                 >
                   <span className="relative">
                     <img
@@ -300,16 +294,18 @@ export default function AppHeader({
                   : item.label
               }
               aria-current={active ? "page" : undefined}
-              className={`flex shrink-0 items-center gap-1.5 text-xs transition-colors ${active
-                ? "font-semibold text-[#27AE60]"
-                : "text-gray-700 hover:text-[#27AE60]"
-                }`}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition-colors ${
+                active
+                  ? "font-semibold text-[#27AE60]"
+                  : "text-gray-700 hover:text-[#27AE60]"
+              }`}
             >
               <span className="relative">
                 <span
                   aria-hidden="true"
-                  className={`block h-5 w-5 shrink-0 bg-current transition-colors ${active ? "text-[#27AE60]" : "text-gray-700"
-                    }`}
+                  className={`block h-5 w-5 shrink-0 bg-current transition-colors ${
+                    active ? "text-[#27AE60]" : "text-gray-700"
+                  }`}
                   style={{
                     maskImage: `url(${item.icon})`,
                     WebkitMaskImage: `url(${item.icon})`,

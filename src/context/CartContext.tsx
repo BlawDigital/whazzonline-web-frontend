@@ -14,6 +14,7 @@ export interface CartItem {
 interface CartContextValue {
   items: CartItem[];
   addToCart: (product: Product) => void;
+  addCartItems: (items: CartItem[]) => void;
   increaseQuantity: (productId: string) => void;
   decreaseQuantity: (productId: string) => void;
   removeFromCart: (productId: string) => void;
@@ -70,6 +71,23 @@ export function CartProvider({ children }: CartProviderProps) {
       ];
     });
   };
+  const addCartItems = (incoming: CartItem[]) => {
+    setItems((current) => {
+      const merged = [...current];
+      for (const item of incoming) {
+        const index = merged.findIndex(
+          (existing) => existing.product.id === item.product.id,
+        );
+        if (index < 0) merged.push(item);
+        else
+          merged[index] = {
+            product: item.product,
+            quantity: merged[index].quantity + item.quantity,
+          };
+      }
+      return merged;
+    });
+  };
   const increaseQuantity = (productId: string) => {
     setItems((currentItems) =>
       currentItems.map((item) =>
@@ -115,6 +133,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const value = {
     items,
     addToCart,
+    addCartItems,
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,

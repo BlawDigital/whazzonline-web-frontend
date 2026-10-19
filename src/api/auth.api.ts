@@ -1,3 +1,4 @@
+import type { PasswordResetContact } from "../features/onboarding/passwordReset";
 import {
   referralRegistration,
   readInvitation,
@@ -43,9 +44,6 @@ export interface ProductComment {
   };
 }
 
-
-
-
 export const authApi = createApi({
   reducerPath: "authApi",
 
@@ -68,11 +66,7 @@ export const authApi = createApi({
     },
   }),
 
-  tagTypes: [
-    "CurrentUser",
-    "ProductLikes",
-    "ProductComments",
-  ],
+  tagTypes: ["CurrentUser", "MyInterests", "ProductLikes", "ProductComments"],
   endpoints: (builder) => ({
     sendPhoneOtp: builder.mutation<OtpResponse, SendPhoneOtpRequest>({
       query: (body) => ({
@@ -149,6 +143,7 @@ export const authApi = createApi({
         method: "PATCH",
         body,
       }),
+      invalidatesTags: ["CurrentUser", "MyInterests"],
     }),
     requestEmailChange: builder.mutation<
       { message: string },
@@ -169,12 +164,14 @@ export const authApi = createApi({
         method: "POST",
         body: { email, code },
       }),
+      invalidatesTags: ["CurrentUser"],
     }),
     getInterests: builder.query<Interest[], void>({
       query: () => "/interests",
     }),
     getMyInterests: builder.query<UserInterest[], void>({
       query: () => "/interests/me",
+      providesTags: ["MyInterests"],
     }),
     uploadAvatar: builder.mutation<any, { userId: string; avatar: File }>({
       query: ({ userId, avatar }) => {
@@ -189,44 +186,34 @@ export const authApi = createApi({
       invalidatesTags: ["CurrentUser"],
     }),
     requestPasswordReset: builder.mutation<
-      { message: string },
-      { email: string }
+      { message: string; expiresIn?: number },
+      PasswordResetContact
     >({
-      query: ({ email }) => ({
+      query: (body) => ({
         url: "/auth/password-reset/request",
         method: "POST",
-        body: { email },
+        body,
       }),
     }),
-
     verifyPasswordReset: builder.mutation<
       { verified: boolean },
-      { email: string; code: string }
+      PasswordResetContact & { code: string }
     >({
-      query: ({ email, code }) => ({
+      query: (body) => ({
         url: "/auth/password-reset/verify",
         method: "POST",
-        body: {
-          email,
-          code,
-        },
+        body,
       }),
     }),
-
     updatePasswordReset: builder.mutation<
       { message: string },
-      { email: string; code: string; password: string }
+      PasswordResetContact & { code: string; password: string }
     >({
-      query: ({ email, code, password }) => ({
+      query: (body) => ({
         url: "/auth/password-reset/update",
         method: "POST",
-        body: {
-          email,
-          code,
-          password,
-        },
+        body,
       }),
-
     }),
     getMyProductLikes: builder.query<ProductLikeListResponse, void>({
       query: () => ({
@@ -236,10 +223,7 @@ export const authApi = createApi({
       providesTags: [{ type: "ProductLikes", id: "LIST" }],
     }),
 
-    likeProduct: builder.mutation<
-      ProductLikeMutationResponse,
-      string
-    >({
+    likeProduct: builder.mutation<ProductLikeMutationResponse, string>({
       query: (productId) => ({
         url: `/products/${encodeURIComponent(productId)}/like`,
         method: "POST",
@@ -247,10 +231,7 @@ export const authApi = createApi({
       invalidatesTags: [{ type: "ProductLikes", id: "LIST" }],
     }),
 
-    unlikeProduct: builder.mutation<
-      ProductLikeMutationResponse,
-      string
-    >({
+    unlikeProduct: builder.mutation<ProductLikeMutationResponse, string>({
       query: (productId) => ({
         url: `/products/${encodeURIComponent(productId)}/like`,
         method: "DELETE",

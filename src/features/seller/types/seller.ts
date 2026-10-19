@@ -4,6 +4,7 @@ export type StoreProfile = {
   representativeName?: string | null;
   representativeRole?: string | null;
   representativeBio?: string | null;
+  representativePhotoUrl?: string | null;
   id: string;
   userId: string;
   storeName: string;

@@ -25,6 +25,8 @@ import CompleteProfileStep2 from "./pages/Profile/CompleteProfileStep2";
 import CompleteProfileStep3 from "./pages/Profile/CompleteProfileStep3";
 import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
+import ResetPasswordVerifyPage from "./pages/Auth/ResetPasswordVerify";
+import ResetPasswordNewPage from "./pages/Auth/ResetPasswordNew";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
 import { useAppSelector } from "./app/hooks";
@@ -37,6 +39,7 @@ import ChatPage from "./features/chat/pages/ChatPage";
 import ChatConversationPage from "./features/chat/pages/ChatConversationPage";
 import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
 import OrdersPage from "./features/orders/pages/OrdersPage";
+import SupportPage from "./features/orders/pages/SupportPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
@@ -53,28 +56,34 @@ import SellerOrderDisputePage from "./features/seller/orders/pages/SellerOrderDi
 import SellerSupportPage from "./features/seller/orders/pages/SellerSupportPage";
 import SellerSupportTicketPage from "./features/seller/orders/pages/SellerSupportTicketPage";
 import { useGetCurrentUserQuery } from "./api/auth.api";
-import { isSeller } from "./features/seller/api/sellerApi";
 import { PageMetadata } from "./shared/seo/RouteMetadata";
+import { accountDestination } from "./features/onboarding/authDestination";
 import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
-  const { data, isLoading } = useGetCurrentUserQuery(undefined, {
-    skip: !accessToken,
-  });
+  const { data, isLoading, error, refetch } = useGetCurrentUserQuery(
+    undefined,
+    {
+      skip: !accessToken,
+    },
+  );
   const user = data?.user ?? data;
   if (accessToken && isLoading)
     return <LoadingSkeleton label="Loading your account" />;
+  if (accessToken && (error || !user))
+    return (
+      <main className="mx-auto max-w-lg p-6 text-center">
+        <p role="alert">We couldn’t load your account. Please try again.</p>
+        <button
+          className="mt-4 rounded-full bg-[#22b162] px-6 py-3 text-sm text-white"
+          onClick={() => void refetch()}
+        >
+          Try again
+        </button>
+      </main>
+    );
   return accessToken ? (
-    <Navigate
-      to={
-        isSeller(user)
-          ? user.vendorSetupCompleted
-            ? "/vendors"
-            : "/seller/setup"
-          : "/vendors"
-      }
-      replace
-    />
+    <Navigate to={accountDestination(user)} replace />
   ) : (
     <OnboardingFlow entry={entry} />
   );
@@ -135,6 +144,7 @@ export default function App() {
           <Route path="/onboarding" element={<GuestOnboarding />} />
           {/* Offers */}
           <Route path="/offers" element={<ProductsPage />} />
+          <Route path="/support" element={<SupportPage />} />
           {/* Vendors */}
           <Route path="/vendors" element={<VendorsPage />} />
 
@@ -250,6 +260,14 @@ export default function App() {
             />
           </Route>
           <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+          <Route
+            path="/auth/reset-password/verify"
+            element={<ResetPasswordVerifyPage />}
+          />
+          <Route
+            path="/auth/reset-password/new"
+            element={<ResetPasswordNewPage />}
+          />
           <Route path="/marketplace" element={<MarketplacePage />} />
         </Routes>
       </BrowserRouter>

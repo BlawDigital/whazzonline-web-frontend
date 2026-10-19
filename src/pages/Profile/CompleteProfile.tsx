@@ -7,63 +7,11 @@ import {
 import Name from "../../assets/images/greenBackground.png";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-const NIGERIAN_STATES = [
-  "Abia",
-  "Adamawa",
-  "Akwa Ibom",
-  "Anambra",
-  "Bauchi",
-  "Bayelsa",
-  "Benue",
-  "Borno",
-  "Cross River",
-  "Delta",
-  "Ebonyi",
-  "Edo",
-  "Ekiti",
-  "Enugu",
-  "Gombe",
-  "Imo",
-  "Jigawa",
-  "Kaduna",
-  "Kano",
-  "Katsina",
-  "Kebbi",
-  "Kogi",
-  "Kwara",
-  "Lagos",
-  "Nasarawa",
-  "Niger",
-  "Ogun",
-  "Ondo",
-  "Osun",
-  "Oyo",
-  "Plateau",
-  "Rivers",
-  "Sokoto",
-  "Taraba",
-  "Yobe",
-  "Zamfara",
-  "Federal Capital Territory",
-];
-const CITIES_BY_STATE: Record<string, string[]> = {
-  Lagos: [
-    "Ikeja",
-    "Lekki",
-    "Victoria Island",
-    "Surulere",
-    "Yaba",
-    "Ikorodu",
-    "Badagry",
-  ],
-  Abuja: ["Garki", "Wuse", "Maitama", "Asokoro", "Gwarinpa", "Jabi"],
-  Rivers: ["Port Harcourt", "Bonny", "Obio-Akpor", "Okrika"],
-  Oyo: ["Ibadan", "Ogbomosho", "Oyo", "Iseyin"],
-  Enugu: ["Enugu", "Nsukka", "Oji River", "Udi"],
-  Anambra: ["Awka", "Onitsha", "Nnewi", "Ekwulobia"],
-  Kano: ["Kano", "Wudil", "Bichi", "Dambatta"],
-  Kaduna: ["Kaduna", "Zaria", "Kafanchan", "Birnin Gwari"],
-};
+import locations from "../../features/seller/data/locations.json";
+const NIGERIAN_STATES = locations.map((item) => item.name);
+const CITIES_BY_STATE: Record<string, string[]> = Object.fromEntries(
+  locations.map((item) => [item.name, item.cities]),
+);
 export default function CompleteProfilePage() {
   const navigate = useNavigate();
   const {
@@ -89,8 +37,9 @@ export default function CompleteProfilePage() {
     setState(user.state ?? "");
     setCity(user.city ?? "");
     if (user.dateOfBirth) {
-      const [existingYear, existingMonth, existingDay] =
-        user.dateOfBirth.split("-");
+      const [existingYear, existingMonth, existingDay] = user.dateOfBirth
+        .slice(0, 10)
+        .split("-");
       setYear(existingYear ?? "");
       setMonth(existingMonth ?? "");
       setDay(existingDay ?? "");

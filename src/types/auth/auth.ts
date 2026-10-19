@@ -27,6 +27,9 @@ export interface RegisterRequest {
 }
 
 export interface AuthUser {
+  state?: string | null;
+  city?: string | null;
+  emailVerified?: boolean;
   merchantStoreName?: string | null;
   vendorSetupCompleted?: boolean;
   id: string;

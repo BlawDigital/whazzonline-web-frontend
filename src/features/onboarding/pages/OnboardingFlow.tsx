@@ -220,6 +220,8 @@ import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useRegisterMutation } from "../../../api/auth.api";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { setCredentials } from "../../../store/authSlice";
+import { accountDestination } from "../authDestination";
+import type { RegisterResponse } from "../../../types/auth/auth";
 // import { PhonePasswordPage } from "./PhonePasswordPage";
 import { INTRO_STEPS } from "../constants/onboarding";
 import {
@@ -261,8 +263,13 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
 
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
-    new URLSearchParams(window.location.search).get("method") === "email" ? "email" : "phone",);
-  const [pendingRegistration, setPendingRegistration] = useState<{ accessToken: string; } | null>(null);
+    new URLSearchParams(window.location.search).get("method") === "email"
+      ? "email"
+      : "phone",
+  );
+  const [pendingRegistration, setPendingRegistration] =
+    useState<RegisterResponse | null>(null);
+  const [registrationError, setRegistrationError] = useState("");
 
   const { authMode, phone, role, step } = useAppSelector(
     (state) => state.onboarding,
@@ -274,7 +281,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     const base = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
     if (base) {
-      void fetch(`${base}/buyer/marketplace`).catch(() => { });
+      void fetch(`${base}/buyer/marketplace`).catch(() => {});
     }
   }, [authMode, step]);
 
@@ -352,13 +359,13 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     navigate(destination, { replace: true });
   };
 
-
   const registerPhoneAccount = async (
     internationalPhone: string,
     password: string,
   ) => {
+    setRegistrationError("");
     if (!role) {
-      console.error("Registration role is missing.");
+      setRegistrationError("Choose your account type before continuing.");
       return;
     }
 
@@ -375,10 +382,11 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         }),
       );
 
-      dispatch(setStep(7));
+      navigate(accountDestination(registration.user, { registration: true }), {
+        replace: true,
+      });
     } catch (requestError) {
-      console.error(
-        "Phone registration failed:",
+      setRegistrationError(
         getApiErrorMessage(
           requestError,
           "We could not create your account. Please try again.",
@@ -399,9 +407,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       }).unwrap();
 
       // Keep the credentials pending until the user acknowledges success.
-      setPendingRegistration({
-        accessToken: registration.accessToken,
-      });
+      setPendingRegistration(registration);
     } catch (requestError) {
       const message = getApiErrorMessage(
         requestError,
@@ -411,7 +417,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       console.error("Email registration failed:", message);
 
       // Pass the failure back to EmailSignupPage.
-      throw new Error(message);
+      throw new Error(message, { cause: requestError });
     }
   };
 
@@ -424,8 +430,11 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       }),
     );
 
+    navigate(
+      accountDestination(pendingRegistration.user, { registration: true }),
+      { replace: true },
+    );
     setPendingRegistration(null);
-    dispatch(setStep(7));
   };
 
   if (step <= 2) {
@@ -513,6 +522,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
           initialPhone={phone}
           authMode={authMode}
           isLoading={isRegistering}
+          error={registrationError}
           onContinue={(value, password) => {
             dispatch(setPhone(value));
 
@@ -528,7 +538,6 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
           onSignIn={signIn}
         />
       ) : null}
-
 
       {step === 5 && authMethod === "email" && authMode === "signup" ? (
         <EmailSignupPage
@@ -556,7 +565,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
           onSuccess={() => dispatch(setStep(7))}
         />
       ) : null}
-      
+
       {step === 7 && authMode === "signup" ? (
         <ProfilePromptPage
           onCompleteProfile={() => navigate("/profile/complete")}

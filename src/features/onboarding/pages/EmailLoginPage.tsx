@@ -9,6 +9,7 @@ import { TextLink } from "../../../shared/components/TextLink";
 import { setCredentials } from "../../../store/authSlice";
 import { PasswordField } from "../components/auth/PasswordField";
 import { isValidEmail, normalizeEmail } from "../validation/email";
+import { accountDestination } from "../authDestination";
 export function EmailLoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -47,14 +48,11 @@ export function EmailLoginPage() {
         } | null
       )?.from;
       navigate(
-        response.user.registrationType === "SELLER" ||
-          response.user.registrationType === "BUSINESS"
-          ? response.user.vendorSetupCompleted
-            ? "/vendors"
-            : "/seller/setup"
-          : from?.pathname
+        accountDestination(response.user, {
+          returnTo: from?.pathname
             ? `${from.pathname}${from.search ?? ""}`
-            : "/vendors",
+            : undefined,
+        }),
         { replace: true },
       );
     } catch (requestError) {
@@ -121,7 +119,12 @@ export function EmailLoginPage() {
           </div>
 
           <div className="mt-3 text-right sm:mt-4">
-            <TextLink className="text-xs text-ink sm:text-sm">
+            <TextLink
+              className="text-xs text-ink sm:text-sm"
+              onClick={() =>
+                navigate("/auth/reset-password", { state: { email } })
+              }
+            >
               Forgot password?
             </TextLink>
           </div>

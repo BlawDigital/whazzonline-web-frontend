@@ -1,7 +1,6 @@
 import { LoadingSkeleton } from "../../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { Search } from "lucide-react";
 import type { SellerOrder } from "../types";
 import { useSellerResource } from "../useSellerResource";
 import {
@@ -15,11 +14,17 @@ import {
   StatusPill,
 } from "../components/OrderShared";
 import { naira } from "../../api/sellerApi";
-import { ChatsOrdersTabs } from "../../../chat/components/ChatsOrdersTabs";
+import { OrdersNavigation } from "../../../orders/components/OrdersNavigation";
+import { OrdersToolbar } from "../../../orders/components/OrdersToolbar";
+import {
+  downloadOrdersCsv,
+  orderWithinDays,
+} from "../../../orders/orderPresentation";
 export default function SellerOrdersPage() {
   const [params] = useSearchParams();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const [days, setDays] = useState("30");
   const state = useSellerResource<{
     orders: SellerOrder[];
   }>("/seller/orders");
@@ -32,37 +37,40 @@ export default function SellerOrdersPage() {
     );
   const orders = (state.data?.orders || [])
     .map(normalizeSellerOrder)
-    .filter((order) => matchesOrder(order, filter, search));
+    .filter(
+      (order) =>
+        matchesOrder(order, filter, search) &&
+        orderWithinDays(order.createdAt, days),
+    );
   return (
     <main className="seller-container max-w-360 w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-orders-page pt-[36px] pb-[54px] [color:#202020] text-[14px] [&_h1]:text-[28px] [&_h1]:font-bold [&_h1]:leading-[1.4] [&_h1]:[margin:0_0_32px] max-[600px]:pt-[24px] max-[600px]:pb-[36px] max-[600px]:[&_h1]:text-[23px] max-[600px]:[&_h1]:mb-[24px] [&_.seller-button.primary]:[background:#22b162] [&_.seller-button.primary]:[color:white] [&_.seller-button.primary]:[border:1px_solid_#22b162] [&_.seller-button.secondary]:[background:white] [&_.seller-button.secondary]:[color:#252525] [&_.seller-button.secondary]:[border:1px_solid_#eee]">
-      <ChatsOrdersTabs active="orders" />
-      <label className="order-search flex items-center gap-[16px] w-[440px] max-w-[100%] h-[44px] [border:1px_solid_#eaeaea] [background:#fafafa] rounded-[999px] [padding:0_16px] [color:#8e99a8] [margin:0_0_36px] [&_input]:[outline:none] [&_input]:w-[100%] [&_input]:[background:none] [&_input]:text-[14px] [&_input]:[color:#333] [&_input]:min-w-0 [&_input::placeholder]:[color:#9aa4b2] max-[600px]:mb-[24px]">
-        <Search size={17} />
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search orders..."
-          aria-label="Search orders by customer or order number"
-        />
-      </label>
-
-      <div
-        className="order-filters flex flex-nowrap overflow-x-auto whitespace-nowrap gap-2 mb-12.5 [&_button]:rounded-[999px] [&_button]:[background:#f4f4f4] [&_button]:p-[5px_20px] [&_button]:text-[#657080] [&_button]:text-[14px] [&_button]:shrink-0 [&_button.active]:[background:#f3faf6] [&_button.active]:text-[#22b162] max-[600px]:mb-7"
-        role="group"
-        aria-label="Order status"
-      >
-        {["all", "accepted", "rejected", "pending"].map((key) => (
-          <button
-            key={key}
-            aria-pressed={filter === key}
-            className={filter === key ? "active" : ""}
-            onClick={() => setFilter(key)}
-          >
-            {key.charAt(0).toUpperCase() + key.slice(1)}
-          </button>
-        ))}
-      </div>
+      <OrdersNavigation sales />
+      <OrdersToolbar
+        search={search}
+        onSearch={setSearch}
+        days={days}
+        onDays={setDays}
+        status={filter}
+        onStatus={setFilter}
+        statuses={[
+          { value: "pending", label: "Pending" },
+          { value: "accepted", label: "Accepted" },
+          { value: "rejected", label: "Rejected" },
+        ]}
+        exportDisabled={!orders.length}
+        onExport={() =>
+          downloadOrdersCsv([
+            ["Order", "Customer", "Date", "Status", "Total (NGN)"],
+            ...orders.map((order) => [
+              order.displayId,
+              order.customer.name,
+              order.createdAt,
+              order.status,
+              order.total,
+            ]),
+          ])
+        }
+      />
 
       <OrderError error={state.error} retry={state.reload} />
       {state.loading && !state.data ? (

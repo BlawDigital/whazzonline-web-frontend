@@ -1,9 +1,12 @@
+import { PasswordInput } from "../../../shared/components/PasswordInput";
 import { useState } from "react";
 
 import { useAppDispatch } from "../../../app/hooks";
 import { useLoginMutation } from "../../../api/auth.api";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { setCredentials } from "../../../store/authSlice";
+import { useLocation, useNavigate } from "react-router-dom";
+import { accountDestination } from "../authDestination";
 
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
@@ -22,6 +25,8 @@ export function PhonePasswordPage({
   onSuccess,
 }: PhonePasswordPageProps) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [login, { isLoading }] = useLoginMutation();
 
   const [password, setPassword] = useState("");
@@ -45,6 +50,19 @@ export function PhonePasswordPage({
       );
 
       onSuccess();
+      const from = (
+        location.state as {
+          from?: { pathname?: string; search?: string };
+        } | null
+      )?.from;
+      navigate(
+        accountDestination(result.user, {
+          returnTo: from?.pathname
+            ? `${from.pathname}${from.search ?? ""}`
+            : undefined,
+        }),
+        { replace: true },
+      );
     } catch (requestError) {
       setError(
         getApiErrorMessage(
@@ -80,7 +98,7 @@ export function PhonePasswordPage({
           Password
         </label>
 
-        <input
+        <PasswordInput
           autoComplete="current-password"
           className="mt-2 h-12 w-full rounded-control border border-[#89929d] bg-white px-3 text-sm text-[#17212b] outline-none focus:border-[#14854b] focus:ring-2 focus:ring-[#27AE60]/30"
           id="signin-password"
@@ -92,10 +110,19 @@ export function PhonePasswordPage({
             if (event.key === "Enter") void submit();
           }}
           placeholder="Enter your password"
-          type="password"
+
           value={password}
         />
 
+        <div className="mt-3 text-right">
+          <TextLink
+            onClick={() =>
+              navigate("/auth/reset-password", { state: { phone } })
+            }
+          >
+            Forgot password?
+          </TextLink>
+        </div>
         <ErrorMessage message={error} />
 
         <Button
@@ -111,8 +138,7 @@ export function PhonePasswordPage({
         </Button>
 
         <p className="mt-5 text-center text-[9px] text-ink">
-          Don't have an account?{" "}
-          <TextLink onClick={onBack}>Go back</TextLink>
+          Don't have an account? <TextLink onClick={onBack}>Go back</TextLink>
         </p>
       </section>
     </div>

@@ -1,10 +1,20 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useCart } from "../../context/CartContext";
 import { assetUrl, naira } from "../seller/api/sellerApi";
 import { MediaImage } from "../../shared/media/MediaImage";
-import { offerLabels, offerStatus, offerTime, type Offer } from "./offerModels";
+import {
+  formatOfferDate,
+  offerCountdown,
+  offerLabels,
+  offerStatus,
+  offerTime,
+  type Offer,
+} from "./offerModels";
+import { useOfferClock } from "./useOfferClock";
 import { OfferPrice } from "./OfferShared";
 export function OfferBanner({ offer }: { offer: Offer }) {
+  const now = useOfferClock();
   return (
     <article className="mx-auto w-full max-w-[680px] overflow-hidden rounded-[18px] bg-[#0a785e] text-white">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -12,7 +22,7 @@ export function OfferBanner({ offer }: { offer: Offer }) {
           {offer.name || offerLabels[offer.type]}
         </h3>
         <span className="rounded-full bg-white/15 px-2 py-1 text-xs">
-          {offerTime(offer)}
+          {offerTime(offer, now)}
         </span>
       </div>
       <div className="relative flex min-h-[185px] flex-col justify-between bg-[#666] p-4">
@@ -58,6 +68,9 @@ export function OfferProductPreview({
   manage?: boolean;
 }) {
   const [productIndex, setProductIndex] = useState(0);
+  const { addCartItems } = useCart();
+  const navigate = useNavigate();
+  const now = useOfferClock();
   const [imageIndex, setImageIndex] = useState(0);
   const product = offer.products[productIndex];
   if (!product)
@@ -67,7 +80,7 @@ export function OfferProductPreview({
       </p>
     );
   const images = product.imageUrls || [];
-  const status = offerStatus(offer);
+  const status = offerStatus(offer, now);
   return (
     <div className="mx-auto w-full max-w-[540px]">
       <h2 className="mb-4 text-2xl font-medium">
@@ -143,30 +156,29 @@ export function OfferProductPreview({
             .replace("NATIONAL", "Nigeria")}
         </p>
       )}
-      <div className="mt-7 space-y-5 text-xs">
-        {(
-          [
-            ["Start time", offer.startsAt],
-            ["End time", offer.endsAt],
-          ] as const
-        ).map(([label, date]) => (
-          <div key={label}>
-            <h4 className="mb-3">{label}</h4>
-            <div className="flex flex-wrap gap-x-14 gap-y-2">
-              <p>
-                <span className="mr-3 text-gray-400">Date:</span>
-                {new Date(date).toLocaleDateString("en-GB")}
-              </p>
-              <p>
-                <span className="mr-3 text-gray-400">Time:</span>
-                {new Date(date).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
-            </div>
-          </div>
-        ))}
+      <div className="mt-7 grid gap-4 rounded-2xl bg-gray-50 p-5 text-sm">
+        <div>
+          <h4 className="mb-2 text-xs text-gray-500">Start time</h4>
+          <time dateTime={offer.startsAt}>
+            {formatOfferDate(offer.startsAt)}
+          </time>
+        </div>
+        <div>
+          <h4 className="mb-2 text-xs text-gray-500">
+            {status === "ENDED" ? "Offer ended" : "Time remaining"}
+          </h4>
+          <p className="text-lg font-semibold tabular-nums text-[#22b162]">
+            {status === "DRAFT"
+              ? "Starts after publishing"
+              : offerCountdown(offer.endsAt, now)}
+          </p>
+          <time
+            dateTime={offer.endsAt}
+            className="mt-1 block text-xs text-gray-500"
+          >
+            {formatOfferDate(offer.endsAt)}
+          </time>
+        </div>
       </div>
       {offer.products.length > 1 && (
         <div className="mt-7 flex flex-wrap gap-2">
@@ -184,6 +196,38 @@ export function OfferProductPreview({
             </button>
           ))}
         </div>
+      )}
+      {!manage && offer.vendorProfile && (
+        <button
+          type="button"
+          disabled={
+            status !== "ACTIVE" ||
+            (offer.type === "BUNDLE_DEAL" ? offer.products : [product]).some(
+              (p) => p.quantity < 1 || p.status !== "ACTIVE",
+            )
+          }
+          onClick={() => {
+            const selected =
+              offer.type === "BUNDLE_DEAL" ? offer.products : [product];
+            addCartItems(
+              selected.map((p) => ({
+                product: {
+                  id: p.id,
+                  vendorId: offer.vendorProfile!.userId,
+                  name: p.name,
+                  category: p.category,
+                  price: p.unitPrice,
+                  image: assetUrl(p.imageUrls[0]) || "",
+                },
+                quantity: 1,
+              })),
+            );
+            navigate("/cart");
+          }}
+          className="mt-7 block w-full rounded-full bg-[#22b162] px-5 py-3 text-center text-sm text-white disabled:opacity-40"
+        >
+          {offer.type === "BUNDLE_DEAL" ? "Add bundle to cart" : "Add to cart"}
+        </button>
       )}
       {!manage && offer.vendorProfile && (
         <Link

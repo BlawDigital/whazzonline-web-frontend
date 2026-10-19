@@ -1,170 +1,143 @@
-import { useRef, useState } from "react";
-import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
-import { useVerifyPasswordResetMutation } from "../../api/auth.api";
+import {
+  useRequestPasswordResetMutation,
+  useVerifyPasswordResetMutation,
+} from "../../api/auth.api";
+import { resetSession } from "../../features/onboarding/passwordReset";
+import { getApiErrorMessage } from "../../core/api/getApiErrorMessage";
 export default function ResetPasswordVerifyPage() {
-  const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email as string | undefined;
-  const [code, setCode] = useState<string[]>(["", "", "", "", "", ""]);
+  const navigate = useNavigate();
+  const contact = resetSession(location.state);
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [verifyPasswordReset, { isLoading }] = useVerifyPasswordResetMutation();
-  const handleChange = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const updatedCode = [...code];
-    updatedCode[index] = digit;
-    setCode(updatedCode);
-    setError("");
-    if (digit && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  };
-  const handleKeyDown = (
-    index: number,
-    event: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (event.key === "Backspace" && !code[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
-    event.preventDefault();
-    const pastedCode = event.clipboardData
-      .getData("text")
-      .replace(/\D/g, "")
-      .slice(0, 6);
-    if (!pastedCode) return;
-    const updatedCode = ["", "", "", "", "", ""];
-    pastedCode.split("").forEach((digit, index) => {
-      updatedCode[index] = digit;
-    });
-    setCode(updatedCode);
-    setError("");
-    const nextIndex = Math.min(pastedCode.length, 5);
-    inputRefs.current[nextIndex]?.focus();
-  };
-  const handleVerify = async () => {
-    setError("");
-    if (!email) {
-      setError("Your reset session has expired. Please request a new code.");
-      return;
-    }
-    const verificationCode = code.join("");
-    if (verificationCode.length !== 6) {
-      setError("Please enter the 6-digit reset code.");
-      return;
-    }
-    try {
-      await verifyPasswordReset({
-        email,
-        code: verificationCode,
-      }).unwrap();
-      navigate("/auth/reset-password/new", {
-        state: {
-          email,
-          code: verificationCode,
-        },
-      });
-    } catch (error: any) {
-      const message =
-        error?.data?.message || "The reset code is invalid or has expired.";
-      setError(Array.isArray(message) ? message[0] : message);
-    }
-  };
+  const [sentAt, setSentAt] = useState(() =>
+    typeof location.state?.sentAt === "number"
+      ? location.state.sentAt
+      : Date.now(),
+  );
+  const [now, setNow] = useState(Date.now);
+  const [verify, { isLoading }] = useVerifyPasswordResetMutation();
+  const [resend, { isLoading: isResending }] =
+    useRequestPasswordResetMutation();
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const remaining = Math.max(0, 120 - Math.floor((now - sentAt) / 1000));
+  if (!contact) return <Navigate to="/auth/reset-password" replace />;
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5">
-        {/* Header */}
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-5 py-10">
+      <section className="w-full max-w-md">
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-900 text-white">
             <ShieldCheck size={25} />
           </div>
-
-          <h1 className="mt-5 text-2xl font-bold text-gray-900">
-            Enter your reset code
-          </h1>
-
+          <h1 className="mt-5 text-2xl font-bold">Enter your reset code</h1>
           <p className="mt-2 text-sm leading-6 text-gray-500">
-            We sent a 6-digit reset code to your email. Enter it below to
-            continue.
+            If these details are linked to an account, a 6-digit code has been
+            sent by {contact.phone ? "SMS" : "email"} to{" "}
+            {contact.phone || contact.email}.
           </p>
         </div>
-
-        {/* Form */}
-        <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          {/* OTP boxes */}
-          <div className="flex justify-center gap-2.5">
-            {code.map((digit, index) => (
-              <input
-                key={index}
-                ref={(element) => {
-                  inputRefs.current[index] = element;
-                }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(event) => handleChange(index, event.target.value)}
-                onKeyDown={(event) => handleKeyDown(index, event)}
-                onPaste={handlePaste}
-                autoComplete={index === 0 ? "one-time-code" : "off"}
-                aria-label={`Reset code digit ${index + 1}`}
-                className="h-12 w-11 rounded-xl border border-gray-200 text-center text-lg font-semibold text-gray-900 outline-none transition focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
-              />
-            ))}
-          </div>
-
+        <form
+          className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (isLoading || isResending || code.length !== 6 || !remaining)
+              return;
+            setError("");
+            try {
+              await verify({ ...contact, code }).unwrap();
+              navigate("/auth/reset-password/new", {
+                replace: true,
+                state: { ...contact, code },
+              });
+            } catch (cause) {
+              setError(
+                getApiErrorMessage(
+                  cause,
+                  "The reset code is invalid or has expired.",
+                ),
+              );
+            }
+          }}
+        >
+          <label
+            htmlFor="reset-code"
+            className="text-sm font-medium text-gray-700"
+          >
+            6-digit reset code
+          </label>
+          <input
+            id="reset-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            required
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+              setError("");
+            }}
+            className="mt-2 h-14 w-full rounded-xl border border-gray-200 text-center text-xl tracking-[0.5em] outline-none focus:border-[#27AE60] focus:ring-2 focus:ring-green-100"
+          />
+          <p className="mt-3 text-center text-sm text-gray-500">
+            {remaining
+              ? `Code expires in ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`
+              : "Your code has expired. Request a new one."}
+          </p>
           {error && (
-            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-              <p className="text-center text-sm text-red-600">{error}</p>
-            </div>
+            <p role="alert" className="mt-4 text-sm text-red-700">
+              {error}
+            </p>
           )}
-
-          {/* Resend */}
-          <div className="mt-6 text-center">
-            <span className="text-sm text-gray-500">Didn't get it? </span>
-
-            <button
-              type="button"
-              disabled={isLoading}
-              className="text-sm font-medium text-[#27AE60] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Resend code
-            </button>
-          </div>
-
-          {/* Verify */}
           <button
             type="button"
-            onClick={handleVerify}
-            disabled={code.join("").length !== 6 || isLoading}
-            className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-sm font-semibold text-white transition hover:bg-[#219653] disabled:cursor-not-allowed disabled:bg-gray-300"
+            disabled={isLoading || isResending || remaining > 0}
+            className="mt-5 w-full text-center text-sm text-[#14854b] disabled:text-gray-400"
+            onClick={async () => {
+              if (isResending || remaining > 0) return;
+              setError("");
+              try {
+                await resend(contact).unwrap();
+                const time = Date.now();
+                setSentAt(time);
+                setNow(time);
+                setCode("");
+              } catch (cause) {
+                setError(
+                  getApiErrorMessage(
+                    cause,
+                    "Unable to resend your code. Please try again.",
+                  ),
+                );
+              }
+            }}
           >
-            {isLoading ? (
-              <LoadingSkeleton variant="inline" label="Verifying" />
-            ) : (
-              "Verify"
-            )}
+            {isResending ? "Sending…" : "Resend code"}
           </button>
-
-          {/* Back */}
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => navigate("/auth/reset-password")}
-              disabled={isLoading}
-              className="text-sm font-medium text-gray-500"
-            >
-              Back to{" "}
-              <span className="text-[#27AE60] hover:underline">
-                Reset Password
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+          <button
+            type="submit"
+            disabled={
+              code.length !== 6 || isLoading || isResending || !remaining
+            }
+            className="mt-6 h-12 w-full rounded-xl bg-[#27AE60] text-white disabled:opacity-50"
+          >
+            {isLoading ? "Verifying…" : "Verify"}
+          </button>
+          <Link
+            to="/auth/reset-password"
+            className="mt-6 block text-center text-sm text-gray-500"
+          >
+            Use another email or phone number
+          </Link>
+        </form>
+      </section>
+    </main>
   );
 }

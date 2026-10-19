@@ -35,6 +35,7 @@ export function PasswordField({
 
         <button
           aria-label={visible ? "Hide password" : "Show password"}
+          aria-pressed={visible}
           className="rounded-full p-2 text-ink-muted hover:bg-surface-muted"
           onClick={() => setVisible((current) => !current)}
           type="button"

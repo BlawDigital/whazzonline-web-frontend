@@ -147,7 +147,7 @@ export default function CompleteProfileStep4() {
 
             <button
               type="button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/profile")}
               disabled={isUploading}
               className="mt-3 h-10 w-full rounded-full text-sm font-medium text-gray-500 transition hover:text-gray-700"
             >

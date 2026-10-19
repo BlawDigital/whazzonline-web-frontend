@@ -27,6 +27,7 @@ describe("marketplace catalog mapping", () => {
           name: "Store",
           coverUri: "/uploads/vendors/banner.jpg",
           logoUri: "/uploads/vendors/logo.jpg",
+          representativePhotoUrl: "/uploads/vendors/representative.jpg",
           location: "Lagos, Nigeria",
           trustReviewCount: 2,
           verified: true,
@@ -67,6 +68,9 @@ describe("marketplace catalog mapping", () => {
     );
     expect(result.vendors[0].logo).toBe(
       `${import.meta.env.VITE_API_URL}/uploads/vendors/logo.jpg`,
+    );
+    expect(result.vendors[0].representativePhotoUrl).toBe(
+      `${import.meta.env.VITE_API_URL}/uploads/vendors/representative.jpg`,
     );
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, Heart, MapPin, ShieldCheck } from "lucide-react";
-import { sellerRequest, assetUrl } from "../seller/api/sellerApi";
+import { ChevronLeft, ShieldCheck } from "lucide-react";
+import { sellerRequest, assetUrl, naira } from "../seller/api/sellerApi";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
@@ -9,6 +9,8 @@ import {
   normalizeOffer,
   offerLabels,
   offerStatus,
+  offerSummary,
+  offerTime,
   type FeedOffer,
   type Offer,
   type OfferStatus,
@@ -19,6 +21,8 @@ import {
   OfferStory,
   Pagination,
   primaryButton,
+  OfferIcon,
+  OfferPrice,
 } from "./OfferShared";
 import { OfferBanner, OfferProductPreview } from "./OfferPreview";
 const statuses: [string, OfferStatus | "ALL"][] = [
@@ -58,7 +62,7 @@ export function OffersHub({
   const [now, setNow] = useState(Date.now);
   const { vendors } = useMarketplaceCatalog();
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
@@ -113,8 +117,10 @@ export function OffersHub({
   const discovery = [
     ...new Map(
       explore
-        .filter((o) => matches(o) && offerStatus(o, now) === "ACTIVE")
-        .map((o) => [o.vendorProfile?.userId, o]),
+        .filter(
+          (offer) => matches(offer) && offerStatus(offer, now) === "ACTIVE",
+        )
+        .map((offer) => [offer.id, offer]),
     ).values(),
   ];
   const pageCount = Math.ceil(saved.length / 4);
@@ -186,10 +192,11 @@ export function OffersHub({
                 setStatus(value);
                 setOwnPage(1);
               }}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-xs ${status === value
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs ${
+                status === value
                   ? "bg-[#f0faf5] text-[#22b162]"
                   : "bg-[#f5f5f5] text-[#7b8390]"
-                }`}
+              }`}
             >
               {label}
             </button>
@@ -265,11 +272,9 @@ export function OffersHub({
         </section>
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
-        <h2 className="text-xl font-semibold sm:text-2xl">
-        Saved Merchants
-        </h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">Saved Merchants</h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
-          Check out other offers from your saved Merchants
+          Check out offers from your saved merchants
         </p>
         {!token ? (
           <p className="my-10 text-sm text-gray-500">
@@ -306,66 +311,85 @@ export function OffersHub({
           Explore more offers
         </h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
-          Check out other offers from your other merchants
+          Discover more deals from merchants
         </p>
         <div className="mt-6 flex gap-4 overflow-x-auto pb-3">
           {discovery.map((offer) => {
-            const p = offer.vendorProfile!;
-            const vendor = vendors.find((v) => v.id === p.userId);
+            const merchant = offer.vendorProfile;
+            const vendor = vendors.find((item) => item.id === merchant?.userId);
+            const product = offer.products[0];
             return (
               <article
-                key={p.userId}
-                className="w-66.25 shrink-0 overflow-hidden rounded-2xl bg-[#f5f5f5] text-left"
+                key={offer.id}
+                className="w-[280px] shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-white text-left shadow-sm"
               >
                 <button
                   onClick={() => setView(offer)}
                   className="block w-full text-left"
                 >
-                  <div className="relative h-20">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#f7f7f7]">
                     <MediaImage
-                      kind="vendor"
-                      src={assetUrl(p.bannerUrl || offer.mediaUrls?.[0])}
-                      alt={`${p.storeName} offers`}
+                      kind="product"
+                      src={assetUrl(
+                        offer.mediaUrls?.[0] || product?.imageUrls?.[0],
+                      )}
+                      alt={
+                        offer.name || product?.name || offerLabels[offer.type]
+                      }
                       className="h-full w-full object-cover"
                     />
-                    <MediaImage
-                      kind="avatar"
-                      src={assetUrl(p.logoUrl)}
-                      alt=""
-                      className="absolute -bottom-4 left-3 h-14 w-14 rounded-xl border-2 border-white bg-white object-cover"
-                    />
+                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-green-700">
+                      {offerTime(offer, now)}
+                    </span>
                   </div>
-                  <div className="px-4 pb-4 pt-6">
-                    <p className="flex items-center gap-1 text-xs font-medium">
-                      {p.storeName}
-                      {vendor?.verified && (
-                        <ShieldCheck size={12} className="text-blue-500" />
-                      )}
-                    </p>
-                    <p className="mt-1 line-clamp-1 text-[10px] text-gray-500">
-                      {p.description}
-                    </p>
-                    <p className="mt-1 flex items-center gap-1 text-[10px] text-gray-400">
-                      {p.category} · <MapPin size={10} />
-                      {p.city}, {p.state}
-                    </p>
-                    {vendor && (
-                      <div className="mt-1 flex gap-2 text-[9px] text-gray-400">
-                        <span className="flex items-center gap-1">
-                          <Heart size={10} />
-                          {vendor.loves} loves
-                        </span>
-                        <span>Trust count: {vendor.trustCount}</span>
-                      </div>
+                  <div className="space-y-3 p-4">
+                    <span className="flex items-center gap-2 text-xs text-green-700">
+                      <OfferIcon type={offer.type} small />
+                      {offerSummary(offer)}
+                    </span>
+                    <h3 className="line-clamp-2 text-base font-semibold">
+                      {offer.name || product?.name || offerLabels[offer.type]}
+                    </h3>
+                    {offer.description && (
+                      <p className="line-clamp-2 text-xs text-gray-500">
+                        {offer.description}
+                      </p>
+                    )}
+                    {offer.type === "BUNDLE_DEAL" &&
+                    offer.bundlePrice != null ? (
+                      <strong className="block text-lg">
+                        {naira(offer.bundlePrice)}
+                      </strong>
+                    ) : product ? (
+                      <OfferPrice offer={offer} price={product.unitPrice} />
+                    ) : null}
+                    {offer.products.length > 1 && (
+                      <p className="text-xs text-gray-500">
+                        {offer.products.length} products in this offer
+                      </p>
                     )}
                   </div>
                 </button>
-                <Link
-                  to={`/vendors/${p.userId}`}
-                  className="sr-only focus:not-sr-only focus:block focus:p-3"
-                >
-                  View {p.storeName}
-                </Link>
+                {merchant && (
+                  <Link
+                    to={`/vendors/${merchant.userId}`}
+                    className="flex items-center gap-2 border-t border-gray-100 px-4 py-3 text-xs hover:bg-gray-50"
+                  >
+                    <MediaImage
+                      kind="avatar"
+                      src={assetUrl(merchant.logoUrl)}
+                      alt=""
+                      className="h-8 w-8 shrink-0 rounded-full object-cover"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {merchant.storeName}
+                    </span>
+                    {vendor?.verified && (
+                      <ShieldCheck size={14} className="text-blue-500" />
+                    )}
+                    <span className="text-green-700">View merchant</span>
+                  </Link>
+                )}
               </article>
             );
           })}

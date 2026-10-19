@@ -1,4 +1,5 @@
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
+import { RepresentativePhotoField } from "../../merchants/RepresentativePhotoField";
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
@@ -39,6 +40,7 @@ export default function StoreSetupPage() {
   const user: AuthUser | undefined = data?.user ?? data;
   const navigate = useNavigate();
   const [representativeName, setRepresentativeName] = useState("");
+  const [representativePhoto, setRepresentativePhoto] = useState<File>();
   const [representativeRole, setRepresentativeRole] = useState(
     "Authorized representative",
   );
@@ -75,6 +77,10 @@ export default function StoreSetupPage() {
           controller.signal,
         );
         setProfile(saved);
+        setRepresentativeName(saved.representativeName || "");
+        setRepresentativeRole(
+          saved.representativeRole || "Authorized representative",
+        );
         setDetails(
           Object.fromEntries(
             Object.keys(initial).map((key) => [
@@ -143,7 +149,6 @@ export default function StoreSetupPage() {
     maxLength: number,
     required = true,
   ) => (
-    
     <label className="seller-field block mt-5.5 text-[13px] leading-normal [&_input]:w-full [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:p-[13px_12px] [&_input]:mt-2 [&_input]:min-h-12 [&_input]:text-[#262626] [&_input]:text-[13px] [&_select]:w-full [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:p-[13px_12px] [&_select]:mt-2 [&_select]:min-h-12 [&_select]:text-[#262626] [&_select]:text-[13px] [&_textarea]:w-full [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:p-[13px_12px] [&_textarea]:mt-2 [&_textarea]:min-h-27.5 [&_textarea]:text-[#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:text-[#a8a8a8] [&_textarea::placeholder]:text-[#a8a8a8] [&_small]:block [&_small]:text-[#828282] [&_small]:mt-2 [&_small]:text-[11px]">
       {label}
       <input
@@ -383,6 +388,19 @@ export default function StoreSetupPage() {
                 if (step === "terms") {
                   if (!accepted)
                     throw new Error("Accept the terms to submit your store.");
+                  if (representativePhoto) {
+                    const upload = new FormData();
+                    upload.append("photo", representativePhoto);
+                    setProfile(
+                      await sellerRequest<StoreProfile>(
+                        `${path}/representative-photo`,
+                        token,
+                        "POST",
+                        upload,
+                      ),
+                    );
+                    setRepresentativePhoto(undefined);
+                  }
                   const saved = await sellerRequest<StoreProfile>(
                     `${path}/submit`,
                     token,
@@ -424,6 +442,12 @@ export default function StoreSetupPage() {
             />
             {step === "terms" && (
               <div className="my-5 grid gap-4">
+                <RepresentativePhotoField
+                  file={representativePhoto}
+                  saved={profile?.representativePhotoUrl}
+                  disabled={busy}
+                  onChange={setRepresentativePhoto}
+                />
                 <label>
                   CEO or authorized representative
                   <input

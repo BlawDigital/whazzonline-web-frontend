@@ -138,6 +138,8 @@ export function StoreHero({
               aria-label="Merchant profile options"
             >
               <Link to="/profile">Profile & settings</Link>
+              <Link to="/subscription">Subscription & billing</Link>
+              <Link to="/merchant/payments">Payment account</Link>
               <button
                 popoverTarget={menuId}
                 popoverTargetAction="hide"

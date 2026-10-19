@@ -11,6 +11,7 @@ type Props = {
   onDecrease: () => void;
   onIncrease: () => void;
   onRemove: () => void;
+  quotedTotal?: number;
 };
 
 export function CartItemCard({
@@ -19,9 +20,8 @@ export function CartItemCard({
   onDecrease,
   onIncrease,
   onRemove,
+  quotedTotal,
 }: Props) {
-
-
   return (
     <article className="grid gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:grid-cols-[140px_1fr_auto] sm:items-center sm:p-5">
       <div className="aspect-square h-36 w-36 overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-35 sm:w-35">
@@ -37,7 +37,8 @@ export function CartItemCard({
         <h2 className="truncate text-sm font-bold uppercase text-[#1C1C1C] sm:text-base">
           {item.product.name}
         </h2>
-        <p className="mt-1 text-xs text-[#777]">Store: {vendor?.name ?? "Unknwon store"}
+        <p className="mt-1 text-xs text-[#777]">
+          Store: {vendor?.name ?? "Unknwon store"}
         </p>
         <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-[#555] sm:text-xs">
           <MapPin className="mt-0.5 shrink-0 text-[#20ad65]" size={15} />
@@ -68,7 +69,7 @@ export function CartItemCard({
 
       <div className="flex items-center justify-between gap-4 sm:h-full sm:flex-col sm:items-end">
         <p className="text-base font-semibold text-[#161616]">
-          {formatNaira(item.product.price * item.quantity)}
+          {formatNaira(quotedTotal ?? item.product.price * item.quantity)}
         </p>
         <button
           type="button"

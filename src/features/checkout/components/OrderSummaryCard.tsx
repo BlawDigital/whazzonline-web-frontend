@@ -1,5 +1,6 @@
 import { DELIVERY_FEE, SERVICE_CHARGE } from "../constants/checkout";
 import { formatNaira } from "../utils/currency";
+import type { CheckoutQuote } from "../../../api/commerce.api";
 
 type Props = {
   itemCount: number;
@@ -7,6 +8,7 @@ type Props = {
   onCheckout?: () => void;
   onChangeLocation?: () => void;
   compact?: boolean;
+  quote?: CheckoutQuote;
 };
 
 export function OrderSummaryCard({
@@ -15,8 +17,9 @@ export function OrderSummaryCard({
   onCheckout,
   onChangeLocation,
   compact = false,
+  quote,
 }: Props) {
-  const total = subtotal + DELIVERY_FEE + SERVICE_CHARGE;
+  const total = quote?.total ?? subtotal + DELIVERY_FEE + SERVICE_CHARGE;
   return (
     <section
       className={`rounded-xl border border-[#dedede] bg-[#fafafa] ${compact ? "p-5 sm:p-7" : "p-5 sm:p-6"}`}
@@ -28,22 +31,28 @@ export function OrderSummaryCard({
         <div className="flex justify-between gap-4">
           <span>Subtotal ({itemCount} items)</span>
           <span className="text-left font-medium text-[16px] text-[#1C1C1C]">
-            {formatNaira(subtotal)}
+            {formatNaira(quote?.subtotal ?? subtotal)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
           <span>Delivery fee if agreed with merchant</span>
           <span className="text-left font-medium text-[16px] text-[#1C1C1C]">
-            {formatNaira(DELIVERY_FEE)}
+            {formatNaira(quote?.deliveryFee ?? DELIVERY_FEE)}
           </span>
         </div>
         <div className="flex justify-between gap-4">
           <span>Service Charge</span>
           <span className="text-left font-medium text-[16px] text-[#1C1C1C]">
-            {formatNaira(SERVICE_CHARGE)}
+            {formatNaira(quote?.serviceFee ?? SERVICE_CHARGE)}
           </span>
         </div>
       </div>
+      {!!quote?.discount && (
+        <p className="mt-4 flex justify-between text-sm font-semibold text-green-700">
+          <span>Offer savings included</span>
+          <span>−{formatNaira(quote.discount)}</span>
+        </p>
+      )}
       <div className="my-5 border-t border-[#e8e8e8]" />
       <div className="flex items-center justify-between gap-4 text-[16px] font-bold text-[#1C1C1C] sm:text-[18px]">
         <span>Total Amount</span>
@@ -77,4 +86,3 @@ export function OrderSummaryCard({
     </section>
   );
 }
-

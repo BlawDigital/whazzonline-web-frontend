@@ -12,8 +12,7 @@ const methods: Array<{
     id: "bank",
     label: "Merchant bank transfer",
     icon: Building2,
-    description:
-      "Receive an invoice and pay the merchant directly",
+    description: "Receive an invoice and pay the merchant directly",
   },
   {
     id: "pay_on_delivery",

@@ -1,5 +1,5 @@
 import { CalendarDays, Clock3 } from "lucide-react";
-import { localDateTime } from "./offerModels";
+import { formatOfferDate, localDateTime } from "./offerModels";
 import type { OfferDraft } from "./OfferDetailsFields";
 import { panelClass, primaryButton, RadioRow } from "./OfferShared";
 export function OfferScheduleFields({
@@ -106,17 +106,15 @@ export function OfferScheduleFields({
           ).map(([label, date]) => (
             <div key={label}>
               <p className="mb-3">{label}</p>
-              <p>
-                <span className="mr-3 text-gray-400">Date:</span>
-                {date.toLocaleDateString("en-GB")}
-              </p>
-              <p className="mt-3">
-                <span className="mr-3 text-gray-400">Time:</span>
-                {date.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
+              <time
+                dateTime={
+                  Number.isFinite(date.getTime())
+                    ? date.toISOString()
+                    : undefined
+                }
+              >
+                {formatOfferDate(date.toString())}
+              </time>
             </div>
           ))}
           {d.scheduled && (

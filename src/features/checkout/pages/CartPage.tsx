@@ -15,6 +15,8 @@ import { formatNaira } from "../utils/currency";
 import { toOrderPreview } from "../../orders/useOrderPreview";
 import { MediaImage } from "../../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
+import { useCartQuote } from "../hooks/useCartQuote";
+import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 function OrderCard({
   order,
   completed,
@@ -83,6 +85,7 @@ function OrderCard({
   );
 }
 export default function CartPage() {
+  const quote = useCartQuote();
   const token = useSelector((state: RootState) => state.auth.accessToken);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -168,12 +171,39 @@ export default function CartPage() {
                   available when the marketplace reconnects.
                 </p>
               ) : null}
+              {items.length > 0 && !quote.currentData && !quote.error && (
+                <p role="status" className="text-sm text-gray-500">
+                  Checking current prices and offers…
+                </p>
+              )}
+              {quote.error && (
+                <p role="alert" className="text-sm text-red-600">
+                  {getApiErrorMessage(
+                    quote.error,
+                    "We could not check current offers. Please retry before checkout.",
+                  )}{" "}
+                  <button
+                    className="underline"
+                    onClick={() => void quote.refetch()}
+                  >
+                    Retry prices
+                  </button>
+                </p>
+              )}
               {items.length ? (
                 items.map((item) => (
                   <CartItemCard
                     key={item.product.id}
                     item={item}
-                    vendor={vendors.find((vendor)=> vendor.id === item.product.vendorId)}
+                    quotedTotal={quote.currentData?.items
+                      .filter((line) => line.productId === item.product.id)
+                      .reduce(
+                        (sum, line) => sum + line.unitPrice * line.quantity,
+                        0,
+                      )}
+                    vendor={vendors.find(
+                      (vendor) => vendor.id === item.product.vendorId,
+                    )}
                     onDecrease={() => decreaseQuantity(item.product.id)}
                     onIncrease={() => increaseQuantity(item.product.id)}
                     onRemove={() => removeFromCart(item.product.id)}
@@ -209,8 +239,13 @@ export default function CartPage() {
             <OrderSummaryCard
               itemCount={itemCount}
               subtotal={subtotal}
+              quote={quote.currentData}
               onCheckout={
-                catalogLoading || !!catalogError || !!unavailableItems.length
+                catalogLoading ||
+                !!catalogError ||
+                !!unavailableItems.length ||
+                !quote.currentData ||
+                !!quote.error
                   ? undefined
                   : () => navigate("/checkout/delivery-address")
               }

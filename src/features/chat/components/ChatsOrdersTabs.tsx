@@ -7,7 +7,7 @@ export function ChatsOrdersTabs({ active }: { active: "chats" | "orders" }) {
   return (
     <nav
       aria-label="Chats and Orders"
-      className="mb-7 flex gap-8 border-b border-gray-200"
+      className="mb-7 inline-flex shrink-0 gap-1 rounded-xl bg-[#fafafa] p-2"
     >
       {[
         { id: "chats", label: "Chats", path: "/chat" },
@@ -21,7 +21,7 @@ export function ChatsOrdersTabs({ active }: { active: "chats" | "orders" }) {
           key={tab.id}
           to={tab.path}
           aria-current={active === tab.id ? "page" : undefined}
-          className={`border-b-2 px-3 py-3 text-base font-semibold ${active === tab.id ? "border-[#22b162] text-[#22b162]" : "border-transparent text-gray-500 hover:text-gray-900"}`}
+          className={`rounded-lg border px-6 py-3 text-sm font-medium sm:px-9 sm:text-base ${active === tab.id ? "border-gray-200 bg-white text-[#22b162]" : "border-transparent text-gray-700"}`}
         >
           {tab.label}
         </Link>

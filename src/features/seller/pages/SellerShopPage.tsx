@@ -43,6 +43,33 @@ export default function SellerShopPage() {
         onSaved={reload}
         onAbout={() => setTab("About")}
       />
+      <nav
+        aria-label="Merchant billing"
+        className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-100 bg-green-50/50 p-4"
+      >
+        <div>
+          <h2 className="text-sm font-semibold">
+            Merchant subscription & payments
+          </h2>
+          <p className="mt-1 text-xs text-gray-500">
+            View your plan, renewal date and payment history.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/subscription"
+            className="rounded-full bg-[#22b162] px-5 py-2.5 text-sm text-white"
+          >
+            Manage subscription
+          </Link>
+          <Link
+            to="/merchant/payments"
+            className="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm"
+          >
+            Payment account
+          </Link>
+        </div>
+      </nav>
       {!store.profile.representativeName && (
         <p
           role="alert"

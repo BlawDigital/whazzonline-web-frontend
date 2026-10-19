@@ -32,6 +32,18 @@ export interface ServerOrder {
   id: string;
   status: string;
   total: number;
+  createdAt?: string;
+  completedAt?: string;
+  paymentStatus?: string;
+  paymentMethod?: string;
+  paymentSummary?: {
+    subtotal: number;
+    deliveryFee: number;
+    serviceFee: number;
+    itemCount: number;
+  };
+  returnStatus?: "requested";
+  issueStatus?: "reported";
   deliveryAddress: string;
   items: ServerCartItem[];
 }
@@ -41,6 +53,22 @@ export interface CartSnapshot {
   ongoingOrders: ServerOrder[];
   completedOrders: ServerOrder[];
 }
+export type CheckoutQuote = {
+  items: {
+    productId: string;
+    quantity: number;
+    unitPrice: number;
+    originalPrice: number | null;
+    appliedOfferId?: string;
+  }[];
+  originalSubtotal: number;
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  serviceFee: number;
+  total: number;
+  quotedAt: string;
+};
 
 export interface PaymentVerificationResponse {
   id: string;
@@ -62,6 +90,17 @@ export const commerceApi = createApi({
   endpoints: (builder) => ({
     getCart: builder.query<CartSnapshot, void>({
       query: () => "/buyer/cart",
+      providesTags: ["Cart"],
+    }),
+    getCheckoutQuote: builder.query<
+      CheckoutQuote,
+      {
+        items: { productId: string; quantity: number }[];
+        deliveryAddress?: string;
+        deliveryFee?: number;
+      }
+    >({
+      query: (body) => ({ url: "/invoices/quote", method: "POST", body }),
       providesTags: ["Cart"],
     }),
     addCartItem: builder.mutation<ServerCartItem, Omit<ServerCartItem, "id">>({
@@ -93,6 +132,13 @@ export const commerceApi = createApi({
       }
     >({
       query: (body) => ({ url: "/buyer/checkout", method: "POST", body }),
+      invalidatesTags: ["Cart"],
+    }),
+    confirmOrderDelivery: builder.mutation<
+      { id: string; completedAt: string },
+      string
+    >({
+      query: (id) => ({ url: `/buyer/orders/${id}`, method: "PATCH" }),
       invalidatesTags: ["Cart"],
     }),
     createReturn: builder.mutation<
@@ -139,10 +185,12 @@ export const commerceApi = createApi({
 
 export const {
   useGetCartQuery,
+  useGetCheckoutQuoteQuery,
   useAddCartItemMutation,
   useUpdateCartItemMutation,
   useRemoveCartItemMutation,
   useCheckoutMutation,
+  useConfirmOrderDeliveryMutation,
   useCreateReturnMutation,
   useReportOrderIssueMutation,
   useGuestCheckoutMutation,

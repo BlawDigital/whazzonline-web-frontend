@@ -55,10 +55,16 @@ export default function SellerOrderDetailPage() {
         !state.error && <LoadingSkeleton label="Loading order" />
       ) : (
         <>
-          {order.invoiceId && <Link to={`/invoices/${order.invoiceId}`} className="mb-5 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white">View invoice / Confirm payment</Link>}
+          {order.invoiceId && (
+            <Link
+              to={`/invoices/${order.invoiceId}`}
+              className="mb-5 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white"
+            >
+              View invoice / Confirm payment
+            </Link>
+          )}
           {order.status === "pending" || order.status === "rejected" ? (
             <>
-          {order.invoiceId && <Link to={`/invoices/${order.invoiceId}`} className="mb-5 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white">View invoice / Confirm payment</Link>}
               <section className="order-panel [border:1px_solid_#efefef] rounded-[18px] p-[18px] [background:white] [&_h2]:text-[15px] [&_h2]:font-medium [&_h2]:[margin:0_0_20px] order-overview flex justify-between gap-[20px] min-h-[122px] mb-[28px] [&_>_div:last-child]:[text-align:right] [&_p]:[color:#999] [&_p]:text-[12px] [&_p]:[margin:14px_0_5px] [&_strong]:text-[18px] [&_strong]:font-bold [&_time]:[color:#999] [&_time]:text-[12px] max-[600px]:p-[14px] max-[600px]:gap-[10px] max-[600px]:[&_strong]:text-[17px] max-[600px]:[&_time]:text-[10px]">
                 <div>
                   <StatusPill status={order.status} />
@@ -134,7 +140,6 @@ export default function SellerOrderDetailPage() {
             </>
           ) : (
             <>
-          {order.invoiceId && <Link to={`/invoices/${order.invoiceId}`} className="mb-5 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white">View invoice / Confirm payment</Link>}
               <div className="order-accepted-banner flex items-center gap-[13px] [padding:20px_18px] [background:#f3faf6] rounded-[18px] w-[520px] max-w-[100%] [margin:0_auto_32px] [&_>_span]:grid [&_>_span]:place-items-center [&_>_span]:[background:#22b162] [&_>_span]:rounded-[50%] [&_>_span]:w-[43px] [&_>_span]:h-[43px] [&_>_span]:[color:white] [&_>_span]:shrink-0 [&_strong]:[color:#22b162] [&_strong]:font-bold [&_p]:text-[13px] [&_p]:[color:#999] [&_p]:mt-[3px]">
                 <span>
                   <Check size={23} />
@@ -189,7 +194,6 @@ export default function SellerOrderDetailPage() {
                 </Link>
                 {order.status !== "delivered" && (
                   <>
-          {order.invoiceId && <Link to={`/invoices/${order.invoiceId}`} className="mb-5 inline-flex rounded-full bg-[#21b163] px-5 py-3 text-sm font-semibold text-white">View invoice / Confirm payment</Link>}
                     <Link
                       className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"
                       to={`/seller/orders/${order.id}/request-delivery`}
@@ -240,4 +244,3 @@ export default function SellerOrderDetailPage() {
     </main>
   );
 }
-

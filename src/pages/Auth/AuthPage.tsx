@@ -1,3 +1,4 @@
+import { PasswordInput } from "../../shared/components/PasswordInput";
 import {
   BriefcaseBusiness,
   Check,
@@ -10,6 +11,7 @@ import { useState } from "react";
 import { useLoginMutation } from "../../api/auth.api";
 import { useDispatch } from "react-redux";
 import { setCredentials } from "../../store/authSlice";
+import { accountDestination } from "../../features/onboarding/authDestination";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 type RegistrationType = "BUYER" | "SELLER" | "BUSINESS";
 export default function AuthPage() {
@@ -253,8 +255,7 @@ export default function AuthPage() {
               Password
             </label>
 
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);
@@ -310,9 +311,12 @@ export default function AuthPage() {
                       };
                     } | null
                   )?.from?.pathname || "/";
-                navigate(redirectPath, {
-                  replace: true,
-                });
+                navigate(
+                  accountDestination(response.user, { returnTo: redirectPath }),
+                  {
+                    replace: true,
+                  },
+                );
               } catch (error: any) {
                 const message =
                   error?.data?.message ||

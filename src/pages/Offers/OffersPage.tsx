@@ -21,7 +21,7 @@ export default function OffersPage() {
           <LoadingSkeleton label="Loading offers" />
         ) : (
           <OffersHub token={token} />
-        )}  
+        )}
       </main>
       <AppFooter />
     </div>
