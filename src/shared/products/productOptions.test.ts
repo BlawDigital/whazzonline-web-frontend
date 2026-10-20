@@ -1,10 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { cartProductKey, chooseVariant, colorSwatch, normalizeOptionName, optionGroups, removeVariantImage, selectionKey, variantValues } from "./productOptions";
-
-const variants = [
-  { color: "Rose gold", size: "6.7 inches", options: { storage: "256 GB", "ADD ONS": "Charger" }, quantity: 2, imageIndexes: [1, 2] },
-  { color: "Lilac", size: "6.7 inches", options: { Storage: "256 GB", "Add-on": "Charger" }, quantity: 1, imageIndexes: [2] },
-  { color: "Lilac", size: "7 inches", options: { Storage: "512 GB", "Add-on": "Case" }, quantity: 0, imageIndexes: [] },
+import {
+  cartProductKey,
+  chooseVariant,
+  colorSwatch,
+  normalizeOptionName,
+  optionGroups,
+  removeVariantImage,
+  selectionKey,
+  variantValues,
+} from "./productOptions";
+import type { ProductVariant } from "./productOptions";
+const variants: ProductVariant[] = [
+  {
+    color: "Rose gold",
+    size: "6.7 inches",
+    options: { storage: "256 GB", "ADD ONS": "Charger" },
+    quantity: 2,
+    imageIndexes: [1, 2],
+  },
+  {
+    color: "Lilac",
+    size: "6.7 inches",
+    options: { Storage: "256 GB", "Add-on": "Charger" },
+    quantity: 1,
+    imageIndexes: [2],
+  },
+  {
+    color: "Lilac",
+    size: "7 inches",
+    options: { Storage: "512 GB", "Add-on": "Case" },
+    quantity: 0,
+    imageIndexes: [],
+  },
 ];
 describe("product options across seller and checkout", () => {
   it("normalizes aliases while preserving arbitrary specification names", () => {
