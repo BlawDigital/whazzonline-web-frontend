@@ -7,7 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
-import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
+// import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
@@ -26,7 +26,7 @@ export default function VendorDetailsPage() {
   const navigate = useNavigate();
   const { vendorId } = useParams();
   const [activeTab, setActiveTab] = useState("All Products");
-  const [loved, setLoved] = useState(false);
+  // const [loved, setLoved] = useState(false);
   const [search, setSearch] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -118,17 +118,15 @@ export default function VendorDetailsPage() {
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[1600px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
-        <CommerceBreadcrumb
+        {/* <CommerceBreadcrumb
           items={[
             { label: "Home", to: "/vendors" },
             { label: "All", to: "/vendors" },
             { label: vendor.name },
           ]}
-        />
+        /> */}
 
         <VendorStoreHero
-          loved={loved}
-          onToggleLove={() => setLoved((value) => !value)}
           vendor={vendor}
         />
 

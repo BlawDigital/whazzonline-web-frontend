@@ -4,17 +4,13 @@ import type { Vendor } from "../../../types/vendor";
 import { MediaImage } from "../../../shared/media/MediaImage";
 
 type VendorStoreHeroProps = {
-  loved: boolean;
-  onToggleLove: () => void;
   vendor: Vendor;
 };
 
 export function VendorStoreHero({
-  loved,
-  onToggleLove,
   vendor,
 }: VendorStoreHeroProps) {
-  const loveCount = vendor.loves + (loved ? 1 : 0);
+  const loveCount = vendor.loves;
 
   return (
     <section className="relative isolate mt-7 min-h-72 overflow-hidden rounded-2xl bg-gray-100 sm:min-h-87.5">
@@ -56,17 +52,16 @@ export function VendorStoreHero({
               <span>{vendor.location}</span>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-gray-500 sm:text-sm">
-              <button
-                type="button"
-                onClick={onToggleLove}
-                aria-pressed={loved}
-                className="mt-1 flex items-center gap-1 text-xs text-gray-500 transition hover:text-red-500 sm:text-sm"
+              <div
+                className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm"
+                aria-label={`${loveCount.toLocaleString()} loves`}
               >
                 <Heart
-                  className={`h-3.5 w-3.5 ${loved ? "fill-red-500 text-red-500" : ""}`}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5"
                 />
                 <span>{loveCount.toLocaleString()} loves</span>
-              </button>
+              </div>
               <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
                 <Shield className="h-3.5 w-3.5" />
                 <span>Trustees: {vendor.trustCount.toLocaleString()}</span>
