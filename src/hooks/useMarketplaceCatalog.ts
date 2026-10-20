@@ -1,3 +1,4 @@
+import type { ProductVariant } from "../shared/products/productOptions";
 import { useEffect, useState } from "react";
 
 import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
@@ -19,6 +20,7 @@ type CatalogProduct = {
   description?: string;
   specifications?: unknown;
   variants?: unknown;
+  quantity?: number;
   likeCount?: number;
   commentCount?: number;
   salesCount?: number;
@@ -59,9 +61,11 @@ function amount(value: string) {
 export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
   const products = response.products.map((item): Product => {
     const variants = Array.isArray(item.variants)
-      ? (item.variants as Array<{ color?: string; size?: string }>)
+      ? (item.variants as ProductVariant[])
       : [];
     return {
+      variants,
+      quantity: item.quantity,
       categoryPath: item.categoryPath,
       reviewAverage: item.reviewAverage,
       reviewCount: item.reviewCount,

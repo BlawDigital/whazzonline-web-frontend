@@ -1,10 +1,12 @@
 import { Minus, Plus, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { ProductOptionSelector } from "../../../shared/products/ProductOptionSelector";
 import { ChatIcon } from "../../../assets/icons";
 import type { Product, Vendor } from "../../../types/vendor";
 import { SellerSummaryCard } from "./SellerSummaryCard";
 type ProductPurchasePanelProps = {
   onAdd: () => void;
+  selectedVariant: number;
+  onSelectVariant: (index: number) => void;
   onDecrease: () => void;
   onIncrease: () => void;
   onMessageSeller: () => void;
@@ -16,6 +18,8 @@ type ProductPurchasePanelProps = {
 const formatPrice = (price: number) => `₦${price.toLocaleString("en-NG")}`;
 export function ProductPurchasePanel({
   onAdd,
+  selectedVariant,
+  onSelectVariant,
   onDecrease,
   onIncrease,
   onMessageSeller,
@@ -24,11 +28,8 @@ export function ProductPurchasePanel({
   quantity,
   vendor,
 }: ProductPurchasePanelProps) {
-  const colors = product.colors ?? [];
-  const sizes = product.sizes ?? [];
-  const [selectedColor, setSelectedColor] = useState(colors[0]);
-  const [selectedSize, setSelectedSize] = useState(sizes[0]);
-  const displayQuantity = Math.max(1, quantity);
+  const displayQuantity = quantity;
+  const stock = product.variants?.length ? product.variants[selectedVariant]?.quantity ?? 0 : product.quantity;
   const total = product.price * displayQuantity;
   return (
     <div className="lg:pt-7">
@@ -60,54 +61,14 @@ export function ProductPurchasePanel({
         ) : null}
       </div>
 
-      {colors.length ? (
-        <fieldset className="mt-7">
-          <legend className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF]">
-            Select color
-          </legend>
-          <div className="mt-3 flex gap-2.5">
-            {colors.map((color) => (
-              <button
-                aria-label={`Select ${color} color`}
-                aria-pressed={selectedColor === color}
-                className={`h-8 w-8 rounded-full border-4 border-white shadow-sm ring-1 transition ${selectedColor === color ? "ring-gray-900" : "ring-gray-200"}`}
-                key={color}
-                onClick={() => setSelectedColor(color)}
-                style={{ backgroundColor: color }}
-                type="button"
-              />
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-
-      {sizes.length ? (
-        <fieldset className="mt-6">
-          <legend className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF]">
-            Select size
-          </legend>
-          <div className="mt-3 flex flex-wrap gap-2.5">
-            {sizes.map((size) => (
-              <button
-                aria-pressed={selectedSize === size}
-                className={`grid h-10 min-w-12 place-items-center rounded-lg border px-3 text-xs font-medium transition ${selectedSize === size ? "border-[#000000] bg-[#F3F3F3] text-[#1C1C1C]" : "border-[#F3F3F3] text-gray-500 hover:border-gray-400"}`}
-                key={size}
-                onClick={() => setSelectedSize(size)}
-                type="button"
-              >
-                {size}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-
+      <div className="mt-7"><ProductOptionSelector variants={product.variants ?? []} selected={selectedVariant} onSelect={onSelectVariant} /></div>
+      {stock !== undefined && <p className="mt-3 text-xs text-gray-500" role="status">{stock > 0 ? `${stock} available` : "Out of stock"}</p>}
       <div className="mt-7 grid grid-cols-[auto_1fr] gap-3 sm:grid-cols-[auto_auto_1fr]">
         <div className="flex h-12 items-center rounded-lg bg-[#f7f7f7]">
           <button
             aria-label="Decrease quantity"
             className="grid h-12 w-11 place-items-center text-gray-500 hover:text-gray-950 disabled:opacity-30"
-            disabled={quantity === 0}
+            disabled={quantity <= 1}
             onClick={onDecrease}
             type="button"
           >
@@ -119,6 +80,7 @@ export function ProductPurchasePanel({
           <button
             aria-label="Increase quantity"
             className="grid h-12 w-11 place-items-center text-gray-500 hover:text-gray-950"
+            disabled={stock !== undefined && quantity >= stock}
             onClick={onIncrease}
             type="button"
           >
@@ -134,7 +96,8 @@ export function ProductPurchasePanel({
           <ChatIcon color="currentColor" size={19} />
         </button>
         <button
-          className="col-span-2 flex h-12 min-w-0 items-center justify-center gap-2 rounded-2xl bg-[#27AE60] px-4 text-[16px] font-bold text-white transition hover:bg-[#1f9c54] sm:col-span-1 sm:text-[18px]"
+          className="col-span-2 flex h-12 min-w-0 items-center justify-center gap-2 rounded-2xl bg-[#27AE60] px-4 text-[16px] font-bold text-white transition hover:bg-[#1f9c54] sm:col-span-1 sm:text-[18px] disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={stock !== undefined && (stock === 0 || quantity > stock)}
           onClick={onAdd}
           type="button"
         >

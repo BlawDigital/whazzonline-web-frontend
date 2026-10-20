@@ -1,16 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ShieldCheck } from "lucide-react";
-import { sellerRequest, assetUrl, naira } from "../seller/api/sellerApi";
-import { MediaImage } from "../../shared/media/MediaImage";
+import { ChevronLeft } from "lucide-react";
+import { sellerRequest } from "../seller/api/sellerApi";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import {
   normalizeOffer,
   offerLabels,
   offerStatus,
-  offerSummary,
-  offerTime,
   type FeedOffer,
   type Offer,
   type OfferStatus,
@@ -21,8 +17,6 @@ import {
   OfferStory,
   Pagination,
   primaryButton,
-  OfferIcon,
-  OfferPrice,
 } from "./OfferShared";
 import { OfferBanner, OfferProductPreview } from "./OfferPreview";
 const statuses: [string, OfferStatus | "ALL"][] = [
@@ -60,7 +54,6 @@ export function OffersHub({
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view?.id]);
   const [now, setNow] = useState(Date.now);
-  const { vendors } = useMarketplaceCatalog();
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -192,10 +185,10 @@ export function OffersHub({
                 setStatus(value);
                 setOwnPage(1);
               }}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-xs ${
+              className={`shrink-0 border-b-2 px-4 py-2 text-xs ${
                 status === value
-                  ? "bg-[#f0faf5] text-[#22b162]"
-                  : "bg-[#f5f5f5] text-[#7b8390]"
+                  ? "border-[#22b162] text-[#22b162]"
+                  : "border-transparent text-[#7b8390]"
               }`}
             >
               {label}
@@ -272,9 +265,9 @@ export function OffersHub({
         </section>
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
-        <h2 className="text-xl font-semibold sm:text-2xl">Saved Merchants</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">For Merchants saved as contact</h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
-          Check out offers from your saved merchants
+          Check out other offers from your saved contacts
         </p>
         {!token ? (
           <p className="my-10 text-sm text-gray-500">
@@ -313,86 +306,8 @@ export function OffersHub({
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Discover more deals from merchants
         </p>
-        <div className="mt-6 flex gap-4 overflow-x-auto pb-3">
-          {discovery.map((offer) => {
-            const merchant = offer.vendorProfile;
-            const vendor = vendors.find((item) => item.id === merchant?.userId);
-            const product = offer.products[0];
-            return (
-              <article
-                key={offer.id}
-                className="w-[280px] shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-white text-left shadow-sm"
-              >
-                <button
-                  onClick={() => setView(offer)}
-                  className="block w-full text-left"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#f7f7f7]">
-                    <MediaImage
-                      kind="product"
-                      src={assetUrl(
-                        offer.mediaUrls?.[0] || product?.imageUrls?.[0],
-                      )}
-                      alt={
-                        offer.name || product?.name || offerLabels[offer.type]
-                      }
-                      className="h-full w-full object-cover"
-                    />
-                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-green-700">
-                      {offerTime(offer, now)}
-                    </span>
-                  </div>
-                  <div className="space-y-3 p-4">
-                    <span className="flex items-center gap-2 text-xs text-green-700">
-                      <OfferIcon type={offer.type} small />
-                      {offerSummary(offer)}
-                    </span>
-                    <h3 className="line-clamp-2 text-base font-semibold">
-                      {offer.name || product?.name || offerLabels[offer.type]}
-                    </h3>
-                    {offer.description && (
-                      <p className="line-clamp-2 text-xs text-gray-500">
-                        {offer.description}
-                      </p>
-                    )}
-                    {offer.type === "BUNDLE_DEAL" &&
-                    offer.bundlePrice != null ? (
-                      <strong className="block text-lg">
-                        {naira(offer.bundlePrice)}
-                      </strong>
-                    ) : product ? (
-                      <OfferPrice offer={offer} price={product.unitPrice} />
-                    ) : null}
-                    {offer.products.length > 1 && (
-                      <p className="text-xs text-gray-500">
-                        {offer.products.length} products in this offer
-                      </p>
-                    )}
-                  </div>
-                </button>
-                {merchant && (
-                  <Link
-                    to={`/vendors/${merchant.userId}`}
-                    className="flex items-center gap-2 border-t border-gray-100 px-4 py-3 text-xs hover:bg-gray-50"
-                  >
-                    <MediaImage
-                      kind="avatar"
-                      src={assetUrl(merchant.logoUrl)}
-                      alt=""
-                      className="h-8 w-8 shrink-0 rounded-full object-cover"
-                    />
-                    <span className="min-w-0 flex-1 truncate">
-                      {merchant.storeName}
-                    </span>
-                    {vendor?.verified && (
-                      <ShieldCheck size={14} className="text-blue-500" />
-                    )}
-                    <span className="text-green-700">View merchant</span>
-                  </Link>
-                )}
-              </article>
-            );
-          })}
+        <div className="mt-6 flex flex-col gap-6">
+          {discovery.map(offer => <OfferStory key={offer.id} offer={offer} now={now} onClick={() => setView(offer)} />)}
         </div>
         {!pending && !discovery.length && (
           <p className="py-7 text-sm text-gray-500">

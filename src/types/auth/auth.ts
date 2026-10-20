@@ -27,6 +27,7 @@ export interface RegisterRequest {
 }
 
 export interface AuthUser {
+  avatarUrl?: string | null;
   state?: string | null;
   city?: string | null;
   emailVerified?: boolean;

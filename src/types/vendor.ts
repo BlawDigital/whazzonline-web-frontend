@@ -1,3 +1,4 @@
+import type { ProductVariant } from "../shared/products/productOptions";
 export interface Vendor {
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
@@ -31,6 +32,9 @@ export interface VendorTrustReview {
 }
 
 export interface Product {
+  variants?: ProductVariant[];
+  quantity?: number;
+  selectedVariants?: Record<string, string>;
   categoryPath?: string[];
   reviewAverage?: number;
   reviewCount?: number;

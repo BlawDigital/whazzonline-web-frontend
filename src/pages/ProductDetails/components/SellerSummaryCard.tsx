@@ -58,7 +58,7 @@ export function SellerSummaryCard({
           <Heart className="h-3.5 w-3.5" /> {vendor.loves.toLocaleString()}{" "}
           loves
         </span>
-        <span>Trust count: {vendor.trustCount.toLocaleString()}</span>
+        <span>Trustees: {vendor.trustCount.toLocaleString()}</span>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { selectionKey } from "../../../shared/products/productOptions";
 import {
   getCheckoutAttempt,
   saveCheckoutAttempt,
@@ -125,7 +126,7 @@ export default function CheckoutPage() {
       const attempt = getCheckoutAttempt(
         JSON.stringify({
           ownerId: ownerId ?? "guest",
-          items: items.map((i) => [i.product.id, i.quantity]),
+          items: items.map((i) => [i.product.id, i.product.selectedVariants, i.quantity]),
           address,
           paymentMethod,
           guest: isGuest ? guestDetails : null,
@@ -156,6 +157,7 @@ export default function CheckoutPage() {
           paymentMethod,
           items: items.map(({ product, quantity }) => ({
             productId: product.id,
+            selectedVariants: product.selectedVariants,
             quantity,
           })),
         }).unwrap();
@@ -176,7 +178,7 @@ export default function CheckoutPage() {
         const checkoutItems = await Promise.all(
           items.map(async ({ product, quantity }) => {
             const existing = currentCart.items.find(
-              (item) => item.productId === product.id,
+              (item) => item.productId === product.id && selectionKey(item.selectedVariants) === selectionKey(product.selectedVariants),
             );
             if (existing) {
               if (existing.quantity !== quantity) {
@@ -189,6 +191,7 @@ export default function CheckoutPage() {
             }
             return addCartItem({
               productId: product.id,
+              selectedVariants: product.selectedVariants,
               vendorId: product.vendorId,
               vendorName: "",
               name: product.name,
