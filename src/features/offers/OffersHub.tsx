@@ -265,7 +265,9 @@ export function OffersHub({
         </section>
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
-        <h2 className="text-xl font-semibold sm:text-2xl">For Merchants saved as contact</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">
+          For Merchants saved as contact
+        </h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Check out other offers from your saved contacts
         </p>
@@ -307,7 +309,14 @@ export function OffersHub({
           Discover more deals from merchants
         </p>
         <div className="mt-6 flex flex-col gap-6">
-          {discovery.map(offer => <OfferStory key={offer.id} offer={offer} now={now} onClick={() => setView(offer)} />)}
+          {discovery.map((offer) => (
+            <OfferStory
+              key={offer.id}
+              offer={offer}
+              now={now}
+              onClick={() => setView(offer)}
+            />
+          ))}
         </div>
         {!pending && !discovery.length && (
           <p className="py-7 text-sm text-gray-500">

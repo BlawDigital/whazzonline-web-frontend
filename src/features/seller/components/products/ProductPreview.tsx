@@ -63,9 +63,15 @@ export function ProductPreview({
                 : priceOf(product),
             )}
           </h2>
-          <ProductOptionSelector variants={product.variants} selected={variant} onSelect={index => {
-            setVariant(index); setQuantity(1); setImage(product.variants[index]?.imageIndexes?.[0] ?? 0);
-          }} />
+          <ProductOptionSelector
+            variants={product.variants}
+            selected={variant}
+            onSelect={(index) => {
+              setVariant(index);
+              setQuantity(1);
+              setImage(product.variants[index]?.imageIndexes?.[0] ?? 0);
+            }}
+          />
           <div className="preview-cart flex gap-[5px] [margin:28px_0] [&_>_button]:[background:#f4f4f4] [&_>_button]:rounded-[10px] [&_>_button]:p-[16px] [&_>_button]:min-w-[46px] [&_>_button]:text-[13px] [&_>_span]:[background:#f4f4f4] [&_>_span]:rounded-[10px] [&_>_span]:p-[16px] [&_>_span]:min-w-[46px] [&_>_span]:text-[13px] [&_>_span]:text-center [&_>_span]:font-semibold [&_>_.preview-cart-button]:flex [&_>_.preview-cart-button]:justify-between [&_>_.preview-cart-button]:gap-[15px] [&_>_.preview-cart-button]:[flex:1] [&_>_.preview-cart-button]:font-bold [&_>_.preview-cart-button]:[opacity:1] [&_>_.preview-cart-button]:cursor-default">
             <button
               disabled={quantity <= 1}

@@ -24,7 +24,6 @@ export default function ProductDetailsPage() {
   );
   const vendor = vendors.find((item) => item.id === vendorId);
 
-
   const recommendations = useMemo(() => {
     const fromVendor = products.filter(
       (item) => item.vendorId === vendorId && item.id !== productId,
@@ -67,7 +66,6 @@ export default function ProductDetailsPage() {
     );
   }
 
-
   return (
     <div className="min-h-screen bg-white">
       <AppHeader />
@@ -105,24 +103,61 @@ export default function ProductDetailsPage() {
   );
 }
 
-function ProductShopping({ product, vendor }: { product: Product; vendor: Vendor }) {
-  const initial = Math.max(0, product.variants?.findIndex(v => v.quantity > 0) ?? 0);
+function ProductShopping({
+  product,
+  vendor,
+}: {
+  product: Product;
+  vendor: Vendor;
+}) {
+  const initial = Math.max(
+    0,
+    product.variants?.findIndex((v) => v.quantity > 0) ?? 0,
+  );
   const [selected, setSelected] = useState(initial);
-  const [image, setImage] = useState(product.variants?.[initial]?.imageIndexes?.[0] ?? 0);
+  const [image, setImage] = useState(
+    product.variants?.[initial]?.imageIndexes?.[0] ?? 0,
+  );
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
   const navigate = useNavigate();
-  return <>
-    <ProductMediaGallery product={product} selectedImage={image} onSelect={setImage} />
-    <ProductPurchasePanel product={product} vendor={vendor} quantity={quantity} selectedVariant={selected}
-      onSelectVariant={index => { setSelected(index); setQuantity(1); setImage(product.variants?.[index]?.imageIndexes?.[0] ?? 0); }}
-      onAdd={() => {
-        const variant = product.variants?.[selected];
-        addToCart({ ...product, image: product.imageUris?.[variant?.imageIndexes?.[0] ?? 0] ?? product.image, selectedVariants: variant ? variantValues(variant) : undefined }, quantity);
-      }}
-      onDecrease={() => setQuantity(Math.max(1, quantity - 1))}
-      onIncrease={() => setQuantity(quantity + 1)}
-      onMessageSeller={() => navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)}
-      onVisitStore={() => navigate(`/vendors/${vendor.id}`)} />
-  </>;
+  return (
+    <>
+      <ProductMediaGallery
+        product={product}
+        selectedImage={image}
+        onSelect={setImage}
+      />
+      <ProductPurchasePanel
+        product={product}
+        vendor={vendor}
+        quantity={quantity}
+        selectedVariant={selected}
+        onSelectVariant={(index) => {
+          setSelected(index);
+          setQuantity(1);
+          setImage(product.variants?.[index]?.imageIndexes?.[0] ?? 0);
+        }}
+        onAdd={() => {
+          const variant = product.variants?.[selected];
+          addToCart(
+            {
+              ...product,
+              image:
+                product.imageUris?.[variant?.imageIndexes?.[0] ?? 0] ??
+                product.image,
+              selectedVariants: variant ? variantValues(variant) : undefined,
+            },
+            quantity,
+          );
+        }}
+        onDecrease={() => setQuantity(Math.max(1, quantity - 1))}
+        onIncrease={() => setQuantity(quantity + 1)}
+        onMessageSeller={() =>
+          navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)
+        }
+        onVisitStore={() => navigate(`/vendors/${vendor.id}`)}
+      />
+    </>
+  );
 }

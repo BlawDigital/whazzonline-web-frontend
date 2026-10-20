@@ -19,10 +19,18 @@ import { MediaImage } from "../../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useCartQuote } from "../hooks/useCartQuote";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
-function quotedItemTotal(lines: { productId: string; unitPrice: number; quantity: number }[], items: CartItem[], item: CartItem) {
-  const total = lines.filter(line => line.productId === item.product.id).reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
-  const quantity = items.filter(other => other.product.id === item.product.id).reduce((sum, other) => sum + other.quantity, 0);
-  return quantity ? total * item.quantity / quantity : 0;
+function quotedItemTotal(
+  lines: { productId: string; unitPrice: number; quantity: number }[],
+  items: CartItem[],
+  item: CartItem,
+) {
+  const total = lines
+    .filter((line) => line.productId === item.product.id)
+    .reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+  const quantity = items
+    .filter((other) => other.product.id === item.product.id)
+    .reduce((sum, other) => sum + other.quantity, 0);
+  return quantity ? (total * item.quantity) / quantity : 0;
 }
 function OrderCard({
   order,
@@ -202,13 +210,23 @@ export default function CartPage() {
                   <CartItemCard
                     key={cartProductKey(item.product)}
                     item={item}
-                    quotedTotal={quote.currentData ? quotedItemTotal(quote.currentData.items, items, item) : undefined}
+                    quotedTotal={
+                      quote.currentData
+                        ? quotedItemTotal(quote.currentData.items, items, item)
+                        : undefined
+                    }
                     vendor={vendors.find(
                       (vendor) => vendor.id === item.product.vendorId,
                     )}
-                    onDecrease={() => decreaseQuantity(cartProductKey(item.product))}
-                    onIncrease={() => increaseQuantity(cartProductKey(item.product))}
-                    onRemove={() => removeFromCart(cartProductKey(item.product))}
+                    onDecrease={() =>
+                      decreaseQuantity(cartProductKey(item.product))
+                    }
+                    onIncrease={() =>
+                      increaseQuantity(cartProductKey(item.product))
+                    }
+                    onRemove={() =>
+                      removeFromCart(cartProductKey(item.product))
+                    }
                   />
                 ))
               ) : (

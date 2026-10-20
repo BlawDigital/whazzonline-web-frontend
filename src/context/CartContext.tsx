@@ -77,7 +77,8 @@ export function CartProvider({ children }: CartProviderProps) {
       const merged = [...current];
       for (const item of incoming) {
         const index = merged.findIndex(
-          (existing) => cartProductKey(existing.product) === cartProductKey(item.product),
+          (existing) =>
+            cartProductKey(existing.product) === cartProductKey(item.product),
         );
         if (index < 0) merged.push(item);
         else
@@ -122,10 +123,15 @@ export function CartProvider({ children }: CartProviderProps) {
   };
   const clearCart = () => setItems([]);
   const getQuantity = (productId: string) => {
-    return items.find((item) => cartProductKey(item.product) === productId)?.quantity ?? 0;
+    return (
+      items.find((item) => cartProductKey(item.product) === productId)
+        ?.quantity ?? 0
+    );
   };
   const getItemTotal = (productId: string) => {
-    const item = items.find((item) => cartProductKey(item.product) === productId);
+    const item = items.find(
+      (item) => cartProductKey(item.product) === productId,
+    );
     if (!item) {
       return 0;
     }

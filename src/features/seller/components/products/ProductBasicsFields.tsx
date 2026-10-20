@@ -1,4 +1,7 @@
-import { optionNames, normalizeOptionName } from "../../../../shared/products/productOptions";
+import {
+  optionNames,
+  normalizeOptionName,
+} from "../../../../shared/products/productOptions";
 import { Plus, Trash2 } from "lucide-react";
 import type { ProductDraft } from "../../utils/productDraft";
 import { VENDOR_CATEGORIES, subCategoriesFor } from "../../data/storeOptions";
@@ -74,7 +77,11 @@ export function ProductBasicsFields({ draft, change }: Props) {
           onChange={(event) => change("description", event.target.value)}
         />
       </label>
-      <datalist id="product-specification-names">{optionNames.map(name => <option key={name} value={name} />)}</datalist>
+      <datalist id="product-specification-names">
+        {optionNames.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       <h2 className="spec-title mt-[28px] text-[12px]!">Specification</h2>
       {draft.specifications.map((item, index) => (
         <div
@@ -86,7 +93,16 @@ export function ProductBasicsFields({ draft, change }: Props) {
             maxLength={80}
             aria-label={`Specification ${index + 1} name`}
             list="product-specification-names"
-            onBlur={() => change("specifications", draft.specifications.map((spec, i) => i === index ? { ...spec, name: normalizeOptionName(spec.name) } : spec))}
+            onBlur={() =>
+              change(
+                "specifications",
+                draft.specifications.map((spec, i) =>
+                  i === index
+                    ? { ...spec, name: normalizeOptionName(spec.name) }
+                    : spec,
+                ),
+              )
+            }
             placeholder="Search or enter a specification"
             value={item.name}
             onChange={(event) =>

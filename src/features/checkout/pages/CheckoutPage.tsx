@@ -126,7 +126,11 @@ export default function CheckoutPage() {
       const attempt = getCheckoutAttempt(
         JSON.stringify({
           ownerId: ownerId ?? "guest",
-          items: items.map((i) => [i.product.id, i.product.selectedVariants, i.quantity]),
+          items: items.map((i) => [
+            i.product.id,
+            i.product.selectedVariants,
+            i.quantity,
+          ]),
           address,
           paymentMethod,
           guest: isGuest ? guestDetails : null,
@@ -178,7 +182,10 @@ export default function CheckoutPage() {
         const checkoutItems = await Promise.all(
           items.map(async ({ product, quantity }) => {
             const existing = currentCart.items.find(
-              (item) => item.productId === product.id && selectionKey(item.selectedVariants) === selectionKey(product.selectedVariants),
+              (item) =>
+                item.productId === product.id &&
+                selectionKey(item.selectedVariants) ===
+                  selectionKey(product.selectedVariants),
             );
             if (existing) {
               if (existing.quantity !== quantity) {

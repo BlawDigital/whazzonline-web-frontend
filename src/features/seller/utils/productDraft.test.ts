@@ -56,16 +56,28 @@ describe("seller publishing contract", () => {
     const draft = valid();
     draft.variants = [];
     expect(validateProduct(draft)).toBeNull();
-    draft.variants = [{ options: { Storage: "256 GB", "Add-on": "With charger" }, imageIndexes: [0], quantity: 3, colorHex: "#b76e79" }];
+    draft.variants = [
+      {
+        options: { Storage: "256 GB", "Add-on": "With charger" },
+        imageIndexes: [0],
+        quantity: 3,
+        colorHex: "#b76e79",
+      },
+    ];
     expect(validateProduct(draft)).toBeNull();
-    expect(JSON.parse(String(productFormData(draft).get("variants")))[0].imageIndexes).toEqual([0]);
+    expect(
+      JSON.parse(String(productFormData(draft).get("variants")))[0]
+        .imageIndexes,
+    ).toEqual([0]);
     draft.variants[0].imageIndexes = [1];
     expect(validateProduct(draft)).toMatch(/missing image/);
   });
   it("detects alias duplicates before publishing", () => {
     const draft = valid();
-    draft.specifications = [{ name: "colors", value: "Gold" }, { name: "COLOUR", value: "Pink" }];
+    draft.specifications = [
+      { name: "colors", value: "Gold" },
+      { name: "COLOUR", value: "Pink" },
+    ];
     expect(validateProduct(draft)).toMatch(/unique/);
   });
-
 });
