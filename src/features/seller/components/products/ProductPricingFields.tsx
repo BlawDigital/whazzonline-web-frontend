@@ -1,6 +1,8 @@
+import { ProductVariantsEditor } from "./ProductVariantsEditor";
+import { removeVariantImage } from "../../../../shared/products/productOptions";
 import { useState } from "react";
 import { ImageCropDialog } from "../../../../shared/media/ImageCropDialog";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ProductDraft } from "../../utils/productDraft";
 import { naira } from "../../api/sellerApi";
 type Props = {
@@ -117,107 +119,7 @@ export function ProductPricingFields({
           </button>
         </div>
       </label>
-      <h2 className="variant-title mt-[25px]">Product Variants</h2>
-      {draft.variants.map((item, index) => (
-        <div
-          className="variant-row [&_>_button]:[color:#ff6565] [&_>_button]:pb-[10px] grid [grid-template-columns:2fr_1fr_0.7fr_0.6fr_20px] gap-[8px] items-end mt-[22px] [&_label]:text-[10px] [&_label]:[color:#aaa] [&_label]:min-w-0 [&_input]:mt-[8px] [&_input]:[background:#f4f4f4] [&_input]:rounded-[8px] [&_input]:[padding:12px_8px] [&_input]:w-[100%] [&_input]:[color:#333] [&_input]:text-[11px] max-[800px]:[grid-template-columns:1.5fr_1fr_0.7fr_0.7fr_20px]"
-          key={index}
-        >
-          <label>
-            Type
-            <input
-              maxLength={80}
-              required
-              placeholder="XL – White"
-              value={item.type ?? ""}
-              onChange={(event) =>
-                change(
-                  "variants",
-                  draft.variants.map((v, i) =>
-                    i === index ? { ...v, type: event.target.value } : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <label>
-            Color
-            <input
-              maxLength={80}
-              placeholder="White"
-              value={item.color ?? ""}
-              onChange={(event) =>
-                change(
-                  "variants",
-                  draft.variants.map((v, i) =>
-                    i === index ? { ...v, color: event.target.value } : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <label>
-            Size
-            <input
-              maxLength={80}
-              placeholder="XL"
-              value={item.size ?? ""}
-              onChange={(event) =>
-                change(
-                  "variants",
-                  draft.variants.map((v, i) =>
-                    i === index ? { ...v, size: event.target.value } : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <label>
-            Qty
-            <input
-              required
-              type="number"
-              min={0}
-              step={1}
-              value={item.quantity}
-              onChange={(event) =>
-                change(
-                  "variants",
-                  draft.variants.map((v, i) =>
-                    i === index
-                      ? { ...v, quantity: Number(event.target.value) }
-                      : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <button
-            type="button"
-            aria-label={`Remove variant ${index + 1}`}
-            onClick={() =>
-              change(
-                "variants",
-                draft.variants.filter((_, i) => i !== index),
-              )
-            }
-          >
-            <Trash2 size={18} />
-          </button>
-        </div>
-      ))}
-      <button
-        className="variant-add flex items-center gap-[8px] [margin:18px_0] text-[11px] [color:#687181]"
-        type="button"
-        onClick={() =>
-          change("variants", [
-            ...draft.variants,
-            { type: "", color: "", size: "", quantity: 0 },
-          ])
-        }
-      >
-        <Plus size={16} /> Add variant
-      </button>
+      <ProductVariantsEditor variants={draft.variants} images={urls} onChange={variants => change("variants", variants)} />
       <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
         Product Gallery
       </label>
@@ -238,12 +140,10 @@ export function ProductPricingFields({
             <button
               type="button"
               aria-label={`Remove image ${index + 1}`}
-              onClick={() =>
-                change(
-                  "images",
-                  draft.images.filter((_, i) => i !== index),
-                )
-              }
+              onClick={() => {
+                change("variants", removeVariantImage(draft.variants, index));
+                change("images", draft.images.filter((_, i) => i !== index));
+              }}
             >
               ×
             </button>

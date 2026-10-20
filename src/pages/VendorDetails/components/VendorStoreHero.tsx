@@ -69,7 +69,7 @@ export function VendorStoreHero({
               </button>
               <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
                 <Shield className="h-3.5 w-3.5" />
-                <span>Trust count: {vendor.trustCount.toLocaleString()}</span>
+                <span>Trustees: {vendor.trustCount.toLocaleString()}</span>
               </div>
             </div>
           </div>

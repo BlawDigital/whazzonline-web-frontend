@@ -1,3 +1,4 @@
+import { normalizeOptionName, selectionKey, variantValues } from "../../../shared/products/productOptions";
 import type { Variant } from "../api/sellerApi";
 export type ProductDraft = {
   name: string;
@@ -42,12 +43,16 @@ export function validateProduct(draft: ProductDraft): string | null {
   if (
     draft.variants.some(
       (item) =>
-        ![item.type, item.color, item.size].some((value) => value?.trim()) ||
+        (![item.type, item.color, item.size].some((value) => value?.trim()) && !Object.keys(item.options ?? {}).length) ||
         !Number.isInteger(item.quantity) ||
         item.quantity < 0,
     )
   )
     return "Give every variant a type, color, or size and a valid stock quantity.";
+  if (draft.variants.some(v => (v.imageIndexes ?? []).some(i => !Number.isInteger(i) || i < 0 || i >= draft.images.length))) return "A variant is linked to a missing image.";
+  const combinations = draft.variants.map(v => selectionKey(variantValues(v)));
+  if (new Set(combinations).size !== combinations.length) return "Each option combination must be unique.";
+  if (draft.variants.some(v => Object.entries(v.options ?? {}).some(([k, value]) => !k.trim() || !value.trim()))) return "Complete or remove empty custom options.";
   if (
     draft.variants.reduce((sum, item) => sum + item.quantity, 0) >
     draft.quantity
@@ -58,7 +63,7 @@ export function validateProduct(draft: ProductDraft): string | null {
   )
     return "Complete or remove empty specifications.";
   const names = draft.specifications.map((item) =>
-    item.name.trim().toLowerCase(),
+    normalizeOptionName(item.name),
   );
   if (new Set(names).size !== names.length)
     return "Each specification needs a unique name.";
@@ -79,7 +84,7 @@ export function productFormData(draft: ProductDraft) {
     specifications: JSON.stringify(
       Object.fromEntries(
         draft.specifications.map((item) => [
-          item.name.trim(),
+          normalizeOptionName(item.name),
           item.value.trim(),
         ]),
       ),

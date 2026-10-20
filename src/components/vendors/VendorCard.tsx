@@ -79,7 +79,7 @@ export default function VendorCard({ vendor, onClick }: VendorCardProps) {
           <div className="flex items-center gap-1 text-[11px] text-gray-500">
             <ShieldCheck size={14} strokeWidth={2} />
 
-            <span>Trust:</span>
+            <span>Trustees:</span>
 
             <span className="font-medium text-gray-700">
               {vendor.trustCount.toLocaleString()}

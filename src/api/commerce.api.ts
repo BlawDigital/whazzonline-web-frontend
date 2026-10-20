@@ -16,6 +16,9 @@ import type {
 } from "../dto/guest.dto";
 
 export interface ServerCartItem {
+  selectedColor?: string;
+  selectedSize?: string;
+  selectedVariants?: Record<string, string>;
   id: string;
   productId: string;
   vendorId: string;

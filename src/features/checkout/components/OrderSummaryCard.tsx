@@ -65,7 +65,7 @@ export function OrderSummaryCard({
           <button
             type="button"
             onClick={onCheckout}
-            className="h-12 min-w-65 rounded-[10px/20px] bg-[#24b56a] text-[18px] font-bold text-white transition hover:bg-[#1f9e5d]"
+            className="min-h-12 w-full rounded-2xl bg-[#27AE60] px-4 py-3 text-base font-bold text-white transition hover:bg-[#1f9c54]"
           >
             Proceed to Checkout
           </button>
@@ -73,7 +73,7 @@ export function OrderSummaryCard({
             <button
               type="button"
               onClick={onChangeLocation}
-              className="h-12 min-w-65 rounded-[10px/20px] bg-[#24b56a] text-[18px] font-bold text-white transition hover:bg-[#1f9e5d]"
+              className="min-h-12 w-full rounded-2xl bg-[#27AE60] px-4 py-3 text-base font-bold text-white transition hover:bg-[#1f9c54]"
             >
               Change Delivery Location
             </button>

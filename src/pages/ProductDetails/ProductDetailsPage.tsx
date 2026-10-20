@@ -1,5 +1,5 @@
 import { ProductReviews } from "../../features/merchants/ProductReviews";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import AppHeader from "../../components/layout/AppHeader";
@@ -11,6 +11,8 @@ import { ProductDescription } from "./components/ProductDescription";
 import { ProductMediaGallery } from "./components/ProductMediaGallery";
 import { ProductPurchasePanel } from "./components/ProductPurchasePanel";
 import { RecommendedProducts } from "./components/RecommendedProducts";
+import type { Product, Vendor } from "../../types/vendor";
+import { variantValues } from "../../shared/products/productOptions";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 
 export default function ProductDetailsPage() {
@@ -21,7 +23,7 @@ export default function ProductDetailsPage() {
     (item) => item.id === productId && item.vendorId === vendorId,
   );
   const vendor = vendors.find((item) => item.id === vendorId);
-  const { addToCart, decreaseQuantity, getQuantity } = useCart();
+
 
   const recommendations = useMemo(() => {
     const fromVendor = products.filter(
@@ -65,7 +67,6 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const quantity = getQuantity(product.id);
 
   return (
     <div className="min-h-screen bg-white">
@@ -82,19 +83,7 @@ export default function ProductDetailsPage() {
         />
 
         <section className="mt-8 grid gap-9 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 xl:gap-24">
-          <ProductMediaGallery product={product} />
-          <ProductPurchasePanel
-            onAdd={() => addToCart(product)}
-            onDecrease={() => decreaseQuantity(product.id)}
-            onIncrease={() => addToCart(product)}
-            onMessageSeller={() =>
-              navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)
-            }
-            onVisitStore={() => navigate(`/vendors/${vendor.id}`)}
-            product={product}
-            quantity={quantity}
-            vendor={vendor}
-          />
+          <ProductShopping key={product.id} product={product} vendor={vendor} />
         </section>
 
         <ProductDescription product={product} />
@@ -114,4 +103,26 @@ export default function ProductDetailsPage() {
       <AppFooter />
     </div>
   );
+}
+
+function ProductShopping({ product, vendor }: { product: Product; vendor: Vendor }) {
+  const initial = Math.max(0, product.variants?.findIndex(v => v.quantity > 0) ?? 0);
+  const [selected, setSelected] = useState(initial);
+  const [image, setImage] = useState(product.variants?.[initial]?.imageIndexes?.[0] ?? 0);
+  const [quantity, setQuantity] = useState(1);
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
+  return <>
+    <ProductMediaGallery product={product} selectedImage={image} onSelect={setImage} />
+    <ProductPurchasePanel product={product} vendor={vendor} quantity={quantity} selectedVariant={selected}
+      onSelectVariant={index => { setSelected(index); setQuantity(1); setImage(product.variants?.[index]?.imageIndexes?.[0] ?? 0); }}
+      onAdd={() => {
+        const variant = product.variants?.[selected];
+        addToCart({ ...product, image: product.imageUris?.[variant?.imageIndexes?.[0] ?? 0] ?? product.image, selectedVariants: variant ? variantValues(variant) : undefined }, quantity);
+      }}
+      onDecrease={() => setQuantity(Math.max(1, quantity - 1))}
+      onIncrease={() => setQuantity(quantity + 1)}
+      onMessageSeller={() => navigate(`/chat/vendor/${vendor.id}?productId=${product.id}`)}
+      onVisitStore={() => navigate(`/vendors/${vendor.id}`)} />
+  </>;
 }

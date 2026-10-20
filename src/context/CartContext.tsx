@@ -1,3 +1,4 @@
+import { cartProductKey } from "../shared/products/productOptions";
 import {
   createContext,
   useContext,
@@ -13,7 +14,7 @@ export interface CartItem {
 }
 interface CartContextValue {
   items: CartItem[];
-  addToCart: (product: Product) => void;
+  addToCart: (product: Product, quantity?: number) => void;
   addCartItems: (items: CartItem[]) => void;
   increaseQuantity: (productId: string) => void;
   decreaseQuantity: (productId: string) => void;
@@ -46,18 +47,18 @@ export function CartProvider({ children }: CartProviderProps) {
     const timeout = window.setTimeout(() => setToastProduct(null), 4500);
     return () => window.clearTimeout(timeout);
   }, [toastProduct]);
-  const addToCart = (product: Product) => {
+  const addToCart = (product: Product, quantity = 1) => {
     setToastProduct({ ...product });
     setItems((currentItems) => {
       const existingItem = currentItems.find(
-        (item) => item.product.id === product.id,
+        (item) => cartProductKey(item.product) === cartProductKey(product),
       );
       if (existingItem) {
         return currentItems.map((item) =>
-          item.product.id === product.id
+          cartProductKey(item.product) === cartProductKey(product)
             ? {
                 ...item,
-                quantity: item.quantity + 1,
+                quantity: item.quantity + quantity,
               }
             : item,
         );
@@ -66,7 +67,7 @@ export function CartProvider({ children }: CartProviderProps) {
         ...currentItems,
         {
           product,
-          quantity: 1,
+          quantity,
         },
       ];
     });
@@ -76,7 +77,7 @@ export function CartProvider({ children }: CartProviderProps) {
       const merged = [...current];
       for (const item of incoming) {
         const index = merged.findIndex(
-          (existing) => existing.product.id === item.product.id,
+          (existing) => cartProductKey(existing.product) === cartProductKey(item.product),
         );
         if (index < 0) merged.push(item);
         else
@@ -91,7 +92,7 @@ export function CartProvider({ children }: CartProviderProps) {
   const increaseQuantity = (productId: string) => {
     setItems((currentItems) =>
       currentItems.map((item) =>
-        item.product.id === productId
+        cartProductKey(item.product) === productId
           ? {
               ...item,
               quantity: item.quantity + 1,
@@ -104,7 +105,7 @@ export function CartProvider({ children }: CartProviderProps) {
     setItems((currentItems) =>
       currentItems
         .map((item) =>
-          item.product.id === productId
+          cartProductKey(item.product) === productId
             ? {
                 ...item,
                 quantity: item.quantity - 1,
@@ -116,15 +117,15 @@ export function CartProvider({ children }: CartProviderProps) {
   };
   const removeFromCart = (productId: string) => {
     setItems((currentItems) =>
-      currentItems.filter((item) => item.product.id !== productId),
+      currentItems.filter((item) => cartProductKey(item.product) !== productId),
     );
   };
   const clearCart = () => setItems([]);
   const getQuantity = (productId: string) => {
-    return items.find((item) => item.product.id === productId)?.quantity ?? 0;
+    return items.find((item) => cartProductKey(item.product) === productId)?.quantity ?? 0;
   };
   const getItemTotal = (productId: string) => {
-    const item = items.find((item) => item.product.id === productId);
+    const item = items.find((item) => cartProductKey(item.product) === productId);
     if (!item) {
       return 0;
     }

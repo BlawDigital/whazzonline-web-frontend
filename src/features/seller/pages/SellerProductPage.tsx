@@ -1,3 +1,5 @@
+import { ProductVariantsEditor } from "../components/products/ProductVariantsEditor";
+import { assetUrl } from "../api/sellerApi";
 import { ProductReviews } from "../../merchants/ProductReviews";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
@@ -187,7 +189,7 @@ export default function SellerProductPage() {
       )}
       {editing ? (
         <form
-          className="product-edit-form max-w-[640px] [margin:30px_auto] [border:1px_solid_#eee] rounded-[24px] p-[30px] [&_label]:block [&_label]:text-[13px] [&_label]:mb-[20px] [&_input]:block [&_input]:w-[100%] [&_input]:[background:#f5f5f5] [&_input]:rounded-[8px] [&_input]:mt-[8px] [&_input]:p-[14px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[background:#f5f5f5] [&_textarea]:rounded-[8px] [&_textarea]:mt-[8px] [&_textarea]:p-[14px] [&_textarea]:min-h-[150px] [&_button]:w-[100%]"
+          className="product-edit-form max-w-[640px] [margin:30px_auto] [border:1px_solid_#eee] rounded-[24px] p-[30px] [&_label]:block [&_label]:text-[13px] [&_label]:mb-[20px] [&_input]:block [&_input]:w-[100%] [&_input]:[background:#f5f5f5] [&_input]:rounded-[8px] [&_input]:mt-[8px] [&_input]:p-[14px] [&_textarea]:block [&_textarea]:w-[100%] [&_textarea]:[background:#f5f5f5] [&_textarea]:rounded-[8px] [&_textarea]:mt-[8px] [&_textarea]:p-[14px] [&_textarea]:min-h-[150px]"
           onSubmit={(e) => {
             e.preventDefault();
             void act("save");
@@ -239,27 +241,7 @@ export default function SellerProductPage() {
               }
             />
           </label>
-          {form.variants.map((v, i) => (
-            <label key={i}>
-              {[v.type, v.color, v.size].filter(Boolean).join(" · ")} stock
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={v.quantity}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    variants: form.variants.map((item, index) =>
-                      index === i
-                        ? { ...item, quantity: Number(e.target.value) }
-                        : item,
-                    ),
-                  })
-                }
-              />
-            </label>
-          ))}
+          <ProductVariantsEditor variants={form.variants} images={product.imageUrls.map(url => assetUrl(url) ?? "")} onChange={variants => setForm({ ...form, variants })} />
           <button
             disabled={busy}
             className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
@@ -274,7 +256,6 @@ export default function SellerProductPage() {
         <ProductReviews
           key={product.id}
           productId={product.id}
-          allowReview={false}
         />
       )}
     </main>
