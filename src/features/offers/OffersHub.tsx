@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { sellerRequest } from "../seller/api/sellerApi";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
@@ -39,6 +39,8 @@ export function OffersHub({
   onCreate?: () => void;
   onDraft?: (offer: Offer) => void;
 }) {
+  const [searchParams] = useSearchParams();
+  const consumedOffer = useRef("");
   const [savedOffers, setSavedOffers] = useState<Offer[]>([]);
   const [explore, setExplore] = useState<Offer[]>([]);
   const [pending, setPending] = useState(!!token);
@@ -97,6 +99,11 @@ export function OffersHub({
     });
     return () => abort.abort();
   }, [token, revision]);
+  useEffect(() => {
+    const id = searchParams.get("offer"); if (!id || consumedOffer.current === id) return;
+    const all = [...(ownOffers ?? []), ...savedOffers, ...explore]; const target = all.find(o => o.id === id);
+    if (target) { consumedOffer.current=id; const group=Array.from(new Map(all.filter(o => o.vendorProfile?.userId === target.vendorProfile?.userId).map(o => [o.id,o])).values()); setViewOffers(group);setView(target); }
+  }, [searchParams,ownOffers,savedOffers,explore]);
   const matches = (o: Offer) =>
     `${o.name || ""} ${o.vendorProfile?.storeName || ""} ${o.products.map((p) => p.name).join(" ")}`
       .toLowerCase()

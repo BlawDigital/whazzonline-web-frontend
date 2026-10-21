@@ -10,7 +10,8 @@ export function useNotifications(token: string, category: NotificationCategory =
   if (!token) return;
   const abort = new AbortController(); let pending = false;
   const load = async () => { if (pending || document.visibilityState === "hidden") return; pending = true;
-   try { const data = await sellerRequest<NotificationFeed>(`/merchants/notifications?category=${category}&limit=${limit}`, token, "GET", undefined, abort.signal); if (!abort.signal.aborted) { setFeed(data); setLoaded(key); setError(""); } }
+   try { let data: NotificationFeed = { notifications: [], unreadCount: 0, total: 0, hasMore: true };
+    do { const page = await sellerRequest<NotificationFeed>(`/merchants/notifications?category=${category}&limit=${Math.min(100,limit-data.notifications.length)}&offset=${data.notifications.length}`, token, "GET", undefined, abort.signal); data = { ...page, notifications: [...data.notifications,...page.notifications] }; if(!page.notifications.length)break; } while(data.hasMore && data.notifications.length < limit && !abort.signal.aborted); if (!abort.signal.aborted) { setFeed(data); setLoaded(key); setError(""); } }
    catch (cause) { if (!abort.signal.aborted) setError(cause instanceof Error ? cause.message : "Unable to load notifications."); } finally { pending=false; }
   };
   void load(); const timer = window.setInterval(load, 60000); document.addEventListener("visibilitychange", load); window.addEventListener(changed, load);

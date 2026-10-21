@@ -21,7 +21,7 @@ export default function NotificationsPage() {
  {!feed && !error && <p role="status" className="py-12 text-gray-500">Loading notifications…</p>}
  {feed?.notifications.map(item=><NotificationRow key={item.id} item={item} disabled={busy} onOpen={()=>void open(item)}/>)}
  {feed && !feed.notifications.length && <p className="py-12 text-center text-gray-500">{category==="all" ? "No notifications yet." : `No ${category} notifications yet.`}</p>}
- {feed?.hasMore && <button className="mx-auto block rounded-full border px-8 py-3 text-sm" onClick={()=>setLimit(v=>Math.min(v+20,100))} disabled={limit>=100}>Show more notifications</button>}
+ {feed?.hasMore && <button className="mx-auto block rounded-full border px-8 py-3 text-sm" onClick={()=>setLimit(v=>v+20)}>Show more notifications</button>}
  </div>}
  {seller && <Link to="/seller/notifications" className="mt-8 inline-block text-sm text-green-700 underline">Inventory alerts and notification settings</Link>}
  </main><AppFooter/></div>;
