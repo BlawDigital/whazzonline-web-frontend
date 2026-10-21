@@ -24,7 +24,7 @@ export function OrderSummaryCard({
     <section
       className={`rounded-xl border border-[#dedede] bg-[#fafafa] ${compact ? "p-5 sm:p-7" : "p-5 sm:p-6"}`}
     >
-      <h2 className="text-[18px] font-bold text-[#1C1C1C] sm:text-[20px]">
+      <h2 className="text-[18px] text-[#1C1C1C] sm:text-[20px]">
         Order Summary
       </h2>
       <div className="mt-5 space-y-4 text-[14px] font-normal text-[#545454] sm:text-[16px]">
@@ -48,15 +48,15 @@ export function OrderSummaryCard({
         </div>
       </div>
       {!!quote?.discount && (
-        <p className="mt-4 flex justify-between text-sm font-semibold text-green-700">
+        <p className="mt-4 flex justify-between text-sm text-green-700">
           <span>Offer savings included</span>
           <span>−{formatNaira(quote.discount)}</span>
         </p>
       )}
       <div className="my-5 border-t border-[#e8e8e8]" />
-      <div className="flex items-center justify-between gap-4 text-[16px] font-bold text-[#1C1C1C] sm:text-[18px]">
+      <div className="flex items-center justify-between gap-4 text-[16px] ">
         <span>Total Amount</span>
-        <span className="text-[24px] font-bold text-[#20ad65]">
+        <span className="text-[24px] text-[#20ad65]">
           {formatNaira(total)}
         </span>
       </div>
@@ -65,7 +65,7 @@ export function OrderSummaryCard({
           <button
             type="button"
             onClick={onCheckout}
-            className="min-h-12 w-full rounded-2xl bg-[#27AE60] px-4 py-3 text-base font-bold text-white transition hover:bg-[#1f9c54]"
+            className="min-h-12 w-full rounded-2xl bg-[#27AE60] px-4 py-3 text-base text-white transition hover:bg-[#1f9c54]"
           >
             Proceed to Checkout
           </button>
@@ -73,7 +73,7 @@ export function OrderSummaryCard({
             <button
               type="button"
               onClick={onChangeLocation}
-              className="min-h-12 w-full rounded-2xl bg-[#27AE60] px-4 py-3 text-base font-bold text-white transition hover:bg-[#1f9c54]"
+              className="min-h-12 w-full rounded-2xl bg-[#27AE60] px-4 py-3 text-base text-white transition hover:bg-[#1f9c54]"
             >
               Change Delivery Location
             </button>

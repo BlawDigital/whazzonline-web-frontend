@@ -171,7 +171,7 @@ export default function OrderDetailsPage() {
                   <div className="min-w-0">
                     <Link
                       to={`/vendors/${item.vendorId}/products/${item.productId}`}
-                      className="block truncate text-sm font-bold uppercase sm:text-base"
+                      className="block truncate text-sm uppercase sm:text-base"
                     >
                       {item.name}
                     </Link>

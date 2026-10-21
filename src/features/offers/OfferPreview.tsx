@@ -222,7 +222,7 @@ export function OfferProductPreview({
                 quantity: 1,
               })),
             );
-            navigate("/cart");
+            navigate("/cart"); 
           }}
           className="mt-7 block w-full rounded-full bg-[#22b162] px-5 py-3 text-center text-sm text-white disabled:opacity-40"
         >
