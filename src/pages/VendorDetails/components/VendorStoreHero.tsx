@@ -60,14 +60,14 @@ export function VendorStoreHero({
                 type="button"
                 onClick={onToggleLove}
                 aria-pressed={loved}
-                className="mt-1 flex items-center gap-1 text-xs text-gray-500 transition hover:text-red-500 sm:text-sm"
+                className="mt-1 flex items-center gap-1 text-xs text-red-600 transition hover:text-red-700 sm:text-sm"
               >
                 <Heart
                   className={`h-3.5 w-3.5 ${loved ? "fill-red-500 text-red-500" : ""}`}
                 />
                 <span>{loveCount.toLocaleString()} loves</span>
               </button>
-              <div className="mt-1 flex items-center gap-1 text-xs text-gray-500 sm:text-sm">
+              <div className="mt-1 flex items-center gap-1 text-xs text-blue-600 sm:text-sm">
                 <Shield className="h-3.5 w-3.5" />
                 <span>Trustees: {vendor.trustCount.toLocaleString()}</span>
               </div>

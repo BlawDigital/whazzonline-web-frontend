@@ -57,6 +57,14 @@ export function StoreSectionTabs({
             key={section}
             type="button"
             id={`store-tab-${section.replaceAll(" ", "-")}`}
+            style={
+              section === "Trustees"
+                ? {
+                    color: "#2563eb",
+                    backgroundColor: active === section ? "#dbeafe" : "#eff6ff",
+                  }
+                : undefined
+            }
             aria-pressed={active === section}
             aria-controls={panelId}
             aria-expanded={category ? menuOpen : undefined}

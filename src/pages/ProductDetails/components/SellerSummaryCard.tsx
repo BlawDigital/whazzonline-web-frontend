@@ -54,11 +54,13 @@ export function SellerSummaryCard({
         </div>
       </div>
       <div className="mt-4 flex items-center gap-5 border-t border-[#EAEAEA] pt-3 text-[12px] text-[#575757]">
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-1 text-red-600">
           <Heart className="h-3.5 w-3.5" /> {vendor.loves.toLocaleString()}{" "}
           loves
         </span>
-        <span>Trustees: {vendor.trustCount.toLocaleString()}</span>
+        <span className="text-blue-600">
+          Trustees: {vendor.trustCount.toLocaleString()}
+        </span>
       </div>
     </section>
   );

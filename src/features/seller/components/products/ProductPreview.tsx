@@ -123,9 +123,13 @@ export function ProductPreview({
             </div>
             <Link to="/seller/shop">Visit store</Link>
             <p>
-              <Heart size={15} /> {product.likeCount ?? 0} loves{" "}
-              <ShieldCheck size={15} /> Trustees:{" "}
-              {profile.trustReviewCount ?? 0}
+              <span style={{ color: "#dc2626" }}>
+                <Heart size={15} /> {product.likeCount ?? 0} loves
+              </span>{" "}
+              <span style={{ color: "#2563eb" }}>
+                <ShieldCheck size={15} /> Trustees:{" "}
+                {profile.trustReviewCount ?? 0}
+              </span>
             </p>
           </div>
         </section>

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, useRef } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { sellerRequest } from "../seller/api/sellerApi";
@@ -40,7 +40,7 @@ export function OffersHub({
   onDraft?: (offer: Offer) => void;
 }) {
   const [searchParams] = useSearchParams();
-  const consumedOffer = useRef("");
+  const [dismissedOffer, setDismissedOffer] = useState("");
   const [savedOffers, setSavedOffers] = useState<Offer[]>([]);
   const [explore, setExplore] = useState<Offer[]>([]);
   const [pending, setPending] = useState(!!token);
@@ -51,11 +51,8 @@ export function OffersHub({
   const [status, setStatus] = useState<OfferStatus | "ALL">("ALL");
   const [page, setPage] = useState(1);
   const [ownPage, setOwnPage] = useState(1);
-  const [viewOffers, setViewOffers] = useState<Offer[]>([]);
-  const [view, setView] = useState<Offer | null>(null);
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [view?.id]);
+  const [selectedGroup, setViewOffers] = useState<Offer[]>([]);
+  const [selectedView, setView] = useState<Offer | null>(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -99,11 +96,19 @@ export function OffersHub({
     });
     return () => abort.abort();
   }, [token, revision]);
-  useEffect(() => {
-    const id = searchParams.get("offer"); if (!id || consumedOffer.current === id) return;
-    const all = [...(ownOffers ?? []), ...savedOffers, ...explore]; const target = all.find(o => o.id === id);
-    if (target) { consumedOffer.current=id; const group=Array.from(new Map(all.filter(o => o.vendorProfile?.userId === target.vendorProfile?.userId).map(o => [o.id,o])).values()); setViewOffers(group);setView(target); }
-  }, [searchParams,ownOffers,savedOffers,explore]);
+  const requestedOffer = searchParams.get("offer") || "";
+  const allOffers = [...(ownOffers ?? []), ...savedOffers, ...explore];
+  const deepOffer =
+    requestedOffer !== dismissedOffer
+      ? allOffers.find((offer) => offer.id === requestedOffer)
+      : undefined;
+  const view = selectedView ?? deepOffer ?? null;
+  const viewOffers = selectedGroup.some(offer=>offer.id === view?.id)
+    ? selectedGroup
+    : view ? Array.from(new Map(allOffers.filter(offer=>offer.vendorProfile?.userId===view.vendorProfile?.userId).map(offer=>[offer.id,offer])).values()) : [];
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [view?.id]);
   const matches = (o: Offer) =>
     `${o.name || ""} ${o.vendorProfile?.storeName || ""} ${o.products.map((p) => p.name).join(" ")}`
       .toLowerCase()
@@ -124,9 +129,24 @@ export function OffersHub({
         .map((offer) => [offer.id, offer]),
     ).values(),
   ];
-  const grouped = (offers: Offer[]) => Array.from(offers.reduce((groups, offer) => { const key = offer.vendorProfile?.userId || "own"; const group = groups.get(key) ?? []; group.push(offer); groups.set(key, group); return groups; }, new Map<string, Offer[]>()).values());
-  const savedGroups = grouped(saved), mineGroups = grouped(mine ?? []), discoveryGroups = grouped(discovery);
-  const open = (offers: Offer[]) => { setViewOffers(offers); setView(offers[0]); };
+  const grouped = (offers: Offer[]) =>
+    Array.from(
+      offers
+        .reduce((groups, offer) => {
+          const key = offer.vendorProfile?.userId || "own";
+          const group = groups.get(key) ?? [];
+          group.push(offer);
+          groups.set(key, group);
+          return groups;
+        }, new Map<string, Offer[]>())
+        .values(),
+    );
+  const savedGroups = grouped(saved),
+    mineGroups = grouped(mine ?? []);
+  const open = (offers: Offer[]) => {
+    setViewOffers(offers);
+    setView(offers[0]);
+  };
   const pageCount = Math.ceil(savedGroups.length / 4);
   const safePage = Math.max(1, Math.min(page, pageCount));
   const ownCount = Math.ceil(mineGroups.length / 4);
@@ -146,17 +166,64 @@ export function OffersHub({
       <div>
         <button
           className="mb-8 flex items-center gap-2 text-xl font-medium"
-          onClick={() => setView(null)}
+          onClick={() => {
+            setView(null);
+            setDismissedOffer(requestedOffer);
+          }}
         >
           <ChevronLeft size={20} />
           Offers
         </button>
-        <div className="mb-4 flex items-center justify-between gap-3" aria-label="Offer navigation">
-          <button aria-label="Previous offer" disabled={viewOffers.findIndex(item => item.id === view.id) <= 0} onClick={() => setView(viewOffers[viewOffers.findIndex(item => item.id === view.id) - 1])} className="rounded-full border p-2 disabled:opacity-30"><ChevronLeft /></button>
-          <span className="text-sm">Offer {viewOffers.findIndex(item => item.id === view.id) + 1} of {viewOffers.length}</span>
-          <button aria-label="Next offer" disabled={viewOffers.findIndex(item => item.id === view.id) >= viewOffers.length - 1} onClick={() => setView(viewOffers[viewOffers.findIndex(item => item.id === view.id) + 1])} className="rounded-full border p-2 disabled:opacity-30"><ChevronRight /></button>
+        <div
+          className="mb-4 flex items-center justify-between gap-3"
+          aria-label="Offer navigation"
+        >
+          <button
+            aria-label="Previous offer"
+            disabled={viewOffers.findIndex((item) => item.id === view.id) <= 0}
+            onClick={() =>
+              setView(
+                viewOffers[
+                  viewOffers.findIndex((item) => item.id === view.id) - 1
+                ],
+              )
+            }
+            className="rounded-full border p-2 disabled:opacity-30"
+          >
+            <ChevronLeft />
+          </button>
+          <span className="text-sm">
+            Offer {viewOffers.findIndex((item) => item.id === view.id) + 1} of{" "}
+            {viewOffers.length}
+          </span>
+          <button
+            aria-label="Next offer"
+            disabled={
+              viewOffers.findIndex((item) => item.id === view.id) >=
+              viewOffers.length - 1
+            }
+            onClick={() =>
+              setView(
+                viewOffers[
+                  viewOffers.findIndex((item) => item.id === view.id) + 1
+                ],
+              )
+            }
+            className="rounded-full border p-2 disabled:opacity-30"
+          >
+            <ChevronRight />
+          </button>
         </div>
-        <div className="mb-5 flex gap-1">{viewOffers.map(item => <button key={item.id} aria-label={`View offer ${item.name || item.type}`} className={`h-1 flex-1 rounded ${item.id === view.id ? "bg-[#22b162]" : "bg-gray-200"}`} onClick={() => setView(item)} />)}</div>
+        <div className="mb-5 flex gap-1">
+          {viewOffers.map((item) => (
+            <button
+              key={item.id}
+              aria-label={`View offer ${item.name || item.type}`}
+              className={`h-1 flex-1 rounded ${item.id === view.id ? "bg-[#22b162]" : "bg-gray-200"}`}
+              onClick={() => setView(item)}
+            />
+          ))}
+        </div>
         <OfferBanner offer={view} />
         <div className="mt-9">
           <OfferProductPreview
@@ -265,9 +332,7 @@ export function OffersHub({
                         offer={group[0]}
                         count={group.length}
                         now={now}
-                        onClick={() =>
-                          open(group)
-                        }
+                        onClick={() => open(group)}
                       />
                     ))}
                 </div>
@@ -281,9 +346,7 @@ export function OffersHub({
         </section>
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
-        <h2 className="text-xl font-semibold sm:text-2xl">
-          Saved Merchants
-        </h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">Saved Merchants</h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Check out other offers from your saved contacts
         </p>
@@ -305,15 +368,17 @@ export function OffersHub({
           </p>
         ) : (
           <div className="mt-7 flex flex-col gap-6">
-            {savedGroups.slice((safePage - 1) * 4, safePage * 4).map((group) => (
-              <OfferStory
-                key={group[0].id}
-                offer={group[0]}
-                count={group.length}
-                now={now}
-                onClick={() => open(group)}
-              />
-            ))}
+            {savedGroups
+              .slice((safePage - 1) * 4, safePage * 4)
+              .map((group) => (
+                <OfferStory
+                  key={group[0].id}
+                  offer={group[0]}
+                  count={group.length}
+                  now={now}
+                  onClick={() => open(group)}
+                />
+              ))}
           </div>
         )}
         <Pagination page={safePage} count={pageCount} onPage={setPage} />
@@ -325,15 +390,35 @@ export function OffersHub({
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Discover more deals from merchants
         </p>
-        <div className="mt-6 flex flex-col gap-6">
-          {discoveryGroups.map((group) => (
-            <OfferStory
-              key={group[0].id}
-              offer={group[0]}
-              count={group.length}
-              now={now}
-              onClick={() => open(group)}
-            />
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {discovery.map((offer) => (
+            <button
+              type="button"
+              key={offer.id}
+              onClick={() => {
+                const group = grouped(discovery).find((items) =>
+                  items.some((item) => item.id === offer.id),
+                ) ?? [offer];
+                setViewOffers(group);
+                setView(offer);
+              }}
+              className="overflow-hidden rounded-2xl border border-gray-200 text-left transition hover:border-green-400"
+            >
+              <div className="pointer-events-none">
+                <OfferBanner offer={offer} />
+              </div>
+              <div className="p-5">
+                <p className="font-semibold">
+                  {offer.name || offerLabels[offer.type]}
+                </p>
+                <p className="mt-2 text-sm text-gray-500">
+                  {offer.vendorProfile?.storeName}
+                </p>
+                <p className="mt-2 text-xs text-green-700">
+                  {offerLabels[offer.type]}
+                </p>
+              </div>
+            </button>
           ))}
         </div>
         {!pending && !discovery.length && (
