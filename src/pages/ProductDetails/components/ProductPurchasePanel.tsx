@@ -30,10 +30,10 @@ export function ProductPurchasePanel({
 }: ProductPurchasePanelProps) {
   const displayQuantity = quantity;
   const stock = product.variants?.length ? product.variants[selectedVariant]?.quantity ?? 0 : product.quantity;
-  const total = product.price * displayQuantity;
+  //const total = product.price * displayQuantity;
   return (
     <div className="lg:pt-7">
-      <h1 className="max-w-lg text-2xl font-bold uppercase leading-[1.08] tracking-tight text-[#1C1C1C] sm:text-3xl lg:text-[36px]">
+      <h1 className="max-w-lg text-2xl uppercase leading-[1.08] tracking-tight text-[#1C1C1C] sm:text-3xl lg:text-[36px]">
         {product.name}
       </h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium uppercase tracking-wide text-gray-400 sm:text-xs">
@@ -46,7 +46,7 @@ export function ProductPurchasePanel({
       </div>
 
       <div className="mt-7 flex flex-wrap items-end gap-3">
-        <p className="text-2xl font-bold text-[#1C1C1C] sm:text-[30px]">
+        <p className="text-2xl text-[#1C1C1C] sm:text-[30px]">
           {formatPrice(product.price)}
         </p>
         {product.originalPrice ? (
@@ -101,7 +101,7 @@ export function ProductPurchasePanel({
           onClick={onAdd}
           type="button"
         >
-          Add to Cart <span aria-hidden="true">-</span> {formatPrice(total)}
+          Add to Cart <span aria-hidden="true"></span>
         </button>
       </div>
 

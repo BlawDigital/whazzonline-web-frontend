@@ -13,10 +13,7 @@ import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
 import { VendorMap } from "./components/VendorMap";
 import { VendorTrustees } from "./components/VendorTrustees";
-import {
-  MerchantFeed,
-  SaveMerchant,
-} from "../../features/merchants/MerchantContent";
+import { MerchantFeed, SaveMerchant, } from "../../features/merchants/MerchantContent";
 import { MerchantAbout } from "../../features/merchants/MerchantAbout";
 import { MerchantAisles } from "../../features/merchants/MerchantAisles";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";

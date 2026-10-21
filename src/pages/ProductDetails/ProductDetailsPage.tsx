@@ -1,11 +1,9 @@
 import { ProductReviews } from "../../features/merchants/ProductReviews";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import AppHeader from "../../components/layout/AppHeader";
 import { useCart } from "../../context/CartContext";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
-import { CommerceBreadcrumb } from "../../shared/components/CommerceBreadcrumb";
 import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { ProductDescription } from "./components/ProductDescription";
 import { ProductMediaGallery } from "./components/ProductMediaGallery";
@@ -73,15 +71,7 @@ export default function ProductDetailsPage() {
       <AppHeader />
 
       <main className="mx-auto w-full max-w-340 px-4 pb-24 pt-7 sm:px-6 lg:px-8">
-        <CommerceBreadcrumb
-          items={[
-            { label: "Home", to: "/vendors" },
-            { label: "All", to: "/vendors" },
-            { label: vendor.name, to: `/vendors/${vendor.id}` },
-            { label: product.name },
-          ]}
-        />
-
+      
         <section className="mt-8 grid gap-9 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 xl:gap-24">
           <ProductShopping key={product.id} product={product} vendor={vendor} />
         </section>
