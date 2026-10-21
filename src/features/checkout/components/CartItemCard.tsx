@@ -34,7 +34,7 @@ export function CartItemCard({
       </div>
 
       <div className="min-w-0">
-        <h2 className="truncate text-sm uppercase text-[#1C1C1C] sm:text-base">
+        <h2 className="truncate text-sm uppercase font-bold text-[#1C1C1C] sm:text-base">
           {item.product.name}
         </h2>
         <p className="mt-1 text-xs text-[#777]">
@@ -69,7 +69,7 @@ export function CartItemCard({
       </div>
 
       <div className="flex items-center justify-between gap-4 sm:h-full sm:flex-col sm:items-end">
-        <p className="text-base text-[#161616]">
+        <p className="text-base font-bold text-[#161616]">
           {formatNaira(quotedTotal ?? item.product.price * item.quantity)}
         </p>
         <button
