@@ -1,3 +1,4 @@
+import { StatusRing } from "../../shared/components/StatusRing";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Check,
@@ -264,8 +265,10 @@ export function OfferStory({
   offer,
   now,
   onClick,
+  count = 1,
 }: {
   offer: Offer;
+  count?: number;
   now: number;
   onClick: () => void;
 }) {
@@ -274,7 +277,7 @@ export function OfferStory({
       onClick={onClick}
       className="flex w-fit max-w-full items-center gap-5 text-left sm:gap-6"
     >
-      <span className="relative h-[112px] w-[112px] shrink-0 rounded-full p-[3px] [background:conic-gradient(#22b162_0deg_100deg,transparent_100deg_120deg,#22b162_120deg_220deg,transparent_220deg_240deg,#22b162_240deg_340deg,transparent_340deg)]">
+      <StatusRing count={count} className="h-[112px] w-[112px]">
         <MediaImage
           kind="vendor"
           src={assetUrl(
@@ -285,7 +288,7 @@ export function OfferStory({
           alt=""
           className="h-full w-full rounded-full border-[3px] border-white object-cover"
         />
-      </span>
+      </StatusRing>
       <span className="min-w-0">
         <span className="block truncate text-[15px] font-semibold">
           {offer.vendorProfile?.storeName || offer.name}

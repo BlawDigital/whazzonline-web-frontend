@@ -1,3 +1,7 @@
+import { StoryComposer } from "./StoryComposer";
+import { StatusRing, statusRingBackground } from "../../shared/components/StatusRing";
+import { StoryViewer } from "./StoryViewer";
+import { activeStory, groupStories, type Story } from "./storyModels";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { CroppedMediaField } from "../../shared/media/CroppedMediaField";
 import {
@@ -8,24 +12,10 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Plus, X } from "lucide-react";
 import { useAppSelector } from "../../app/hooks";
 import { assetUrl, sellerRequest } from "../seller/api/sellerApi";
 
-type Story = {
-  id: string;
-  title: string;
-  caption: string;
-  topic: string;
-  mediaUrl: string;
-  mediaType: string;
-  createdAt: string;
-  merchant: {
-    userId: string;
-    storeName: string;
-  };
-};
 type StoryPage = {
   items: Story[];
   hasMore: boolean;
@@ -37,6 +27,8 @@ function useStories(merchantId?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const endpoint = token
     ? "/merchants/feed"
     : merchantId
@@ -51,7 +43,8 @@ function useStories(merchantId?: string) {
   useEffect(() => {
     const controller = new AbortController();
     sellerRequest<StoryPage>(path, token, "GET", undefined, controller.signal)
-      .then((result) => {
+      .then(async (result) => {
+        if (merchantId) { let offset = result.items.length; while (result.hasMore && !controller.signal.aborted) { const page = await sellerRequest<StoryPage>(`${path}&offset=${offset}`, token, "GET", undefined, controller.signal); result = { items: [...result.items, ...page.items], hasMore: page.hasMore && page.items.length > 0 }; offset += page.items.length; } }
         if (!controller.signal.aborted) {
           setData(result);
           setError("");
@@ -85,8 +78,18 @@ function useStories(merchantId?: string) {
       setLoading(false);
     }
   }
+  async function forMerchant(id: string) {
+    setLoading(true); setError("");
+    try { const all: Story[] = []; let offset = 0, hasMore = true;
+      while (hasMore) { const result = await sellerRequest<StoryPage>(`${token ? "/merchants/feed" : `/merchants/${encodeURIComponent(id)}/content`}?kind=STORY&merchantId=${encodeURIComponent(id)}&limit=50&offset=${offset}`, token); all.push(...result.items); offset += result.items.length; hasMore = result.hasMore && result.items.length > 0; }
+      return all.filter(story => activeStory(story));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to open Stories."); return null; }
+    finally { setLoading(false); }
+  }
   return {
+    forMerchant,
     ...data,
+    items: data.items.filter(story => activeStory(story, now)),
     token,
     error,
     loading,
@@ -137,89 +140,10 @@ function StoryDialog({
     </dialog>
   );
 }
-function StoryViewer({
-  stories,
-  initial = 0,
-  onClose,
-}: {
-  stories: Story[];
-  initial?: number;
-  onClose: () => void;
-}) {
-  const [index, setIndex] = useState(initial);
-  const post = stories[index];
-  const [failed, setFailed] = useState(false);
-  if (!post) return null;
-  function move(next: number) {
-    setIndex(next);
-    setFailed(false);
-  }
-  return (
-    <StoryDialog title={post.merchant.storeName} onClose={onClose}>
-      <div
-        className="whazz-story-progress flex gap-[4px] [margin:15px_0] [&_span]:h-[3px] [&_span]:[flex:1] [&_span]:[background:#ddd] [&_span]:rounded-[8px] [&_span.seen]:[background:#22b162]"
-        aria-label={`Story ${index + 1} of ${stories.length}`}
-      >
-        {stories.map((story, position) => (
-          <span key={story.id} className={position <= index ? "seen" : ""} />
-        ))}
-      </div>
-      <div
-        className="whazz-story-media [height:min(52dvh,_480px)] grid place-items-center [background:#101010] rounded-[12px] overflow-hidden [color:white] [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:min-h-[0] [&_img]:object-contain [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:min-h-[0] [&_video]:object-contain"
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" && index > 0) move(index - 1);
-          if (event.key === "ArrowRight" && index < stories.length - 1)
-            move(index + 1);
-        }}
-      >
-        {failed ? (
-          <p role="alert">This story’s media could not load.</p>
-        ) : post.mediaType === "VIDEO" ? (
-          <video
-            key={post.id}
-            src={assetUrl(post.mediaUrl)}
-            controls
-            playsInline
-            preload="metadata"
-            onError={() => setFailed(true)}
-          />
-        ) : (
-          <img
-            src={assetUrl(post.mediaUrl)}
-            alt={post.title}
-            onError={() => setFailed(true)}
-          />
-        )}
-      </div>
-      <h3 className="mt-4 font-semibold">{post.title}</h3>
-      <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600">
-        {post.caption}
-      </p>
-      <div className="whazz-story-view-actions flex justify-between items-center mt-[18px] [color:#147b46] [&_button]:p-[8px]">
-        <button
-          aria-label="Previous story"
-          disabled={index === 0}
-          onClick={() => move(index - 1)}
-        >
-          <ChevronLeft />
-        </button>
-        <Link to={`/vendors/${post.merchant.userId}`} onClick={onClose}>
-          Visit store
-        </Link>
-        <button
-          aria-label="Next story"
-          disabled={index === stories.length - 1}
-          onClick={() => move(index + 1)}
-        >
-          <ChevronRight />
-        </button>
-      </div>
-    </StoryDialog>
-  );
-}
 export function WhazzStories() {
   const feed = useStories();
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<Story[] | null>(null);
+  const groups = groupStories(feed.items);
   return (
     <section
       className="whazz-stories [margin:0_0_32px] [color:#242424] [&_h2]:text-[20px] [&_h2]:font-bold [&_h2]:mb-[16px] [&_>_p]:text-[13px] [&_>_p]:[color:#777] [&_>_p]:mb-[12px]"
@@ -240,14 +164,15 @@ export function WhazzStories() {
         <p>Merchant Stories will appear here.</p>
       )}
       <div className="whazz-story-row flex gap-[18px] overflow-x-auto [padding:2px_0_6px]">
-        {feed.items.map((post, index) => (
+        {groups.map((group) => { const post = group[0]; return (
           <button
             key={post.id}
             className="whazz-story-bubble [flex:0_0_88px] grid gap-[8px] text-center text-[12px] cursor-pointer [&_>_span:last-child]:overflow-hidden [&_>_span:last-child]:whitespace-nowrap [&_>_span:last-child]:[text-overflow:ellipsis] max-[700px]:[flex-basis:72px]"
-            onClick={() => setViewing(index)}
+            disabled={feed.loading}
+            onClick={() => void feed.forMerchant(post.merchant.userId).then(stories => { if (stories?.length) setViewing(stories); })}
             aria-label={`View ${post.title} from ${post.merchant.storeName}`}
           >
-            <span className="whazz-story-ring w-[88px] h-[88px] [border:3px_solid_#22b162] rounded-[50%] p-[3px] block overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_img]:rounded-[50%] [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover [&_video]:rounded-[50%] max-[700px]:w-[72px] max-[700px]:h-[72px]">
+            <StatusRing count={post.activeStoryCount ?? group.length} className="h-[88px] w-[88px] max-[700px]:h-[72px] max-[700px]:w-[72px] [&_img]:h-full [&_img]:w-full [&_img]:rounded-full [&_img]:border-[3px] [&_img]:border-white [&_img]:object-cover [&_video]:h-full [&_video]:w-full [&_video]:rounded-full [&_video]:object-cover">
               {post.mediaType === "VIDEO" ? (
                 <video
                   src={assetUrl(post.mediaUrl)}
@@ -258,10 +183,10 @@ export function WhazzStories() {
               ) : (
                 <img src={assetUrl(post.mediaUrl)} alt="" loading="lazy" />
               )}
-            </span>
-            <span>{post.title}</span>
+            </StatusRing>
+            <span>{post.merchant.storeName}</span>
           </button>
-        ))}
+        ); })}
         {feed.hasMore && (
           <button
             className="whazz-story-more shrink-0 text-[13px] [color:#168847]"
@@ -274,8 +199,7 @@ export function WhazzStories() {
       </div>
       {viewing !== null && (
         <StoryViewer
-          stories={feed.items}
-          initial={viewing}
+          stories={viewing}
           onClose={() => setViewing(null)}
         />
       )}
@@ -329,6 +253,7 @@ function StoryEditor({
       setBusy(false);
     }
   }
+  if (!story) return <StoryComposer token={token} onSaved={onSaved} onClose={onClose} />;
   return (
     <StoryDialog
       title={story ? "Edit Story" : "Add Story"}
@@ -445,7 +370,8 @@ export function MerchantStoryControl({
     <>
       <div className="merchant-story-control absolute top-[28px] left-[20px] w-[180px] h-[180px] z-[1] max-[700px]:w-[112px] max-[700px]:h-[112px] max-[700px]:top-[20px] max-[700px]:left-[15px]">
         <button
-          className="merchant-story-avatar grid place-items-center w-[100%] h-[100%] p-[0] [color:#22b162] [background:#f5f5f5] [border:5px_solid_#22b162] rounded-[50%] overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover max-[700px]:[border-width:3px]"
+          className="merchant-story-avatar grid place-items-center w-[100%] h-[100%] p-[3px] [color:#22b162] [background:#f5f5f5] [border:0] rounded-[50%] overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover max-[700px]:[border-width:3px]"
+          style={latest ? { background: statusRingBackground(latest.activeStoryCount ?? feed.items.length) } : { background: "#f5f5f5", border: "3px solid #22b162" }}
           aria-label={latest ? "View your Stories" : "Add Story"}
           onClick={() => onModeChange(latest ? "view" : "create")}
         >

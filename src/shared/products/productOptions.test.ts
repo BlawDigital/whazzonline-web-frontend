@@ -1,3 +1,4 @@
+import type { ProductVariant } from "./productOptions";
 import { describe, expect, it } from "vitest";
 import {
   cartProductKey,
@@ -10,7 +11,7 @@ import {
   variantValues,
 } from "./productOptions";
 
-const variants = [
+const variants: ProductVariant[] = [
   {
     color: "Rose gold",
     size: "6.7 inches",
