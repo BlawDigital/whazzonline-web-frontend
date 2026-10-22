@@ -29,15 +29,14 @@ export function ProductPurchasePanel({
   vendor,
 }: ProductPurchasePanelProps) {
   const displayQuantity = quantity;
-  const stock = product.variants?.length
-    ? (product.variants[selectedVariant]?.quantity ?? 0)
-    : product.quantity;
-  const total = product.price * displayQuantity;
+  const stock = product.variants?.length ? product.variants[selectedVariant]?.quantity ?? 0 : product.quantity;
+  // const total = product.price * displayQuantity;
   return (
     <div className="lg:pt-7">
-      <h1 className="max-w-lg text-2xl font-bold uppercase leading-[1.08] tracking-tight text-[#1C1C1C] sm:text-3xl lg:text-[36px]">
+      <h1 className="max-w-lg text-[20px] font-bold uppercase leading-tight tracking-tight text-[#1C1C1C]">
         {product.name}
       </h1>
+
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium uppercase tracking-wide text-gray-400 sm:text-xs">
         <span>SKU: {product.id.toUpperCase()}-2026</span>
         {product.stockLabel ? (
@@ -48,7 +47,7 @@ export function ProductPurchasePanel({
       </div>
 
       <div className="mt-7 flex flex-wrap items-end gap-3">
-        <p className="text-2xl font-bold text-[#1C1C1C] sm:text-[30px]">
+        <p className="text-2xl font-bold text-[#1C1C1C] sm:text-[20px]">
           {formatPrice(product.price)}
         </p>
         {product.originalPrice ? (
@@ -113,7 +112,7 @@ export function ProductPurchasePanel({
           onClick={onAdd}
           type="button"
         >
-          Add to Cart <span aria-hidden="true">-</span> {formatPrice(total)}
+          Add to Cart <span aria-hidden="true"></span>
         </button>
       </div>
 
@@ -127,6 +126,6 @@ export function ProductPurchasePanel({
         onVisit={onVisitStore}
         vendor={vendor}
       />
-    </div>
+    </div >
   );
 }
