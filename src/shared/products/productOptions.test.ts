@@ -1,3 +1,4 @@
+import type { ProductVariant } from "./productOptions";
 import { describe, expect, it } from "vitest";
 import {
   cartProductKey,
@@ -9,7 +10,7 @@ import {
   selectionKey,
   variantValues,
 } from "./productOptions";
-import type { ProductVariant } from "./productOptions";
+
 const variants: ProductVariant[] = [
   {
     color: "Rose gold",
@@ -35,24 +36,55 @@ const variants: ProductVariant[] = [
 ];
 describe("product options across seller and checkout", () => {
   it("normalizes aliases while preserving arbitrary specification names", () => {
-    expect(["colors", "COLOUR", "Colors"].map(normalizeOptionName)).toEqual(["Color", "Color", "Color"]);
+    expect(["colors", "COLOUR", "Colors"].map(normalizeOptionName)).toEqual([
+      "Color",
+      "Color",
+      "Color",
+    ]);
     expect(normalizeOptionName("SCREEN_SIZE")).toBe("Screen size");
     expect(normalizeOptionName("future_feature")).toBe("Future Feature");
-    expect(variantValues(variants[0])).toEqual({ Color: "Rose gold", Size: "6.7 inches", Storage: "256 GB", "Add-on": "Charger" });
+    expect(variantValues(variants[0])).toEqual({
+      Color: "Rose gold",
+      Size: "6.7 inches",
+      Storage: "256 GB",
+      "Add-on": "Charger",
+    });
   });
   it("selects real combinations, preserves compatible choices, and exposes custom groups", () => {
     expect(chooseVariant(variants, 0, "Color", "lilac")).toBe(1);
     expect(chooseVariant(variants, 1, "Storage", "512 GB")).toBe(2);
-    expect(variants[chooseVariant(variants, 0, "Color", "Lilac")].imageIndexes).toEqual([2]);
-    expect(optionGroups(variants)).toMatchObject({ Size: ["6.7 inches", "7 inches"], Storage: ["256 GB", "512 GB"], "Add-on": ["Charger", "Case"] });
+    expect(
+      variants[chooseVariant(variants, 0, "Color", "Lilac")].imageIndexes,
+    ).toEqual([2]);
+    expect(optionGroups(variants)).toMatchObject({
+      Size: ["6.7 inches", "7 inches"],
+      Storage: ["256 GB", "512 GB"],
+      "Add-on": ["Charger", "Case"],
+    });
   });
   it("keeps cart combinations distinct and canonicalizes selection identity", () => {
-    expect(selectionKey({ colours: " ROSE GOLD ", size: "6.7 inches" })).toBe(selectionKey({ Size: "6.7 inches", Color: "Rose gold" }));
-    expect(cartProductKey({ id: "phone", selectedVariants: variantValues(variants[0]) })).not.toBe(cartProductKey({ id: "phone", selectedVariants: variantValues(variants[1]) }));
+    expect(selectionKey({ colours: " ROSE GOLD ", size: "6.7 inches" })).toBe(
+      selectionKey({ Size: "6.7 inches", Color: "Rose gold" }),
+    );
+    expect(
+      cartProductKey({
+        id: "phone",
+        selectedVariants: variantValues(variants[0]),
+      }),
+    ).not.toBe(
+      cartProductKey({
+        id: "phone",
+        selectedVariants: variantValues(variants[1]),
+      }),
+    );
     expect(cartProductKey({ id: "plain" })).toBe("plain");
   });
   it("repairs image links when an earlier gallery image is removed", () => {
-    expect(removeVariantImage(variants, 1).map(v => v.imageIndexes)).toEqual([[1], [1], []]);
+    expect(removeVariantImage(variants, 1).map((v) => v.imageIndexes)).toEqual([
+      [1],
+      [1],
+      [],
+    ]);
   });
   it("renders non-CSS color names and exact merchant colors without blank swatches", () => {
     expect(colorSwatch("Rose Gold")).toBe("#b76e79");

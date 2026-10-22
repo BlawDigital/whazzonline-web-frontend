@@ -241,28 +241,54 @@ export const authApi = createApi({
       invalidatesTags: [{ type: "ProductLikes", id: "LIST" }],
     }),
 
-    commentThread: builder.infiniteQuery<ProductComment[], { productId: string; parentId?: string }, string>({
+    commentThread: builder.infiniteQuery<
+      ProductComment[],
+      { productId: string; parentId?: string },
+      string
+    >({
       infiniteQueryOptions: {
         initialPageParam: "",
-        getNextPageParam: (lastPage) => lastPage.length === 50 ? lastPage[lastPage.length - 1].id : undefined,
+        getNextPageParam: (lastPage) =>
+          lastPage.length === 50 ? lastPage[lastPage.length - 1].id : undefined,
       },
       query: ({ queryArg: { productId, parentId }, pageParam }) => ({
         url: `/products/${encodeURIComponent(productId)}/comments${parentId ? `/${encodeURIComponent(parentId)}/replies` : ""}`,
         params: pageParam ? { cursor: pageParam } : undefined,
       }),
-      providesTags: (_result, _error, { productId }) => [{ type: "ProductComments", id: productId }],
+      providesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
     }),
     likedComments: builder.query<string[], string>({
-      query: productId => `/products/${encodeURIComponent(productId)}/comments/liked`,
-      providesTags: (_result, _error, productId) => [{ type: "ProductComments", id: productId }],
+      query: (productId) =>
+        `/products/${encodeURIComponent(productId)}/comments/liked`,
+      providesTags: (_result, _error, productId) => [
+        { type: "ProductComments", id: productId },
+      ],
     }),
-    setCommentLike: builder.mutation<{ liked: boolean }, { productId: string; commentId: string; liked: boolean }>({
-      query: ({ productId, commentId, liked }) => ({ url: `/products/${encodeURIComponent(productId)}/comments/${encodeURIComponent(commentId)}/like`, method: liked ? "POST" : "DELETE" }),
-      invalidatesTags: (_result, _error, { productId }) => [{ type: "ProductComments", id: productId }],
+    setCommentLike: builder.mutation<
+      { liked: boolean },
+      { productId: string; commentId: string; liked: boolean }
+    >({
+      query: ({ productId, commentId, liked }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments/${encodeURIComponent(commentId)}/like`,
+        method: liked ? "POST" : "DELETE",
+      }),
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
     }),
-    deleteComment: builder.mutation<{ deleted: boolean }, { productId: string; commentId: string }>({
-      query: ({ productId, commentId }) => ({ url: `/products/${encodeURIComponent(productId)}/comments/${encodeURIComponent(commentId)}`, method: "DELETE" }),
-      invalidatesTags: (_result, _error, { productId }) => [{ type: "ProductComments", id: productId }],
+    deleteComment: builder.mutation<
+      { deleted: boolean },
+      { productId: string; commentId: string }
+    >({
+      query: ({ productId, commentId }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments/${encodeURIComponent(commentId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
     }),
 
     getProductComments: builder.query<ProductComment[], string>({

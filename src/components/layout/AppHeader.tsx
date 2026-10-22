@@ -4,6 +4,7 @@ import vendorIcon from "../../assets/images/vendor.png";
 import cart from "../../assets/images/cart.png";
 import chat from "../../assets/images/chat.png";
 import offer from "../../assets/images/offer.png";
+// import notificationBell from "../../assets/images/bell.svg";
 import marketPlace from "../../assets/images/market.png";
 
 import { useRef, useState, type FormEvent } from "react";
@@ -74,6 +75,7 @@ export default function AppHeader({
       path: "/marketplace",
       icon: marketPlace,
     },
+    // { label: "Notification", path: "/notifications", icon: notificationBell },
     {
       label: "Cart",
       path: "/cart",

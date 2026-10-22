@@ -1,165 +1,126 @@
 import { Bell, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../app/hooks";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
-import { sellerRequest, isSeller } from "../seller/api/sellerApi";
-type Feed = {
-  unreadCount: number;
-  notifications: {
-    id: string;
-    title: string;
-    body: string;
-    read: boolean;
-    orderId?: string;
-    merchantId?: string;
-    ticketId?: string;
-  }[];
-};
+import { isSeller } from "../seller/api/sellerApi";
+import { useNotifications } from "../notifications/useNotifications";
+import { NotificationRow } from "../notifications/NotificationRow";
+import {
+  noticeDestination,
+  type Notice,
+} from "../notifications/notificationModel";
 export function FloatingNotifications() {
-  const token = useAppSelector((state) => state.auth.accessToken) || "";
+  const token = useAppSelector((s) => s.auth.accessToken) || "";
   const { data } = useGetCurrentUserQuery(undefined, { skip: !token });
   const seller = isSeller(data?.user ?? data);
-  const [feed, setFeed] = useState<Feed>();
-  const [loadedToken, setLoadedToken] = useState("");
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { feed, error, busy, refresh, markRead } = useNotifications(
+    token,
+    "all",
+    5,
+  );
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const viewKey = `${location.pathname}:${token}`;
+  const open = openedAt === viewKey;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const abort = new AbortController();
-    if (!token) return;
-    const load = () => {
-      if (document.visibilityState !== "visible") return;
-      sellerRequest<Feed>(
-        "/merchants/notifications",
-        token,
-        "GET",
-        undefined,
-        abort.signal,
-      )
-        .then((value) => {
-          setFeed(value);
-          setLoadedToken(token);
-          setError("");
-        })
-        .catch((cause) => {
-          if (!abort.signal.aborted) setError(cause.message);
-        });
-    };
-    load();
-    const timer = window.setInterval(load, 60000);
-    return () => {
-      abort.abort();
-      clearInterval(timer);
-    };
-  }, [token, revision]);
-  async function markAll() {
-    setBusy(true);
-    try {
-      await sellerRequest("/merchants/notifications/read-all", token, "POST");
-      setRevision((v) => v + 1);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to mark read.");
-    } finally {
-      setBusy(false);
+    if (open) {
+      dialog.current?.showModal();
+      refresh();
+    } else if (dialog.current?.open) {
+      dialog.current.close();
+      trigger.current?.focus();
+    }
+  }, [open, refresh]);
+  async function view(item: Notice) {
+    if (!item.read && !(await markRead(item))) return;
+    const destination = noticeDestination(item, seller);
+    if (destination) {
+      setOpenedAt(null);
+      navigate(destination);
     }
   }
-  if (!token || loadedToken !== token) return null;
+  if (!token || location.pathname === "/notifications") return null;
   return (
     <>
       <button
-        type="button"
+        ref={trigger}
         aria-label={`Notifications${feed?.unreadCount ? `, ${feed.unreadCount} unread` : ""}`}
-        onClick={() => setOpen(true)}
+        onClick={() => setOpenedAt(viewKey)}
         className="print:hidden fixed bottom-24 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#085E55] text-white shadow-lg"
       >
         <Bell size={23} />
         {!!feed?.unreadCount && (
           <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-2 text-xs">
-            {feed.unreadCount}
+            {feed.unreadCount > 99 ? "99+" : feed.unreadCount}
           </span>
         )}
       </button>
-      {open && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-4"
-          onClick={() => setOpen(false)}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="notification-title"
-            className="max-h-[80vh] w-full max-w-md overflow-auto rounded-2xl bg-white p-5 shadow-xl"
-            onClick={(event) => event.stopPropagation()}
+      <dialog
+        ref={dialog}
+        aria-labelledby="notification-title"
+        onCancel={() => setOpenedAt(null)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setOpenedAt(null);
+        }}
+        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl bg-white p-5 text-[#202020] shadow-xl backdrop:bg-black/30"
+      >
+        <div className="flex items-center justify-between">
+          <h2 id="notification-title" className="text-xl font-semibold">
+            Notifications
+          </h2>
+          <button
+            autoFocus
+            aria-label="Close notifications"
+            onClick={() => setOpenedAt(null)}
           >
-            <div className="flex items-center justify-between">
-              <h2 id="notification-title" className="text-xl font-semibold">
-                Notifications
-              </h2>
-              <button
-                autoFocus
-                aria-label="Close notifications"
-                onClick={() => setOpen(false)}
-              >
-                <X />
-              </button>
-            </div>
-            {error && (
-              <p role="alert" className="mt-4 text-red-700">
-                {error}
-              </p>
-            )}
-            <div className="my-4 flex flex-wrap gap-4">
-              <button
-                disabled={busy}
-                className="text-green-700"
-                onClick={() => void markAll()}
-              >
-                Mark all read
-              </button>
-              <button
-                className="text-green-700"
-                onClick={() => setRevision((v) => v + 1)}
-              >
-                Refresh
-              </button>
-              {seller && (
-                <Link onClick={() => setOpen(false)} to="/seller/notifications">
-                  Inventory and price alerts
-                </Link>
-              )}
-            </div>
-            {feed?.notifications.length === 0 && <p>No notifications yet.</p>}
-            {feed?.notifications.map((item) => (
-              <article
-                key={item.id}
-                className={`my-3 rounded-xl p-4 ${item.read ? "bg-gray-50" : "bg-green-50"}`}
-              >
-                <h3 className="font-medium">{item.title}</h3>
-                <p className="mt-2 text-sm text-gray-600">{item.body}</p>
-                {(item.merchantId || item.orderId || item.ticketId) && (
-                  <Link
-                    onClick={() => setOpen(false)}
-                    className="mt-3 block text-sm text-green-700"
-                    to={
-                      item.ticketId && seller
-                        ? `/seller/support/${item.ticketId}`
-                        : item.merchantId
-                          ? `/vendors/${item.merchantId}`
-                          : seller
-                            ? `/seller/orders/${item.orderId}`
-                            : `/orders/${item.orderId}`
-                    }
-                  >
-                    View update
-                  </Link>
-                )}
-              </article>
-            ))}
-          </section>
+            <X />
+          </button>
         </div>
-      )}
+        <div className="my-4 flex justify-between gap-3 text-sm">
+          <span className="text-gray-500">Latest five updates</span>
+          <button
+            disabled={busy || !feed?.unreadCount}
+            className="text-green-700 disabled:opacity-40"
+            onClick={() => void markRead()}
+          >
+            Mark all as read
+          </button>
+        </div>
+        {error && (
+          <p role="alert" className="my-4 text-sm text-red-700">
+            {error}
+            <button onClick={refresh} className="ml-3 underline">
+              Try again
+            </button>
+          </p>
+        )}
+        {!feed && !error && <p role="status">Loading notifications…</p>}
+        {feed?.notifications.length === 0 && (
+          <p className="py-6 text-sm text-gray-500">No notifications yet.</p>
+        )}
+        <div className="space-y-2">
+          {feed?.notifications.slice(0, 5).map((item) => (
+            <NotificationRow
+              compact
+              key={item.id}
+              item={item}
+              disabled={busy}
+              onOpen={() => void view(item)}
+            />
+          ))}
+        </div>
+        <Link
+          to="/notifications"
+          onClick={() => setOpenedAt(null)}
+          className="mt-5 block rounded-full bg-[#22b162] px-6 py-3 text-center text-sm font-medium text-white"
+        >
+          View all notifications
+        </Link>
+      </dialog>
     </>
   );
 }

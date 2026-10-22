@@ -40,7 +40,13 @@ export function CartItemCard({
         <p className="mt-1 text-xs text-[#777]">
           Store: {vendor?.name ?? "Unknown store"}
         </p>
-        {Object.keys(item.product.selectedVariants ?? {}).length > 0 && <p className="mt-2 text-xs text-gray-600">{Object.entries(item.product.selectedVariants ?? {}).map(([name, value]) => `${name}: ${value}`).join(" · ")}</p>}
+        {Object.keys(item.product.selectedVariants ?? {}).length > 0 && (
+          <p className="mt-2 text-xs text-gray-600">
+            {Object.entries(item.product.selectedVariants ?? {})
+              .map(([name, value]) => `${name}: ${value}`)
+              .join(" · ")}
+          </p>
+        )}
         <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-[#555] sm:text-xs">
           <MapPin className="mt-0.5 shrink-0 text-[#20ad65]" size={15} />
           Delivery to 50 Avon building, Toyin street, Ikeja, Lagos

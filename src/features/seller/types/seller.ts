@@ -32,7 +32,8 @@ export type StoreProfile = {
   trusteeCount?: number;
   trustReviews?: { id: string; reason: string; reviewerName: string }[];
 };
-export type Variant = import("../../../shared/products/productOptions").ProductVariant;
+export type Variant =
+  import("../../../shared/products/productOptions").ProductVariant;
 export type SellerProduct = {
   aisleId?: string;
   aisle?: { name: string } | null;

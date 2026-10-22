@@ -293,9 +293,17 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
       <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+        <div className="grid gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 lg:hidden">
+          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500" htmlFor="mobile-profile-section">Your account</label>
+          <select id="mobile-profile-section" aria-label="Profile section" value={section} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm" onChange={event => event.target.value === "referrals" ? navigate("/referrals") : event.target.value === "billing" ? navigate("/subscription") : setSection(event.target.value as typeof section)}>
+            {groups.map(group => <optgroup key={group.title} label={group.title}>{group.links.map(link => <option key={link.key} value={link.key}>{link.label}</option>)}</optgroup>)}
+            <optgroup label="Account"><option value="settings">Settings</option>{user && ["SELLER", "BUSINESS"].includes(user.registrationType || "") && <option value="billing">Subscription & billing</option>}</optgroup>
+          </select>
+          <button type="button" onClick={() => setConfirmSignOut(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-4 py-3 text-sm font-medium text-red-600"><LogOut size={17} /> Sign out</button>
+        </div>
         <aside
           aria-label="Profile navigation"
-          className="flex gap-6 overflow-x-auto lg:block lg:space-y-8"
+          className="hidden lg:block lg:space-y-8"
         >
           {groups.map((group) => (
             <div key={group.title} className="shrink-0 lg:shrink">

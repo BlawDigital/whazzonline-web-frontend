@@ -1,3 +1,4 @@
+import NotificationsPage from "./features/notifications/NotificationsPage";
 import InvoicePage from "./features/invoices/InvoicePage";
 import { RouteScrollReset } from "./shared/navigation/RouteScrollReset";
 import InvoiceBatchPage from "./features/invoices/InvoiceBatchPage";
@@ -97,6 +98,7 @@ export default function App() {
         <PageMetadata />
         <FloatingNotifications />
         <Routes>
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
             <Route path="/seller/shop" element={<SellerShopPage />} />

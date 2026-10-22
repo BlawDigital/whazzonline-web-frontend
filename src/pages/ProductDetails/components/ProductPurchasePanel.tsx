@@ -62,8 +62,18 @@ export function ProductPurchasePanel({
         ) : null}
       </div>
 
-      <div className="mt-7"><ProductOptionSelector variants={product.variants ?? []} selected={selectedVariant} onSelect={onSelectVariant} /></div>
-      {stock !== undefined && <p className="mt-3 text-xs text-gray-500" role="status">{stock > 0 ? `${stock} available` : "Out of stock"}</p>}
+      <div className="mt-7">
+        <ProductOptionSelector
+          variants={product.variants ?? []}
+          selected={selectedVariant}
+          onSelect={onSelectVariant}
+        />
+      </div>
+      {stock !== undefined && (
+        <p className="mt-3 text-xs text-gray-500" role="status">
+          {stock > 0 ? `${stock} available` : "Out of stock"}
+        </p>
+      )}
       <div className="mt-7 grid grid-cols-[auto_1fr] gap-3 sm:grid-cols-[auto_auto_1fr]">
         <div className="flex h-12 items-center rounded-lg bg-[#f7f7f7]">
           <button

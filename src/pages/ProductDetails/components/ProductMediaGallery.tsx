@@ -1,9 +1,15 @@
-
-
 import type { Product } from "../../../types/vendor";
 import { MediaImage } from "../../../shared/media/MediaImage";
 
-export function ProductMediaGallery({ product, selectedImage, onSelect }: { product: Product; selectedImage: number; onSelect: (index: number) => void }) {
+export function ProductMediaGallery({
+  product,
+  selectedImage,
+  onSelect,
+}: {
+  product: Product;
+  selectedImage: number;
+  onSelect: (index: number) => void;
+}) {
   const gallery = (
     product.imageUris?.length ? product.imageUris : [product.image]
   ).map((src, index) => ({

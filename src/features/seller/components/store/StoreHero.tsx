@@ -67,13 +67,13 @@ export function StoreHero({
               {profile.state}
             </p>
             <div className="store-stats flex gap-[8px] [color:#22b162] text-[12px] mt-[4px] [&_span]:rounded-[999px] [&_span]:[background:#22b1620c] [&_span]:[padding:3px_8px]">
-              <span>
+              <span style={{ color: "#dc2626", backgroundColor: "#fef2f2" }}>
                 {store.products
                   .reduce((sum, product) => sum + (product.likeCount ?? 0), 0)
                   .toLocaleString()}{" "}
                 loves
               </span>
-              <span>
+              <span style={{ color: "#2563eb", backgroundColor: "#eff6ff" }}>
                 Trustees:{" "}
                 {(
                   profile.trusteeCount ??
