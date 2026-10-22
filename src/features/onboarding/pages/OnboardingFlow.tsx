@@ -281,7 +281,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     const base = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
     if (base) {
-      void fetch(`${base}/buyer/marketplace`).catch(() => {});
+      void fetch(`${base}/buyer/marketplace`).catch(() => { });
     }
   }, [authMode, step]);
 
@@ -540,10 +540,12 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       ) : null}
 
       {step === 5 && authMethod === "email" && authMode === "signup" ? (
-        <EmailSignupPage
-          onContinue={registerEmailAccount}
-          onSuccessContinue={completeEmailRegistration}
-        />
+        <div className="flex w-full min-w-0 flex-1 justify-center">
+          <EmailSignupPage
+            onContinue={registerEmailAccount}
+            onSuccessContinue={completeEmailRegistration}
+          />
+        </div>
       ) : null}
 
       {step === 5 && authMethod === "email" && authMode === "signin" ? (

@@ -16,9 +16,9 @@ export function OnboardingShell({
   showHeader = true,
 }: OnboardingShellProps) {
   return (
-    <main className="min-h-dvh p-0 sm:p-3">
+    <main className="min-h-dvh w-full min-w-0 overflow-x-clip p-0 sm:p-3">
       <section
-        className={`relative mx-auto flex min-h-dvh max-w-app flex-col overflow-hidden bg-white sm:min-h-[calc(100dvh-24px)] sm:rounded-app ${
+        className={`relative mx-auto flex min-h-dvh w-full min-w-0 max-w-app flex-col overflow-hidden bg-white sm:min-h-[calc(100dvh-24px)] sm:rounded-app ${
           compact ? "justify-center" : ""
         }`}
       >
@@ -30,6 +30,7 @@ export function OnboardingShell({
             ) : null}
           </header>
         ) : null}
+
         {children}
       </section>
     </main>
