@@ -6,7 +6,7 @@ import { BrandLogo } from "../../../../components/branding/BrandLogo";
 
 export default function AppFooter() {
   const navigate = useNavigate();
-  return (
+  return ( 
     <footer className="border-t border-white/10 bg-[#085E55]">
       <div className="mx-auto w-full max-w-[1600px] px-5 pt-10 sm:px-8 lg:px-10">
         {/* Logo */}
@@ -154,7 +154,7 @@ export default function AppFooter() {
 
               <button
                 type="button"
-                onClick={() => navigate("/faqs")}
+                onClick={() => navigate("/faqs/question")}
                 className="block text-sm text-white/70 transition hover:text-white"
               >
                 FAQs
