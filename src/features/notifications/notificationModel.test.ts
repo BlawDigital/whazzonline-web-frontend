@@ -20,7 +20,12 @@ it("routes order, offer and product updates to the matching buyer or seller surf
   expect(noticeDestination({ ...notice, orderId: "order" }, false)).toBe(
     "/orders/order",
   );
-  expect(noticeDestination({...notice,orderId:"purchase",audience:"buyer"},true)).toBe("/orders/purchase");
+  expect(
+    noticeDestination(
+      { ...notice, orderId: "purchase", audience: "buyer" },
+      true,
+    ),
+  ).toBe("/orders/purchase");
   expect(noticeDestination({ ...notice, offerId: "deal" }, false)).toBe(
     "/offers?offer=deal",
   );

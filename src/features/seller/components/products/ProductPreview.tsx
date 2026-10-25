@@ -123,10 +123,16 @@ export function ProductPreview({
             </div>
             <Link to="/seller/shop">Visit store</Link>
             <p>
-              <span style={{ color: "#dc2626" }}>
+              <span
+                className="inline-flex items-center gap-1"
+                style={{ color: "#dc2626" }}
+              >
                 <Heart size={15} /> {product.likeCount ?? 0} loves
               </span>{" "}
-              <span style={{ color: "#2563eb" }}>
+              <span
+                className="inline-flex items-center gap-1"
+                style={{ color: "#2563eb" }}
+              >
                 <ShieldCheck size={15} /> Trustees:{" "}
                 {profile.trustReviewCount ?? 0}
               </span>

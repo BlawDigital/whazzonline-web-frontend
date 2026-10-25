@@ -26,19 +26,26 @@ const statuses: [string, OfferStatus | "ALL"][] = [
   ["Scheduled", "SCHEDULED"],
   ["Draft", "DRAFT"],
 ];
-export function OffersHub({
-  token,
-  ownOffers,
-  loading = false,
-  onCreate,
-  onDraft,
-}: {
+type OffersHubProps = {
   token: string;
   ownOffers?: Offer[];
   loading?: boolean;
   onCreate?: () => void;
   onDraft?: (offer: Offer) => void;
-}) {
+};
+export function OffersHub(props: OffersHubProps) {
+  const [params] = useSearchParams();
+  return (
+    <OffersHubContent key={params.get("offer") || "overview"} {...props} />
+  );
+}
+function OffersHubContent({
+  token,
+  ownOffers,
+  loading = false,
+  onCreate,
+  onDraft,
+}: OffersHubProps) {
   const [searchParams] = useSearchParams();
   const [dismissedOffer, setDismissedOffer] = useState("");
   const [savedOffers, setSavedOffers] = useState<Offer[]>([]);
@@ -103,9 +110,20 @@ export function OffersHub({
       ? allOffers.find((offer) => offer.id === requestedOffer)
       : undefined;
   const view = selectedView ?? deepOffer ?? null;
-  const viewOffers = selectedGroup.some(offer=>offer.id === view?.id)
+  const viewOffers = selectedGroup.some((offer) => offer.id === view?.id)
     ? selectedGroup
-    : view ? Array.from(new Map(allOffers.filter(offer=>offer.vendorProfile?.userId===view.vendorProfile?.userId).map(offer=>[offer.id,offer])).values()) : [];
+    : view
+      ? Array.from(
+          new Map(
+            allOffers
+              .filter(
+                (offer) =>
+                  offer.vendorProfile?.userId === view.vendorProfile?.userId,
+              )
+              .map((offer) => [offer.id, offer]),
+          ).values(),
+        )
+      : [];
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view?.id]);
