@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import AppHeader from "../../../components/layout/AppHeader";
 import AppFooter from "../../onboarding/components/layout/AppFooter";
+import "../commerceDesign.css";
 
 export function CommerceLayout({ children }: { children: ReactNode }) {
   return (

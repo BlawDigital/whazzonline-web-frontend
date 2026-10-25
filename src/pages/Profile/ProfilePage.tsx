@@ -13,7 +13,13 @@ import {
   X,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from "react-router-dom";
+import { WalletPinForm } from "../../features/checkout/pages/WalletCheckoutPage";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
@@ -47,6 +53,7 @@ type Section =
   | "profile"
   | "address"
   | "wallet"
+  | "wallet-pin"
   | "referrals"
   | "about"
   | "faqs"
@@ -180,6 +187,21 @@ function ProfileMain({
             </span>
           </div>
           <div className="mt-6 space-y-3">
+            <Link
+              to="/profile/wallet-pin"
+              className="flex w-full items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-left hover:bg-gray-100"
+            >
+              <LockKeyhole size={20} />
+              <span className="flex-1">
+                <strong className="block text-sm font-medium">
+                  Wallet PIN
+                </strong>
+                <small className="text-xs text-gray-400">
+                  Set up, change or recover your payment PIN
+                </small>
+              </span>
+              <ChevronRight size={16} />
+            </Link>
             <button
               type="button"
               onClick={() => navigate("/auth/reset-password")}
@@ -231,11 +253,32 @@ function ProfileMain({
 }
 export default function ProfilePage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
   const dispatch = useDispatch();
   const { data, isLoading, isError, refetch } = useGetCurrentUserQuery();
   const [updateProfile, { isLoading: saving }] = useUpdateProfileMutation();
   const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
-  const [section, setSection] = useState<Section>("profile");
+  const requestedSection = params.get("section");
+  const section: Section = location.pathname.startsWith("/referrals")
+    ? "referrals"
+    : location.pathname === "/profile/wallet-pin"
+      ? "wallet-pin"
+      : [
+            "profile",
+            "address",
+            "wallet",
+            "about",
+            "faqs",
+            "settings",
+            "referrals",
+          ].includes(requestedSection ?? "")
+        ? (requestedSection as Section)
+        : "profile";
+  const setSection = (value: Section) =>
+    navigate(
+      value === "referrals" ? "/referrals" : `/profile?section=${value}`,
+    );
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<UpdateProfileRequest>({});
   const [notice, setNotice] = useState("");
@@ -294,12 +337,49 @@ export default function ProfilePage() {
       <AppHeader />
       <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
         <div className="grid gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 lg:hidden">
-          <label className="text-xs font-semibold uppercase tracking-wide text-gray-500" htmlFor="mobile-profile-section">Your account</label>
-          <select id="mobile-profile-section" aria-label="Profile section" value={section} className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm" onChange={event => event.target.value === "referrals" ? navigate("/referrals") : event.target.value === "billing" ? navigate("/subscription") : setSection(event.target.value as typeof section)}>
-            {groups.map(group => <optgroup key={group.title} label={group.title}>{group.links.map(link => <option key={link.key} value={link.key}>{link.label}</option>)}</optgroup>)}
-            <optgroup label="Account"><option value="settings">Settings</option>{user && ["SELLER", "BUSINESS"].includes(user.registrationType || "") && <option value="billing">Subscription & billing</option>}</optgroup>
+          <label
+            className="text-xs font-semibold uppercase tracking-wide text-gray-500"
+            htmlFor="mobile-profile-section"
+          >
+            Your account
+          </label>
+          <select
+            id="mobile-profile-section"
+            aria-label="Profile section"
+            value={section === "wallet-pin" ? "wallet" : section}
+            className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm"
+            onChange={(event) =>
+              event.target.value === "referrals"
+                ? navigate("/referrals")
+                : event.target.value === "billing"
+                  ? navigate("/subscription")
+                  : setSection(event.target.value as typeof section)
+            }
+          >
+            {groups.map((group) => (
+              <optgroup key={group.title} label={group.title}>
+                {group.links.map((link) => (
+                  <option key={link.key} value={link.key}>
+                    {link.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+            <optgroup label="Account">
+              <option value="settings">Settings</option>
+              {user &&
+                ["SELLER", "BUSINESS"].includes(
+                  user.registrationType || "",
+                ) && <option value="billing">Subscription & billing</option>}
+            </optgroup>
           </select>
-          <button type="button" onClick={() => setConfirmSignOut(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-4 py-3 text-sm font-medium text-red-600"><LogOut size={17} /> Sign out</button>
+          <button
+            type="button"
+            onClick={() => setConfirmSignOut(true)}
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-4 py-3 text-sm font-medium text-red-600"
+          >
+            <LogOut size={17} /> Sign out
+          </button>
         </div>
         <aside
           aria-label="Profile navigation"
@@ -392,6 +472,30 @@ export default function ProfilePage() {
                 Retry
               </button>
             </div>
+          ) : section === "wallet-pin" ? (
+            <section className="max-w-lg">
+              <h1 className="mb-6 text-xl font-semibold">
+                Wallet PIN settings
+              </h1>
+              <WalletPinForm
+                userId={user.id}
+                onDone={() => {
+                  const destination = params.get("returnTo");
+                  navigate(
+                    destination?.startsWith("/checkout/wallet/") &&
+                      !destination.startsWith("//")
+                      ? destination
+                      : "/profile?section=wallet",
+                  );
+                }}
+              />
+              <button
+                className="mt-5 text-sm text-[#22b162]"
+                onClick={() => navigate("/profile?section=wallet")}
+              >
+                Back to wallet
+              </button>
+            </section>
           ) : section === "wallet" ? (
             <div>
               {user.registrationType !== "BUYER" && (
@@ -413,7 +517,7 @@ export default function ProfilePage() {
               <WalletSection userId={user.id} />
             </div>
           ) : section === "referrals" ? (
-            <ReferralsSection userId={user.id} />
+            <ReferralsSection />
           ) : section === "profile" ? (
             <ProfileMain
               user={user}
@@ -427,6 +531,16 @@ export default function ProfilePage() {
                   ? "FAQs"
                   : section.charAt(0).toUpperCase() + section.slice(1)}
               </h1>
+              {section === "settings" && (
+                <Link
+                  to="/profile/wallet-pin"
+                  className="mt-6 flex items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm"
+                >
+                  <LockKeyhole size={20} />
+                  <span className="flex-1">Set / change wallet PIN</span>
+                  <ChevronRight size={18} />
+                </Link>
+              )}
               {section === "address" ? (
                 <div className="mt-6 space-y-5">
                   <Info label="State" value={user.state} />

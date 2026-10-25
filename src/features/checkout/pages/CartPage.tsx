@@ -1,7 +1,7 @@
 import type { CartItem } from "../../../context/CartContext";
 import { cartProductKey } from "../../../shared/products/productOptions";
 import { PackageOpen, Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../store/store";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -112,12 +112,23 @@ export default function CartPage() {
   );
   const {
     items,
-    itemCount,
-    subtotal,
+    checkoutSelection,
+    setCheckoutSelection,
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
   } = useCart();
+  const selectedItems = items.filter(
+    (item) =>
+      !checkoutSelection ||
+      checkoutSelection.includes(cartProductKey(item.product)),
+  );
+  const itemCount = selectedItems.reduce((sum, item) => sum + item.quantity, 0),
+    subtotal = selectedItems.reduce(
+      (sum, item) => sum + item.quantity * item.product.price,
+      0,
+    );
+  const recommendations = useRef<HTMLDivElement>(null);
   const {
     products,
     vendors,
@@ -148,14 +159,14 @@ export default function CartPage() {
   );
   return (
     <CommerceLayout>
-      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 sm:py-12 lg:px-10">
+      <main className="commerce-design">
         {token && ordersError ? (
           <p role="alert" className="text-sm text-red-600">
             We could not load your saved cart and orders.
           </p>
         ) : null}
         <h1 className="text-2xl font-semibold sm:text-3xl">Cart</h1>
-        <div className="mt-8">
+        <div className={tab === "new" && !requestedTab ? "hidden" : "mt-8"}>
           <CartTabs
             active={tab}
             counts={{
@@ -167,8 +178,39 @@ export default function CartPage() {
           />
         </div>
 
+        {tab === "new" && (
+          <div className="mb-7 mt-10 flex items-center justify-between">
+            <label className="flex items-center gap-3 text-sm text-gray-500">
+              <input
+                type="checkbox"
+                aria-label="Select all cart items"
+                className="h-4 w-4 accent-[#22b162]"
+                checked={
+                  !!items.length && selectedItems.length === items.length
+                }
+                onChange={(event) =>
+                  setCheckoutSelection(event.target.checked ? null : [])
+                }
+              />
+              Select All
+            </label>
+            <button
+              disabled={!selectedItems.length}
+              onClick={() => {
+                selectedItems.forEach((item) =>
+                  removeFromCart(cartProductKey(item.product)),
+                );
+                setCheckoutSelection(null);
+              }}
+              className="rounded-lg bg-[#22b162] px-5 py-2.5 text-xs text-white disabled:opacity-40"
+            >
+              Delete All
+            </button>
+          </div>
+        )}
+
         {tab === "new" ? (
-          <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="commerce-columns mt-6">
             <section className="space-y-5">
               {unavailableItems.length ? (
                 <p
@@ -207,27 +249,59 @@ export default function CartPage() {
               )}
               {items.length ? (
                 items.map((item) => (
-                  <CartItemCard
+                  <div
                     key={cartProductKey(item.product)}
-                    item={item}
-                    quotedTotal={
-                      quote.currentData
-                        ? quotedItemTotal(quote.currentData.items, items, item)
-                        : undefined
-                    }
-                    vendor={vendors.find(
-                      (vendor) => vendor.id === item.product.vendorId,
-                    )}
-                    onDecrease={() =>
-                      decreaseQuantity(cartProductKey(item.product))
-                    }
-                    onIncrease={() =>
-                      increaseQuantity(cartProductKey(item.product))
-                    }
-                    onRemove={() =>
-                      removeFromCart(cartProductKey(item.product))
-                    }
-                  />
+                    className="grid grid-cols-[18px_minmax(0,1fr)] items-center gap-4"
+                  >
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${item.product.name}`}
+                      className="h-4 w-4 accent-[#22b162]"
+                      checked={selectedItems.includes(item)}
+                      onChange={(event) =>
+                        setCheckoutSelection(
+                          event.target.checked
+                            ? [
+                                ...selectedItems.map((selected) =>
+                                  cartProductKey(selected.product),
+                                ),
+                                cartProductKey(item.product),
+                              ]
+                            : selectedItems
+                                .filter((selected) => selected !== item)
+                                .map((selected) =>
+                                  cartProductKey(selected.product),
+                                ),
+                        )
+                      }
+                    />
+                    <CartItemCard
+                      item={item}
+                      quotedTotal={
+                        quote.currentData
+                          ? selectedItems.includes(item)
+                            ? quotedItemTotal(
+                                quote.currentData.items,
+                                selectedItems,
+                                item,
+                              )
+                            : item.quantity * item.product.price
+                          : undefined
+                      }
+                      vendor={vendors.find(
+                        (vendor) => vendor.id === item.product.vendorId,
+                      )}
+                      onDecrease={() =>
+                        decreaseQuantity(cartProductKey(item.product))
+                      }
+                      onIncrease={() =>
+                        increaseQuantity(cartProductKey(item.product))
+                      }
+                      onRemove={() =>
+                        removeFromCart(cartProductKey(item.product))
+                      }
+                    />
+                  </div>
                 ))
               ) : (
                 <div className="rounded-2xl border border-dashed border-[#d8d8d8] px-6 py-16 text-center">
@@ -262,6 +336,7 @@ export default function CartPage() {
               quote={quote.currentData}
               onCheckout={
                 catalogLoading ||
+                !selectedItems.length ||
                 !!catalogError ||
                 !!unavailableItems.length ||
                 !quote.currentData ||
@@ -273,6 +348,75 @@ export default function CartPage() {
             />
           </div>
         ) : null}
+
+        {tab === "new" && products.length > 0 && (
+          <section className="mt-14">
+            <div className="mb-8 flex items-center justify-between">
+              <h2 className="text-xl font-bold">Recommended for You</h2>
+              <div className="flex gap-4">
+                <button
+                  aria-label="Previous recommendations"
+                  onClick={() =>
+                    recommendations.current?.scrollBy({
+                      left: -500,
+                      behavior: "smooth",
+                    })
+                  }
+                  className="grid h-10 w-10 place-items-center rounded-full border border-gray-300 text-2xl text-gray-500"
+                >
+                  ‹
+                </button>
+                <button
+                  aria-label="Next recommendations"
+                  onClick={() =>
+                    recommendations.current?.scrollBy({
+                      left: 500,
+                      behavior: "smooth",
+                    })
+                  }
+                  className="grid h-10 w-10 place-items-center rounded-full border border-gray-600 text-2xl"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+            <div
+              ref={recommendations}
+              className="flex gap-5 overflow-x-auto pb-5"
+            >
+              {products
+                .filter(
+                  (product) =>
+                    !items.some((item) => item.product.id === product.id),
+                )
+                .slice(0, 12)
+                .map((product) => (
+                  <button
+                    key={product.id}
+                    onClick={() =>
+                      navigate(
+                        `/vendors/${product.vendorId}/products/${product.id}`,
+                      )
+                    }
+                    className="w-52 shrink-0 rounded-xl border border-gray-100 p-3 text-left"
+                  >
+                    <MediaImage
+                      src={product.image}
+                      alt={product.name}
+                      kind="product"
+                      className="h-40 w-full rounded-lg bg-[#f8f8f8] object-contain"
+                    />
+                    <strong className="mt-3 block">
+                      {formatNaira(product.price)}
+                    </strong>
+                    <span className="mt-1 line-clamp-2 text-sm text-gray-500">
+                      {product.name}
+                    </span>
+                  </button>
+                ))}
+            </div>
+          </section>
+        )}
 
         {tab === "ongoing" ? (
           <section className="mt-6 space-y-6">

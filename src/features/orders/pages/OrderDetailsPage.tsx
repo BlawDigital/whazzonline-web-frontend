@@ -302,9 +302,9 @@ export default function OrderDetailsPage() {
               <button
                 disabled={!canConfirmDelivery(order) || confirming}
                 onClick={() => setConfirmingDialog(true)}
-                className="mx-auto mt-12 block min-h-14 w-full max-w-[310px] rounded-xl bg-[#22b162] px-5 text-sm font-bold text-white disabled:opacity-45"
+                className="mx-auto mt-12 block min-h-14 w-full max-w-[310px] rounded-xl border border-[#22b162] bg-[#22b162] px-5 text-sm font-bold text-white disabled:border-gray-100 disabled:bg-white disabled:font-normal disabled:text-gray-400"
               >
-                {confirming ? "Confirming…" : "Confirm delivery"}
+                {confirming ? "Confirming…" : state === "completed" ? "Delivery confirmed" : "Confirm delivery"}
               </button>
               {state === "ongoing" && order.paymentStatus !== "paid" && (
                 <p className="mt-3 text-center text-xs text-gray-500">

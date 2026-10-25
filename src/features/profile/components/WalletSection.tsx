@@ -16,10 +16,15 @@ import {
 } from "../api/profileFinanceApi";
 import { formatMoney, TransactionList } from "./TransactionList";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
+import { Link } from "react-router-dom";
 type Status = "ALL" | WalletTransaction["status"];
 const pageSize = 10;
 export function WalletSection({ userId }: { userId: string }) {
-  const wallet = useGetWalletQuery(userId);
+  const wallet = useGetWalletQuery(userId, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
+
   const transactions = useGetWalletTransactionsQuery(userId);
   const [history, setHistory] = useState(false);
   const [filter, setFilter] = useState<Status>("ALL");
@@ -170,6 +175,14 @@ export function WalletSection({ userId }: { userId: string }) {
         </section>
       )}
       <section className={history ? "mt-6" : "mt-16"}>
+        {!history && (
+          <Link
+            to="/profile/wallet-pin"
+            className="mb-6 inline-block rounded-full border border-gray-200 px-5 py-3 text-sm text-[#22b162]"
+          >
+            Set / change wallet PIN
+          </Link>
+        )}
         {history && (
           <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">

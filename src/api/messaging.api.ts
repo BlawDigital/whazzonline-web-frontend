@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { sessionFetch } from "../core/api/sessionFetch";
 
 import type {
   ChatMessage,
@@ -9,6 +10,7 @@ import type { Conversation } from "../features/chat/types/chat";
 export const messagingApi = createApi({
   reducerPath: "messagingApi",
   baseQuery: fetchBaseQuery({
+    fetchFn: sessionFetch,
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as { auth: { accessToken: string | null } })

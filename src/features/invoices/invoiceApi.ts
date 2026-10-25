@@ -1,5 +1,16 @@
 import { commerceApi } from "../../api/commerce.api";
 export type Invoice = {
+  walletPaymentTotal: number;
+  walletPaymentAvailable: boolean;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  merchantProfileId?: string;
+  recipient?: {
+    name: string;
+    email?: string;
+    phone?: string;
+    userId?: string;
+  } | null;
   id: string;
   number: string;
   orderId: string;
@@ -28,6 +39,7 @@ export type Invoice = {
     quantity: number;
     unitPrice: number;
     imageUri: string;
+    selectedVariants?: Record<string, string>;
   }[];
   reports: {
     id: string;

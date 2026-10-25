@@ -1,4 +1,7 @@
-import { selectionKey } from "../../../shared/products/productOptions";
+import {
+  selectionKey,
+  cartProductKey,
+} from "../../../shared/products/productOptions";
 import {
   getCheckoutAttempt,
   saveCheckoutAttempt,
@@ -6,7 +9,7 @@ import {
 } from "../utils/checkoutAttempt";
 import { storeInvoices } from "../../invoices/invoiceApi";
 import { ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../store/store";
@@ -31,7 +34,27 @@ import { useCartQuote } from "../hooks/useCartQuote";
 export default function CheckoutPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { items, itemCount, subtotal, clearCart } = useCart();
+  const {
+    items: allItems,
+    checkoutSelection,
+    removeFromCart,
+    setCheckoutSelection,
+  } = useCart();
+  const items = allItems.filter(
+    (item) =>
+      !checkoutSelection ||
+      checkoutSelection.includes(cartProductKey(item.product)),
+  );
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0),
+    subtotal = items.reduce(
+      (sum, item) => sum + item.quantity * item.product.price,
+      0,
+    );
+  const submission = useRef(false);
+  const clearCart = () => {
+    items.forEach((item) => removeFromCart(cartProductKey(item.product)));
+    setCheckoutSelection(null);
+  };
   const accessToken = useSelector((state: RootState) => state.auth.accessToken);
   const isGuest = !accessToken;
   const ownerId = (() => {
@@ -84,7 +107,9 @@ export default function CheckoutPage() {
       : null;
   const isProcessing = isLoading || isSyncing || isGuestLoading;
   const quote = useCartQuote(address?.label);
-  const submit = async () => {
+  const submit = async (invoiceOnly = false) => {
+    if (submission.current) return;
+    submission.current = true;
     setError(null);
     try {
       if (!address) {
@@ -140,6 +165,10 @@ export default function CheckoutPage() {
         guestAccessToken = attempt.token;
       // Guest checkout
       if (isGuest) {
+        if (paymentMethod === "wallet") {
+          setError("Sign in to use your wallet, or select another payment method.");
+          return;
+        }
         const { firstName, lastName, email, phone } = guestDetails;
         if (
           !firstName.trim() ||
@@ -158,7 +187,7 @@ export default function CheckoutPage() {
           email: email.trim(),
           phone: phone.trim(),
           address,
-          paymentMethod,
+          paymentMethod: paymentMethod === "wallet" ? "bank" : paymentMethod,
           items: items.map(({ product, quantity }) => ({
             productId: product.id,
             selectedVariants: product.selectedVariants,
@@ -225,15 +254,20 @@ export default function CheckoutPage() {
         idempotencyKey: checkoutKey,
         address,
         cartSelection: selection,
-        paymentMethod,
+        paymentMethod: paymentMethod === "wallet" ? "bank" : paymentMethod,
       }).unwrap();
       storeInvoices(receipt);
       clearCheckoutAttempt();
       clearCart();
-      navigate("/checkout/invoices?order=" + receipt.id, {
-        replace: true,
-        state: receipt,
-      });
+      navigate(
+        paymentMethod === "wallet" && !invoiceOnly
+          ? `/checkout/wallet/${receipt.id}`
+          : "/checkout/invoices?order=" + receipt.id,
+        {
+          replace: true,
+          state: receipt,
+        },
+      );
     } catch (requestError) {
       setError(
         getApiErrorMessage(
@@ -241,16 +275,18 @@ export default function CheckoutPage() {
           "We could not place your order. Your cart is safe; please try again.",
         ),
       );
+    } finally {
+      submission.current = false;
     }
   };
   return (
     <CommerceLayout>
-      <main className="mx-auto min-h-[62vh] w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
+      <main className="commerce-design">
         <CommerceBreadcrumb
           items={[{ label: "Cart", to: "/cart" }, { label: "Checkout" }]}
         />
 
-        <h1 className="mt-10 text-2xl font-semibold sm:text-3xl">Checkout</h1>
+        <h1 className="sr-only">Checkout</h1>
 
         {isGuest ? (
           <section className="mt-7 rounded-2xl border border-[#e7e7e7] bg-white p-5 sm:p-6">
@@ -369,6 +405,7 @@ export default function CheckoutPage() {
           <div className="mt-4">
             <PaymentMethodSelector
               value={paymentMethod}
+              guest={isGuest}
               onChange={setPaymentMethod}
             />
           </div>
@@ -379,7 +416,11 @@ export default function CheckoutPage() {
             <p>
               {paymentMethod === "pay_on_delivery"
                 ? "You will pay for your order when it arrives. Please ensure your delivery contact details are correct."
-                : "You will receive an invoice for each merchant, with bank details. Your receipt appears after the merchant confirms payment."}
+                : paymentMethod === "wallet"
+                  ? "Enter your wallet PIN on the next screen to authorize this payment."
+                  : paymentMethod === "card"
+                    ? "Continue to your merchant invoice to pay through their connected secure checkout."
+                    : "You will receive an invoice for each merchant, with bank details. Your receipt appears after the merchant confirms payment."}
             </p>
           </div>
 
@@ -389,7 +430,7 @@ export default function CheckoutPage() {
             </div>
           ) : null}
 
-          <div className="mt-9 flex justify-center">
+          <div className="mt-9 flex flex-col items-center gap-3">
             <button
               type="button"
               disabled={
@@ -401,14 +442,20 @@ export default function CheckoutPage() {
                 !!quote.error
               }
               onClick={() => void submit()}
-              className="h-12 w-full max-w-xs rounded-xl bg-[#24b56a] text-sm font-semibold text-white hover:bg-[#1f9e5d] disabled:cursor-not-allowed disabled:bg-[#a7d8bd]"
+              className="h-14 w-full max-w-xs rounded-xl bg-[#24b56a] text-sm font-semibold text-white hover:bg-[#1f9e5d] disabled:cursor-not-allowed disabled:bg-[#a7d8bd]"
             >
               {isProcessing ? (
                 <LoadingSkeleton variant="inline" label="Processing order" />
               ) : (
-                "Place order"
+                "Proceed to payment"
               )}
             </button>
+            <button
+              type="button"
+              disabled={isProcessing || itemCount === 0 || catalogLoading || !address || !quote.currentData || !!quote.error}
+              onClick={() => void submit(true)}
+              className="h-14 w-full max-w-xs rounded-xl border border-gray-100 text-sm disabled:opacity-50"
+            >View Invoice</button>
           </div>
         </section>
       </main>

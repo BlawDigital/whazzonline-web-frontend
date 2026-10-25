@@ -24,7 +24,7 @@ export function OrderSummaryCard({
     <section
       className={`rounded-xl border border-[#dedede] bg-[#fafafa] ${compact ? "p-5 sm:p-7" : "p-5 sm:p-6"}`}
     >
-      <h2 className="text-[18px] text-[#1C1C1C] sm:text-[20px]">
+      <h2 className="border-b border-[#e7e7e7] pb-5 text-[18px] font-bold text-[#1C1C1C]">
         Order Summary
       </h2>
       <div className="mt-5 space-y-4 text-[14px] font-normal text-[#545454] sm:text-[16px]">
@@ -35,7 +35,7 @@ export function OrderSummaryCard({
           </span>
         </div>
         <div className="flex justify-between gap-4">
-          <span>Delivery fee if agreed with merchant</span>
+          <span>Delivery Fee</span>
           <span className="text-left font-medium text-[16px] text-[#1C1C1C]">
             {formatNaira(quote?.deliveryFee ?? DELIVERY_FEE)}
           </span>
@@ -54,11 +54,9 @@ export function OrderSummaryCard({
         </p>
       )}
       <div className="my-5 border-t border-[#e8e8e8]" />
-      <div className="flex items-center justify-between gap-4 text-[16px] ">
+      <div className="flex items-center justify-between gap-4 text-[16px] font-bold">
         <span>Total Amount</span>
-        <span className="text-[24px] text-[#20ad65]">
-          {formatNaira(total)}
-        </span>
+        <span className="text-[24px] text-[#20ad65]">{formatNaira(total)}</span>
       </div>
       {onCheckout ? (
         <div className="mt-6 flex flex-col items-center space-y-3">
@@ -80,9 +78,6 @@ export function OrderSummaryCard({
           ) : null}
         </div>
       ) : null}
-      <p className="mt-5 text-center text-xs text-gray-500">
-        Pay the merchant directly.
-      </p>
     </section>
   );
 }

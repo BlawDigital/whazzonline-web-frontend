@@ -106,6 +106,14 @@ export default function SellerOrdersPage() {
         </section>
       )}
       <OrderSupport past />
+      <div className="mt-10 text-center">
+        <Link
+          to="/seller/orders/create"
+          className="inline-flex min-h-12 w-full max-w-xs items-center justify-center rounded-full bg-[#22b162] px-6 text-sm font-medium text-white"
+        >
+          Create Order
+        </Link>
+      </div>
     </main>
   );
 }

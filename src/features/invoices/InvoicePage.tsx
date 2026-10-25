@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Check, Copy, Printer, X } from "lucide-react";
+import { Download, Printer, X } from "lucide-react";
+import { InvoiceDocument } from "./InvoiceDocument";
 import { CommerceLayout } from "../checkout/components/CommerceLayout";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { formatNaira } from "../checkout/utils/currency";
@@ -16,7 +17,6 @@ import {
   invoiceToken,
 } from "./invoiceApi";
 import { getApiErrorMessage } from "../../core/api/getApiErrorMessage";
-import { PaymentDocumentBrand } from "../../shared/components/PaymentDocumentBrand";
 function ConfirmDialog({
   onClose,
   onConfirm,
@@ -159,18 +159,35 @@ export default function InvoicePage() {
   return (
     <div className="print:[&_header]:hidden print:[&_footer]:hidden">
       <CommerceLayout>
-        <main className="mx-auto min-h-[65vh] w-full max-w-3xl px-5 py-10 print:max-w-none print:p-0">
+        <main className="commerce-design print:max-w-none print:p-0">
           <div className="mb-6 flex items-center justify-between gap-4 print:hidden">
-            <Link to="/chat" className="text-sm text-gray-500">
-              ‹ Chats &amp; Orders
-            </Link>
-            <button
-              onClick={() => window.print()}
-              className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm"
+            <Link
+              to={
+                invoice
+                  ? invoice.isMerchant
+                    ? "/seller/orders"
+                    : `/orders/${invoice.orderId}`
+                  : "/chat"
+              }
+              className="text-xs"
             >
-              <Printer size={16} />
-              Print / Save PDF
-            </button>
+              ‹ BACK TO ORDER
+            </Link>
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={() => window.print()}
+                className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm"
+              >
+                <Printer size={16} />
+                Print Invoice
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="flex items-center gap-2 rounded-lg bg-[#22b162] px-4 py-3 text-xs font-semibold text-white"
+              >
+                <Download size={16} /> Download PDF
+              </button>
+            </div>
           </div>
           {!ready || query.isLoading || (query.isFetching && !invoice) ? (
             <LoadingSkeleton label="Loading invoice" />
@@ -190,170 +207,17 @@ export default function InvoicePage() {
             </div>
           ) : (
             <>
-              <section className="rounded-2xl border border-gray-100 p-6 sm:p-9 print:border-0">
-                <PaymentDocumentBrand />
-                <div className="flex flex-wrap justify-between gap-4">
-                  <div>
-                    <h1 className="text-2xl font-semibold">
-                      {invoice.status === "PAID"
-                        ? "Payment receipt"
-                        : "Merchant invoice"}
-                    </h1>
-                    <p className="mt-2 break-all text-[11px] text-gray-400">
-                      {invoice.receiptNumber ?? invoice.number}
-                    </p>
-                  </div>
-                  <span
-                    className={`h-fit rounded-full px-4 py-2 text-xs font-semibold ${invoice.status === "PAID" ? "bg-green-50 text-[#21b163]" : invoice.status === "VOID" ? "bg-red-50 text-red-500" : "bg-amber-50 text-amber-700"}`}
+              <InvoiceDocument invoice={invoice} />
+              {invoice.walletPaymentAvailable && !invoice.isMerchant && (
+                <div className="commerce-center-actions print:hidden">
+                  <Link
+                    to={`/checkout/wallet/${invoice.orderId}`}
+                    className="commerce-primary"
                   >
-                    {invoice.status === "PAID"
-                      ? "Paid"
-                      : invoice.status === "PAYMENT_REPORTED"
-                        ? "Awaiting merchant confirmation"
-                        : invoice.status === "VOID"
-                          ? "Cancelled / expired"
-                          : "Payment pending"}
-                  </span>
+                    Pay from Wallet · {formatNaira(invoice.walletPaymentTotal)}
+                  </Link>
                 </div>
-                <div className="mt-7 grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <p className="text-xs text-gray-400">Merchant</p>
-                    <h2 className="mt-1 text-base font-semibold">
-                      {invoice.merchantName}
-                    </h2>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-400">Customer</p>
-                    <p className="mt-1 text-sm">
-                      {invoice.customerName || "Guest shopper"}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-500">
-                      {invoice.deliveryAddress}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-7 divide-y divide-gray-100 border-y border-gray-100">
-                  {invoice.items.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex justify-between gap-4 py-4 text-sm"
-                    >
-                      <div>
-                        <p className="font-medium">{item.name}</p>
-                        <p className="mt-1 text-xs text-gray-400">
-                          {item.quantity} × {formatNaira(item.unitPrice)}
-                        </p>
-                      </div>
-                      <strong className="shrink-0 font-medium">
-                        {formatNaira(item.quantity * item.unitPrice)}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-                <div className="ml-auto mt-5 max-w-sm space-y-2 text-sm">
-                  <p className="flex justify-between">
-                    <span className="text-gray-500">Subtotal</span>
-                    {formatNaira(invoice.subtotal)}
-                  </p>
-                  <p className="flex justify-between">
-                    <span className="text-gray-500">
-                      Delivery paid to merchant
-                    </span>
-                    {formatNaira(invoice.deliveryFee)}
-                  </p>
-                  <p className="flex justify-between border-t border-gray-100 pt-3 text-lg font-semibold">
-                    <span>Total</span>
-                    <span className="text-[#21b163]">
-                      {formatNaira(invoice.total)}
-                    </span>
-                  </p>
-                </div>
-                {invoice.status === "PAID" ? (
-                  <div className="mt-7 rounded-xl bg-green-50 p-4">
-                    <p className="flex items-center gap-2 text-sm font-semibold text-[#21b163]">
-                      <Check size={18} />
-                      Payment confirmed
-                    </p>
-                    <p className="mt-2 text-xs leading-5 text-gray-600">
-                      {invoice.paymentMethod === "card"
-                        ? "Verified through the merchant’s Paystack account."
-                        : "Confirmed received by the merchant."}{" "}
-                      Paid{" "}
-                      {invoice.paidAt
-                        ? new Date(invoice.paidAt).toLocaleString("en-GB")
-                        : ""}
-                      .
-                    </p>
-                    <p className="mt-1 break-all text-xs text-gray-500">
-                      Reference: {invoice.confirmationReference}
-                    </p>
-                  </div>
-                ) : invoice.status === "VOID" ? (
-                  <p className="mt-7 rounded-xl bg-red-50 p-5 text-sm text-red-700">
-                    This invoice was cancelled or expired. Do not send payment.
-                    Contact the merchant if you have already transferred.
-                  </p>
-                ) : (
-                  <div className="mt-7 rounded-xl bg-[#f2faf6] p-5">
-                    <h2 className="text-sm font-semibold">
-                      {invoice.status === "PAYMENT_REPORTED"
-                        ? "Transfer reported — wait for merchant confirmation"
-                        : `Pay directly to ${invoice.merchantName}`}
-                    </h2>
-                    <dl className="mt-4 grid gap-3 text-sm">
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-gray-500">Bank</dt>
-                        <dd>{invoice.bank.bankName}</dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-gray-500">Account name</dt>
-                        <dd className="text-right">
-                          {invoice.bank.accountName}
-                        </dd>
-                      </div>
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-gray-500">Account number</dt>
-                        <dd className="flex items-center gap-2 font-semibold">
-                          {invoice.bank.accountNumber}
-                          <button
-                            aria-label="Copy account number"
-                            onClick={() =>
-                              void action(() =>
-                                navigator.clipboard.writeText(
-                                  invoice.bank.accountNumber,
-                                ),
-                              )
-                            }
-                            className="print:hidden"
-                          >
-                            <Copy size={15} />
-                          </button>
-                        </dd>
-                      </div>
-                    </dl>
-                    <p className="mt-4 text-xs leading-5 text-gray-500">
-                      Include the invoice number in your transfer narration.
-                      Whazzonline does not collect this goods payment. Your
-                      receipt appears after the merchant confirms receipt.
-                    </p>
-                  </div>
-                )}
-                {invoice.paymentIssue && (
-                  <p className="mt-4 rounded-xl bg-amber-50 p-4 text-xs leading-5 text-amber-800">
-                    Payment was received after the invoice was cancelled. This
-                    receipt records the payment; contact the merchant to arrange
-                    fulfilment or a refund.
-                  </p>
-                )}
-                <p className="mt-5 text-[11px] text-gray-400">
-                  Issued{" "}
-                  {new Date(invoice.createdAt).toLocaleDateString("en-GB")} ·{" "}
-                  {invoice.status === "PAID"
-                    ? `Invoice ${invoice.number}`
-                    : `Payment due before ${new Date(invoice.expiresAt).toLocaleString("en-GB")}`}
-                </p>
-              </section>
-
+              )}
               {invoice.status !== "VOID" && invoice.status !== "PAID" && (
                 <section className="mt-6 rounded-2xl border border-gray-100 p-6 print:hidden">
                   {invoice.isMerchant ? (

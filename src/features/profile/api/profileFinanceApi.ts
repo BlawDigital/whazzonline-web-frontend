@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { sessionFetch } from "../../../core/api/sessionFetch";
 import type { RootState } from "../../../store/store";
 export type WalletSummary = {
   accountName: string;
@@ -97,6 +98,7 @@ const base = (userId: string) =>
 export const profileFinanceApi = createApi({
   reducerPath: "profileFinanceApi",
   baseQuery: fetchBaseQuery({
+    fetchFn: sessionFetch,
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as RootState).auth.accessToken;
