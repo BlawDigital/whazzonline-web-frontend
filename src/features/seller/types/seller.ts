@@ -1,4 +1,5 @@
 export type StoreProfile = {
+  storefrontDetails?: import("../../merchants/storefrontDetails").StorefrontDetails;
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
   representativeName?: string | null;

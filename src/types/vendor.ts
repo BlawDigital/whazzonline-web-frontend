@@ -1,5 +1,7 @@
 import type { ProductVariant } from "../shared/products/productOptions";
+import type { StorefrontDetails } from "../features/merchants/storefrontDetails";
 export interface Vendor {
+  storefrontDetails?: StorefrontDetails;
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
   representativeName?: string | null;

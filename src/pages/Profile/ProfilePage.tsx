@@ -9,6 +9,10 @@ import {
   LockKeyhole,
   LogOut,
   Settings,
+  UserRound,
+  MapPin,
+  Wallet,
+  Gift,
   ShieldHalf,
   X,
 } from "lucide-react";
@@ -87,7 +91,7 @@ function Info({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <dt className="text-xs text-gray-400">{label}</dt>
-      <dd className="mt-1 text-sm font-medium text-gray-800">
+      <dd className="mt-1 break-words text-sm font-medium text-gray-800">
         {display(value)}
       </dd>
     </div>
@@ -113,7 +117,7 @@ function ProfileMain({
       : null;
   return (
     <>
-      <div className="rounded-[22px] bg-[#fafafa] p-5 sm:p-8">
+      <div className="rounded-[22px] border border-[#e3eee8] bg-gradient-to-br from-[#eef8f3] to-white p-5 sm:p-8">
         <div className="flex items-center gap-4 sm:gap-8">
           <div className="relative shrink-0">
             <MediaImage
@@ -134,7 +138,7 @@ function ProfileMain({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold leading-tight text-gray-900 sm:text-3xl">
+            <h1 className="break-words text-lg font-semibold leading-snug text-gray-900 sm:text-3xl">
               {name}
             </h1>
 
@@ -150,15 +154,17 @@ function ProfileMain({
         <button
           type="button"
           onClick={onEdit}
-          className="mt-5 w-full rounded-lg bg-black px-6 py-3 text-xs font-semibold text-white hover:bg-gray-800 sm:mt-6 sm:w-auto"
+          className="mt-5 w-full rounded-full bg-[#085e55] px-6 py-3 text-sm font-medium text-white hover:bg-[#064c45] sm:mt-6 sm:w-auto"
         >
           Edit Profile
         </button>
       </div>
       <div className="mt-7 grid gap-7 lg:grid-cols-2 xl:gap-12">
-        <section className="rounded-[20px] border border-gray-200 p-6 sm:p-8">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Personal Information</h2>
+        <section className="min-w-0 rounded-[20px] border border-gray-200 p-5 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold sm:text-lg">
+              Personal Information
+            </h2>
             <button
               type="button"
               onClick={onEdit}
@@ -283,6 +289,7 @@ export default function ProfilePage() {
   const [form, setForm] = useState<UpdateProfileRequest>({});
   const [notice, setNotice] = useState("");
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [mobileNavigation, setMobileNavigation] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const user = (data?.user ?? data) as ProfileUser | undefined;
   const signOut = () => {
@@ -335,51 +342,99 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
-      <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
-        <div className="grid gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 lg:hidden">
-          <label
-            className="text-xs font-semibold uppercase tracking-wide text-gray-500"
-            htmlFor="mobile-profile-section"
+      <main className="mx-auto grid w-full max-w-[1600px] min-w-0 gap-5 px-4 pb-20 pt-5 sm:gap-8 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm lg:hidden">
+          <div className="flex items-center gap-3 px-1">
+            <p className="flex-1 text-sm font-semibold text-[#085e55]">
+              Your account
+            </p>
+            <button
+              type="button"
+              onClick={() => setMobileNavigation(!mobileNavigation)}
+              aria-expanded={mobileNavigation}
+              aria-controls="mobile-account-navigation"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-gray-50 px-3 text-xs"
+            >
+              {mobileNavigation ? "Close menu" : "All settings"}
+              <ChevronDown size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Sign out"
+              onClick={() => setConfirmSignOut(true)}
+              className="grid h-10 w-10 place-items-center rounded-full text-red-600 hover:bg-red-50"
+            >
+              <LogOut size={17} />
+            </button>
+          </div>
+          <nav
+            aria-label="Account shortcuts"
+            className="mt-3 grid grid-cols-4 gap-1"
           >
-            Your account
-          </label>
-          <select
-            id="mobile-profile-section"
-            aria-label="Profile section"
-            value={section === "wallet-pin" ? "wallet" : section}
-            className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm"
-            onChange={(event) =>
-              event.target.value === "referrals"
-                ? navigate("/referrals")
-                : event.target.value === "billing"
-                  ? navigate("/subscription")
-                  : setSection(event.target.value as typeof section)
-            }
-          >
-            {groups.map((group) => (
-              <optgroup key={group.title} label={group.title}>
-                {group.links.map((link) => (
-                  <option key={link.key} value={link.key}>
-                    {link.label}
-                  </option>
-                ))}
-              </optgroup>
+            {(
+              [
+                { key: "profile", label: "Profile", Icon: UserRound },
+                { key: "address", label: "Address", Icon: MapPin },
+                { key: "wallet", label: "Wallet", Icon: Wallet },
+                { key: "referrals", label: "Referrals", Icon: Gift },
+              ] as const
+            ).map(({ key, label, Icon }) => (
+              <button
+                type="button"
+                key={key}
+                onClick={() => {
+                  setSection(key);
+                  setMobileNavigation(false);
+                }}
+                aria-current={
+                  (section === "wallet-pin" ? "wallet" : section) === key
+                    ? "page"
+                    : undefined
+                }
+                className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl text-[11px] ${(section === "wallet-pin" ? "wallet" : section) === key ? "bg-[#eef8f3] font-semibold text-[#168a4c]" : "text-gray-500"}`}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
             ))}
-            <optgroup label="Account">
-              <option value="settings">Settings</option>
+          </nav>
+          {mobileNavigation && (
+            <nav
+              id="mobile-account-navigation"
+              aria-label="All account settings"
+              className="mt-3 grid gap-1 border-t border-gray-100 pt-2"
+            >
+              {[
+                { key: "about" as const, label: "About Whazzonline" },
+                { key: "faqs" as const, label: "FAQs" },
+                { key: "settings" as const, label: "Settings" },
+              ].map((link) => (
+                <button
+                  type="button"
+                  key={link.key}
+                  onClick={() => {
+                    setSection(link.key);
+                    setMobileNavigation(false);
+                  }}
+                  className="flex min-h-11 items-center justify-between rounded-lg px-3 text-left text-sm hover:bg-gray-50"
+                >
+                  {link.label}
+                  <ChevronRight size={16} />
+                </button>
+              ))}
               {user &&
                 ["SELLER", "BUSINESS"].includes(
                   user.registrationType || "",
-                ) && <option value="billing">Subscription & billing</option>}
-            </optgroup>
-          </select>
-          <button
-            type="button"
-            onClick={() => setConfirmSignOut(true)}
-            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-4 py-3 text-sm font-medium text-red-600"
-          >
-            <LogOut size={17} /> Sign out
-          </button>
+                ) && (
+                  <Link
+                    className="rounded-lg px-3 py-3 text-sm"
+                    to="/subscription"
+                  >
+                    Subscription & billing
+                  </Link>
+                )}
+            </nav>
+          )}
         </div>
         <aside
           aria-label="Profile navigation"

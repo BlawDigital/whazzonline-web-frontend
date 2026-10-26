@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Download, Printer, X } from "lucide-react";
 import { InvoiceDocument } from "./InvoiceDocument";
+import { TransferEvidence } from "./TransferEvidence";
 import { CommerceLayout } from "../checkout/components/CommerceLayout";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { formatNaira } from "../checkout/utils/currency";
@@ -126,6 +127,21 @@ export default function InvoicePage() {
     [dialog, setDialog] = useState(false),
     [rejectingId, setRejectingId] = useState<string | null>(null),
     [rejectionNote, setRejectionNote] = useState("");
+  const [evidence, setEvidence] = useState<File[]>([]);
+  const reportAttempt = useRef<
+    { signature: string; requestId: string } | undefined
+  >(undefined);
+  function reportRequestId() {
+    const signature = JSON.stringify([
+      invoiceId,
+      reference,
+      note,
+      evidence.map((file) => [file.name, file.size, file.lastModified]),
+    ]);
+    if (reportAttempt.current?.signature !== signature)
+      reportAttempt.current = { signature, requestId: crypto.randomUUID() };
+    return reportAttempt.current.requestId;
+  }
   const checked = useRef(false);
   const invoice = query.currentData;
   useEffect(() => {
@@ -237,6 +253,10 @@ export default function InvoicePage() {
                           <p className="font-semibold">
                             {item.reference} · {item.status}
                           </p>
+                          <TransferEvidence
+                            invoiceId={invoiceId}
+                            files={item.evidence ?? []}
+                          />
                           {item.note && (
                             <p className="mt-2 text-gray-500">{item.note}</p>
                           )}
@@ -311,7 +331,8 @@ export default function InvoicePage() {
                         Already transferred?
                       </h2>
                       <p className="mt-2 text-sm text-gray-500">
-                        Send the merchant your bank transaction reference.
+                        Attach your transfer receipt or enter a bank transaction
+                        reference.
                       </p>
                       <form
                         className="mt-4 space-y-3"
@@ -320,22 +341,58 @@ export default function InvoicePage() {
                           void action(() =>
                             report({
                               id: invoiceId,
-                              requestId: crypto.randomUUID(),
+                              requestId: reportRequestId(),
                               reference,
                               note,
+                              evidence,
                             }).unwrap(),
                           );
                         }}
                       >
                         <label className="block text-xs text-gray-500">
-                          Transfer reference
+                          Transfer reference (optional)
                           <input
-                            required
-                            minLength={2}
                             maxLength={120}
                             value={reference}
                             onChange={(e) => setReference(e.target.value)}
                             className="mt-2 block w-full rounded-lg border border-gray-200 p-3 text-sm"
+                          />
+                        </label>
+                        <label className="block text-xs text-gray-500">
+                          Transfer evidence (image or PDF)
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/png,image/jpeg,image/webp,application/pdf"
+                            disabled={reporting}
+                            onChange={(event) => {
+                              const files = Array.from(
+                                event.target.files ?? [],
+                              );
+                              if (
+                                files.length > 3 ||
+                                files.some(
+                                  (file) =>
+                                    file.size > 5 * 1024 * 1024 ||
+                                    ![
+                                      "image/png",
+                                      "image/jpeg",
+                                      "image/webp",
+                                      "application/pdf",
+                                    ].includes(file.type),
+                                )
+                              ) {
+                                setError(
+                                  "Choose up to 3 images or PDFs, no larger than 5 MB each.",
+                                );
+                                event.target.value = "";
+                                setEvidence([]);
+                                return;
+                              }
+                              setError("");
+                              setEvidence(files);
+                            }}
+                            className="mt-2 block w-full rounded-lg border border-gray-200 p-3"
                           />
                         </label>
                         <label className="block text-xs text-gray-500">
@@ -350,6 +407,7 @@ export default function InvoicePage() {
                         <button
                           disabled={
                             reporting ||
+                            (!reference.trim() && !evidence.length) ||
                             invoice.status === "PAYMENT_REPORTED" ||
                             invoice.paymentMethod === "card"
                           }

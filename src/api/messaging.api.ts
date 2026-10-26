@@ -21,6 +21,14 @@ export const messagingApi = createApi({
   }),
   tagTypes: ["Conversations", "Messages"],
   endpoints: (builder) => ({
+    favoriteConversation: builder.mutation<{favorite:boolean},{id:string;favorite:boolean}>({query:({id,...body}) => ({url:`/buyer/conversations/${encodeURIComponent(id)}/favorite`,method:"PATCH",body}),invalidatesTags:["Conversations"]}),
+    getActivity: builder.query<
+      { unreadChats: number; pendingOrders: number },
+      void
+    >({
+      query: () => "/buyer/conversations/activity",
+      providesTags: ["Conversations"],
+    }),
     getConversations: builder.query<MessagingSnapshot, void>({
       query: () => "/buyer/conversations",
       providesTags: ["Conversations"],
@@ -80,6 +88,8 @@ export const messagingApi = createApi({
 });
 
 export const {
+  useFavoriteConversationMutation,
+  useGetActivityQuery,
   useGetConversationsQuery,
   useStartConversationMutation,
   useGetMessagesQuery,

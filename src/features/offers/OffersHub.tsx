@@ -19,6 +19,8 @@ import {
   primaryButton,
 } from "./OfferShared";
 import { OfferBanner, OfferProductPreview } from "./OfferPreview";
+import { OfferStoryViewer } from "./OfferStoryViewer";
+import { MediaImage } from "../../shared/media/MediaImage";
 const statuses: [string, OfferStatus | "ALL"][] = [
   ["All", "ALL"],
   ["Active", "ACTIVE"],
@@ -60,6 +62,7 @@ function OffersHubContent({
   const [ownPage, setOwnPage] = useState(1);
   const [selectedGroup, setViewOffers] = useState<Offer[]>([]);
   const [selectedView, setView] = useState<Offer | null>(null);
+  const [showProduct, setShowProduct] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -179,13 +182,14 @@ function OffersHubContent({
     setPage(1);
     setOwnPage(1);
   }
-  if (view)
+  if (view && showProduct)
     return (
       <div>
         <button
           className="mb-8 flex items-center gap-2 text-xl font-medium"
           onClick={() => {
             setView(null);
+            setShowProduct(false);
             setDismissedOffer(requestedOffer);
           }}
         >
@@ -308,7 +312,7 @@ function OffersHubContent({
           filters={["All", ...Object.values(offerLabels)]}
         >
           <span className="ml-auto text-xs text-[#7b8390]">
-            {saved.length + (mine?.length || 0)} items found
+            {saved.length + discovery.length + (mine?.length || 0)} items found
           </span>
         </OfferSearch>
       </div>
@@ -364,7 +368,9 @@ function OffersHubContent({
         </section>
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
-        <h2 className="text-xl font-semibold sm:text-2xl">Saved Merchants</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">
+          For Merchants saved as contact
+        </h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Check out other offers from your saved contacts
         </p>
@@ -408,36 +414,64 @@ function OffersHubContent({
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Discover more deals from merchants
         </p>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {discovery.map((offer) => (
-            <button
-              type="button"
-              key={offer.id}
-              onClick={() => {
-                const group = grouped(discovery).find((items) =>
-                  items.some((item) => item.id === offer.id),
-                ) ?? [offer];
-                setViewOffers(group);
-                setView(offer);
-              }}
-              className="overflow-hidden rounded-2xl border border-gray-200 text-left transition hover:border-green-400"
-            >
-              <div className="pointer-events-none">
-                <OfferBanner offer={offer} />
-              </div>
-              <div className="p-5">
-                <p className="font-semibold">
-                  {offer.name || offerLabels[offer.type]}
-                </p>
-                <p className="mt-2 text-sm text-gray-500">
-                  {offer.vendorProfile?.storeName}
-                </p>
-                <p className="mt-2 text-xs text-green-700">
-                  {offerLabels[offer.type]}
-                </p>
-              </div>
-            </button>
-          ))}
+        <div className="mt-6 flex gap-5 overflow-x-auto pb-3">
+          {grouped(discovery)
+            .map((group) => group[0])
+            .map((offer) => (
+              <button
+                type="button"
+                key={offer.id}
+                onClick={() => {
+                  const group = grouped(discovery).find((items) =>
+                    items.some((item) => item.id === offer.id),
+                  ) ?? [offer];
+                  setViewOffers(group);
+                  setView(offer);
+                }}
+                className="w-72 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-[#f5f5f5] text-left transition hover:border-green-400"
+              >
+                <MediaImage
+                  src={
+                    offer.vendorProfile?.bannerUrl ||
+                    offer.mediaUrls?.[0] ||
+                    offer.products[0]?.imageUrls?.[0]
+                  }
+                  kind="product"
+                  alt=""
+                  className="h-24 w-full object-cover"
+                />
+                <div className="px-4 pb-4">
+                  <MediaImage
+                    src={offer.vendorProfile?.logoUrl}
+                    kind="avatar"
+                    alt=""
+                    className="relative -mt-12 mb-2 h-16 w-16 rounded-full border-4 border-white bg-white object-contain"
+                  />
+                  <p className="font-semibold">
+                    {offer.vendorProfile?.storeName}
+                  </p>
+                  <p className="mt-2 text-sm text-gray-500">
+                    {offer.vendorProfile?.description ||
+                      offer.name ||
+                      offerLabels[offer.type]}
+                  </p>
+                  <p className="mt-2 text-xs text-green-700">
+                    {[
+                      offer.vendorProfile?.category,
+                      offer.vendorProfile?.city,
+                      offer.vendorProfile?.state,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  {typeof offer.vendorProfile?.trusteeCount === "number" && (
+                    <p className="mt-2 text-xs text-[#008eff]">
+                      {offer.vendorProfile.trusteeCount.toLocaleString()} Trustees
+                    </p>
+                  )}
+                </div>
+              </button>
+            ))}
         </div>
         {!pending && !discovery.length && (
           <p className="py-7 text-sm text-gray-500">
@@ -447,6 +481,20 @@ function OffersHubContent({
           </p>
         )}
       </section>
+      {view && (
+        <OfferStoryViewer
+          offers={viewOffers}
+          selectedId={view.id}
+          onClose={() => {
+            setView(null);
+            setDismissedOffer(requestedOffer);
+          }}
+          onShop={(offer) => {
+            setView(offer);
+            setShowProduct(true);
+          }}
+        />
+      )}
     </div>
   );
 }

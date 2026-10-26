@@ -13,7 +13,8 @@ import { StoreProductCard } from "./components/StoreProductCard";
 import { VendorStoreHero } from "./components/VendorStoreHero";
 import { VendorMap } from "./components/VendorMap";
 import { VendorTrustees } from "./components/VendorTrustees";
-import { MerchantFeed, SaveMerchant, } from "../../features/merchants/MerchantContent";
+import { MerchantFeed } from "../../features/merchants/MerchantContent";
+import { WhazzStories } from "../../features/merchants/WhazzStories";
 import { MerchantAbout } from "../../features/merchants/MerchantAbout";
 import { MerchantAisles } from "../../features/merchants/MerchantAisles";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
@@ -114,7 +115,7 @@ export default function VendorDetailsPage() {
     <div className="min-h-screen bg-white">
       <AppHeader />
 
-      <main className="mx-auto w-full max-w-[1600px] px-4 pb-20 pt-7 sm:px-6 lg:px-8">
+      <main className="mx-auto w-[88.4%] max-w-[1440px] pb-20 pt-7">
         {/* <CommerceBreadcrumb
           items={[
             { label: "Home", to: "/vendors" },
@@ -123,15 +124,30 @@ export default function VendorDetailsPage() {
           ]}
         /> */}
 
-        <VendorStoreHero
-          vendor={vendor}
-        />
+        <WhazzStories />
+        <VendorStoreHero vendor={vendor} />
+        <BuyerMerchantMenu merchantId={vendor.id} name={vendor.name} actions />
 
-        <SaveMerchant merchantId={vendor.id} />
         <StoreSectionTabs
+          soft
           active={activeTab}
           panelId="public-store-panel"
           categoryLabel={vendor.isBusiness ? "Aisle" : "Category"}
+          categoryOptions={
+            vendor.isBusiness ? (
+              <MerchantAisles
+                merchantId={vendor.id}
+                business
+                onSelect={setAisleNames}
+              />
+            ) : (
+              <CategoryCheckboxes
+                categories={categories}
+                selected={selectedCategories}
+                onChange={setSelectedCategories}
+              />
+            )
+          }
           onSelect={(section) => {
             setActiveTab(section);
             setShowAll(false);
@@ -261,7 +277,7 @@ export default function VendorDetailsPage() {
             </>
           )}
 
-          {isAbout || isTrustees || isMap ? (
+          {isTrustees || isMap ? (
             <div className="mt-12 flex justify-center">
               <button
                 className="rounded-full border border-gray-200 px-7 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
@@ -274,11 +290,6 @@ export default function VendorDetailsPage() {
           ) : null}
           {activeTab === "All Products" && (
             <>
-              <MerchantFeed
-                kind="STORY"
-                merchantId={vendor.id}
-                title="Whazz Stories"
-              />
               {vendor.isBusiness && (
                 <MerchantFeed
                   kind="SCROLL"
@@ -291,7 +302,8 @@ export default function VendorDetailsPage() {
         </div>
       </main>
 
-      <AppFooter />
+      <AppFooter light />
     </div>
   );
 }
+import { BuyerMerchantMenu } from "../../features/merchants/BuyerMerchantMenu";

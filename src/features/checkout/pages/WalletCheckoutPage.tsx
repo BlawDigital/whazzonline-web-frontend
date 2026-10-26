@@ -54,7 +54,15 @@ export function WalletPinForm({
     [error, setError] = useState("");
   const [request, requestState] = useWalletChallengeMutation(),
     [save, saveState] = useSaveWalletPinMutation();
-  const busy = requestState.isLoading || saveState.isLoading;
+  const wallet = useWalletStateQuery(userId, {
+    skip: !userId,
+    refetchOnMountOrArgChange: true,
+  });
+  const channels = wallet.data?.verificationChannels ?? ["email", "phone"];
+  const selectedChannel = channels.includes(channel) ? channel : channels[0];
+  const firstSetup = wallet.data?.pinConfigured === false;
+  const busy =
+    requestState.isLoading || saveState.isLoading || wallet.isFetching;
   return (
     <form
       onSubmit={(event) => {
@@ -62,13 +70,22 @@ export function WalletPinForm({
         setError("");
         void (async () => {
           try {
-            if (!challenge)
-              setChallenge(await request({ userId, channel }).unwrap());
-            else {
+            if (!wallet.data)
+              throw new Error("Reload your wallet before setting a PIN.");
+            if (!firstSetup && !challenge) {
+              if (!selectedChannel)
+                throw new Error(
+                  "Add an email address or phone number in your profile first.",
+                );
+              setChallenge(
+                await request({ userId, channel: selectedChannel }).unwrap(),
+              );
+            } else {
               await save({
                 userId,
-                challengeId: challenge.challengeId,
-                code,
+                ...(firstSetup
+                  ? {}
+                  : { challengeId: challenge!.challengeId, code }),
                 pin,
               }).unwrap();
               setPin("");
@@ -83,41 +100,52 @@ export function WalletPinForm({
         })();
       }}
     >
-      <h2 className="text-2xl font-semibold">Set / reset wallet PIN</h2>
+      <h2 className="text-2xl font-semibold">
+        {firstSetup ? "Set wallet PIN" : "Change / reset wallet PIN"}
+      </h2>
       <p className="mt-3 text-sm text-gray-500">
-        Verify a contact on your account, then choose a private four-digit PIN.
+        {firstSetup
+          ? "Choose a private four-digit PIN and confirm it below."
+          : "Verify a contact on your account, then choose a new four-digit PIN."}
       </p>
-      {!challenge ? (
+      {!firstSetup && !challenge ? (
         <label className="commerce-field">
           Send code by
           <select
-            value={channel}
+            value={selectedChannel ?? ""}
             onChange={(event) =>
               setChannel(event.target.value as "email" | "phone")
             }
           >
-            <option value="email">Email</option>
-            <option value="phone">Phone number</option>
+            {channels.map((value) => (
+              <option key={value} value={value}>
+                {value === "email" ? "Email" : "Phone number"}
+              </option>
+            ))}
           </select>
         </label>
       ) : (
         <>
-          <p className="mt-5 text-sm text-gray-500">
-            Code sent to {challenge.destination}
-          </p>
-          <label className="commerce-field">
-            Verification code
-            <input
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              maxLength={6}
-              onChange={(event) =>
-                setCode(event.target.value.replace(/\D/g, ""))
-              }
-            />
-          </label>
+          {!firstSetup && challenge && (
+            <>
+              <p className="mt-5 text-sm text-gray-500">
+                Code sent to {challenge.destination}
+              </p>
+              <label className="commerce-field">
+                Verification code
+                <input
+                  required
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  maxLength={6}
+                  onChange={(event) =>
+                    setCode(event.target.value.replace(/\D/g, ""))
+                  }
+                />
+              </label>
+            </>
+          )}
           {[
             { label: "New PIN", value: pin, set: setPin },
             { label: "Confirm PIN", value: confirmation, set: setConfirmation },
@@ -157,17 +185,37 @@ export function WalletPinForm({
       <button
         disabled={
           busy ||
-          (!!challenge &&
-            (pin.length !== 4 || code.length !== 6 || pin !== confirmation))
+          !wallet.data ||
+          ((firstSetup || !!challenge) &&
+            (pin.length !== 4 ||
+              (!firstSetup && code.length !== 6) ||
+              pin !== confirmation))
         }
         className="commerce-primary mt-6 w-full"
       >
         {busy
           ? "Please wait…"
-          : challenge
+          : firstSetup || challenge
             ? "Save wallet PIN"
             : "Send verification code"}
       </button>
+      {wallet.isError && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          Unable to load your wallet.{" "}
+          <button type="button" onClick={() => void wallet.refetch()}>
+            Retry
+          </button>
+        </p>
+      )}
+      {!firstSetup && !channels.length && (
+        <p role="alert" className="mt-3 text-sm">
+          Add a contact in{" "}
+          <Link className="underline" to="/profile">
+            profile settings
+          </Link>{" "}
+          to reset your PIN.
+        </p>
+      )}
       {challenge && (
         <button
           type="button"
@@ -205,7 +253,11 @@ export default function WalletCheckoutPage() {
     lock = useRef(false);
   const paid = paidAmount !== undefined || order.data?.paymentStatus === "paid",
     total =
-      paidAmount ?? (paid ? order.data?.walletPaidTotal ?? order.data?.originalTotal : order.data?.total) ?? 0;
+      paidAmount ??
+      (paid
+        ? (order.data?.walletPaidTotal ?? order.data?.originalTotal)
+        : order.data?.total) ??
+      0;
   return (
     <CommerceLayout>
       <main className="commerce-design">
@@ -268,7 +320,11 @@ export default function WalletCheckoutPage() {
               <div className="flex justify-between">
                 <span className="text-gray-400">Payment Method</span>
                 <span className="flex items-center gap-2">
-                  <Wallet size={16} /> {order.data.paymentMethod === "wallet" || paidAmount !== undefined ? "Wallet" : "Invoice payment"}
+                  <Wallet size={16} />{" "}
+                  {order.data.paymentMethod === "wallet" ||
+                  paidAmount !== undefined
+                    ? "Wallet"
+                    : "Invoice payment"}
                 </span>
               </div>
               <div className="mt-4 flex justify-between">
@@ -344,7 +400,9 @@ export default function WalletCheckoutPage() {
                           requestId: requestId.current,
                         }).unwrap();
                         if (!result.paid)
-                          throw new Error("Payment has not been confirmed. Review your order before trying again.");
+                          throw new Error(
+                            "Payment has not been confirmed. Review your order before trying again.",
+                          );
                         setPaidAmount(result.total);
                         window.scrollTo(0, 0);
                       } catch (cause) {

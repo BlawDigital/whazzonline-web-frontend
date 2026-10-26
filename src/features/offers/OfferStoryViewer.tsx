@@ -1,0 +1,88 @@
+import { useMemo } from "react";
+import { StoryViewer } from "../merchants/StoryViewer";
+import type { Story } from "../merchants/storyModels";
+import {
+  offerLabels,
+  offerSummary,
+  offerTime,
+  type Offer,
+} from "./offerModels";
+function offerStories(offers: Offer[]): Story[] {
+  return offers.flatMap((offer) =>
+    (offer.mediaUrls?.length
+      ? offer.mediaUrls
+      : [
+          offer.vendorProfile?.bannerUrl ||
+            offer.products[0]?.imageUrls?.[0] ||
+            "",
+        ]
+    ).map((mediaUrl, index) => {
+      return {
+        id: `${offer.id}:${index}`,
+        title: offer.name || offerLabels[offer.type],
+        caption: offer.description || "",
+        topic: "OFFER",
+        createdAt: offer.startsAt,
+        expiresAt: offer.endsAt,
+        mediaUrl,
+        mediaType: /\.(mp4|webm|mov)(?:\?|$)/i.test(mediaUrl)
+          ? "VIDEO"
+          : "IMAGE",
+        merchant: {
+          userId: offer.vendorProfile?.userId ?? "",
+          storeName: offer.vendorProfile?.storeName || offer.name || "Merchant",
+          logoUrl: offer.vendorProfile?.logoUrl,
+        },
+      };
+    }),
+  );
+}
+export function OfferStoryViewer({
+  offers,
+  selectedId,
+  onClose,
+  onShop,
+}: {
+  offers: Offer[];
+  selectedId: string;
+  onClose: () => void;
+  onShop: (offer: Offer) => void;
+}) {
+  const stories = useMemo(() => offerStories(offers), [offers]);
+  return (
+    <StoryViewer
+      stories={stories}
+      initial={Math.max(
+        0,
+        stories.findIndex((story) => story.id.startsWith(selectedId + ":")),
+      )}
+      expires={false}
+      onClose={onClose}
+      renderDetails={(story) => {
+        const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
+        return offer ? (
+          <div className="rounded-xl bg-black/65 p-4 text-white">
+            <p className="text-xl font-semibold">{offerSummary(offer)}</p>
+            <p className="mt-1 font-medium">
+              {offer.name || offerLabels[offer.type]}
+            </p>
+            <p className="mt-1 text-sm">
+              {offer.description ||
+                offer.products.map((product) => product.name).join(", ")}
+            </p>
+            {!!offer.minimumOrderValue && (
+              <p className="mt-1 text-xs">
+                Minimum order: ₦{offer.minimumOrderValue.toLocaleString()}
+              </p>
+            )}
+            <p className="mt-1 text-xs">{offerTime(offer)}</p>
+          </div>
+        ) : null;
+      }}
+      onAction={(story) => {
+        const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
+        if (offer) onShop(offer);
+      }}
+    />
+  );
+}

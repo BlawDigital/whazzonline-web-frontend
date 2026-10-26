@@ -2,6 +2,7 @@ import { BadgeCheck, Ellipsis, MapPin, Plus, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MerchantStoryControl } from "../../../merchants/WhazzStories";
 import { FeaturedProductPanel } from "./FeaturedProductPanel";
+import { StoreImagesEditor } from "./StoreImagesEditor";
 import { assetUrl, type Storefront } from "../../api/sellerApi";
 import { useEffect, useId, useRef, useState } from "react";
 export function StoreHero({
@@ -17,6 +18,7 @@ export function StoreHero({
 }) {
   const profile = store.profile;
   const [message, setMessage] = useState("");
+  const [editingPhotos, setEditingPhotos] = useState(false);
   const [storyMode, setStoryMode] = useState<
     "create" | "manage" | "view" | null
   >(null);
@@ -40,6 +42,14 @@ export function StoreHero({
   }, []);
   return (
     <>
+      {editingPhotos && (
+        <StoreImagesEditor
+          userId={profile.userId}
+          token={token}
+          onSaved={onSaved}
+          onClose={() => setEditingPhotos(false)}
+        />
+      )}
       <section
         className="seller-store-hero h-[310px] rounded-[18px] relative [background-size:cover] [background-position:center] [background-color:#f4f4f4] overflow-hidden max-[800px]:h-[370px]"
         style={
@@ -73,39 +83,16 @@ export function StoreHero({
                   .toLocaleString()}{" "}
                 loves
               </span>
-              <span style={{ color: "#2563eb", backgroundColor: "#eff6ff" }}>
-                Trustees:{" "}
+              <span style={{ color: "#008eff", backgroundColor: "#eff6ff" }}>
                 {(
                   profile.trusteeCount ??
                   profile.trustReviewCount ??
                   0
-                ).toLocaleString()}
+                ).toLocaleString()} Trustees
               </span>
             </div>
           </div>
           <div className="seller-hero-actions flex gap-[10px] [margin:0_6%_12px_0] shrink-0 [&_.seller-button]:min-h-[36px] [&_.seller-button]:[padding:7px_17px] [&_.seller-button]:text-[12px] max-[800px]:m-[0]">
-            <button
-              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
-              onClick={() => {
-                void (async () => {
-                  try {
-                    const url = `${window.location.origin}/vendors/${profile.userId}`;
-                    if (navigator.share)
-                      await navigator.share({ title: profile.storeName, url });
-                    else {
-                      await navigator.clipboard.writeText(url);
-                      setMessage("Store link copied.");
-                    }
-                  } catch {
-                    setMessage(
-                      "Unable to share. Please copy the store URL from the terms screen.",
-                    );
-                  }
-                })();
-              }}
-            >
-              <Share2 size={18} /> Share
-            </button>
             <Link
               className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
               to="/seller/products/new"
@@ -138,6 +125,13 @@ export function StoreHero({
               aria-label="Merchant profile options"
             >
               <Link to="/profile">Profile & settings</Link>
+              <button
+                popoverTarget={menuId}
+                popoverTargetAction="hide"
+                onClick={() => setEditingPhotos(true)}
+              >
+                Edit profile photo & cover banner
+              </button>
               <Link to="/subscription">Subscription & billing</Link>
               <Link to="/merchant/payments">Payment account</Link>
               <button
@@ -160,6 +154,31 @@ export function StoreHero({
                 onSaved={onSaved}
                 compact
               />
+              <button
+                className="inline-flex items-center gap-2"
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      const url = `${window.location.origin}/vendors/${profile.userId}`;
+                      if (navigator.share)
+                        await navigator.share({
+                          title: profile.storeName,
+                          url,
+                        });
+                      else {
+                        await navigator.clipboard.writeText(url);
+                        setMessage("Store link copied.");
+                      }
+                    } catch {
+                      setMessage(
+                        "Unable to share. Please copy the store URL from the terms screen.",
+                      );
+                    }
+                  })();
+                }}
+              >
+                <Share2 size={18} /> Share
+              </button>
               <Link to="/seller/support">Merchant support</Link>
             </nav>
           </div>

@@ -16,6 +16,7 @@ import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
 import { useAppSelector } from "../../app/hooks";
+import { useGetActivityQuery } from "../../api/messaging.api";
 
 interface AppHeaderProps {
   title?: string;
@@ -39,6 +40,15 @@ export default function AppHeader({
   }
   const { itemCount } = useCart();
   const token = useAppSelector((state) => state.auth.accessToken);
+  const { data: activity } = useGetActivityQuery(undefined, {
+    skip: !token,
+    pollingInterval: 10000,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+    skipPollingIfUnfocused: true,
+  });
+  const activityCount =
+    (activity?.unreadChats ?? 0) + (activity?.pendingOrders ?? 0);
   const { data: currentUser, isLoading: isLoadingUser } =
     useGetCurrentUserQuery(undefined, { skip: !token });
   const user = currentUser?.user ?? currentUser;
@@ -216,9 +226,18 @@ export default function AppHeader({
                       className="h-5 w-5 object-contain brightness-0 invert"
                     />
 
-                    {item.path === "/cart" && itemCount > 0 && (
+                    {(item.path === "/cart"
+                      ? itemCount
+                      : item.path === "/chat"
+                        ? activityCount
+                        : 0) > 0 && (
                       <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
-                        {itemCount > 99 ? "99+" : itemCount}
+                        {(item.path === "/cart" ? itemCount : activityCount) >
+                        99
+                          ? "99+"
+                          : item.path === "/cart"
+                            ? itemCount
+                            : activityCount}
                       </span>
                     )}
                   </span>
@@ -320,9 +339,17 @@ export default function AppHeader({
                   }}
                 />
 
-                {item.path === "/cart" && itemCount > 0 && (
+                {(item.path === "/cart"
+                  ? itemCount
+                  : item.path === "/chat"
+                    ? activityCount
+                    : 0) > 0 && (
                   <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
-                    {itemCount > 99 ? "99+" : itemCount}
+                    {(item.path === "/cart" ? itemCount : activityCount) > 99
+                      ? "99+"
+                      : item.path === "/cart"
+                        ? itemCount
+                        : activityCount}
                   </span>
                 )}
               </span>

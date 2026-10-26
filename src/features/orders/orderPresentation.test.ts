@@ -3,6 +3,8 @@ import {
   canConfirmDelivery,
   orderWithinDays,
   purchaseStatus,
+  deliveryDate,
+  orderReference,
 } from "./orderPresentation";
 describe("purchase states and receipt eligibility", () => {
   it.each([
@@ -18,14 +20,8 @@ describe("purchase states and receipt eligibility", () => {
   ])("presents %s as %s", (raw, label) =>
     expect(purchaseStatus(raw)).toBe(label),
   );
-  it("does not complete unpaid, new, rejected or delivered orders", () => {
-    for (const status of [
-      "confirmed",
-      "pending",
-      "rejected",
-      "cancelled",
-      "delivered",
-    ])
+  it("enables paid merchant-delivered orders until the buyer confirms receipt", () => {
+    for (const status of ["confirmed", "pending", "rejected", "cancelled"])
       expect(canConfirmDelivery({ status, paymentStatus: "paid" })).toBe(false);
     expect(
       canConfirmDelivery({ status: "ready", paymentStatus: "partial" }),
@@ -33,6 +29,21 @@ describe("purchase states and receipt eligibility", () => {
     expect(
       canConfirmDelivery({ status: "out_for_delivery", paymentStatus: "paid" }),
     ).toBe(true);
+    expect(
+      canConfirmDelivery({ status: "delivered", paymentStatus: "paid" }),
+    ).toBe(true);
+    expect(
+      canConfirmDelivery({
+        status: "delivered",
+        paymentStatus: "paid",
+        buyerConfirmedAt: "2026-10-26T10:00:00Z",
+      }),
+    ).toBe(false);
+  });
+  it("formats delivered dates and order references without changing the underlying order ID", () => {
+    expect(deliveryDate("2024-01-12T12:00:00Z")).toBe("Friday, 12th Jan 2024");
+    expect(orderReference("ord-88291")).toBe("ORD-88291");
+    expect(orderReference("12345678-abcd-efgh")).toBe("ORD-12345678");
   });
   it("filters by the creation date without hiding historical orders under all time", () => {
     const now = Date.parse("2026-10-17T10:00:00Z");

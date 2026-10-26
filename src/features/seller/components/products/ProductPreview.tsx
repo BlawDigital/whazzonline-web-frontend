@@ -28,10 +28,15 @@ export function ProductPreview({
     <>
       <div className="product-preview-grid grid [grid-template-columns:1.14fr_1fr] gap-[7%] max-[800px]:grid-cols-[1fr] max-[800px]:gap-[25px]">
         <section>
-          <div className="preview-main-image overflow-hidden [background:#f8f8f8] [border:1px_solid_#eee] rounded-[24px] h-[450px] grid place-items-center [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:max-h-[100%] [&_img]:object-cover max-[800px]:overflow-hidden max-[800px]:h-[350px]">
-            <img src={assetUrl(images[image])} alt={product.name} />
+          <div className="preview-main-image aspect-square overflow-hidden rounded-2xl border border-gray-100 bg-[#f8f8f8] lg:aspect-auto lg:h-[450px]">
+            <MediaImage
+              src={images[image]}
+              kind="product"
+              alt={product.name}
+              className="h-full w-full object-contain"
+            />
           </div>
-          <div className="preview-thumbnails flex gap-[12px] [padding:14px_30px] [&_button]:[background:#f8f8f8] [&_button]:[border:1px_solid_#eee] [&_button]:rounded-[14px] [&_button]:w-[110px] [&_button]:h-[110px] [&_button.active]:[border:2px_solid_#22b162] [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover max-[800px]:[padding:14px_0] max-[800px]:[&_button]:w-[85px] max-[800px]:[&_button]:h-[85px]">
+          <div className="preview-thumbnails flex gap-3 overflow-x-auto py-3 [&_button]:h-16 [&_button]:w-16 [&_button]:shrink-0 [&_button]:overflow-hidden [&_button]:rounded-xl [&_button]:border-2 [&_button]:border-gray-100 [&_button.active]:border-[#22b162] [&_img]:h-full [&_img]:w-full [&_img]:object-contain sm:[&_button]:h-20 sm:[&_button]:w-20">
             {images.map((src, index) => (
               <button
                 key={src}
@@ -72,7 +77,7 @@ export function ProductPreview({
               setImage(product.variants[index]?.imageIndexes?.[0] ?? 0);
             }}
           />
-          <div className="preview-cart flex gap-[5px] [margin:28px_0] [&_>_button]:[background:#f4f4f4] [&_>_button]:rounded-[10px] [&_>_button]:p-[16px] [&_>_button]:min-w-[46px] [&_>_button]:text-[13px] [&_>_span]:[background:#f4f4f4] [&_>_span]:rounded-[10px] [&_>_span]:p-[16px] [&_>_span]:min-w-[46px] [&_>_span]:text-[13px] [&_>_span]:text-center [&_>_span]:font-semibold [&_>_.preview-cart-button]:flex [&_>_.preview-cart-button]:justify-between [&_>_.preview-cart-button]:gap-[15px] [&_>_.preview-cart-button]:[flex:1] [&_>_.preview-cart-button]:font-bold [&_>_.preview-cart-button]:[opacity:1] [&_>_.preview-cart-button]:cursor-default">
+          <div className="preview-cart my-6 grid grid-cols-[44px_44px_44px_44px] items-center gap-2 [&_>_button]:grid [&_>_button]:h-11 [&_>_button]:place-items-center [&_>_button]:rounded-lg [&_>_button]:bg-gray-100 [&_>_button]:text-sm [&_>_span]:grid [&_>_span]:h-11 [&_>_span]:place-items-center [&_>_span]:rounded-lg [&_>_span]:bg-gray-100 [&_>_span]:text-sm [&_>_.preview-cart-button]:col-span-4 [&_>_.preview-cart-button]:flex [&_>_.preview-cart-button]:h-auto [&_>_.preview-cart-button]:min-h-12 [&_>_.preview-cart-button]:flex-wrap [&_>_.preview-cart-button]:items-center [&_>_.preview-cart-button]:justify-center [&_>_.preview-cart-button]:gap-3 [&_>_.preview-cart-button]:px-4 [&_>_.preview-cart-button]:py-3">
             <button
               disabled={quantity <= 1}
               onClick={() => setQuantity(quantity - 1)}
@@ -131,10 +136,10 @@ export function ProductPreview({
               </span>{" "}
               <span
                 className="inline-flex items-center gap-1"
-                style={{ color: "#2563eb" }}
+                style={{ color: "#008eff" }}
               >
-                <ShieldCheck size={15} /> Trustees:{" "}
-                {profile.trustReviewCount ?? 0}
+                <ShieldCheck size={15} />{" "}
+                {profile.trusteeCount ?? profile.trustReviewCount ?? 0} Trustees
               </span>
             </p>
           </div>

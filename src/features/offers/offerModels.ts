@@ -1,4 +1,5 @@
 import type { SellerProduct, StoreProfile } from "../seller/types/seller";
+import { remainingOfferTime } from "../../shared/time/offerTiming";
 export type OfferType =
   "PRICE_DISCOUNT" | "BUNDLE_DEAL" | "DELIVERY" | "FLASH_SALE";
 export type DiscountType = "PERCENTAGE" | "FIXED_AMOUNT" | "FIXED_PRICE";
@@ -66,8 +67,8 @@ export function offerTime(offer: Offer, now = Date.now()) {
   if (status === "DRAFT") return "Draft";
   if (status === "ENDED") return "Ended";
   if (status === "SCHEDULED")
-    return `Starts ${formatOfferDate(offer.startsAt)}`;
-  return `Ends in ${offerCountdown(offer.endsAt, now)}`;
+    return remainingOfferTime(offer.startsAt, now, "starts");
+  return remainingOfferTime(offer.endsAt, now);
 }
 export function formatOfferDate(value: string) {
   const date = new Date(value);

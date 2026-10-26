@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   Check,
@@ -18,10 +18,16 @@ import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import { formatNaira } from "../../checkout/utils/currency";
 import { normalizeOrderStatus } from "../../seller/orders/orderPresentation";
 import { ReorderButton } from "../components/ReorderButton";
-import { canConfirmDelivery, purchaseStatus } from "../orderPresentation";
+import {
+  canConfirmDelivery,
+  deliveryDate,
+  orderReference,
+  purchaseStatus,
+} from "../orderPresentation";
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { data, isLoading, error, refetch } = useGetCartQuery(undefined, {
     pollingInterval: 15000,
   });
@@ -77,7 +83,7 @@ export default function OrderDetailsPage() {
     completed: {
       title: "Order Delivered",
       description: order.completedAt
-        ? `Your order was delivered on ${new Date(order.completedAt).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}.`
+        ? `Your order was delivered on ${deliveryDate(order.completedAt)}.`
         : "Your order has been delivered.",
       color: "bg-green-50/60 text-[#22b162]",
     },
@@ -113,6 +119,7 @@ export default function OrderDetailsPage() {
     try {
       await confirm(order!.id).unwrap();
       setConfirmingDialog(false);
+      navigate("/notifications", { state: { confirmedOrderId: order!.id } });
     } catch (cause) {
       setActionError(
         getApiErrorMessage(
@@ -129,7 +136,7 @@ export default function OrderDetailsPage() {
           <Link to="/orders" aria-label="Back to My Purchases">
             <ChevronLeft size={22} />
           </Link>
-          Order Details #{order.id.slice(0, 12).toUpperCase()}
+          Order Details #{orderReference(order.id)}
         </h1>
         {notice && (
           <p
@@ -139,14 +146,14 @@ export default function OrderDetailsPage() {
             {notice}
           </p>
         )}
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)] lg:gap-20">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.84fr)_minmax(320px,1fr)] lg:gap-[8%]">
           <div className="min-w-0">
             <section
               className={`rounded-2xl p-5 ${banner.color}`}
               aria-label="Order status"
             >
               <h2 className="flex items-center gap-2 text-lg font-medium">
-                <AlertCircle size={22} />
+                <AlertCircle size={22} fill="currentColor" stroke="white" />
                 {banner.title}
               </h2>
               <p className="mt-2 text-xs leading-5 text-gray-500">
@@ -160,18 +167,18 @@ export default function OrderDetailsPage() {
               {order.items.map((item) => (
                 <article
                   key={item.id}
-                  className="grid grid-cols-[90px_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-gray-200 p-4 sm:grid-cols-[175px_minmax(0,1fr)_auto] sm:gap-7 sm:p-5"
+                  className="grid grid-cols-[90px_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-gray-200 p-4 sm:min-h-[196px] sm:grid-cols-[175px_minmax(0,1fr)_auto] sm:gap-7 sm:p-5"
                 >
                   <MediaImage
                     src={item.imageUri}
                     kind="product"
                     alt={item.name}
-                    className="aspect-square w-full rounded-lg border border-gray-100 bg-gray-50 object-cover"
+                    className="aspect-[1.13] w-full rounded-lg border border-gray-100 bg-gray-50 object-contain p-2"
                   />
                   <div className="min-w-0">
                     <Link
                       to={`/vendors/${item.vendorId}/products/${item.productId}`}
-                      className="block truncate text-sm uppercase sm:text-base"
+                      className="block truncate text-sm font-bold uppercase sm:text-base"
                     >
                       {item.name}
                     </Link>
@@ -211,11 +218,27 @@ export default function OrderDetailsPage() {
                 <p className="mt-2 text-xs capitalize text-gray-500">
                   {order.paymentStatus?.replaceAll("_", " ")}
                 </p>
+                {!!order.invoices?.length && (
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    {order.invoices.map((invoice, index) => (
+                      <Link
+                        key={invoice.id}
+                        to={`/invoices/${invoice.id}`}
+                        className="text-xs text-[#168847] underline"
+                      >
+                        {invoice.status === "PAID"
+                          ? "Invoice / Receipt"
+                          : "View invoice"}
+                        {order.invoices!.length > 1 ? ` ${index + 1}` : ""}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </section>
             </div>
           </div>
           <aside className="min-w-0">
-            <section className="rounded-2xl border border-gray-200 bg-[#fafafa] p-5 sm:p-7 sm:py-10">
+            <section className="rounded-2xl border border-gray-200 bg-[#fafafa] p-5 sm:p-7 sm:py-10 lg:min-h-[474px]">
               <h2 className="border-b border-gray-200 pb-5 text-lg font-bold">
                 Order Summary
               </h2>
@@ -248,24 +271,6 @@ export default function OrderDetailsPage() {
                   label="Re-order Now"
                   className="min-h-14 w-full rounded-xl font-semibold"
                 />
-                {order.invoices?.length ? (
-                  order.invoices.map((invoice, index) => (
-                    <Link
-                      key={invoice.id}
-                      to={`/invoices/${invoice.id}`}
-                      className="rounded-xl bg-white px-5 py-4 text-center text-sm font-bold"
-                    >
-                      {invoice.status === "PAID"
-                        ? "View Invoice / Receipt"
-                        : "View Invoice"}
-                      {order.invoices!.length > 1 ? ` ${index + 1}` : ""}
-                    </Link>
-                  ))
-                ) : (
-                  <p className="text-center text-xs text-gray-500">
-                    No invoice available for this order.
-                  </p>
-                )}
               </div>
             </section>
             <section
@@ -286,9 +291,9 @@ export default function OrderDetailsPage() {
                       key={label}
                       className={`flex items-center gap-4 text-xs ${done ? "text-[#22b162]" : "text-gray-400"}`}
                     >
-                      <span>{label}</span>
+                      <span className="min-w-[110px]">{label}</span>
                       <span
-                        className={`mx-2 min-w-0 flex-1 border-t border-dashed ${done ? "border-[#22b162]" : "border-transparent"}`}
+                        className={`relative mx-2 min-w-0 flex-1 border-t border-dashed ${done ? "border-[#22b162] before:absolute before:-left-px before:-top-[3px] before:h-1 before:w-1 before:rounded-full before:bg-[#22b162] after:absolute after:-right-px after:-top-[3px] after:h-1 after:w-1 after:rounded-full after:bg-[#22b162]" : "border-transparent"}`}
                       />
                       <span
                         className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${done ? "bg-[#22b162] text-white" : "bg-[#f1faf5]"}`}
@@ -304,7 +309,11 @@ export default function OrderDetailsPage() {
                 onClick={() => setConfirmingDialog(true)}
                 className="mx-auto mt-12 block min-h-14 w-full max-w-[310px] rounded-xl border border-[#22b162] bg-[#22b162] px-5 text-sm font-bold text-white disabled:border-gray-100 disabled:bg-white disabled:font-normal disabled:text-gray-400"
               >
-                {confirming ? "Confirming…" : state === "completed" ? "Delivery confirmed" : "Confirm delivery"}
+                {confirming
+                  ? "Confirming…"
+                  : order.buyerConfirmedAt
+                    ? "Delivery confirmed"
+                    : "Confirm delivery"}
               </button>
               {state === "ongoing" && order.paymentStatus !== "paid" && (
                 <p className="mt-3 text-center text-xs text-gray-500">
@@ -314,7 +323,7 @@ export default function OrderDetailsPage() {
             </section>
           </aside>
         </div>
-        {state === "completed" && (
+        {order.buyerConfirmedAt && state === "completed" && (
           <div className="mx-auto mt-16 grid max-w-[350px] gap-3">
             {order.returnStatus ? (
               <p className="rounded-xl bg-green-50 p-4 text-center text-sm text-green-700">

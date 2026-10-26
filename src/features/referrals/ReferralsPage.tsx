@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { referralShareLink } from "./referralShareLink";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -46,6 +47,8 @@ const date = (value: string) =>
     minute: "2-digit",
   });
 function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
+  link = referralShareLink(link, window.location.origin);
+  eligible = eligible && !!link;
   const [message, setMessage] = useState("");
   async function copy() {
     try {
@@ -160,6 +163,7 @@ function ShareModal({
   eligible: boolean;
   onClose: () => void;
 }) {
+  link = referralShareLink(link, window.location.origin);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current;

@@ -187,7 +187,7 @@ export default function CheckoutPage() {
           email: email.trim(),
           phone: phone.trim(),
           address,
-          paymentMethod: paymentMethod === "wallet" ? "bank" : paymentMethod,
+          paymentMethod,
           items: items.map(({ product, quantity }) => ({
             productId: product.id,
             selectedVariants: product.selectedVariants,

@@ -4,7 +4,14 @@ import { MediaImage } from "../../shared/media/MediaImage";
 import { RepresentativePhotoField } from "./RepresentativePhotoField";
 import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
 import { sellerRequest } from "../seller/api/sellerApi";
+import {
+  parseBusinessHours,
+  readStorefrontDetails,
+  type StorefrontDetails,
+} from "./storefrontDetails";
+import { MerchantContactCards } from "./MerchantContactCards";
 export type MerchantAboutData = {
+  storefrontDetails?: StorefrontDetails;
   description: string;
   about?: string | null;
   socialLinks?: {
@@ -31,6 +38,7 @@ export function MerchantAbout({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [photo, setPhoto] = useState<File>();
+  const details = readStorefrontDetails(profile.storefrontDetails);
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -51,6 +59,16 @@ export function MerchantAbout({
             url: line.slice(split + 1).trim(),
           };
         });
+      const storefrontDetails = {
+        heading: String(data.get("heading") || "").trim(),
+        representativeTitle: String(
+          data.get("representativeTitle") || "",
+        ).trim(),
+        phone: String(data.get("publicPhone") || "").trim(),
+        email: String(data.get("publicEmail") || "").trim(),
+        handle: String(data.get("publicHandle") || "").trim(),
+        businessHours: parseBusinessHours(String(data.get("hours") || "")),
+      };
       if (photo) {
         const upload = new FormData();
         upload.append("photo", photo);
@@ -72,6 +90,7 @@ export function MerchantAbout({
           representativeRole: String(data.get("role")),
           representativeBio: String(data.get("bio")).trim(),
           socialLinks: links,
+          storefrontDetails,
         },
       );
       setEditing(false);
@@ -84,7 +103,9 @@ export function MerchantAbout({
     }
   }
   return (
-    <section className="my-8 text-[14px] font-normal leading-6 text-[#242424]">
+    <section
+      className={`${userId ? "my-8" : "my-14"} text-[14px] font-normal leading-6 text-[#242424]`}
+    >
       {editing ? (
         <form
           className="grid max-w-4xl gap-5 rounded-2xl border border-gray-100 bg-[#FAFAFA] p-5 text-[13px] leading-5 sm:p-7 [&_label]:grid [&_label]:gap-2 [&_input]:text-[13px] [&_textarea]:text-[13px] [&_select]:text-[13px]"
@@ -98,6 +119,16 @@ export function MerchantAbout({
               required
               minLength={10}
               maxLength={300}
+              className="block w-full rounded-lg border border-gray-200 p-3"
+            />
+          </label>
+          <label>
+            About heading
+            <input
+              name="heading"
+              maxLength={160}
+              defaultValue={details.heading || ""}
+              placeholder="Your store’s story headline"
               className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
@@ -142,6 +173,16 @@ export function MerchantAbout({
             </select>
           </label>
           <label>
+            Job title
+            <input
+              name="representativeTitle"
+              maxLength={120}
+              defaultValue={details.representativeTitle || ""}
+              placeholder="For example, Founder & Creative Director"
+              className="block w-full rounded-lg border border-gray-200 p-3"
+            />
+          </label>
+          <label>
             Representative biography
             <textarea
               name="bio"
@@ -150,6 +191,61 @@ export function MerchantAbout({
               className="block w-full rounded-lg border border-gray-200 p-3"
             />
           </label>
+          <label>
+            Business hours
+            <textarea
+              name="hours"
+              rows={4}
+              maxLength={2200}
+              defaultValue={
+                details.businessHours
+                  ?.map((row) => `${row.label} | ${row.value}`)
+                  .join("\n") || ""
+              }
+              placeholder={
+                "Mon - Fri | 9am - 7pm\nSaturday | 10am - 5pm\nSunday | Closed"
+              }
+              className="block w-full rounded-lg border border-gray-200 p-3"
+            />
+            <span className="text-xs text-gray-500">
+              One row per line: Days | Opening hours
+            </span>
+          </label>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label>
+              Public phone number
+              <input
+                name="publicPhone"
+                type="tel"
+                maxLength={40}
+                defaultValue={details.phone || ""}
+                className="block w-full rounded-lg border border-gray-200 p-3"
+              />
+            </label>
+            <label>
+              Public email address
+              <input
+                name="publicEmail"
+                type="email"
+                maxLength={254}
+                defaultValue={details.email || ""}
+                className="block w-full rounded-lg border border-gray-200 p-3"
+              />
+            </label>
+          </div>
+          <label>
+            Public social handle
+            <input
+              name="publicHandle"
+              maxLength={80}
+              defaultValue={details.handle || ""}
+              placeholder="@your_store"
+              className="block w-full rounded-lg border border-gray-200 p-3"
+            />
+          </label>
+          <p className="text-xs text-gray-500">
+            These contact details will be visible to shoppers.
+          </p>
           <label>
             Social and other links
             <textarea
@@ -206,10 +302,10 @@ export function MerchantAbout({
           )}
           <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
             <div className="min-w-0">
-              <h2 className="text-[22px] font-semibold leading-8 sm:text-[24px]">
-                Our story
+              <h2 className="text-[25px] font-bold leading-tight sm:text-[28px]">
+                {details.heading || "Our story"}
               </h2>
-              <p className="mt-5 whitespace-pre-wrap break-words text-[14px] font-normal leading-[1.9] text-[#555555]">
+              <p className="mt-5 whitespace-pre-wrap break-words text-[13px] font-normal leading-[2.35] text-[#666666]">
                 {profile.about || profile.description}
               </p>
               {!!profile.socialLinks?.some((link) =>
@@ -251,43 +347,47 @@ export function MerchantAbout({
                 </div>
               )}
             </div>
-            <aside
-              className="min-w-0 rounded-2xl border border-gray-100 bg-[#FAFAFA] p-5 sm:p-7"
-              aria-label="Business representative"
-            >
-              <h3 className="w-fit border-b border-gray-200 pb-3 text-[18px] font-semibold leading-6">
-                {profile.representativeRole === "CEO"
-                  ? "CEO Profile"
-                  : "Representative Profile"}
-              </h3>
-              {profile.representativeName ? (
-                <>
-                  <div className="mt-6 flex items-center gap-5">
-                    <MediaImage
-                      kind="avatar"
-                      src={profile.representativePhotoUrl}
-                      alt={`${profile.representativeName} profile`}
-                      className="h-20 w-20 shrink-0 rounded-full object-cover"
-                    />
-                    <div className="min-w-0">
-                      <h4 className="break-words text-[18px] font-semibold leading-6">
-                        {profile.representativeName}
-                      </h4>
-                      <p className="mt-1.5 break-words text-[13px] font-normal leading-5 text-[#22B162]">
-                        {profile.representativeRole}
-                      </p>
+            <div className="min-w-0">
+              <aside
+                className="min-w-0 rounded-2xl border border-gray-100 bg-[#FAFAFA] p-5 sm:p-7"
+                aria-label="Business representative"
+              >
+                <h3 className="w-fit border-b border-gray-200 pb-3 text-[20px] font-bold leading-6">
+                  {profile.representativeRole === "CEO"
+                    ? "CEO Profile"
+                    : "Representative Profile"}
+                </h3>
+                {profile.representativeName ? (
+                  <>
+                    <div className="mt-6 flex items-center gap-5">
+                      <MediaImage
+                        kind="avatar"
+                        src={profile.representativePhotoUrl}
+                        alt={`${profile.representativeName} profile`}
+                        className="h-24 w-24 shrink-0 rounded-full object-cover"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="break-words text-[18px] font-semibold leading-6">
+                          {profile.representativeName}
+                        </h4>
+                        <p className="mt-1.5 break-words text-[13px] font-normal leading-5 text-[#22B162]">
+                          {details.representativeTitle ||
+                            profile.representativeRole}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <p className="mt-6 whitespace-pre-wrap break-words text-[14px] font-normal leading-6 text-[#666666]">
-                    {profile.representativeBio}
+                    <p className="mt-6 whitespace-pre-wrap break-words text-[13px] font-normal leading-5 text-[#666666]">
+                      {profile.representativeBio}
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-5 text-[13px] font-normal leading-6 text-gray-500">
+                    Representative details have not been added yet.
                   </p>
-                </>
-              ) : (
-                <p className="mt-5 text-[13px] font-normal leading-6 text-gray-500">
-                  Representative details have not been added yet.
-                </p>
-              )}
-            </aside>
+                )}
+              </aside>
+              <MerchantContactCards details={details} />
+            </div>
           </div>
         </>
       )}

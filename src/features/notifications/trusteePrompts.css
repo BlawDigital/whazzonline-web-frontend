@@ -1,0 +1,34 @@
+.trustee-prompt {
+  animation: trustee-page-in 0.3s ease-out;
+}
+.trustee-prompt-back {
+  animation-name: trustee-page-back;
+}
+.trustee-prompts {
+  touch-action: pan-y;
+}
+@keyframes trustee-page-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@keyframes trustee-page-back {
+  from {
+    transform: translateX(-100%);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trustee-prompt {
+    animation: none;
+  }
+}

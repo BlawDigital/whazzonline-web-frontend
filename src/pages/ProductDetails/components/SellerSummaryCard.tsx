@@ -32,7 +32,7 @@ export function SellerSummaryCard({
             ) : null}
           </div>
           <p className="mt-0.5 text-[12px] text-[#575757]">
-            Fashion &amp; lifestyle • Ikeja, Lagos
+            {[vendor.categories.join(" & "),vendor.location].filter(Boolean).join(" · ")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -53,13 +53,13 @@ export function SellerSummaryCard({
           </button>
         </div>
       </div>
-      <div className="mt-4 flex items-center gap-5 border-t border-[#EAEAEA] pt-3 text-[12px] text-[#575757]">
+      <div className="mt-4 flex flex-wrap items-center gap-5 border-t border-[#EAEAEA] pt-3 text-[12px] text-[#575757]">
         <span className="flex items-center gap-1 text-red-600">
           <Heart className="h-3.5 w-3.5" /> {vendor.loves.toLocaleString()}{" "}
           loves
         </span>
-        <span className="text-blue-600">
-          Trustees: {vendor.trustCount.toLocaleString()}
+        <span className="text-[#008eff]">
+          {vendor.trustCount.toLocaleString()} Trustees
         </span>
       </div>
     </section>

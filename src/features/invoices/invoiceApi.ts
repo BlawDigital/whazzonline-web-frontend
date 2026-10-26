@@ -42,6 +42,7 @@ export type Invoice = {
     selectedVariants?: Record<string, string>;
   }[];
   reports: {
+    evidence?: { id: string; name: string; mime: string }[];
     id: string;
     reference: string;
     note: string | null;
@@ -110,14 +111,27 @@ export const invoiceApi = commerceApi
       }),
       reportTransfer: builder.mutation<
         Invoice,
-        { id: string; requestId: string; reference: string; note: string }
+        {
+          id: string;
+          requestId: string;
+          reference: string;
+          note: string;
+          evidence?: File[];
+        }
       >({
-        query: ({ id, ...body }) => ({
-          url: `/invoices/${encodeURIComponent(id)}/transfer-report`,
-          method: "POST",
-          headers: headers(id),
-          body,
-        }),
+        query: ({ id, evidence, ...fields }) => {
+          const body = new FormData();
+          Object.entries(fields).forEach(([key, value]) =>
+            body.append(key, value),
+          );
+          evidence?.forEach((file) => body.append("evidence", file));
+          return {
+            url: `/invoices/${encodeURIComponent(id)}/transfer-report`,
+            method: "POST",
+            headers: headers(id),
+            body,
+          };
+        },
         invalidatesTags: ["Invoices", "Cart"],
       }),
       confirmInvoice: builder.mutation<

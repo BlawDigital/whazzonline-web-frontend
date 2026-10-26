@@ -9,12 +9,14 @@ export function StoreSectionTabs({
   categoryLabel = "Category",
   categoryOptions,
   panelId,
+  soft = false,
 }: {
   active: string;
   onSelect: (section: string) => void;
   categoryLabel?: string;
   categoryOptions?: ReactNode;
   panelId: string;
+  soft?: boolean;
 }) {
   const menuId = useId();
   const menu = useRef<HTMLDivElement>(null);
@@ -60,7 +62,7 @@ export function StoreSectionTabs({
             style={
               section === "Trustees"
                 ? {
-                    color: "#2563eb",
+                    color: "#008eff",
                     backgroundColor: active === section ? "#dbeafe" : "#eff6ff",
                   }
                 : undefined
@@ -69,7 +71,7 @@ export function StoreSectionTabs({
             aria-controls={panelId}
             aria-expanded={category ? menuOpen : undefined}
             popoverTarget={category ? menuId : undefined}
-            className={`inline-flex h-8 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-[18px] text-[13px] font-normal leading-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27AE60] ${active === section ? "bg-[#22B162] text-white" : "bg-[#F4F4F4] text-[#687181] hover:bg-gray-200"}`}
+            className={`inline-flex ${soft ? "h-[26px]" : "h-8"} shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-[18px] text-[13px] font-normal leading-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#27AE60] ${active === section ? (soft ? "bg-[#f2faf5] text-[#22b162]" : "bg-[#22B162] text-white") : "bg-[#F4F4F4] text-[#687181] hover:bg-gray-200"}`}
             onClick={(event) => {
               onSelect(section);
               if (!category) return;

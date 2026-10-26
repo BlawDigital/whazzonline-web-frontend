@@ -29,6 +29,13 @@ export type NotificationFeed = {
   total: number;
   hasMore: boolean;
 };
+export function recentNotifications(notifications: Notice[], limit = 5) {
+  return [...notifications]
+    .sort(
+      (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
+    )
+    .slice(0, limit);
+}
 export function noticeDestination(item: Notice, seller: boolean) {
   if (item.ticketId)
     return seller

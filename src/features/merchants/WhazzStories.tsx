@@ -7,6 +7,7 @@ import { StoryViewer } from "./StoryViewer";
 import { activeStory, groupStories, type Story } from "./storyModels";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { CroppedMediaField } from "../../shared/media/CroppedMediaField";
+import { MediaImage } from "../../shared/media/MediaImage";
 import {
   useEffect,
   useId,
@@ -192,6 +193,49 @@ function StoryDialog({
     </dialog>
   );
 }
+export function PublicMerchantStoryAvatar({
+  merchantId,
+  name,
+  logo,
+}: {
+  merchantId: string;
+  name: string;
+  logo?: string;
+}) {
+  const feed = useStories(merchantId);
+  const [viewing, setViewing] = useState<Story[] | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={!feed.items.length || feed.loading}
+        aria-label={
+          feed.items.length ? `View Stories from ${name}` : `${name} profile`
+        }
+        onClick={() =>
+          void feed.forMerchant(merchantId).then((stories) => {
+            if (stories?.length) setViewing(stories);
+          })
+        }
+        className="block h-full w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-600 disabled:cursor-default"
+      >
+        <StatusRing
+          count={feed.items.length || 1}
+          className="h-full w-full [&_img]:h-full [&_img]:w-full [&_img]:rounded-full [&_img]:border-[3px] [&_img]:border-white [&_img]:object-cover"
+        >
+          <MediaImage src={logo} kind="avatar" alt="" />
+        </StatusRing>
+      </button>
+      {viewing && (
+        <StoryViewer stories={viewing} onClose={() => setViewing(null)} />
+      )}
+      {feed.error && (
+        <span className="sr-only">Stories could not be loaded.</span>
+      )}
+    </>
+  );
+}
+
 export function WhazzStories() {
   const feed = useStories();
   const [viewing, setViewing] = useState<Story[] | null>(null);
@@ -201,6 +245,7 @@ export function WhazzStories() {
       className="whazz-stories [margin:0_0_32px] [color:#242424] [&_h2]:text-[20px] [&_h2]:font-bold [&_h2]:mb-[16px] [&_>_p]:text-[13px] [&_>_p]:[color:#777] [&_>_p]:mb-[12px]"
       aria-label="Whazz Stories"
     >
+      <h2>Whazz Stories</h2>
       {feed.error && (
         <p role="alert">
           {feed.error}{" "}

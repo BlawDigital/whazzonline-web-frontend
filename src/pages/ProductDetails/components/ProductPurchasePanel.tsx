@@ -3,6 +3,7 @@ import { ProductOptionSelector } from "../../../shared/products/ProductOptionSel
 import { ChatIcon } from "../../../assets/icons";
 import type { Product, Vendor } from "../../../types/vendor";
 import { SellerSummaryCard } from "./SellerSummaryCard";
+import { ShareLink } from "../../../shared/components/ShareLink";
 type ProductPurchasePanelProps = {
   onAdd: () => void;
   selectedVariant: number;
@@ -29,16 +30,24 @@ export function ProductPurchasePanel({
   vendor,
 }: ProductPurchasePanelProps) {
   const displayQuantity = quantity;
-  const stock = product.variants?.length ? product.variants[selectedVariant]?.quantity ?? 0 : product.quantity;
+  const stock = product.variants?.length
+    ? (product.variants[selectedVariant]?.quantity ?? 0)
+    : product.quantity;
   // const total = product.price * displayQuantity;
   return (
     <div className="lg:pt-7">
       <h1 className="max-w-lg text-[20px] font-bold uppercase leading-tight tracking-tight text-[#1C1C1C]">
         {product.name}
       </h1>
+      <ShareLink
+        path={`/vendors/${encodeURIComponent(vendor.id)}/products/${encodeURIComponent(product.id)}`}
+        title={product.name}
+      />
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium uppercase tracking-wide text-gray-400 sm:text-xs">
-        <span>SKU: {product.id.toUpperCase()}-2026</span>
+        <span>
+          SKU: WHZ-{product.id.replace(/-/g, "").slice(0, 8).toUpperCase()}
+        </span>
         {product.stockLabel ? (
           <span className="normal-case text-[#27AE60]">
             {product.stockLabel}
@@ -74,7 +83,7 @@ export function ProductPurchasePanel({
           {stock > 0 ? `${stock} available` : "Out of stock"}
         </p>
       )}
-      <div className="mt-7 grid grid-cols-[auto_1fr] gap-3 sm:grid-cols-[auto_auto_1fr]">
+      <div className="mt-5 grid grid-cols-[auto_1fr] gap-3 sm:grid-cols-[auto_auto_1fr]">
         <div className="flex h-12 items-center rounded-lg bg-[#f7f7f7]">
           <button
             aria-label="Decrease quantity"
@@ -100,7 +109,7 @@ export function ProductPurchasePanel({
         </div>
         <button
           aria-label={`Chat with ${vendor.name}`}
-          className="hidden h-12 w-12 place-items-center rounded-lg bg-[#eef9f3] text-[#27AE60] transition hover:bg-[#e1f5ea] sm:grid"
+          className="grid h-12 w-12 justify-self-end place-items-center rounded-lg bg-[#eef9f3] text-[#27AE60] transition hover:bg-[#e1f5ea] sm:justify-self-auto"
           onClick={onMessageSeller}
           type="button"
         >
@@ -126,6 +135,6 @@ export function ProductPurchasePanel({
         onVisit={onVisitStore}
         vendor={vendor}
       />
-    </div >
+    </div>
   );
 }

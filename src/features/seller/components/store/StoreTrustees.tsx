@@ -16,7 +16,7 @@ export function StoreTrustees({
   const data = useStoreCommunity<StoreTrustee>(userId, token, "trustees");
   return (
     <section className="store-trustees">
-      <p className="store-trustee-count [color:#2563eb] text-[13px] [margin:28px_0]">
+      <p className="store-trustee-count [color:#008eff] text-[13px] [margin:28px_0]">
         {data.total.toLocaleString()} Trustees
       </p>
       {data.error && (
@@ -52,7 +52,7 @@ export function StoreTrustees({
       ) : null}
       {!!data.items.length && (
         <StorePageActions
-          textColor="#2563eb"
+          textColor="#008eff"
           label="View more trustees"
           hasMore={data.items.length < data.total}
           busy={data.moreBusy}

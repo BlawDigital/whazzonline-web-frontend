@@ -80,7 +80,11 @@ export const merchantOrderApi = invoiceApi.injectEndpoints({
       invalidatesTags: ["Invoices", "Cart"],
     }),
     walletState: builder.query<
-      { availableBalance: number; pinConfigured: boolean },
+      {
+        availableBalance: number;
+        pinConfigured: boolean;
+        verificationChannels?: ("email" | "phone")[];
+      },
       string
     >({
       query: (id) => `/users/${encodeURIComponent(id)}/wallet`,
@@ -106,7 +110,7 @@ export const merchantOrderApi = invoiceApi.injectEndpoints({
     }),
     saveWalletPin: builder.mutation<
       { configured: boolean },
-      { userId: string; challengeId: string; code: string; pin: string }
+      { userId: string; challengeId?: string; code?: string; pin: string }
     >({
       query: ({ userId, ...body }) => ({
         url: `/users/${encodeURIComponent(userId)}/wallet/pin`,

@@ -9,7 +9,7 @@ export function CommerceLayout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-white text-[#1d1d1f]">
       <AppHeader />
       {children}
-      <AppFooter />
+      <AppFooter light />
     </div>
   );
 }
