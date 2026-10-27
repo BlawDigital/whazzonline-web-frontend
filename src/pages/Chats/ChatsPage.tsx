@@ -12,17 +12,12 @@ import { useNavigate } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import { chats } from "./chats.data";
-
 type ChatFilter = "All" | "Unread" | "Favorites";
-
 export default function ChatPage() {
   const navigate = useNavigate();
-
   const [activeChatId, setActiveChatId] = useState("");
-
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 1024px)");
-
     const handleViewportChange = () => {
       if (mediaQuery.matches) {
         setActiveChatId((current) => current || chats[0]?.id || "");
@@ -30,50 +25,38 @@ export default function ChatPage() {
         setActiveChatId("");
       }
     };
-
     handleViewportChange();
-
     mediaQuery.addEventListener("change", handleViewportChange);
-
     return () => {
       mediaQuery.removeEventListener("change", handleViewportChange);
     };
   }, []);
-
   const [filter, setFilter] = useState<ChatFilter>("All");
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
-
   const activeChat = chats.find((chat) => chat.id === activeChatId);
-
   const filteredChats = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
-
     return chats.filter((chat) => {
       const matchesSearch =
         !normalizedSearch ||
         chat.name.toLowerCase().includes(normalizedSearch) ||
         chat.preview.toLowerCase().includes(normalizedSearch);
-
       const matchesFilter =
         filter === "All" ||
         (filter === "Unread" && chat.unread > 0) ||
         (filter === "Favorites" && chat.favorite);
-
       return matchesSearch && matchesFilter;
     });
   }, [filter, search]);
-
   const handleSendMessage = () => {
     if (!message.trim()) return;
-
     // Connect this to the chat API later.
     setMessage("");
   };
   const handleBackToChats = () => {
     setActiveChatId("");
   };
-
   return (
     <div className="min-h-screen bg-[#F8F8F8]">
       <AppHeader />
@@ -89,9 +72,7 @@ export default function ChatPage() {
           <div className="min-h-[calc(100vh-180px)] lg:grid lg:grid-cols-[360px_1fr]">
             {/* Chat Sidebar */}
             <aside
-              className={`border-gray-200 lg:block lg:border-r ${
-                activeChatId ? "hidden" : "block"
-              }`}
+              className={`border-gray-200 lg:block lg:border-r ${activeChatId ? "hidden" : "block"}`}
             >
               <div className="p-4 sm:p-5">
                 <div className="relative">
@@ -142,15 +123,12 @@ export default function ChatPage() {
               <div className="border-t border-gray-100">
                 {filteredChats.map((chat) => {
                   const isActive = activeChatId === chat.id;
-
                   return (
                     <button
                       key={chat.id}
                       type="button"
                       onClick={() => setActiveChatId(chat.id)}
-                      className={`flex w-full items-center gap-3 border-b border-gray-100 px-4 py-4 text-left transition sm:px-5 ${
-                        isActive ? "bg-[#27AE6008]" : "hover:bg-gray-50"
-                      }`}
+                      className={`flex w-full items-center gap-3 border-b border-gray-100 px-4 py-4 text-left transition sm:px-5 ${isActive ? "bg-[#27AE6008]" : "hover:bg-gray-50"}`}
                     >
                       <img
                         src={chat.avatar}
@@ -187,9 +165,7 @@ export default function ChatPage() {
 
             {/* Conversation */}
             <section
-              className={`min-h-[calc(100vh-180px)] flex-col lg:flex ${
-                activeChatId ? "flex" : "hidden"
-              }`}
+              className={`min-h-[calc(100vh-180px)] flex-col lg:flex ${activeChatId ? "flex" : "hidden"}`}
             >
               {activeChat ? (
                 <>
@@ -243,14 +219,10 @@ export default function ChatPage() {
                     {activeChat.messages.map((item) => (
                       <div
                         key={item.id}
-                        className={`flex ${
-                          item.sender === "me" ? "justify-end" : "justify-start"
-                        }`}
+                        className={`flex ${item.sender === "me" ? "justify-end" : "justify-start"}`}
                       >
                         <div
-                          className={`flex max-w-[85%] flex-col sm:max-w-[75%] ${
-                            item.sender === "me" ? "items-end" : "items-start"
-                          }`}
+                          className={`flex max-w-[85%] flex-col sm:max-w-[75%] ${item.sender === "me" ? "items-end" : "items-start"}`}
                         >
                           <div
                             className={`rounded-2xl px-4 py-3 text-sm leading-6 ${

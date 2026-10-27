@@ -1,6 +1,5 @@
 import { Check, ChevronDown, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
 export const filterCategories = [
   "T-Shirts",
   "Accessories",
@@ -10,7 +9,6 @@ export const filterCategories = [
   "Jackets & Shirts",
   "2 - Piece Sets",
 ];
-
 export const sortOptions = [
   "Newest",
   "Oldest",
@@ -19,16 +17,13 @@ export const sortOptions = [
   "Top Rated",
   "Name: A - Z",
 ] as const;
-
 export type SortOption = (typeof sortOptions)[number];
-
 type Props = {
   selectedCategories: string[];
   onCategoriesChange: (next: string[]) => void;
   sort: SortOption;
   onSortChange: (next: SortOption) => void;
 };
-
 function Checkbox({
   label,
   checked,
@@ -63,7 +58,6 @@ function Checkbox({
     </label>
   );
 }
-
 export function ProductFilterBar({
   selectedCategories,
   onCategoriesChange,
@@ -72,7 +66,6 @@ export function ProductFilterBar({
 }: Props) {
   const [open, setOpen] = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
-
   // close on outside click / Escape
   useEffect(() => {
     if (!open) return;
@@ -87,14 +80,12 @@ export function ProductFilterBar({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
-
   const toggleCategory = (category: string) =>
     onCategoriesChange(
       selectedCategories.includes(category)
         ? selectedCategories.filter((c) => c !== category)
         : [...selectedCategories, category],
     );
-
   return (
     <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       {/* Category checkboxes */}
@@ -158,9 +149,7 @@ export function ProductFilterBar({
                 <li key={option}>
                   <button
                     aria-selected={sort === option}
-                    className={`flex w-full items-center border-b border-[#F3F3F3] p-[5px] text-left font-['Poppins'] text-sm leading-[26px] text-[#0A0A0A] transition hover:bg-[#EAEAEA]/30 ${
-                      sort === option ? "bg-[#EAEAEA]/30" : ""
-                    }`}
+                    className={`flex w-full items-center border-b border-[#F3F3F3] p-[5px] text-left font-['Poppins'] text-sm leading-[26px] text-[#0A0A0A] transition hover:bg-[#EAEAEA]/30 ${sort === option ? "bg-[#EAEAEA]/30" : ""}`}
                     onClick={() => {
                       onSortChange(option);
                       setOpen(false);

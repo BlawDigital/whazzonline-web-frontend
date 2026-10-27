@@ -1,4 +1,11 @@
+import type { PasswordResetContact } from "../features/onboarding/passwordReset";
+import {
+  referralRegistration,
+  readInvitation,
+  clearInvitation,
+} from "../features/referrals/referralInvitation";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { sessionFetch } from "../core/api/sessionFetch";
 import type {
   LoginRequest,
   LoginResponse,
@@ -16,10 +23,35 @@ import type {
 
 console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
 
+export interface ProductLikeListResponse {
+  productIds: string[];
+}
+
+export interface ProductLikeMutationResponse {
+  liked: boolean;
+  likeCount: number;
+}
+
+export interface ProductComment {
+  parentId?: string | null;
+  _count?: { likes: number; replies: number };
+  id: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    avatarUrl: string | null;
+  };
+}
+
 export const authApi = createApi({
   reducerPath: "authApi",
 
   baseQuery: fetchBaseQuery({
+    fetchFn: sessionFetch,
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const state = getState() as {
@@ -37,8 +69,8 @@ export const authApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["CurrentUser"],
 
+  tagTypes: ["CurrentUser", "MyInterests", "ProductLikes", "ProductComments"],
   endpoints: (builder) => ({
     sendPhoneOtp: builder.mutation<OtpResponse, SendPhoneOtpRequest>({
       query: (body) => ({
@@ -76,10 +108,18 @@ export const authApi = createApi({
       }),
     }),
     register: builder.mutation<RegisterResponse, RegisterRequest>({
+      async onQueryStarted(_, { queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          clearInvitation();
+        } catch {
+          /* Keeping invitation for a registration retry here. */
+        }
+      },
       query: (body) => ({
         url: "/auth/register",
         method: "POST",
-        body,
+        body: referralRegistration(body, readInvitation()),
       }),
     }),
 
@@ -107,6 +147,7 @@ export const authApi = createApi({
         method: "PATCH",
         body,
       }),
+      invalidatesTags: ["CurrentUser", "MyInterests"],
     }),
     requestEmailChange: builder.mutation<
       { message: string },
@@ -127,12 +168,14 @@ export const authApi = createApi({
         method: "POST",
         body: { email, code },
       }),
+      invalidatesTags: ["CurrentUser"],
     }),
     getInterests: builder.query<Interest[], void>({
       query: () => "/interests",
     }),
     getMyInterests: builder.query<UserInterest[], void>({
       query: () => "/interests/me",
+      providesTags: ["MyInterests"],
     }),
     uploadAvatar: builder.mutation<any, { userId: string; avatar: File }>({
       query: ({ userId, avatar }) => {
@@ -147,43 +190,131 @@ export const authApi = createApi({
       invalidatesTags: ["CurrentUser"],
     }),
     requestPasswordReset: builder.mutation<
-      { message: string },
-      { email: string }
+      { message: string; expiresIn?: number },
+      PasswordResetContact
     >({
-      query: ({ email }) => ({
+      query: (body) => ({
         url: "/auth/password-reset/request",
         method: "POST",
-        body: { email },
+        body,
       }),
     }),
-
     verifyPasswordReset: builder.mutation<
       { verified: boolean },
-      { email: string; code: string }
+      PasswordResetContact & { code: string }
     >({
-      query: ({ email, code }) => ({
+      query: (body) => ({
         url: "/auth/password-reset/verify",
         method: "POST",
-        body: {
-          email,
-          code,
-        },
+        body,
       }),
     }),
-
     updatePasswordReset: builder.mutation<
       { message: string },
-      { email: string; code: string; password: string }
+      PasswordResetContact & { code: string; password: string }
     >({
-      query: ({ email, code, password }) => ({
+      query: (body) => ({
         url: "/auth/password-reset/update",
         method: "POST",
-        body: {
-          email,
-          code,
-          password,
-        },
+        body,
       }),
+    }),
+    getMyProductLikes: builder.query<ProductLikeListResponse, void>({
+      query: () => ({
+        url: "/products/me/likes",
+        method: "GET",
+      }),
+      providesTags: [{ type: "ProductLikes", id: "LIST" }],
+    }),
+
+    likeProduct: builder.mutation<ProductLikeMutationResponse, string>({
+      query: (productId) => ({
+        url: `/products/${encodeURIComponent(productId)}/like`,
+        method: "POST",
+      }),
+      invalidatesTags: [{ type: "ProductLikes", id: "LIST" }],
+    }),
+
+    unlikeProduct: builder.mutation<ProductLikeMutationResponse, string>({
+      query: (productId) => ({
+        url: `/products/${encodeURIComponent(productId)}/like`,
+        method: "DELETE",
+      }),
+      invalidatesTags: [{ type: "ProductLikes", id: "LIST" }],
+    }),
+
+    commentThread: builder.infiniteQuery<
+      ProductComment[],
+      { productId: string; parentId?: string },
+      string
+    >({
+      infiniteQueryOptions: {
+        initialPageParam: "",
+        getNextPageParam: (lastPage) =>
+          lastPage.length === 50 ? lastPage[lastPage.length - 1].id : undefined,
+      },
+      query: ({ queryArg: { productId, parentId }, pageParam }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments${parentId ? `/${encodeURIComponent(parentId)}/replies` : ""}`,
+        params: pageParam ? { cursor: pageParam } : undefined,
+      }),
+      providesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
+    }),
+    likedComments: builder.query<string[], string>({
+      query: (productId) =>
+        `/products/${encodeURIComponent(productId)}/comments/liked`,
+      providesTags: (_result, _error, productId) => [
+        { type: "ProductComments", id: productId },
+      ],
+    }),
+    setCommentLike: builder.mutation<
+      { liked: boolean },
+      { productId: string; commentId: string; liked: boolean }
+    >({
+      query: ({ productId, commentId, liked }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments/${encodeURIComponent(commentId)}/like`,
+        method: liked ? "POST" : "DELETE",
+      }),
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
+    }),
+    deleteComment: builder.mutation<
+      { deleted: boolean },
+      { productId: string; commentId: string }
+    >({
+      query: ({ productId, commentId }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments/${encodeURIComponent(commentId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
+    }),
+
+    getProductComments: builder.query<ProductComment[], string>({
+      query: (productId) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, productId) => [
+        { type: "ProductComments", id: productId },
+      ],
+    }),
+
+    createProductComment: builder.mutation<
+      ProductComment,
+      { productId: string; content: string; parentId?: string }
+    >({
+      query: ({ productId, content, parentId }) => ({
+        url: `/products/${encodeURIComponent(productId)}/comments`,
+        method: "POST",
+        body: { content, ...(parentId ? { parentId } : {}) },
+      }),
+      invalidatesTags: (_result, _error, { productId }) => [
+        { type: "ProductComments", id: productId },
+      ],
     }),
   }),
 });
@@ -205,4 +336,14 @@ export const {
   useRequestPasswordResetMutation,
   useVerifyPasswordResetMutation,
   useUpdatePasswordResetMutation,
+
+  useGetMyProductLikesQuery,
+  useLikeProductMutation,
+  useUnlikeProductMutation,
+  useCommentThreadInfiniteQuery,
+  useLikedCommentsQuery,
+  useSetCommentLikeMutation,
+  useDeleteCommentMutation,
+  useGetProductCommentsQuery,
+  useCreateProductCommentMutation,
 } = authApi;

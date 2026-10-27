@@ -213,7 +213,6 @@
 //   );
 // }
 
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -221,7 +220,9 @@ import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useRegisterMutation } from "../../../api/auth.api";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { setCredentials } from "../../../store/authSlice";
-
+import { accountDestination } from "../authDestination";
+import type { RegisterResponse } from "../../../types/auth/auth";
+// import { PhonePasswordPage } from "./PhonePasswordPage";
 import { INTRO_STEPS } from "../constants/onboarding";
 import {
   resetOnboarding,
@@ -241,7 +242,8 @@ import { PhoneEntryPage } from "./PhoneEntryPage";
 import { ProfilePromptPage } from "./ProfilePromptPage";
 import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
-import { VerificationPage } from "./VerificationPage";
+// import { VerificationPage } from "./VerificationPage";
+import { PhonePasswordPage } from "./PhonePasswordPage";
 
 type OnboardingFlowProps = {
   entry?: "intro" | "signin" | "signup";
@@ -253,24 +255,21 @@ const registrationTypes = {
   business: "BUSINESS",
 } as const;
 
-export function OnboardingFlow({
-  entry = "intro",
-}: OnboardingFlowProps) {
+export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [registerAccount, { isLoading: isRegistering }] =
-    useRegisterMutation();
+  const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
 
-  const [authMethod, setAuthMethod] = useState<"phone" | "email">(
-    () =>
-      new URLSearchParams(window.location.search).get("method") === "email"
-        ? "email"
-        : "phone",
+  const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
+    new URLSearchParams(window.location.search).get("method") === "email"
+      ? "email"
+      : "phone",
   );
-
- 
+  const [pendingRegistration, setPendingRegistration] =
+    useState<RegisterResponse | null>(null);
+  const [registrationError, setRegistrationError] = useState("");
 
   const { authMode, phone, role, step } = useAppSelector(
     (state) => state.onboarding,
@@ -282,7 +281,7 @@ export function OnboardingFlow({
     const base = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
     if (base) {
-      void fetch(`${base}/buyer/marketplace`).catch(() => {});
+      void fetch(`${base}/buyer/marketplace`).catch(() => { });
     }
   }, [authMode, step]);
 
@@ -352,9 +351,7 @@ export function OnboardingFlow({
       } | null
     )?.from;
 
-    return from?.pathname
-      ? `${from.pathname}${from.search ?? ""}`
-      : "/vendors";
+    return from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors";
   })();
 
   const enterExperience = (destination = "/vendors") => {
@@ -362,15 +359,20 @@ export function OnboardingFlow({
     navigate(destination, { replace: true });
   };
 
-  const registerPhoneAccount = async (internationalPhone: string) => {
+  const registerPhoneAccount = async (
+    internationalPhone: string,
+    password: string,
+  ) => {
+    setRegistrationError("");
     if (!role) {
-      console.error("Registration role is missing.");
+      setRegistrationError("Choose your account type before continuing.");
       return;
     }
 
     try {
       const registration = await registerAccount({
         phone: internationalPhone,
+        password,
         registrationType: registrationTypes[role],
       }).unwrap();
 
@@ -380,10 +382,11 @@ export function OnboardingFlow({
         }),
       );
 
-      dispatch(setStep(7));
+      navigate(accountDestination(registration.user, { registration: true }), {
+        replace: true,
+      });
     } catch (requestError) {
-      console.error(
-        "Phone registration failed:",
+      setRegistrationError(
         getApiErrorMessage(
           requestError,
           "We could not create your account. Please try again.",
@@ -395,7 +398,7 @@ export function OnboardingFlow({
   const registerEmailAccount = async (
     email: string,
     password: string,
-  ) => {
+  ): Promise<void> => {
     try {
       const registration = await registerAccount({
         email,
@@ -403,22 +406,35 @@ export function OnboardingFlow({
         registrationType: "BUYER",
       }).unwrap();
 
-      dispatch(
-        setCredentials({
-          accessToken: registration.accessToken,
-        }),
+      // Keep the credentials pending until the user acknowledges success.
+      setPendingRegistration(registration);
+    } catch (requestError) {
+      const message = getApiErrorMessage(
+        requestError,
+        "We could not create your account. Please try again.",
       );
 
-      dispatch(setStep(7));
-    } catch (requestError) {
-      console.error(
-        "Email registration failed:",
-        getApiErrorMessage(
-          requestError,
-          "We could not create your account. Please try again.",
-        ),
-      );
+      console.error("Email registration failed:", message);
+
+      // Pass the failure back to EmailSignupPage.
+      throw new Error(message, { cause: requestError });
     }
+  };
+
+  const completeEmailRegistration = () => {
+    if (!pendingRegistration) return;
+
+    dispatch(
+      setCredentials({
+        accessToken: pendingRegistration.accessToken,
+      }),
+    );
+
+    navigate(
+      accountDestination(pendingRegistration.user, { registration: true }),
+      { replace: true },
+    );
+    setPendingRegistration(null);
   };
 
   if (step <= 2) {
@@ -484,7 +500,7 @@ export function OnboardingFlow({
         />
       ) : null}
 
-      {step === 5 && authMethod === "phone" ? (
+      {/* {step === 5 && authMethod === "phone" ? (
         <PhoneEntryPage
           initialPhone={phone}
           sendOtp={authMode === "signin"}
@@ -500,30 +516,55 @@ export function OnboardingFlow({
           }}
           onSignIn={signIn}
         />
-      ) : null}
+      ) : null} */}
+      {step === 5 && authMethod === "phone" ? (
+        <PhoneEntryPage
+          initialPhone={phone}
+          authMode={authMode}
+          isLoading={isRegistering}
+          error={registrationError}
+          onContinue={(value, password) => {
+            dispatch(setPhone(value));
 
-      {step === 5 &&
-      authMethod === "email" &&
-      authMode === "signup" ? (
-        <EmailSignupPage
-          onContinue={(email, password) => {
-            void registerEmailAccount(email, password);
+            if (authMode === "signup") {
+              if (!password) return;
+
+              void registerPhoneAccount(value, password);
+              return;
+            }
+
+            dispatch(setStep(6));
           }}
+          onSignIn={signIn}
         />
       ) : null}
 
-      {step === 5 &&
-      authMethod === "email" &&
-      authMode === "signin" ? (
+      {step === 5 && authMethod === "email" && authMode === "signup" ? (
+        <div className="flex w-full min-w-0 flex-1 justify-center">
+          <EmailSignupPage
+            onContinue={registerEmailAccount}
+            onSuccessContinue={completeEmailRegistration}
+          />
+        </div>
+      ) : null}
+
+      {step === 5 && authMethod === "email" && authMode === "signin" ? (
         <EmailLoginPage />
       ) : null}
 
-      {step === 6 && authMethod === "phone" && authMode === "signin" ? (
+      {/* {step === 6 && authMethod === "phone" && authMode === "signin" ? (
         <VerificationPage
           authMode={authMode}
           onVerified={() => dispatch(setStep(7))}
           phone={phone}
           role={role}
+        />
+      ) : null} */}
+      {step === 6 && authMethod === "phone" && authMode === "signin" ? (
+        <PhonePasswordPage
+          phone={phone}
+          onBack={() => dispatch(setStep(5))}
+          onSuccess={() => dispatch(setStep(7))}
         />
       ) : null}
 
@@ -535,17 +576,13 @@ export function OnboardingFlow({
       ) : null}
 
       {step === 7 && authMode === "signin" ? (
-        <AuthSuccessPage
-          onContinue={() => enterExperience(returnPath)}
-        />
+        <AuthSuccessPage onContinue={() => enterExperience(returnPath)} />
       ) : null}
 
       {isRegistering ? (
         <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-black/10">
           <div className="rounded-xl bg-white px-6 py-4 shadow-card">
-            <p className="text-sm text-ink">
-              Creating your account...
-            </p>
+            <p className="text-sm text-ink">Creating your account...</p>
           </div>
         </div>
       ) : null}

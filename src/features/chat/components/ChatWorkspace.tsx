@@ -1,5 +1,7 @@
+import { SendInvoiceDialog } from "../../invoices/SendInvoiceDialog";
 import { Link } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../api/auth.api";
+import { ChatsOrdersTabs } from "./ChatsOrdersTabs";
 import { isSeller } from "../../seller/api/sellerApi";
 import {
   ArrowLeft,
@@ -23,6 +25,7 @@ import {
 
 import {
   useGetConversationsQuery,
+  useFavoriteConversationMutation,
   useGetMessagesQuery,
   useMarkConversationReadMutation,
   useSendMessageMutation,
@@ -56,6 +59,11 @@ export function ChatWorkspace({
   const [selectedId, setSelectedId] = useState<string | null>(
     initialConversationId ?? null,
   );
+  const [invoiceDialog, setInvoiceDialog] = useState(false);
+  const [messageSearch, setMessageSearch] = useState("");
+  const [searchingChat, setSearchingChat] = useState(false);
+  const [conversationMenu, setConversationMenu] = useState(false);
+  const [favorite, favoriteState] = useFavoriteConversationMutation();
   const [draft, setDraft] = useState("");
   const [attachment, setAttachment] = useState<File | null>(null);
   const [composerError, setComposerError] = useState<string | null>(null);
@@ -65,15 +73,17 @@ export function ChatWorkspace({
   );
   const conversations = useMemo(
     () =>
-      (data?.conversations ?? []).filter((conversation) => {
-        if (productFilter && conversation.productId !== productFilter)
-          return false;
-        if (filter === "unread" && !conversation.unreadCount) return false;
-        if (filter === "favorites" && !conversation.favorite) return false;
-        return `${conversation.name} ${conversation.preview} ${conversation.subject ?? ""}`
-          .toLowerCase()
-          .includes(query.toLowerCase());
-      }),
+      (data?.conversations ?? [])
+        .filter((conversation) => {
+          if (productFilter && conversation.productId !== productFilter)
+            return false;
+          if (filter === "unread" && !conversation.unreadCount) return false;
+          if (filter === "favorites" && !conversation.favorite) return false;
+          return `${conversation.name} ${conversation.preview} ${conversation.subject ?? ""}`
+            .toLowerCase()
+            .includes(query.toLowerCase());
+        })
+        .sort((a, b) => Number(b.favorite) - Number(a.favorite)),
     [data, filter, query, productFilter],
   );
   const activeConversationId = selectedId ?? undefined;
@@ -95,8 +105,31 @@ export function ChatWorkspace({
     useUploadChatImageMutation();
 
   useEffect(() => {
-    if (activeConversationId) void markRead(activeConversationId);
-  }, [activeConversationId, markRead]);
+    if (activeConversationId && selectedConversation?.unreadCount)
+      void markRead(activeConversationId);
+  }, [activeConversationId, selectedConversation?.unreadCount, markRead]);
+  const visibleMessages = messages.filter((message) =>
+    `${message.text ?? ""} ${message.productContext?.name ?? ""}`
+      .toLowerCase()
+      .includes(messageSearch.toLowerCase()),
+  );
+  async function toggleFavorite() {
+    if (!selectedConversation || favoriteState.isLoading) return;
+    try {
+      await favorite({
+        id: selectedConversation.id,
+        favorite: !selectedConversation.favorite,
+      }).unwrap();
+      setComposerError(null);
+    } catch (cause) {
+      setComposerError(
+        getApiErrorMessage(
+          cause,
+          "Unable to save this conversation. Please retry.",
+        ),
+      );
+    }
+  }
 
   const chooseAttachment = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -144,7 +177,7 @@ export function ChatWorkspace({
   return (
     <CommerceLayout>
       <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <h1 className="text-[28px] font-[700] sm:text-[30px]">Chats</h1>
+        <ChatsOrdersTabs active="chats" />
         <label className="relative mt-6 block w-full lg:max-w-[460px]">
           <Search
             className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4A5565]"
@@ -159,19 +192,11 @@ export function ChatWorkspace({
         </label>
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
-          {isSeller(user) && (
-            <Link
-              className="rounded-full bg-green-50 px-5 py-2 text-green-700"
-              to="/seller/orders"
-            >
-              Orders
-            </Link>
-          )}
           {business && (
             <label>
               Organize by product{" "}
               <select
-                className="rounded border p-2"
+                className="rounded border border-gray-200 p-2"
                 value={productFilter}
                 onChange={(event) => setProductFilter(event.target.value)}
               >
@@ -258,7 +283,12 @@ export function ChatWorkspace({
                 <button
                   key={conversation.id}
                   type="button"
-                  onClick={() => setSelectedId(conversation.id)}
+                  onClick={() => {
+                    setSelectedId(conversation.id);
+                    setMessageSearch("");
+                    setSearchingChat(false);
+                    setConversationMenu(false);
+                  }}
                   className={`flex mt-2 min-h-18 w-full items-center border-b border-[#f0f0f0] px-4 py-3 text-left transition ${activeConversationId === conversation.id ? "bg-[#e8f8ef]" : "hover:bg-[#fafafa]"}`}
                 >
                   <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
@@ -275,9 +305,16 @@ export function ChatWorkspace({
                   </div>
                   <div className="ml-3 min-w-0 flex-1">
                     <div className="flex items-center gap-1">
-                      <p className="truncate text-[16px] font-[500]">
+                      <p
+                        className={`truncate text-[16px] ${conversation.unreadCount ? "font-semibold" : "font-medium"}`}
+                      >
                         {conversation.name}
                       </p>
+                      {!!conversation.unreadCount && (
+                        <span className="ml-1 rounded bg-green-50 px-1.5 text-[10px] font-semibold text-green-700">
+                          New
+                        </span>
+                      )}
                       {conversation.verified ? (
                         <BadgeCheck
                           className="fill-blue-500 text-white"
@@ -299,6 +336,13 @@ export function ChatWorkspace({
                     </div>
                   </div>
                   <div className="ml-2 flex min-h-10 flex-col items-end justify-between">
+                    {conversation.favorite && (
+                      <Pin
+                        size={12}
+                        aria-label="Pinned conversation"
+                        className="fill-green-600 text-green-600"
+                      />
+                    )}
                     <span className="text-[14px] font-[400] text-[#666666]">
                       {conversation.timestampLabel}
                     </span>
@@ -339,7 +383,7 @@ export function ChatWorkspace({
                       selectedConversation.name.slice(0, 2).toUpperCase()
                     )}
                   </div>
-                  <div className="ml-3 min-w-0">
+                  <div className="ml-3 min-w-0 flex-1">
                     <div className="flex items-center gap-1">
                       <h2 className="truncate text-[16px] font-[500] text-[#121212]">
                         {selectedConversation.name}
@@ -355,7 +399,15 @@ export function ChatWorkspace({
                       {isSeller(user) ? "Customer" : "Vendor"}
                     </p>
                   </div>
-                  <div className="ml-auto flex gap-2">
+                  <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-1 sm:gap-2">
+                    {selectedConversation.vendorId === user?.id && (
+                      <button
+                        onClick={() => setInvoiceDialog(true)}
+                        className="rounded-full bg-[#21b163] px-3 py-2 text-xs font-semibold text-white"
+                      >
+                        Send invoice
+                      </button>
+                    )}
                     {selectedConversation.orderId && (
                       <Link
                         className="rounded-full bg-green-50 px-3 py-2 text-xs text-green-700"
@@ -371,26 +423,120 @@ export function ChatWorkspace({
                     <button
                       type="button"
                       aria-label="Search conversation"
+                      aria-pressed={searchingChat}
+                      onClick={() => {
+                        setSearchingChat(!searchingChat);
+                        setMessageSearch("");
+                        setConversationMenu(false);
+                      }}
                       className="grid h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
                     >
                       <Search color="#121212" size={14} />
                     </button>
                     <button
                       type="button"
-                      aria-label="Pin conversation"
+                      aria-label={
+                        selectedConversation.favorite
+                          ? "Unpin conversation"
+                          : "Pin conversation"
+                      }
+                      aria-pressed={selectedConversation.favorite}
+                      disabled={favoriteState.isLoading}
+                      onClick={() => void toggleFavorite()}
                       className="grid text-[#121212] h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
                     >
-                      <Pin size={14} />
+                      <Pin
+                        size={14}
+                        className={
+                          selectedConversation.favorite
+                            ? "fill-green-600 text-green-600"
+                            : ""
+                        }
+                      />
                     </button>
                     <button
                       type="button"
                       aria-label="More conversation options"
+                      aria-expanded={conversationMenu}
+                      onClick={() => setConversationMenu(!conversationMenu)}
                       className="grid text-[#121212] h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
                     >
                       <Ellipsis size={16} />
                     </button>
                   </div>
                 </header>
+                {conversationMenu && (
+                  <div
+                    role="menu"
+                    aria-label="Conversation options"
+                    className="flex flex-wrap gap-2 border-b border-gray-100 bg-gray-50 p-3 text-xs"
+                  >
+                    <button
+                      role="menuitem"
+                      className="rounded-lg bg-white px-3 py-2"
+                      onClick={() => {
+                        setSearchingChat(true);
+                        setConversationMenu(false);
+                      }}
+                    >
+                      Search messages
+                    </button>
+                    <button
+                      role="menuitem"
+                      disabled={favoriteState.isLoading}
+                      className="rounded-lg bg-white px-3 py-2"
+                      onClick={() => {
+                        void toggleFavorite();
+                        setConversationMenu(false);
+                      }}
+                    >
+                      {selectedConversation.favorite
+                        ? "Remove from favorites"
+                        : "Add to favorites"}
+                    </button>
+                    {selectedConversation.vendorId !== user?.id && (
+                      <Link
+                        role="menuitem"
+                        className="rounded-lg bg-white px-3 py-2"
+                        to={`/vendors/${encodeURIComponent(selectedConversation.vendorId)}`}
+                      >
+                        View merchant
+                      </Link>
+                    )}
+                    <button
+                      role="menuitem"
+                      className="ml-auto p-2"
+                      onClick={() => setConversationMenu(false)}
+                      aria-label="Close conversation options"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
+                {searchingChat && (
+                  <div className="flex items-center gap-2 border-b border-gray-100 p-3">
+                    <input
+                      autoFocus
+                      aria-label="Search messages in this conversation"
+                      placeholder="Search messages in this conversation"
+                      className="min-w-0 flex-1 rounded-lg bg-gray-50 px-3 py-2 text-sm"
+                      value={messageSearch}
+                      onChange={(event) => setMessageSearch(event.target.value)}
+                    />
+                    <span className="text-xs text-gray-500">
+                      {visibleMessages.length} found
+                    </span>
+                    <button
+                      aria-label="Close message search"
+                      onClick={() => {
+                        setSearchingChat(false);
+                        setMessageSearch("");
+                      }}
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                )}
                 <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-6">
                   {messagesLoading ? (
                     <LoadingSkeleton
@@ -400,9 +546,16 @@ export function ChatWorkspace({
                       className="py-6"
                     />
                   ) : null}
-                  {messages.map((message) => (
+                  {visibleMessages.map((message) => (
                     <MessageBubble key={message.id} message={message} />
                   ))}
+                  {!messagesLoading &&
+                    messageSearch &&
+                    !visibleMessages.length && (
+                      <p className="py-10 text-center text-sm text-gray-500">
+                        No messages match your search.
+                      </p>
+                    )}
                   {!messagesLoading && !messages.length && !messagesError ? (
                     <p className="py-16 text-center text-xs text-[#777]">
                       Send a message to start this conversation.
@@ -508,6 +661,12 @@ export function ChatWorkspace({
           </div>
         </section>
       </main>
+      {invoiceDialog && activeConversationId && (
+        <SendInvoiceDialog
+          conversationId={activeConversationId}
+          onClose={() => setInvoiceDialog(false)}
+        />
+      )}
     </CommerceLayout>
   );
 }

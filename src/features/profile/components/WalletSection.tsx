@@ -16,12 +16,15 @@ import {
 } from "../api/profileFinanceApi";
 import { formatMoney, TransactionList } from "./TransactionList";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-
+import { Link } from "react-router-dom";
 type Status = "ALL" | WalletTransaction["status"];
 const pageSize = 10;
-
 export function WalletSection({ userId }: { userId: string }) {
-  const wallet = useGetWalletQuery(userId);
+  const wallet = useGetWalletQuery(userId, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
+
   const transactions = useGetWalletTransactionsQuery(userId);
   const [history, setHistory] = useState(false);
   const [filter, setFilter] = useState<Status>("ALL");
@@ -67,6 +70,7 @@ export function WalletSection({ userId }: { userId: string }) {
     );
   const summary = wallet.data;
   const copyAccount = async () => {
+    if (!summary.accountNumber) return;
     try {
       await navigator.clipboard.writeText(summary.accountNumber);
       setCopied(true);
@@ -115,11 +119,18 @@ export function WalletSection({ userId }: { userId: string }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <button
+                disabled={!summary.accountNumber}
                 onClick={() => setModal(true)}
                 className="flex items-center gap-2 rounded-xl bg-[#e9f7ef] px-5 py-3 text-sm font-semibold text-[#24b565]"
               >
                 <CirclePlus size={19} /> Add Money
               </button>
+              {!summary.accountNumber && (
+                <p className="text-xs text-gray-500">
+                  Wallet funding account is not connected yet. Goods payments
+                  use the merchant invoice.
+                </p>
+              )}
               <button
                 onClick={() => setWithdrawNotice(true)}
                 className="rounded-xl bg-[#24b565] px-7 py-3 text-sm font-semibold text-white"
@@ -164,6 +175,14 @@ export function WalletSection({ userId }: { userId: string }) {
         </section>
       )}
       <section className={history ? "mt-6" : "mt-16"}>
+        {!history && (
+          <Link
+            to="/profile/wallet-pin"
+            className="mb-6 inline-block rounded-full border border-gray-200 px-5 py-3 text-sm text-[#22b162]"
+          >
+            Set / change wallet PIN
+          </Link>
+        )}
         {history && (
           <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
@@ -229,7 +248,7 @@ export function WalletSection({ userId }: { userId: string }) {
               aria-label="Previous page"
               disabled={page === 1}
               onClick={() => setPage((n) => n - 1)}
-              className="rounded-lg border p-2 disabled:opacity-40"
+              className="rounded-lg border border-gray-200 p-2 disabled:opacity-40"
             >
               <ChevronLeft size={17} />
             </button>
@@ -240,7 +259,7 @@ export function WalletSection({ userId }: { userId: string }) {
               aria-label="Next page"
               disabled={page === pages}
               onClick={() => setPage((n) => n + 1)}
-              className="rounded-lg border p-2 disabled:opacity-40"
+              className="rounded-lg border border-gray-200 p-2 disabled:opacity-40"
             >
               <ChevronRight size={17} />
             </button>
@@ -258,7 +277,7 @@ export function WalletSection({ userId }: { userId: string }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="account-copy-title"
-            className="w-full max-w-md rounded-[20px] bg-white p-6 shadow-xl sm:p-8"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-md overflow-auto rounded-[20px] bg-white p-6 shadow-xl sm:p-8"
           >
             <div className="flex items-center justify-between">
               <h2 id="account-copy-title" className="text-lg font-semibold">

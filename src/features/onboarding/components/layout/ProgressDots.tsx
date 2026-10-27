@@ -2,7 +2,6 @@ type ProgressDotsProps = {
   active: number;
   count?: number;
 };
-
 export function ProgressDots({ active, count = 4 }: ProgressDotsProps) {
   return (
     <div

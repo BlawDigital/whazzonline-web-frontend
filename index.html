@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="min-h-full min-w-80 font-body">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -53,10 +53,33 @@
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#085E55" />
     <link rel="canonical" href="https://whazzonline.com/" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
+    />
     <title>Whazzonline — Every side of commerce</title>
   </head>
-  <body>
-    <div id="root"></div>
+  <body class="m-0 min-h-full min-w-80">
+    <div id="root" class="min-h-full">
+      <div
+        role="status"
+        aria-label="Loading Whazzonline"
+        class="grid min-h-dvh w-full place-items-center bg-white"
+      >
+        <img
+          src="/loading-logo.png"
+          width="128"
+          height="78"
+          alt="Whazzonline"
+          class="block h-20 w-32 shrink-0 object-contain motion-safe:animate-pulse motion-reduce:animate-none"
+        />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

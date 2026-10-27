@@ -1,3 +1,7 @@
+import {
+  optionNames,
+  normalizeOptionName,
+} from "../../../../shared/products/productOptions";
 import { Plus, Trash2 } from "lucide-react";
 import type { ProductDraft } from "../../utils/productDraft";
 import { VENDOR_CATEGORIES, subCategoriesFor } from "../../data/storeOptions";
@@ -10,9 +14,9 @@ type Props = {
 };
 export function ProductBasicsFields({ draft, change }: Props) {
   return (
-    <section className="product-form-card">
+    <section className="product-form-card [border:1px_solid_#ececec] rounded-[24px] [padding:20px_24px] min-w-0 min-h-[820px] [&_>_h1]:text-[17px] [&_>_h1]:font-normal [&_>_h2]:text-[17px] [&_>_h2]:font-normal [&_.seller-field]:text-[12px] [&_.seller-field]:mt-[22px] [&_.seller-field_input]:[background:#f4f4f4] [&_.seller-field_input]:text-[12px] [&_.seller-field_input]:min-h-[44px] [&_.seller-field_select]:[background:#f4f4f4] [&_.seller-field_select]:text-[12px] [&_.seller-field_select]:min-h-[44px] [&_.seller-field_textarea]:[background:#f4f4f4] [&_.seller-field_textarea]:text-[12px] [&_.seller-field_textarea]:min-h-[44px] [&_.seller-field_textarea]:h-[135px] max-[800px]:min-h-[0]">
       <h1>Basic Information</h1>
-      <label className="seller-field">
+      <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
         Product main category
         <select
           required
@@ -29,8 +33,8 @@ export function ProductBasicsFields({ draft, change }: Props) {
           ))}
         </select>
       </label>
-      <div className="product-category-row">
-        <label className="seller-field">
+      <div className="product-category-row grid [grid-template-columns:1fr_1fr] gap-[18px] max-[800px]:gap-[10px]">
+        <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
           Sub-category 1
           <select
             required
@@ -43,7 +47,7 @@ export function ProductBasicsFields({ draft, change }: Props) {
             ))}
           </select>
         </label>
-        <label className="seller-field">
+        <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
           Product Sub-category 2
           <input
             maxLength={120}
@@ -53,7 +57,7 @@ export function ProductBasicsFields({ draft, change }: Props) {
           />
         </label>
       </div>
-      <label className="seller-field">
+      <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
         Product name
         <input
           required
@@ -63,7 +67,7 @@ export function ProductBasicsFields({ draft, change }: Props) {
           onChange={(event) => change("name", event.target.value)}
         />
       </label>
-      <label className="seller-field">
+      <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
         Description
         <textarea
           required
@@ -73,14 +77,33 @@ export function ProductBasicsFields({ draft, change }: Props) {
           onChange={(event) => change("description", event.target.value)}
         />
       </label>
-      <h2 className="spec-title">Specification</h2>
+      <datalist id="product-specification-names">
+        {optionNames.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+      <h2 className="spec-title mt-[28px] text-[12px]!">Specification</h2>
       {draft.specifications.map((item, index) => (
-        <div className="spec-row" key={index}>
+        <div
+          className="spec-row flex gap-[8px] mt-[15px] [&_input]:[background:#f4f4f4] [&_input]:rounded-[8px] [&_input]:p-[10px] [&_input]:w-[43%] [&_input]:text-[11px] [&_button]:[color:#ff6565]"
+          key={index}
+        >
           <input
             required
             maxLength={80}
             aria-label={`Specification ${index + 1} name`}
-            placeholder="Name, e.g. Style"
+            list="product-specification-names"
+            onBlur={() =>
+              change(
+                "specifications",
+                draft.specifications.map((spec, i) =>
+                  i === index
+                    ? { ...spec, name: normalizeOptionName(spec.name) }
+                    : spec,
+                ),
+              )
+            }
+            placeholder="Search or enter a specification"
             value={item.name}
             onChange={(event) =>
               change(
@@ -120,7 +143,7 @@ export function ProductBasicsFields({ draft, change }: Props) {
           </button>
         </div>
       ))}
-      <div className="spec-add">
+      <div className="spec-add [border-top:1px_dashed_#eee] flex justify-center [margin:23px_12%] [&_button]:flex [&_button]:items-center [&_button]:gap-[6px] [&_button]:mt-[-12px] [&_button]:[padding:4px_12px] [&_button]:[background:white] [&_button]:[box-shadow:0_5px_20px_#00000009] [&_button]:rounded-[5px] [&_button]:text-[10px]">
         <button
           type="button"
           onClick={() =>

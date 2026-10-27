@@ -7,68 +7,55 @@ import {
 } from "../../api/auth.api";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-
 export default function CompleteProfileStep2() {
   const navigate = useNavigate();
-
   const {
     data: user,
     isLoading: isLoadingUser,
     isError: isUserError,
     refetch: refetchUser,
   } = useGetCurrentUserQuery();
-
   const [requestEmailChange, { isLoading: isSendingOtp }] =
     useRequestEmailChangeMutation();
-
   const [confirmEmailChange, { isLoading: isVerifying }] =
     useConfirmEmailChangeMutation();
-
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [error, setError] = useState("");
   const [otpTimeLeft, setOtpTimeLeft] = useState(120);
-
+  const emailAlreadyVerified =
+    !!user?.emailVerified &&
+    email.trim().toLowerCase() === user.email?.toLowerCase();
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
-
   useEffect(() => {
     if (!user) return;
-
     const currentEmail = user.email ?? "";
-
     setEmail(currentEmail);
   }, [user]);
-
   useEffect(() => {
     if (!otpSent) return;
-
     const interval = window.setInterval(() => {
       setOtpTimeLeft((previousTime) => {
         if (previousTime <= 1) {
           window.clearInterval(interval);
           return 0;
         }
-
         return previousTime - 1;
       });
     }, 1000);
-
     return () => {
       window.clearInterval(interval);
     };
   }, [otpSent]);
-
   /*
    * Format OTP timer.
    */
   const formatOtpTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-
     return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
   };
-
   /*
    * Mask email address.
    *
@@ -79,43 +66,31 @@ export default function CompleteProfileStep2() {
    */
   const maskEmail = (value: string) => {
     const [localPart, domain] = value.split("@");
-
     if (!localPart || !domain) {
       return value;
     }
-
     if (localPart.length <= 3) {
       return `${localPart[0] ?? ""}***@${domain}`;
     }
-
     return `${localPart.slice(0, 5)}****@${domain}`;
   };
-
   const canContinue =
     email.trim().length > 0 &&
     email.includes("@") &&
     !isSendingOtp &&
     !isVerifying;
-
   const canVerify = code.trim().length === 6 && !isVerifying && otpTimeLeft > 0;
-
   /*
    * Handle OTP input.
    */
   const handleOtpChange = (index: number, value: string) => {
     const numericValue = value.replace(/\D/g, "");
-
     if (!numericValue) return;
-
     const digits = code.split("");
-
     digits[index] = numericValue.slice(-1);
-
     const newCode = digits.join("").slice(0, 6);
-
     setCode(newCode);
     setError("");
-
     /*
      * Move to the next OTP box.
      */
@@ -123,7 +98,6 @@ export default function CompleteProfileStep2() {
       otpRefs.current[index + 1]?.focus();
     }
   };
-
   /*
    * Handle OTP backspace.
    */
@@ -135,90 +109,74 @@ export default function CompleteProfileStep2() {
       otpRefs.current[index - 1]?.focus();
     }
   };
-
   /*
    * Handle pasting a complete OTP.
    */
   const handleOtpPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-
     const pastedCode = event.clipboardData
       .getData("text")
       .replace(/\D/g, "")
       .slice(0, 6);
-
     if (!pastedCode) return;
-
     setCode(pastedCode);
     setError("");
-
     const nextIndex = Math.min(pastedCode.length, 5);
-
     otpRefs.current[nextIndex]?.focus();
   };
   const handleContinue = async () => {
     if (!user) return;
-
     setError("");
-
+    if (!otpSent && emailAlreadyVerified) {
+      navigate("/profile/complete/3");
+      return;
+    }
     // STEP 2A:
     // Send verification code
     if (!otpSent) {
       if (!canContinue) return;
-
       try {
         await requestEmailChange({
           userId: user.id,
           email: email.trim().toLowerCase(),
         }).unwrap();
-
         setOtpSent(true);
         setCode("");
         setOtpTimeLeft(120);
-
         setTimeout(() => {
           otpRefs.current[0]?.focus();
         }, 50);
       } catch (error: any) {
         console.error("Failed to send email verification:", error);
-
         setError(
           error?.data?.message ||
             "We couldn't send the verification code. Please try again.",
         );
       }
-
       return;
     }
-
     // STEP 2B:
     // Verify the OTP
     if (!canVerify) return;
-
     try {
       const normalizedEmail = email.trim().toLowerCase();
-
       await confirmEmailChange({
         userId: user.id,
         email: normalizedEmail,
         code: code.trim(),
       }).unwrap();
-
       // Refresh the user account
       await refetchUser();
-
       // Move directly to Step 3
       navigate("/profile/complete/3");
     } catch (error: any) {
       console.error("Failed to verify email:", error);
-
       setError(
         error?.data?.message ||
           "We couldn't verify your email. Please check the code and try again.",
       );
     }
   };
-
   if (isLoadingUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
@@ -230,7 +188,6 @@ export default function CompleteProfileStep2() {
       </div>
     );
   }
-
   if (isUserError || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white px-5">
@@ -246,7 +203,6 @@ export default function CompleteProfileStep2() {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">
@@ -265,7 +221,9 @@ export default function CompleteProfileStep2() {
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-gray-500">
-                A 6 digit verification code will be sent to your email address.
+                {emailAlreadyVerified
+                  ? "Your email is already verified. Continue to choose your interests."
+                  : "A 6 digit verification code will be sent to your email address."}
               </p>
             </div>
           ) : (
@@ -286,9 +244,7 @@ export default function CompleteProfileStep2() {
                 <span
                   role="timer"
                   aria-live="polite"
-                  className={`font-medium ${
-                    otpTimeLeft <= 30 ? "text-red-500" : "text-gray-700"
-                  }`}
+                  className={`font-medium ${otpTimeLeft <= 30 ? "text-red-500" : "text-gray-700"}`}
                 >
                   {formatOtpTime(otpTimeLeft)}
                 </span>

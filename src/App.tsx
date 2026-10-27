@@ -1,3 +1,12 @@
+import NotificationsPage from "./features/notifications/NotificationsPage";
+import InvoicePage from "./features/invoices/InvoicePage";
+import { SessionGuard } from "./components/SessionGuard";
+import CreateMerchantOrderPage from "./features/invoices/CreateMerchantOrderPage";
+import WalletCheckoutPage from "./features/checkout/pages/WalletCheckoutPage";
+import { RouteScrollReset } from "./shared/navigation/RouteScrollReset";
+import InvoiceBatchPage from "./features/invoices/InvoiceBatchPage";
+import MerchantPaymentsPage from "./features/invoices/MerchantPaymentsPage";
+import { LoadingSkeleton } from "./shared/components/LoadingSkeleton";
 import { FloatingNotifications } from "./features/merchants/FloatingNotifications";
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
 import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
@@ -10,6 +19,8 @@ import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
 import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
+import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
+import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CompleteProfilePage from "./pages/Profile/CompleteProfile";
@@ -17,6 +28,8 @@ import CompleteProfileStep2 from "./pages/Profile/CompleteProfileStep2";
 import CompleteProfileStep3 from "./pages/Profile/CompleteProfileStep3";
 import CompleteProfileStep4 from "./pages/Profile/CompleteProfileStep4";
 import ResetPasswordPage from "./pages/Auth/ResetPassword";
+import ResetPasswordVerifyPage from "./pages/Auth/ResetPasswordVerify";
+import ResetPasswordNewPage from "./pages/Auth/ResetPasswordNew";
 import MarketplacePage from "./pages/MarketPlace/MarketPlace";
 import { OnboardingFlow } from "./features/onboarding/pages/OnboardingFlow";
 import { useAppSelector } from "./app/hooks";
@@ -28,6 +41,8 @@ import CheckoutPage from "./features/checkout/pages/CheckoutPage";
 import ChatPage from "./features/chat/pages/ChatPage";
 import ChatConversationPage from "./features/chat/pages/ChatConversationPage";
 import OrderDetailsPage from "./features/orders/pages/OrderDetailsPage";
+import OrdersPage from "./features/orders/pages/OrdersPage";
+import SupportPage from "./features/orders/pages/SupportPage";
 import ReturnOrderPage from "./features/orders/pages/ReturnOrderPage";
 import ReportOrderPage from "./features/orders/pages/ReportOrderPage";
 import StartChatPage from "./features/chat/pages/StartChatPage";
@@ -44,29 +59,34 @@ import SellerOrderDisputePage from "./features/seller/orders/pages/SellerOrderDi
 import SellerSupportPage from "./features/seller/orders/pages/SellerSupportPage";
 import SellerSupportTicketPage from "./features/seller/orders/pages/SellerSupportTicketPage";
 import { useGetCurrentUserQuery } from "./api/auth.api";
-import { isSeller } from "./features/seller/api/sellerApi";
 import { PageMetadata } from "./shared/seo/RouteMetadata";
-import Faq from "./features/faqs/FAQ";
-
+import { accountDestination } from "./features/onboarding/authDestination";
+import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
-  const { data, isLoading } = useGetCurrentUserQuery(undefined, {
-    skip: !accessToken,
-  });
+  const { data, isLoading, error, refetch } = useGetCurrentUserQuery(
+    undefined,
+    {
+      skip: !accessToken,
+    },
+  );
   const user = data?.user ?? data;
   if (accessToken && isLoading)
-    return <p role="status">Loading your account…</p>;
+    return <LoadingSkeleton label="Loading your account" />;
+  if (accessToken && (error || !user))
+    return (
+      <main className="mx-auto max-w-lg p-6 text-center">
+        <p role="alert">We couldn’t load your account. Please try again.</p>
+        <button
+          className="mt-4 rounded-full bg-[#22b162] px-6 py-3 text-sm text-white"
+          onClick={() => void refetch()}
+        >
+          Try again
+        </button>
+      </main>
+    );
   return accessToken ? (
-    <Navigate
-      to={
-        isSeller(user)
-          ? user.vendorSetupCompleted
-            ? "/vendors"
-            : "/seller/setup"
-          : "/vendors"
-      }
-      replace
-    />
+    <Navigate to={accountDestination(user)} replace />
   ) : (
     <OnboardingFlow entry={entry} />
   );
@@ -76,10 +96,12 @@ export default function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <SessionGuard />
+        <RouteScrollReset />
         <PageMetadata />
         <FloatingNotifications />
         <Routes>
-          <Route path="/faqs/question" element={<Faq />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
             <Route path="/seller/shop" element={<SellerShopPage />} />
@@ -90,6 +112,10 @@ export default function App() {
             <Route path="/seller/products/new" element={<AddProductPage />} />
             <Route path="/seller/offers" element={<SellerOffersPage />} />
             <Route path="/seller/orders" element={<SellerOrdersPage />} />
+            <Route
+              path="/seller/orders/create"
+              element={<CreateMerchantOrderPage />}
+            />
             <Route
               path="/seller/orders/:orderId"
               element={<SellerOrderDetailPage />}
@@ -120,12 +146,14 @@ export default function App() {
               element={<SellerNotificationsPage />}
             />
           </Route>
+          <Route path="/ref/:code" element={<ReferralInvitationPage />} />
           <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
           <Route path="/" element={<GuestOnboarding />} />
 
           <Route path="/onboarding" element={<GuestOnboarding />} />
           {/* Offers */}
           <Route path="/offers" element={<ProductsPage />} />
+          <Route path="/support" element={<SupportPage />} />
           {/* Vendors */}
           <Route path="/vendors" element={<VendorsPage />} />
 
@@ -144,6 +172,12 @@ export default function App() {
           />
 
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
+          <Route
+            path="/checkout/wallet/:orderId"
+            element={<WalletCheckoutPage />}
+          />
+          <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
 
           <Route
             path="/auth/login"
@@ -171,25 +205,35 @@ export default function App() {
             path="/auth/register/email/verify"
             element={<EmailVerificationFormPage />}
           />
+          {/* These routes are public now for guest purchase */}
+
+          <Route
+            path="/checkout/delivery-address"
+            element={<DeliveryAddressPage />}
+          />
+          <Route
+            path="/checkout/delivery-location"
+            element={<DeliveryLocationPage />}
+          />
+          <Route path="/checkout/payment" element={<CheckoutPage />} />
+
+          {/* paystack callback */}
+          <Route
+            path="/checkout/payment/callback"
+            element={<PaystackCallbackPage />}
+          />
+
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/vendors" replace />} />
           {/* Profile */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/checkout/delivery-address"
-              element={<DeliveryAddressPage />}
-            />
-            <Route
-              path="/checkout/delivery-location"
-              element={<DeliveryLocationPage />}
-            />
-            <Route path="/checkout/payment" element={<CheckoutPage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route
               path="/chat/:conversationId"
               element={<ChatConversationPage />}
             />
             <Route path="/chat/vendor/:vendorId" element={<StartChatPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
             <Route
               path="/orders/:orderId/return"
@@ -200,6 +244,17 @@ export default function App() {
               element={<ReportOrderPage />}
             />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/wallet-pin" element={<ProfilePage />} />
+            <Route
+              path="/merchant/payments"
+              element={<MerchantPaymentsPage />}
+            />
+            <Route path="/referrals" element={<ProfilePage />} />
+            <Route path="/referrals/:view" element={<ProfilePage />} />
+            <Route
+              path="/subscription"
+              element={<MerchantSubscriptionPage />}
+            />
           </Route>
           {/* Profile */}
           <Route element={<ProtectedRoute />}>
@@ -219,6 +274,14 @@ export default function App() {
             />
           </Route>
           <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
+          <Route
+            path="/auth/reset-password/verify"
+            element={<ResetPasswordVerifyPage />}
+          />
+          <Route
+            path="/auth/reset-password/new"
+            element={<ResetPasswordNewPage />}
+          />
           <Route path="/marketplace" element={<MarketplacePage />} />
         </Routes>
       </BrowserRouter>

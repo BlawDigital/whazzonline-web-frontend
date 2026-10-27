@@ -1,6 +1,5 @@
 import { ChevronDown, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-
 export function IssueSelect<T extends string>({
   label,
   options,

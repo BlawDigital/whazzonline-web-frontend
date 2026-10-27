@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { sessionFetch } from "../core/api/sessionFetch";
 
 import type {
   ChatMessage,
@@ -9,6 +10,7 @@ import type { Conversation } from "../features/chat/types/chat";
 export const messagingApi = createApi({
   reducerPath: "messagingApi",
   baseQuery: fetchBaseQuery({
+    fetchFn: sessionFetch,
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as { auth: { accessToken: string | null } })
@@ -19,6 +21,14 @@ export const messagingApi = createApi({
   }),
   tagTypes: ["Conversations", "Messages"],
   endpoints: (builder) => ({
+    favoriteConversation: builder.mutation<{favorite:boolean},{id:string;favorite:boolean}>({query:({id,...body}) => ({url:`/buyer/conversations/${encodeURIComponent(id)}/favorite`,method:"PATCH",body}),invalidatesTags:["Conversations"]}),
+    getActivity: builder.query<
+      { unreadChats: number; pendingOrders: number },
+      void
+    >({
+      query: () => "/buyer/conversations/activity",
+      providesTags: ["Conversations"],
+    }),
     getConversations: builder.query<MessagingSnapshot, void>({
       query: () => "/buyer/conversations",
       providesTags: ["Conversations"],
@@ -78,6 +88,8 @@ export const messagingApi = createApi({
 });
 
 export const {
+  useFavoriteConversationMutation,
+  useGetActivityQuery,
   useGetConversationsQuery,
   useStartConversationMutation,
   useGetMessagesQuery,

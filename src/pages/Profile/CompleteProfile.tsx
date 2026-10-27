@@ -1,86 +1,26 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import {
   useGetCurrentUserQuery,
   useUpdateProfileMutation,
 } from "../../api/auth.api";
-
 import Name from "../../assets/images/greenBackground.png";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-
-const NIGERIAN_STATES = [
-  "Abia",
-  "Adamawa",
-  "Akwa Ibom",
-  "Anambra",
-  "Bauchi",
-  "Bayelsa",
-  "Benue",
-  "Borno",
-  "Cross River",
-  "Delta",
-  "Ebonyi",
-  "Edo",
-  "Ekiti",
-  "Enugu",
-  "Gombe",
-  "Imo",
-  "Jigawa",
-  "Kaduna",
-  "Kano",
-  "Katsina",
-  "Kebbi",
-  "Kogi",
-  "Kwara",
-  "Lagos",
-  "Nasarawa",
-  "Niger",
-  "Ogun",
-  "Ondo",
-  "Osun",
-  "Oyo",
-  "Plateau",
-  "Rivers",
-  "Sokoto",
-  "Taraba",
-  "Yobe",
-  "Zamfara",
-  "Federal Capital Territory",
-];
-
-const CITIES_BY_STATE: Record<string, string[]> = {
-  Lagos: [
-    "Ikeja",
-    "Lekki",
-    "Victoria Island",
-    "Surulere",
-    "Yaba",
-    "Ikorodu",
-    "Badagry",
-  ],
-  Abuja: ["Garki", "Wuse", "Maitama", "Asokoro", "Gwarinpa", "Jabi"],
-  Rivers: ["Port Harcourt", "Bonny", "Obio-Akpor", "Okrika"],
-  Oyo: ["Ibadan", "Ogbomosho", "Oyo", "Iseyin"],
-  Enugu: ["Enugu", "Nsukka", "Oji River", "Udi"],
-  Anambra: ["Awka", "Onitsha", "Nnewi", "Ekwulobia"],
-  Kano: ["Kano", "Wudil", "Bichi", "Dambatta"],
-  Kaduna: ["Kaduna", "Zaria", "Kafanchan", "Birnin Gwari"],
-};
-
+import locations from "../../features/seller/data/locations.json";
+const NIGERIAN_STATES = locations.map((item) => item.name);
+const CITIES_BY_STATE: Record<string, string[]> = Object.fromEntries(
+  locations.map((item) => [item.name, item.cities]),
+);
 export default function CompleteProfilePage() {
   const navigate = useNavigate();
-
   const {
     data: user,
     isLoading: isLoadingUser,
     isError: isUserError,
   } = useGetCurrentUserQuery();
-
   const [updateProfile, { isLoading: isUpdatingProfile }] =
     useUpdateProfileMutation();
-
   const [fullName, setFullName] = useState("");
   const [day, setDay] = useState("");
   const [month, setMonth] = useState("");
@@ -88,53 +28,39 @@ export default function CompleteProfilePage() {
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
   const [updateError, setUpdateError] = useState("");
-
   useEffect(() => {
     if (!user) return;
-
     const existingFullName = [user.firstName, user.lastName]
       .filter(Boolean)
       .join(" ");
-
     setFullName(existingFullName);
-
     setState(user.state ?? "");
     setCity(user.city ?? "");
-
     if (user.dateOfBirth) {
-      const [existingYear, existingMonth, existingDay] =
-        user.dateOfBirth.split("-");
-
+      const [existingYear, existingMonth, existingDay] = user.dateOfBirth
+        .slice(0, 10)
+        .split("-");
       setYear(existingYear ?? "");
       setMonth(existingMonth ?? "");
       setDay(existingDay ?? "");
     }
   }, [user]);
-
   const availableCities = state ? CITIES_BY_STATE[state] || [] : [];
-
   const canContinue = fullName.trim().length > 2 && state !== "" && city !== "";
-
   const handleStateChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setState(event.target.value);
     setCity("");
   };
-
   const handleContinue = async () => {
     if (!canContinue || isUpdatingProfile) return;
-
     setUpdateError("");
-
     const nameParts = fullName.trim().split(/\s+/);
-
     const firstName = nameParts[0];
     const lastName = nameParts.slice(1).join(" ");
-
     const dateOfBirth =
       day && month && year
         ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`
         : undefined;
-
     try {
       await updateProfile({
         firstName,
@@ -143,18 +69,15 @@ export default function CompleteProfilePage() {
         state,
         city,
       }).unwrap();
-
       navigate("/profile/complete/2");
     } catch (error: any) {
       console.error("Failed to update profile:", error);
-
       setUpdateError(
         error?.data?.message ||
           "We couldn't update your profile. Please try again.",
       );
     }
   };
-
   if (isLoadingUser) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white">
@@ -166,7 +89,6 @@ export default function CompleteProfilePage() {
       </div>
     );
   }
-
   if (isUserError || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white px-5">
@@ -182,7 +104,6 @@ export default function CompleteProfilePage() {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 py-8 sm:px-8">

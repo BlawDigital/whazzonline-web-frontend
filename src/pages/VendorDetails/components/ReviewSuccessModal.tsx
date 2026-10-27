@@ -24,7 +24,7 @@ export function ReviewSuccessModal({ open, onClose }: Props) {
       <div
         aria-labelledby="review-success-title"
         aria-modal="true"
-        className="flex w-full max-w-[420px] flex-col items-center gap-5 rounded-[20px] bg-white px-8 py-10 text-center shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+        className="flex max-h-[calc(100dvh-32px)] w-full max-w-[420px] flex-col items-center gap-5 overflow-auto rounded-[20px] bg-white px-8 py-10 text-center shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
       >

@@ -1,7 +1,7 @@
+import { PasswordInput } from "../../../shared/components/PasswordInput";
 // import { ChevronDown } from "lucide-react";
 // import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 // import { useState } from "react";
-
 // import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 // import { Button } from "../../../shared/components/Button";
 // import { ErrorMessage } from "../../../shared/components/ErrorMessage";
@@ -14,13 +14,11 @@
 //   isValidPhone,
 //   toInternationalPhone,
 // } from "../utils/phone";
-
 // type PhoneEntryPageProps = {
 //   initialPhone: string;
 //   onContinue: (phone: string) => void;
 //   onSignIn: () => void;
 // };
-
 // export function PhoneEntryPage({
 //   initialPhone,
 //   onContinue,
@@ -32,7 +30,6 @@
 //   const [hasBlurred, setHasBlurred] = useState(false);
 //   const [error, setError] = useState<string | null>(null);
 //   const [sendOtp, { isLoading }] = useSendPhoneOtpMutation();
-
 //   const submit = async () => {
 //     const internationalPhone = toInternationalPhone(phone, country.iso);
 //     try {
@@ -47,7 +44,6 @@
 //       );
 //     }
 //   };
-
 //   return (
 //     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
 //       <section className="w-full max-w-[450px] rounded-[18px] bg-white p-8 shadow-card sm:p-10">
@@ -58,7 +54,6 @@
 //           Your phone number is your Whazzonline identity. We&apos;ll send a
 //           quick verification code to confirm it&apos;s you.
 //         </p>
-
 //         <label
 //           className="mt-6 block text-sm font-medium text-ink"
 //           htmlFor="phone"
@@ -94,13 +89,11 @@
 //             value={phone}
 //           />
 //         </div>
-
 //         {hasBlurred && phone && !isValidPhone(phone, country.iso) ? (
 //           <p className="mt-2 text-[9px] text-red-600" role="alert">
 //             Enter a valid {country.name} phone number.
 //           </p>
 //         ) : null}
-
 //         <div className="mt-3 rounded-control bg-surface-subtle px-4 py-3 text-[9px] leading-relaxed text-ink-muted">
 //           We will never share your number with vendors or third parties without
 //           your consent.
@@ -139,18 +132,16 @@
 //   );
 // }
 
-
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
-import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { Button } from "../../../shared/components/Button";
-import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
-import { useSendPhoneOtpMutation } from "../../../api/auth.api";
+
 import { CountryPicker } from "../components/auth/CountryPicker";
 import { getCountryByIso, getFlagUrl } from "../data/countries";
+
 import {
   formatPhoneInput,
   isValidPhone,
@@ -159,48 +150,42 @@ import {
 
 type PhoneEntryPageProps = {
   initialPhone: string;
-  onContinue: (phone: string) => void;
+  authMode: "signin" | "signup";
+  isLoading?: boolean;
+  error?: string;
+  onContinue: (phone: string, password?: string) => void;
   onSignIn: () => void;
-  sendOtp?: boolean;
 };
 
 export function PhoneEntryPage({
   initialPhone,
+  authMode,
+  isLoading = false,
+  error,
   onContinue,
   onSignIn,
-  sendOtp = true,
 }: PhoneEntryPageProps) {
   const [phone, setPhone] = useState(initialPhone);
+  const [password, setPassword] = useState("");
   const [country, setCountry] = useState(() => getCountryByIso("NG"));
   const [pickerVisible, setPickerVisible] = useState(false);
   const [hasBlurred, setHasBlurred] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const [sendPhoneOtp, { isLoading }] = useSendPhoneOtpMutation();
+  const isSignup = authMode === "signup";
+  const validPhone = isValidPhone(phone, country.iso);
+  const validPassword = !isSignup || password.length >= 8;
 
-  const submit = async () => {
+  const submit = () => {
+    if (!validPhone || !validPassword || isLoading) return;
+
     const internationalPhone = toInternationalPhone(phone, country.iso);
 
-    // Temporary registration bypass:
-    // do not send or require an OTP during signup.
-    if (!sendOtp) {
-      onContinue(internationalPhone);
+    if (isSignup) {
+      onContinue(internationalPhone, password);
       return;
     }
 
-    // Normal sign-in flow:
-    // send the OTP before continuing to verification.
-    try {
-      await sendPhoneOtp({ phone: internationalPhone }).unwrap();
-      onContinue(internationalPhone);
-    } catch (requestError) {
-      setError(
-        getApiErrorMessage(
-          requestError,
-          "We could not send the verification code. Check the number and try again.",
-        ),
-      );
-    }
+    onContinue(internationalPhone);
   };
 
   return (
@@ -209,11 +194,16 @@ export function PhoneEntryPage({
         <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
           What's your phone number?
         </h1>
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
 
         <p className="mt-2 text-[10px] leading-relaxed text-ink-muted">
-          {sendOtp
-            ? "Your phone number is your Whazzonline identity. We'll send a quick verification code to confirm it's you."
-            : "Your phone number is your Whazzonline identity."}
+          {isSignup
+            ? "Enter your phone number and create a password for your Whazzonline account."
+            : "Enter your phone number to continue signing in with your password."}
         </p>
 
         <label
@@ -236,9 +226,7 @@ export function PhoneEntryPage({
               src={getFlagUrl(country.iso)}
             />
 
-            <span className="text-sm text-[#36414c]">
-              {country.dialCode}
-            </span>
+            <span className="text-sm text-[#36414c]">{country.dialCode}</span>
 
             <ChevronDown className="h-3 w-3 text-ink-muted" />
           </button>
@@ -249,7 +237,6 @@ export function PhoneEntryPage({
             id="phone"
             inputMode="tel"
             onChange={(event) => {
-              setError(null);
               setPhone(formatPhoneInput(event.target.value, country.iso));
             }}
             onBlur={() => setHasBlurred(true)}
@@ -258,26 +245,55 @@ export function PhoneEntryPage({
           />
         </div>
 
-        {hasBlurred && phone && !isValidPhone(phone, country.iso) ? (
+        {hasBlurred && phone && !validPhone ? (
           <p className="mt-2 text-[9px] text-red-600" role="alert">
             Enter a valid {country.name} phone number.
           </p>
         ) : null}
 
-        <div className="mt-3 rounded-control bg-surface-subtle px-4 py-3 text-[9px] leading-relaxed text-ink-muted">
-          We will never share your number with vendors or third parties
-          without your consent.
-        </div>
+        {isSignup ? (
+          <>
+            <label
+              className="mt-5 block text-sm font-medium text-ink"
+              htmlFor="phone-password"
+            >
+              Create password
+            </label>
 
-        <ErrorMessage message={error} />
+            <PasswordInput
+              autoComplete="new-password"
+              className="mt-2 h-12 w-full rounded-control border border-[#89929d] bg-white px-3 text-sm text-[#17212b] outline-none focus:border-[#14854b] focus:ring-2 focus:ring-[#27AE60]/30"
+              id="phone-password"
+              minLength={8}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="At least 8 characters"
+
+              value={password}
+            />
+
+            {password.length > 0 && password.length < 8 ? (
+              <p className="mt-2 text-[9px] text-red-600" role="alert">
+                Your password must contain at least 8 characters.
+              </p>
+            ) : null}
+          </>
+        ) : null}
+
+        <div className="mt-3 rounded-control bg-surface-subtle px-4 py-3 text-[9px] leading-relaxed text-ink-muted">
+          We will never share your number with vendors or third parties without
+          your consent.
+        </div>
 
         <Button
           className="mt-6"
-          disabled={!isValidPhone(phone, country.iso) || isLoading}
-          onClick={() => void submit()}
+          disabled={!validPhone || !validPassword || isLoading}
+          onClick={submit}
         >
           {isLoading ? (
-            <LoadingSkeleton variant="inline" label="Sending code" />
+            <LoadingSkeleton
+              variant="inline"
+              label={isSignup ? "Creating account" : "Continue"}
+            />
           ) : (
             "Continue"
           )}
@@ -296,7 +312,6 @@ export function PhoneEntryPage({
             setCountry(nextCountry);
             setPhone("");
             setHasBlurred(false);
-            setError(null);
             setPickerVisible(false);
           }}
           selectedCountry={country}

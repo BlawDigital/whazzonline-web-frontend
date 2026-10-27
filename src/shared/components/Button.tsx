@@ -1,18 +1,15 @@
 import type { ButtonHTMLAttributes, PropsWithChildren } from "react";
-
 type ButtonProps = PropsWithChildren<
   ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: "primary" | "brand" | "secondary";
     fullWidth?: boolean;
   }
 >;
-
 const variants = {
   primary: "bg-ink text-white hover:bg-black",
   brand: "bg-brand text-white hover:bg-brand-dark",
   secondary: "bg-white text-ink hover:bg-surface-muted",
 };
-
 export function Button({
   children,
   className = "",
