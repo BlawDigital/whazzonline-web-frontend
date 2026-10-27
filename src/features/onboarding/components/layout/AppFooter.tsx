@@ -154,7 +154,7 @@ export default function AppFooter({ light = false }: { light?: boolean }) {
 
               <button
                 type="button"
-                onClick={() => navigate("/faqs")}
+                onClick={() => navigate("/faqs/question")}
                 className="block text-sm text-white/70 transition hover:text-white"
               >
                 FAQs
