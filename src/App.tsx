@@ -46,6 +46,7 @@ import SellerSupportTicketPage from "./features/seller/orders/pages/SellerSuppor
 import { useGetCurrentUserQuery } from "./api/auth.api";
 import { isSeller } from "./features/seller/api/sellerApi";
 import { PageMetadata } from "./shared/seo/RouteMetadata";
+import Faq from "./features/faqs/FAQ";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
@@ -78,6 +79,7 @@ export default function App() {
         <PageMetadata />
         <FloatingNotifications />
         <Routes>
+          <Route path="/faqs/question" element={<Faq />} />
           <Route path="/seller/setup" element={<StoreSetupPage />} />
           <Route element={<SellerLayout />}>
             <Route path="/seller/shop" element={<SellerShopPage />} />
