@@ -1,5 +1,16 @@
 import { commerceApi } from "../../api/commerce.api";
 export type Invoice = {
+  walletPaymentTotal: number;
+  walletPaymentAvailable: boolean;
+  customerEmail?: string | null;
+  customerPhone?: string | null;
+  merchantProfileId?: string;
+  recipient?: {
+    name: string;
+    email?: string;
+    phone?: string;
+    userId?: string;
+  } | null;
   id: string;
   number: string;
   orderId: string;
@@ -28,8 +39,10 @@ export type Invoice = {
     quantity: number;
     unitPrice: number;
     imageUri: string;
+    selectedVariants?: Record<string, string>;
   }[];
   reports: {
+    evidence?: { id: string; name: string; mime: string }[];
     id: string;
     reference: string;
     note: string | null;
@@ -98,14 +111,27 @@ export const invoiceApi = commerceApi
       }),
       reportTransfer: builder.mutation<
         Invoice,
-        { id: string; requestId: string; reference: string; note: string }
+        {
+          id: string;
+          requestId: string;
+          reference: string;
+          note: string;
+          evidence?: File[];
+        }
       >({
-        query: ({ id, ...body }) => ({
-          url: `/invoices/${encodeURIComponent(id)}/transfer-report`,
-          method: "POST",
-          headers: headers(id),
-          body,
-        }),
+        query: ({ id, evidence, ...fields }) => {
+          const body = new FormData();
+          Object.entries(fields).forEach(([key, value]) =>
+            body.append(key, value),
+          );
+          evidence?.forEach((file) => body.append("evidence", file));
+          return {
+            url: `/invoices/${encodeURIComponent(id)}/transfer-report`,
+            method: "POST",
+            headers: headers(id),
+            body,
+          };
+        },
         invalidatesTags: ["Invoices", "Cart"],
       }),
       confirmInvoice: builder.mutation<

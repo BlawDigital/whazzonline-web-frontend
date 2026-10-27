@@ -13,6 +13,8 @@ export interface CartItem {
   quantity: number;
 }
 interface CartContextValue {
+  checkoutSelection: string[] | null;
+  setCheckoutSelection: (keys: string[] | null) => void;
   items: CartItem[];
   addToCart: (product: Product, quantity?: number) => void;
   addCartItems: (items: CartItem[]) => void;
@@ -30,6 +32,9 @@ interface CartProviderProps {
   children: ReactNode;
 }
 export function CartProvider({ children }: CartProviderProps) {
+  const [checkoutSelection, setCheckoutSelection] = useState<string[] | null>(
+    null,
+  );
   const [toastProduct, setToastProduct] = useState<Product | null>(null);
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
@@ -138,6 +143,8 @@ export function CartProvider({ children }: CartProviderProps) {
     return item.product.price * item.quantity;
   };
   const value = {
+    checkoutSelection,
+    setCheckoutSelection,
     items,
     addToCart,
     addCartItems,

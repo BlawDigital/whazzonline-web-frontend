@@ -1,4 +1,5 @@
 import type { AuthUser } from "../../../types/auth/auth";
+import { sessionFetch } from "../../../core/api/sessionFetch";
 
 import type { SellerProduct } from "../types/seller";
 export type {
@@ -16,7 +17,7 @@ export async function sellerRequest<T>(
 ): Promise<T> {
   const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
   if (!base) throw new Error("The API connection is not configured.");
-  const response = await fetch(`${base}${path}`, {
+  const response = await sessionFetch(`${base}${path}`, {
     method,
     signal,
     headers: {

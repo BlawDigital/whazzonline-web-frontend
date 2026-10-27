@@ -1,5 +1,8 @@
 import NotificationsPage from "./features/notifications/NotificationsPage";
 import InvoicePage from "./features/invoices/InvoicePage";
+import { SessionGuard } from "./components/SessionGuard";
+import CreateMerchantOrderPage from "./features/invoices/CreateMerchantOrderPage";
+import WalletCheckoutPage from "./features/checkout/pages/WalletCheckoutPage";
 import { RouteScrollReset } from "./shared/navigation/RouteScrollReset";
 import InvoiceBatchPage from "./features/invoices/InvoiceBatchPage";
 import MerchantPaymentsPage from "./features/invoices/MerchantPaymentsPage";
@@ -16,7 +19,6 @@ import ProductDetailsPage from "./pages/ProductDetails/ProductDetailsPage";
 import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
-import ReferralsPage from "./features/referrals/ReferralsPage";
 import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
 import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
@@ -94,6 +96,7 @@ export default function App() {
   return (
     <CartProvider>
       <BrowserRouter>
+        <SessionGuard />
         <RouteScrollReset />
         <PageMetadata />
         <FloatingNotifications />
@@ -109,6 +112,10 @@ export default function App() {
             <Route path="/seller/products/new" element={<AddProductPage />} />
             <Route path="/seller/offers" element={<SellerOffersPage />} />
             <Route path="/seller/orders" element={<SellerOrdersPage />} />
+            <Route
+              path="/seller/orders/create"
+              element={<CreateMerchantOrderPage />}
+            />
             <Route
               path="/seller/orders/:orderId"
               element={<SellerOrderDetailPage />}
@@ -166,6 +173,10 @@ export default function App() {
 
           <Route path="/cart" element={<CartPage />} />
           <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
+          <Route
+            path="/checkout/wallet/:orderId"
+            element={<WalletCheckoutPage />}
+          />
           <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
 
           <Route
@@ -233,12 +244,13 @@ export default function App() {
               element={<ReportOrderPage />}
             />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/wallet-pin" element={<ProfilePage />} />
             <Route
               path="/merchant/payments"
               element={<MerchantPaymentsPage />}
             />
-            <Route path="/referrals" element={<ReferralsPage />} />
-            <Route path="/referrals/:view" element={<ReferralsPage />} />
+            <Route path="/referrals" element={<ProfilePage />} />
+            <Route path="/referrals/:view" element={<ProfilePage />} />
             <Route
               path="/subscription"
               element={<MerchantSubscriptionPage />}

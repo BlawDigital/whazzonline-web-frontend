@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { sessionFetch } from "../core/api/sessionFetch";
 
 import type { RootState } from "../store/store";
 import type {
@@ -37,6 +38,9 @@ export interface ServerOrder {
   total: number;
   createdAt?: string;
   completedAt?: string;
+  buyerConfirmedAt?: string;
+  trustedVendorIds?: string[];
+  reviewableVendorIds?: string[];
   paymentStatus?: string;
   paymentMethod?: string;
   paymentSummary?: {
@@ -82,6 +86,7 @@ export interface PaymentVerificationResponse {
 export const commerceApi = createApi({
   reducerPath: "commerceApi",
   baseQuery: fetchBaseQuery({
+    fetchFn: sessionFetch,
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as RootState).auth.accessToken;
@@ -138,10 +143,61 @@ export const commerceApi = createApi({
       invalidatesTags: ["Cart"],
     }),
     confirmOrderDelivery: builder.mutation<
-      { id: string; completedAt: string },
+      { id: string; completedAt: string; buyerConfirmedAt: string },
       string
     >({
       query: (id) => ({ url: `/buyer/orders/${id}`, method: "PATCH" }),
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            commerceApi.util.updateQueryData("getCart", undefined, (draft) => {
+              const order = [
+                ...draft.ongoingOrders,
+                ...draft.completedOrders,
+              ].find((row) => row.id === id);
+              if (!order) return;
+              Object.assign(order, data, { status: "delivered" });
+              draft.ongoingOrders = draft.ongoingOrders.filter(
+                (row) => row.id !== id,
+              );
+              if (!draft.completedOrders.some((row) => row.id === id))
+                draft.completedOrders.unshift(order);
+            }),
+          );
+        } catch {
+          /* The order changes only after the server confirms receipt. */
+        }
+      },
+      invalidatesTags: ["Cart"],
+    }),
+    addTrustee: builder.mutation<
+      { id: string; vendorId: string; orderId: string; trustCount: number },
+      { orderId: string; vendorId: string; reason: string }
+    >({
+      query: (body) => ({ url: "/buyer/trust-reviews", method: "POST", body }),
+      async onQueryStarted(
+        { orderId, vendorId },
+        { dispatch, queryFulfilled },
+      ) {
+        try {
+          await queryFulfilled;
+          dispatch(
+            commerceApi.util.updateQueryData("getCart", undefined, (draft) => {
+              const order = [
+                ...draft.completedOrders,
+                ...draft.ongoingOrders,
+              ].find((row) => row.id === orderId);
+              if (order)
+                order.trustedVendorIds = [
+                  ...new Set([...(order.trustedVendorIds ?? []), vendorId]),
+                ];
+            }),
+          );
+        } catch {
+          /* Keep the reminder available when saving fails. */
+        }
+      },
       invalidatesTags: ["Cart"],
     }),
     createReturn: builder.mutation<
@@ -194,6 +250,7 @@ export const {
   useRemoveCartItemMutation,
   useCheckoutMutation,
   useConfirmOrderDeliveryMutation,
+  useAddTrusteeMutation,
   useCreateReturnMutation,
   useReportOrderIssueMutation,
   useGuestCheckoutMutation,

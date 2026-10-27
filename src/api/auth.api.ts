@@ -5,6 +5,7 @@ import {
   clearInvitation,
 } from "../features/referrals/referralInvitation";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { sessionFetch } from "../core/api/sessionFetch";
 import type {
   LoginRequest,
   LoginResponse,
@@ -50,6 +51,7 @@ export const authApi = createApi({
   reducerPath: "authApi",
 
   baseQuery: fetchBaseQuery({
+    fetchFn: sessionFetch,
     baseUrl: import.meta.env.VITE_API_URL,
     prepareHeaders: (headers, { getState }) => {
       const state = getState() as {

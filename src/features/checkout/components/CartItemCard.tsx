@@ -1,4 +1,4 @@
-import { MapPin, Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 
 import type { CartItem } from "../../../context/CartContext";
 import { formatNaira } from "../utils/currency";
@@ -23,13 +23,13 @@ export function CartItemCard({
   quotedTotal,
 }: Props) {
   return (
-    <article className="grid gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:grid-cols-[140px_1fr_auto] sm:items-center sm:p-5">
-      <div className="aspect-square h-36 w-36 overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-35 sm:w-35">
+    <article className="grid grid-cols-[75px_minmax(0,1fr)] gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 sm:grid-cols-[150px_1fr_auto] sm:items-center sm:p-5">
+      <div className="aspect-square w-full overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-36 sm:w-36">
         <MediaImage
           src={item.product.image}
           kind="product"
           alt=""
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
       </div>
 
@@ -47,10 +47,6 @@ export function CartItemCard({
               .join(" · ")}
           </p>
         )}
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-[#555] sm:text-xs">
-          <MapPin className="mt-0.5 shrink-0 text-[#20ad65]" size={15} />
-          Delivery to 50 Avon building, Toyin street, Ikeja, Lagos
-        </p>
         <div className="mt-4 inline-flex h-9 items-center overflow-hidden rounded-lg bg-[#f6f6f6]">
           <button
             type="button"
@@ -83,7 +79,7 @@ export function CartItemCard({
           onClick={onRemove}
           className="inline-flex h-9 items-center gap-2 rounded-full border border-[#ececec] px-5 text-xs font-medium text-[#e55757] transition hover:bg-red-50"
         >
-          <Trash2 size={13} /> Delete
+          Delete
         </button>
       </div>
     </article>

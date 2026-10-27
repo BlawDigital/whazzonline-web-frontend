@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { referralShareLink } from "./referralShareLink";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -46,6 +47,8 @@ const date = (value: string) =>
     minute: "2-digit",
   });
 function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
+  link = referralShareLink(link, window.location.origin);
+  eligible = eligible && !!link;
   const [message, setMessage] = useState("");
   async function copy() {
     try {
@@ -160,6 +163,7 @@ function ShareModal({
   eligible: boolean;
   onClose: () => void;
 }) {
+  link = referralShareLink(link, window.location.origin);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current;
@@ -693,7 +697,11 @@ function Rules({ userId }: { userId: string }) {
     </>
   );
 }
-export default function ReferralsPage() {
+export default function ReferralsPage({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
   const { data, isLoading } = useGetCurrentUserQuery();
   const user = data?.user ?? data;
   const { pathname } = useLocation();
@@ -707,37 +715,40 @@ export default function ReferralsPage() {
         : view === "rules"
           ? "PROGRAMME RULES"
           : "Referrals";
-  return (
-    <CommerceLayout>
-      <main className="mx-auto min-h-[65vh] w-full max-w-[1400px] px-5 pb-14 pt-10 sm:px-12">
-        <div className="mb-10 flex items-center gap-2">
-          <button
-            aria-label="Back"
-            onClick={() => navigate(view ? "/referrals" : "/profile")}
-            className="p-1"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <h1 className="text-[24px] font-medium tracking-tight">{title}</h1>
-        </div>
-        {isLoading ? (
-          <LoadingSkeleton label="Loading account" />
-        ) : user?.id ? (
-          view === "status" ? (
-            <Records userId={user.id} history={false} />
-          ) : view === "rewards" ? (
-            <Records userId={user.id} history />
-          ) : view === "rules" ? (
-            <Rules userId={user.id} />
-          ) : (
-            <Overview userId={user.id} />
-          )
+  const content = (
+    <div
+      className={
+        embedded
+          ? "min-w-0"
+          : "mx-auto min-h-[65vh] w-full max-w-[1400px] px-5 pb-14 pt-10 sm:px-12"
+      }
+    >
+      <div className="mb-10 flex items-center gap-2">
+        <button
+          aria-label="Back"
+          onClick={() => navigate(view ? "/referrals" : "/profile")}
+          className="p-1"
+        >
+          <ChevronLeft size={20} />
+        </button>
+        <h1 className="text-[24px] font-medium tracking-tight">{title}</h1>
+      </div>
+      {isLoading ? (
+        <LoadingSkeleton label="Loading account" />
+      ) : user?.id ? (
+        view === "status" ? (
+          <Records userId={user.id} history={false} />
+        ) : view === "rewards" ? (
+          <Records userId={user.id} history />
+        ) : view === "rules" ? (
+          <Rules userId={user.id} />
         ) : (
-          <p className="text-sm text-gray-500">
-            Sign in to view your referrals.
-          </p>
-        )}
-      </main>
-    </CommerceLayout>
+          <Overview userId={user.id} />
+        )
+      ) : (
+        <p className="text-sm text-gray-500">Sign in to view your referrals.</p>
+      )}
+    </div>
   );
+  return embedded ? content : <CommerceLayout>{content}</CommerceLayout>;
 }

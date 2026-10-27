@@ -24,17 +24,17 @@ export function ProductMediaGallery({
         <MediaImage
           alt={product.name}
           kind="product"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
           src={activeImage.src}
         />
       </div>
-      <div className="mt-4 grid grid-cols-4 gap-3 sm:gap-4">
+      <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
         {gallery.map((image) => {
           const isActive = gallery.indexOf(image) === selectedImage;
           return (
             <button
               aria-label={`View ${product.name} image ${gallery.indexOf(image) + 1}`}
-              className={`aspect-square overflow-hidden rounded-xl border bg-[#f7f7f7] transition ${isActive ? "border-[#27AE60] ring-1 ring-[#27AE60]" : "border-transparent hover:border-gray-300"}`}
+              className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#f7f7f7] p-1 transition sm:h-20 sm:w-20 ${isActive ? "border-[#27AE60]" : "border-transparent hover:border-gray-300"}`}
               key={image.id}
               aria-pressed={isActive}
               onClick={() => onSelect(gallery.indexOf(image))}
@@ -43,7 +43,7 @@ export function ProductMediaGallery({
               <MediaImage
                 alt=""
                 kind="product"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
                 src={image.src}
               />
             </button>

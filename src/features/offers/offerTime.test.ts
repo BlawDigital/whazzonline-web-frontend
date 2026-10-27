@@ -23,7 +23,7 @@ describe("readable offer timing", () => {
       startsAt: "2026-10-17T09:00:00Z",
       endsAt: "2026-10-17T10:00:02Z",
     } as Offer;
-    expect(offerTime(offer, now)).toBe("Ends in 00h 00m 02s");
+    expect(offerTime(offer, now)).toBe("Offer ends in 1 min");
     expect(offerTime({ ...offer, status: "DRAFT" }, now)).toBe("Draft");
     expect(offerTime(offer, now + 2000)).toBe("Ended");
     expect(
@@ -35,6 +35,6 @@ describe("readable offer timing", () => {
         },
         now,
       ),
-    ).toContain("Starts 18 Oct 2026");
+    ).toBe("Offer starts in 1 day");
   });
 });

@@ -32,7 +32,7 @@ export function VendorTrustees({ vendor }: { vendor: Vendor }) {
         </div>
       ) : (
         <p className="rounded-2xl border border-gray-200 px-6 py-12 text-sm text-gray-500">
-          No verified <span className="text-blue-600">trustees</span> yet.
+          No verified <span className="text-[#008eff]">trustees</span> yet.
           Buyers can trust a seller after a delivered order.
         </p>
       )}

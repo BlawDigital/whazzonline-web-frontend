@@ -233,8 +233,9 @@ export default function VendorsPage() {
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              Discover merchants and their products
+              Discover merchants and their updates
             </p>
+            <p className="mt-2 inline-flex rounded-full bg-[#eef8f4] px-3 py-1 text-[11px] text-[#437568]">Scroll contents from merchants · Coming soon</p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -20,8 +20,7 @@ export default function InvoiceBatchPage() {
       <main className="mx-auto min-h-[65vh] max-w-2xl px-5 py-10">
         <h1 className="text-2xl font-semibold">Your merchant invoices</h1>
         <p className="mt-3 text-sm leading-6 text-gray-500">
-          Pay each merchant account directly. Your receipt appears after payment
-          is confirmed.
+          Open an invoice to choose a payment method. Your receipt appears after payment is confirmed.
         </p>
         <div className="mt-6 space-y-3">
           {batch?.invoices.map((invoice) => (

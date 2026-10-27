@@ -81,8 +81,17 @@ export function StoryComposer({
     stream.current?.getTracks().forEach((track) => track.stop());
     try {
       let result: MediaStream;
-      try { result=await navigator.mediaDevices.getUserMedia({video:{facingMode:nextFacing},audio:true}); }
-      catch { result=await navigator.mediaDevices.getUserMedia({video:{facingMode:nextFacing},audio:false}); }
+      try {
+        result = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: nextFacing },
+          audio: true,
+        });
+      } catch {
+        result = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: nextFacing },
+          audio: false,
+        });
+      }
       if (!mounted.current) {
         result.getTracks().forEach((track) => track.stop());
         return;

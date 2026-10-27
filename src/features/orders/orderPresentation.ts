@@ -45,11 +45,28 @@ export function orderWithinDays(
   );
 }
 export function canConfirmDelivery(
-  order: Pick<ServerOrder, "status" | "paymentStatus">,
+  order: Pick<ServerOrder, "status" | "paymentStatus" | "buyerConfirmedAt">,
 ) {
   return (
-    order.paymentStatus === "paid" && purchaseStatus(order.status) === "ongoing"
+    order.paymentStatus === "paid" &&
+    !order.buyerConfirmedAt &&
+    ["ongoing", "completed"].includes(purchaseStatus(order.status))
   );
+}
+export function orderReference(id: string) {
+  return /^(ORD|FD)-/i.test(id)
+    ? id.toUpperCase()
+    : `ORD-${id.slice(0, 8).toUpperCase()}`;
+}
+export function deliveryDate(value: string) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const day = date.getDate();
+  const suffix =
+    day % 100 >= 11 && day % 100 <= 13
+      ? "th"
+      : ({ 1: "st", 2: "nd", 3: "rd" }[day % 10] ?? "th");
+  return `${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${day}${suffix} ${date.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`;
 }
 export function downloadOrdersCsv(rows: Array<Array<string | number>>) {
   const csv = rows

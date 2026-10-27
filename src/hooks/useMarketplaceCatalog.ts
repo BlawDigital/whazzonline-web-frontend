@@ -1,4 +1,5 @@
 import type { ProductVariant } from "../shared/products/productOptions";
+import { readStorefrontDetails } from "../features/merchants/storefrontDetails";
 import { useEffect, useState } from "react";
 
 import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
@@ -28,6 +29,7 @@ type CatalogProduct = {
   offerEndsAt?: string;
 };
 type CatalogVendor = {
+  storefrontDetails?: unknown;
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
   representativeName?: string;
@@ -120,6 +122,7 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     name: item.name,
     description: item.description || "",
     about: item.about || "",
+    storefrontDetails: readStorefrontDetails(item.storefrontDetails),
     isBusiness: item.isBusiness,
     socialLinks: item.socialLinks,
     representativeName: item.representativeName,

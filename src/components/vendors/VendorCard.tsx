@@ -47,7 +47,7 @@ export default function VendorCard({ vendor, onClick }: VendorCardProps) {
           {vendor.verified && (
             <ShieldCheck
               size={16}
-              className="shrink-0 text-blue-600"
+              className="shrink-0 text-[#008eff]"
               aria-label="Verified vendor"
             />
           )}
@@ -74,14 +74,13 @@ export default function VendorCard({ vendor, onClick }: VendorCardProps) {
             <span>loves</span>
           </div>
 
-          <div className="flex items-center gap-1 text-[11px] text-blue-600">
+          <div className="flex items-center gap-1 text-[11px] text-[#008eff]">
             <ShieldCheck size={14} strokeWidth={2} />
-
-            <span>Trustees:</span>
 
             <span className="font-medium">
               {vendor.trustCount.toLocaleString()}
             </span>
+            <span>Trustees</span>
           </div>
         </div>
       </div>

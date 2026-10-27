@@ -72,7 +72,7 @@ export function StoreProductCard({
           <MediaImage
             kind="product"
             alt={product.name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="h-full w-full object-contain transition duration-500"
             loading="lazy"
             src={product.image}
           />
@@ -95,8 +95,7 @@ export function StoreProductCard({
 
           {product.offerEndsAt ? (
             <p className="mt-1 text-xs text-orange-600">
-              Offer ends{" "}
-              {new Date(product.offerEndsAt).toLocaleDateString()}
+              <OfferTiming endsAt={product.offerEndsAt}/>
             </p>
           ) : null}
         </div>
@@ -153,3 +152,5 @@ export function StoreProductCard({
     </div>
   );
 }
+import { OfferTiming } from "../../../shared/time/OfferTimingLabel";
+
