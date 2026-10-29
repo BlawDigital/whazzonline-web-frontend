@@ -25,10 +25,10 @@ export function IdentityUpload({
     [preview],
   );
   return (
-    <div className="seller-field">
+    <div className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
       {label}
       <label
-        className={`identity-upload ${name === "logo" ? "identity-logo" : ""}`}
+        className={`identity-upload relative [background:#f4f4f4] [border:1px_dashed_#d5d5d5] rounded-[10px] flex items-center justify-center flex-col gap-[10px] mt-[9px] w-[200px] h-[150px] [color:#aaa] overflow-hidden text-center [&_span]:max-w-[95%] [&_span]:[overflow-wrap:anywhere] [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-contain [&_small]:m-[0] [&_small]:text-[10px] [&_input]:absolute [&_input]:[inset:0] [&_input]:w-[100%] [&_input]:h-[100%] [&_input]:[opacity:0] [&_input]:cursor-pointer ${name === "logo" ? "identity-logo rounded-[50%] w-[150px] h-[150px]" : ""}`}
       >
         {preview || saved ? (
           <img src={preview || assetUrl(saved)} alt={label} />

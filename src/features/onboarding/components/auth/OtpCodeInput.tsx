@@ -1,11 +1,9 @@
 import { useRef } from "react";
-
 type OtpCodeInputProps = {
   length?: number;
   onChange: (value: string) => void;
   value: string;
 };
-
 export function OtpCodeInput({
   length = 6,
   onChange,
@@ -13,7 +11,6 @@ export function OtpCodeInput({
 }: OtpCodeInputProps) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const digits = Array.from({ length }, (_, index) => value[index] ?? "");
-
   const updateDigit = (index: number, next: string) => {
     const digit = next.replace(/\D/g, "").slice(-1);
     const updated = [...digits];
@@ -21,14 +18,12 @@ export function OtpCodeInput({
     onChange(updated.join("").slice(0, length));
     if (digit && index < length - 1) inputs.current[index + 1]?.focus();
   };
-
   const pasteCode = (input: string) => {
     const pasted = input.replace(/\D/g, "").slice(0, length);
     if (pasted.length < 2) return;
     onChange(pasted);
     inputs.current[Math.min(pasted.length, length) - 1]?.focus();
   };
-
   return (
     <div
       className="flex justify-center gap-2"

@@ -1,3 +1,4 @@
+import "leaflet/dist/leaflet.css";
 import { useEffect, useState } from "react";
 import {
   CircleMarker,
@@ -7,13 +8,11 @@ import {
   Tooltip,
 } from "react-leaflet";
 import { divIcon } from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { MapPin, X } from "lucide-react";
 
+import { MapPin, X } from "lucide-react";
 import type { Vendor } from "../../../types/vendor";
 import { searchAddress } from "../../../services/osmLocation";
 import { MediaImage } from "../../../shared/media/MediaImage";
-
 const storePin = divIcon({
   className: "store-map-pin",
   html: '<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 43C13 35 2 24 2 17a16 16 0 0 1 32 0c0 7-11 18-16 26Z" fill="#28B8E9"/><circle cx="18" cy="17" r="7" fill="#F4F4F4"/></svg>',
@@ -21,7 +20,6 @@ const storePin = divIcon({
   iconAnchor: [18, 44],
   tooltipAnchor: [0, -38],
 });
-
 export function VendorMap({
   vendor,
   showPhoto = true,
@@ -38,7 +36,6 @@ export function VendorMap({
   const [error, setError] = useState("");
   const [approximate, setApproximate] = useState(false);
   const [open, setOpen] = useState(false);
-
   useEffect(() => {
     let active = true;
     const address = vendor.mapAddress || vendor.location;
@@ -61,7 +58,6 @@ export function VendorMap({
       active = false;
     };
   }, [vendor.location, vendor.mapAddress]);
-
   return (
     <section className="mt-8" aria-label={`${vendor.name} location`}>
       <h2 className="mb-4 text-base font-medium text-gray-800">Location</h2>
@@ -84,7 +80,11 @@ export function VendorMap({
                 position={[point.latitude, point.longitude]}
                 icon={storePin}
               >
-                <Tooltip permanent direction="top" className="store-map-label">
+                <Tooltip
+                  permanent
+                  direction="top"
+                  className="store-map-label [&.leaflet-tooltip]:[background:transparent] [&.leaflet-tooltip]:[border:none] [&.leaflet-tooltip]:shadow-[none] [&.leaflet-tooltip]:[color:#222] [&.leaflet-tooltip]:[font:500_20px_Poppins,_sans-serif] [&.leaflet-tooltip::before]:hidden"
+                >
                   {approximate ? `${vendor.name} · area` : vendor.name}
                 </Tooltip>
               </Marker>
@@ -137,7 +137,7 @@ export function VendorMap({
           onClick={() => setOpen(false)}
         >
           <div
-            className="relative w-full max-w-lg"
+            className="relative w-[min(32rem,calc(100dvh-112px))] max-w-full"
             role="dialog"
             aria-modal="true"
             aria-label={`${vendor.name} photo`}

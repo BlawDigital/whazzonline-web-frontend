@@ -1,8 +1,8 @@
+import { CroppedMediaField } from "../../shared/media/CroppedMediaField";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppSelector } from "../../app/hooks";
 import { sellerRequest } from "../seller/api/sellerApi";
-
 export type MerchantPost = {
   id: string;
   title: string;
@@ -11,7 +11,10 @@ export type MerchantPost = {
   mediaUrl: string;
   mediaType: string;
   trusted: boolean;
-  merchant: { userId: string; storeName: string };
+  merchant: {
+    userId: string;
+    storeName: string;
+  };
 };
 export function MerchantFeed({
   kind,
@@ -31,6 +34,7 @@ export function MerchantFeed({
   isBusiness?: boolean;
 }) {
   const token = useAppSelector((state) => state.auth.accessToken) ?? "";
+  const [media, setMedia] = useState<File | null>(null);
   const [items, setItems] = useState<MerchantPost[]>([]);
   const [more, setMore] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -47,7 +51,10 @@ export function MerchantFeed({
       verified: String(verified),
       ...(merchantId ? { merchantId } : {}),
     });
-    sellerRequest<{ items: MerchantPost[]; hasMore: boolean }>(
+    sellerRequest<{
+      items: MerchantPost[];
+      hasMore: boolean;
+    }>(
       `/merchants/${token ? "feed" : `${merchantId}/content`}?${query}`,
       token,
       "GET",
@@ -66,14 +73,20 @@ export function MerchantFeed({
   }, [kind, merchantId, savedOnly, verified, token, revision]);
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!media) {
+      setError("Choose and preview your media before publishing.");
+      return;
+    }
     setBusy(true);
     setError("");
     const form = event.currentTarget;
     try {
       const data = new FormData(form);
       data.set("kind", kind);
+      data.set("media", media);
       await sellerRequest("/merchants/content", token, "POST", data);
       form.reset();
+      setMedia(null);
       setRevision((value) => value + 1);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Upload failed.");
@@ -137,7 +150,7 @@ export function MerchantFeed({
         </p>
       )}
       {(token || merchantId) && !items.length && !error && (
-        <p className="my-4 text-sm text-gray-500">
+        <p className="my-4 text-[12px] text-gray-500">
           {savedOnly
             ? "Save merchant contacts to see their Stories here."
             : "No updates yet."}
@@ -151,7 +164,7 @@ export function MerchantFeed({
           >
             {post.mediaType === "VIDEO" ? (
               <video
-                className="aspect-[4/3] w-full bg-black"
+                className="aspect-4/3 w-full bg-black"
                 src={post.mediaUrl}
                 controls
                 playsInline
@@ -159,7 +172,7 @@ export function MerchantFeed({
               />
             ) : (
               <img
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-4/3 w-full object-cover"
                 src={post.mediaUrl}
                 alt={post.title}
                 loading="lazy"
@@ -199,7 +212,7 @@ export function MerchantFeed({
       </div>
       {!expanded && items.length > 3 && (
         <button
-          className="mt-5 rounded-full border px-5 py-2"
+          className="mt-5 rounded-full border border-gray-200 px-5 py-2"
           onClick={() => setExpanded(true)}
         >
           View more
@@ -208,7 +221,7 @@ export function MerchantFeed({
       {expanded && more && (
         <button
           disabled={busy}
-          className="mt-5 rounded-full border px-5 py-2"
+          className="mt-5 rounded-full border border-gray-200 px-5 py-2"
           onClick={() => void loadMore()}
         >
           Load more
@@ -230,12 +243,15 @@ export function MerchantFeed({
                 required
                 minLength={2}
                 maxLength={120}
-                className="block w-full rounded-lg border p-3"
+                className="block w-full rounded-lg border border-gray-200 p-3"
               />
             </label>
             <label>
               Topic
-              <select name="topic" className="ml-3 rounded border p-2">
+              <select
+                name="topic"
+                className="ml-3 rounded border border-gray-200 p-2"
+              >
                 {[
                   "UPDATE",
                   "NEW_IN",
@@ -255,23 +271,14 @@ export function MerchantFeed({
               <textarea
                 name="caption"
                 maxLength={3000}
-                className="block w-full rounded-lg border p-3"
+                className="block w-full rounded-lg border border-gray-200 p-3"
               />
             </label>
-            <label>
-              {kind === "SCROLL" ? "Video" : "Image or video"}
-              <input
-                name="media"
-                type="file"
-                accept={
-                  kind === "SCROLL"
-                    ? "video/mp4,video/quicktime,video/webm"
-                    : "image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
-                }
-                required
-                className="block"
-              />
-            </label>
+            <CroppedMediaField
+              value={media}
+              onChange={setMedia}
+              videoOnly={kind === "SCROLL"}
+            />
             <p className="text-sm text-gray-500">Maximum 50 MB.</p>
             <button
               disabled={busy}
@@ -285,7 +292,6 @@ export function MerchantFeed({
     </section>
   );
 }
-
 export function SaveMerchant({ merchantId }: { merchantId: string }) {
   const token = useAppSelector((state) => state.auth.accessToken) ?? "";
   const [saved, setSaved] = useState(false);
@@ -294,7 +300,9 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
   useEffect(() => {
     let active = true;
     if (token)
-      sellerRequest<{ merchantIds: string[] }>("/merchants/contacts", token)
+      sellerRequest<{
+        merchantIds: string[];
+      }>("/merchants/contacts", token)
         .then((data) => {
           if (active) setSaved(data.merchantIds.includes(merchantId));
         })
@@ -330,7 +338,7 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
           disabled={busy}
           aria-pressed={saved}
           onClick={() => void toggle()}
-          className="rounded-full border border-green-600 px-5 py-2 text-green-700"
+          className="rounded-full border border-green-600 px-5 py-2 text-[12px] text-green-700"
         >
           {busy
             ? "Saving…"
@@ -339,9 +347,11 @@ export function SaveMerchant({ merchantId }: { merchantId: string }) {
               : "Save merchant contact"}
         </button>
       ) : (
-        <Link to="/auth/login">Sign in to save this merchant</Link>
+        <Link to="/auth/login" className="text-[12px]">
+          Sign in to save this merchant
+        </Link>
       )}
-      <p className="mt-2 text-sm text-gray-500">
+      <p className="mt-2 text-sm text-gray-500 text-[12px]">
         Save this contact for regular offers and Stories on Home.
       </p>
       {error && (

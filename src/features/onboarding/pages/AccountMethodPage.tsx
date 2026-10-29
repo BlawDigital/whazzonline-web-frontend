@@ -1,6 +1,5 @@
 import { Mail } from "lucide-react";
 import { useState } from "react";
-
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
@@ -10,7 +9,6 @@ import {
   FacebookIcon,
   GoogleIcon,
 } from "../components/auth/SocialIcons";
-
 type AccountMethodPageProps = {
   allowEmail: boolean;
   onEmail: () => void;
@@ -18,7 +16,6 @@ type AccountMethodPageProps = {
   onPhone: () => void;
   onSignIn: () => void;
 };
-
 export function AccountMethodPage({
   allowEmail,
   onEmail,
@@ -31,7 +28,6 @@ export function AccountMethodPage({
     setMessage(
       "Social sign-up will be available soon. Please use your phone for now.",
     );
-
   return (
     <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
       <section className="w-full max-w-[410px] rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">

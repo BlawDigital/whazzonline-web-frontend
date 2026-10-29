@@ -1,14 +1,11 @@
 import { Check, Search, ShieldCheck } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-
 import { useGetCartQuery } from "../../api/commerce.api";
 import { useAppSelector } from "../../app/hooks";
 import { MediaImage } from "../../shared/media/MediaImage";
 import type { Vendor, VendorTrustReview } from "../../types/vendor";
-
 const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
-
 export default function VendorReviews({ vendor }: { vendor: Vendor }) {
   const navigate = useNavigate();
   const token = useAppSelector((state) => state.auth.accessToken);
@@ -39,7 +36,6 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
     );
     return sort === "Oldest" ? [...result].reverse() : result;
   }, [reviews, search, sort]);
-
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!token) {
@@ -97,7 +93,6 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
       setSubmitting(false);
     }
   };
-
   return (
     <section className="mt-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-stretch">
@@ -274,7 +269,7 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
             role="dialog"
             aria-modal="true"
             aria-label="Review submitted"
-            className="w-full max-w-sm rounded-xl bg-white p-7 text-center shadow-xl"
+            className="max-h-[calc(100dvh-32px)] w-full max-w-sm overflow-auto rounded-xl bg-white p-7 text-center shadow-xl"
           >
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#27AE60] text-white">
               <Check size={34} />

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
+import { WhazzStories } from "../../features/merchants/WhazzStories";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import VendorCard from "../../components/vendors/VendorCard";
@@ -28,25 +29,76 @@ const categories = [
 
 export default function VendorsPage() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [category, setCategory] = useState("All");
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState(() => params.get("q") ?? "");
   const { vendors, products, loading, error } = useMarketplaceCatalog();
 
-  const filteredVendors = vendors.filter(
-    (vendor) =>
-      (category === "All" ||
-        vendor.categories.some((value) =>
-          value.toLowerCase().includes(category.toLowerCase()),
-        )) &&
-      `${vendor.name} ${vendor.categories.join(" ")} ${vendor.location}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
-  );
+  useEffect(() => {
+    setSearch(params.get("q") ?? "");
+  }, [params]);
+
+  const searchQuery = search.trim().toLowerCase();
+
+  const filteredVendors = vendors.filter((vendor) => {
+    const matchesCategory =
+      category === "All" ||
+      vendor.categories.some((value) =>
+        value.toLowerCase().includes(category.toLowerCase()),
+      );
+
+    if (!matchesCategory) return false;
+    if (!searchQuery) return true;
+
+    const matchesVendor = [
+      vendor.name,
+      vendor.description,
+      vendor.about,
+      vendor.location,
+      ...vendor.categories,
+    ]
+      .filter((value): value is string => typeof value === "string")
+      .some((value) => value.toLowerCase().includes(searchQuery));
+
+    const matchesProduct = products.some((product) => {
+      if (product.vendorId !== vendor.id) return false;
+
+      const productSearchFields: (string | undefined)[] = [
+        product.name,
+        product.category,
+        product.description,
+        ...(product.categoryPath ?? []),
+        ...(product.colors ?? []),
+        ...(product.sizes ?? []),
+      ];
+
+      return productSearchFields
+        .filter((value): value is string => typeof value === "string")
+        .some((value) => value.toLowerCase().includes(searchQuery));
+    });
+
+    // This return was missing from your code.
+    return matchesVendor || matchesProduct;
+  });
   return (
     <div className="min-h-screen bg-gray-50">
-      <AppHeader searchValue={search} onSearchChange={setSearch} />
+      <AppHeader
+        searchValue={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+
+          const nextParams = new URLSearchParams(params);
+
+          if (value.trim()) {
+            nextParams.set("q", value);
+          } else {
+            nextParams.delete("q");
+          }
+
+          setParams(nextParams, { replace: true });
+        }}
+      />
 
       {/* Categories */}
 
@@ -58,10 +110,11 @@ export default function VendorsPage() {
                 key={name}
                 type="button"
                 onClick={() => setCategory(name)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${category === name
+                className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${
+                  category === name
                     ? "bg-[#27AE60] text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                  }`}
+                }`}
               >
                 {name}
               </button>
@@ -71,7 +124,7 @@ export default function VendorsPage() {
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded(!expanded)}
-              className="shrink-0 rounded-full border px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
+              className="shrink-0 rounded-full border border-gray-200 px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm"
             >
               {expanded ? "Fewer categories ↑" : "All categories ↓"}
             </button>
@@ -79,6 +132,7 @@ export default function VendorsPage() {
         </div>
       </div>
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
+        <WhazzStories />
         <FeaturedProductsBanner
           products={products.filter((p) =>
             vendors.some((v) => v.featuredProductId === p.id),
@@ -102,7 +156,7 @@ export default function VendorsPage() {
         <section className="mb-10">
           <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+              <h1 className="mt-1 text-[20px] font-semibold leading-7 tracking-tight text-gray-900 sm:text-[24px] sm:leading-8">
                 Complete your profile
               </h1>
 
@@ -168,11 +222,6 @@ export default function VendorsPage() {
 
         <MerchantFeed
           kind="STORY"
-          savedOnly
-          title="Whazz Stories · Your contacts"
-        />
-        <MerchantFeed
-          kind="STORY"
           verified
           title="New from Verified Merchants"
         />
@@ -184,8 +233,9 @@ export default function VendorsPage() {
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              Discover merchants and their products
+              Discover merchants and their updates
             </p>
+            <p className="mt-2 inline-flex rounded-full bg-[#eef8f4] px-3 py-1 text-[11px] text-[#437568]">Scroll contents from merchants · Coming soon</p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

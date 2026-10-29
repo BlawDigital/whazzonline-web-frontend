@@ -1,3 +1,4 @@
+import { PasswordInput } from "../../shared/components/PasswordInput";
 import { useState } from "react";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -140,8 +141,7 @@ export default function EmailRegistrationPage() {
               Password
             </label>
 
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);

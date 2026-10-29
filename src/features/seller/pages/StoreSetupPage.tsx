@@ -1,5 +1,6 @@
-import { BrandLogo } from "../../../components/branding/BrandLogo";
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
+import { RepresentativePhotoField } from "../../merchants/RepresentativePhotoField";
+
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -8,7 +9,7 @@ import { useAppSelector } from "../../../app/hooks";
 import type { AuthUser } from "../../../types/auth/auth";
 import { isSeller, sellerRequest, type StoreProfile } from "../api/sellerApi";
 import { IdentityUpload } from "../components/setup/IdentityUpload";
-import "../styles/seller.css";
+import { BrandMark } from "../../../components/branding/BrandMark";
 
 type Step =
   | "intro"
@@ -39,6 +40,7 @@ export default function StoreSetupPage() {
   const user: AuthUser | undefined = data?.user ?? data;
   const navigate = useNavigate();
   const [representativeName, setRepresentativeName] = useState("");
+  const [representativePhoto, setRepresentativePhoto] = useState<File>();
   const [representativeRole, setRepresentativeRole] = useState(
     "Authorized representative",
   );
@@ -75,6 +77,10 @@ export default function StoreSetupPage() {
           controller.signal,
         );
         setProfile(saved);
+        setRepresentativeName(saved.representativeName || "");
+        setRepresentativeRole(
+          saved.representativeRole || "Authorized representative",
+        );
         setDetails(
           Object.fromEntries(
             Object.keys(initial).map((key) => [
@@ -143,7 +149,7 @@ export default function StoreSetupPage() {
     maxLength: number,
     required = true,
   ) => (
-    <label className="seller-field">
+    <label className="seller-field block mt-5.5 text-[13px] leading-normal [&_input]:w-full [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:p-[13px_12px] [&_input]:mt-2 [&_input]:min-h-12 [&_input]:text-[#262626] [&_input]:text-[13px] [&_select]:w-full [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:p-[13px_12px] [&_select]:mt-2 [&_select]:min-h-12 [&_select]:text-[#262626] [&_select]:text-[13px] [&_textarea]:w-full [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:p-[13px_12px] [&_textarea]:mt-2 [&_textarea]:min-h-27.5 [&_textarea]:text-[#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:text-[#a8a8a8] [&_textarea::placeholder]:text-[#a8a8a8] [&_small]:block [&_small]:text-[#828282] [&_small]:mt-2 [&_small]:text-[11px]">
       {label}
       <input
         required={required}
@@ -160,7 +166,7 @@ export default function StoreSetupPage() {
     options: string[],
     placeholder = "Select",
   ) => (
-    <label className="seller-field">
+    <label className="seller-field block mt-5.5 text-[13px] leading-normal [&_input]:w-full [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:p-[13px_12px] [&_input]:mt-2 [&_input]:min-h-12 [&_input]:text-[#262626] [&_input]:text-[13px] [&_select]:w-full [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:p-[13px_12px] [&_select]:mt-2 [&_select]:min-h-12 [&_select]:text-[#262626] [&_select]:text-[13px] [&_textarea]:w-full [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:p-[13px_12px] [&_textarea]:mt-2 [&_textarea]:min-h-27.5 [&_textarea]:text-[#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:text-[#a8a8a8] [&_textarea::placeholder]:text-[#a8a8a8] [&_small]:block [&_small]:text-[#828282] [&_small]:mt-2 [&_small]:text-[11px]">
       {label}
       <select
         required
@@ -177,20 +183,23 @@ export default function StoreSetupPage() {
   if (!token) return <Navigate to="/auth/login" replace />;
   if (isLoading || (user && restoring))
     return (
-      <main className="seller-loading" role="status">
+      <main
+        className="seller-loading min-h-[65vh] flex items-center justify-center gap-5 flex-col"
+        role="status"
+      >
         Restoring your store setup…
       </main>
     );
   if (accountError)
     return (
-      <main className="seller-loading">
+      <main className="seller-loading min-h-[65vh] flex items-center justify-center gap-5 flex-col">
         Unable to load your account. <Link to="/auth/login">Sign in again</Link>
       </main>
     );
   if (!isSeller(user)) return <Navigate to="/vendors" replace />;
   if (restoreFailed)
     return (
-      <main className="seller-loading">
+      <main className="seller-loading min-h-[65vh] flex items-center justify-center gap-5 flex-col">
         <p role="alert">{error}</p>
         <button
           onClick={() => {
@@ -239,19 +248,25 @@ export default function StoreSetupPage() {
     terms: "bank",
   };
   return (
-    <div className="seller-app setup-app">
-      <header className="setup-header">
+    <div className="seller-app text-[#202020] [background:#fff] min-h-screen font-[Poppins,sans-serif] [&_button]:[font:inherit] [&_input]:[font:inherit] [&_select]:[font:inherit] [&_textarea]:[font:inherit] [&_button:not(:disabled)]:cursor-pointer [&_summary]:cursor-pointer [&_label:has(input[type='file'])]:cursor-pointer [&_button:disabled]:opacity-[0.5] [&_button:disabled]:cursor-wait [&_button:focus-visible]:[outline:2px_solid_#23b363] [&_button:focus-visible]:outline-offset-[3px] [&_a:focus-visible]:[outline:2px_solid_#23b363] [&_a:focus-visible]:outline-offset-[3px] [&_input:focus-visible]:[outline:2px_solid_#23b363] [&_input:focus-visible]:outline-offset-[3px] [&_select:focus-visible]:[outline:2px_solid_#23b363] [&_select:focus-visible]:outline-offset-[3px] [&_textarea:focus-visible]:[outline:2px_solid_#23b363] [&_textarea:focus-visible]:outline-offset-[3px] setup-app">
+      <header className="setup-header [&_img]:w-27.5 [&_img]:h-auto p-[28px_3.8%] flex justify-between items-center min-[1700px]:[&_img]:w-27.5 max-[800px]:p-6">
         <Link to="/seller/shop">
-          <BrandLogo />
+          <BrandMark />
         </Link>
-        <div className="setup-dots" aria-label={`Setup stage ${stage} of 4`}>
+        <div
+          className="setup-dots flex items-center gap-2.25 [&_span]:w-2 [&_span]:h-2 [&_span]:rounded-[50%] [&_span]:[background:#eaeaea] [&_span.active]:w-6.75 [&_span.active]:[background:#22b162]"
+          aria-label={`Setup stage ${stage} of 4`}
+        >
           {[0, 1, 2, 3].map((index) => (
             <span key={index} className={index === stage ? "active" : ""} />
           ))}
         </div>
       </header>
       {error && step === "intro" ? (
-        <p className="seller-error" role="alert">
+        <p
+          className="seller-error text-[#b42318] text-[14px] m-[20px_auto] text-center max-w-160 [&_button]:ml-3.75 [&_button]:underline"
+          role="alert"
+        >
           {error}
           <button
             onClick={() => {
@@ -265,10 +280,10 @@ export default function StoreSetupPage() {
         </p>
       ) : null}
       <main
-        className={`setup-main ${step === "terms" ? "setup-terms-main" : ""}`}
+        className={`setup-main min-h-[calc(100dvh-100px)] flex items-center justify-center p-[24px_20px_70px] min-[1700px]:pb-25 max-[800px]:pt-7.5 max-[800px]:items-start ${step === "terms" ? "setup-terms-main block p-[45px_5.8%_70px]" : ""}`}
       >
         {step === "intro" && (
-          <section className="setup-card setup-intro">
+          <section className="setup-card w-full p-12 rounded-3xl [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:text-[#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:m-[16px_0_32px] [&_>_.seller-button]:w-full [&_>_.seller-button]:mt-7.5 [&_>_.seller-button]:min-h-14 [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-160 min-[1700px]:p-13.75 min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-6 min-[1700px]:[&_.seller-field_input]:min-h-16 min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-16 min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-16 min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:p-[30px_24px] max-[800px]:[&_h1]:text-[26px] setup-intro grid grid-cols-[1.15fr_1fr] gap-11.25 max-w-210 items-center [&_>_img]:w-full [&_>_img]:max-h-82.5 [&_>_img]:object-contain [&_div]:text-center [&_h1]:whitespace-nowrap [&_p]:text-[16px] [&_p]:leading-[1.6] [&_p]:text-[#828282] [&_p]:m-[14px_0_30px] [&_.seller-button]:w-full [&_.seller-button]:min-h-14 [&_.seller-button]:text-[16px] min-[1700px]:[&_p]:text-[19px] min-[1700px]:[&_>_img]:max-h-[390px] min-[1700px]:[&_.seller-button]:min-h-[64px] max-[800px]:grid-cols-[1fr] max-[800px]:max-w-[500px] max-[800px]:gap-[20px] max-[800px]:[&_>_img]:max-h-[240px] max-[800px]:[&_h1]:[white-space:normal]">
             <img src="/amico.png" alt="Illustration of a store" />
             <div>
               <h1>Set up your store.</h1>
@@ -277,7 +292,7 @@ export default function StoreSetupPage() {
                 start with the basics.
               </p>
               <button
-                className="seller-button dark"
+                className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
                 onClick={() => setStep("business")}
               >
                 Start setup
@@ -286,18 +301,13 @@ export default function StoreSetupPage() {
           </section>
         )}
         {step === "submitted" && (
-          <section className="setup-submitted">
-            <div className="submitted-check">
+          <section className="setup-submitted [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] text-center [&_p]:text-[16px] [&_p]:[color:#828282] [&_p]:mt-[15px] [&_p]:leading-[1.5] [&_>_.seller-button]:mt-[30px] [&_>_.seller-button]:min-w-[280px] min-[1700px]:[&_h1]:text-[36px] max-[800px]:[&_h1]:text-[26px] max-[800px]:[margin:60px_0]">
+            <div className="submitted-check [border:5px_solid_#36d780] [background:#22b162] rounded-[50%] w-[210px] h-[210px] grid place-items-center [color:white] [margin:0_auto_48px] max-[800px]:w-[170px] max-[800px]:h-[170px]">
               <Check size={42} />
             </div>
             <h1>Account successfully submitted</h1>
-            <p>
-              We are reviewing your store, we will get
-              <br />
-              back to you in 2 days.
-            </p>
             <button
-              className="seller-button green"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
               onClick={() => navigate("/vendors", { replace: true })}
             >
               Go to your shop
@@ -306,7 +316,11 @@ export default function StoreSetupPage() {
         )}
         {!["intro", "submitted"].includes(step) && (
           <form
-            className={step === "terms" ? "setup-terms" : "setup-card"}
+            className={
+              step === "terms"
+                ? "setup-terms [&_h1]:text-[22px] [&_h1]:font-bold [&_>_.seller-button]:flex [&_>_.seller-button]:w-[350px] [&_>_.seller-button]:max-w-[100%] [&_>_.seller-button]:[margin:40px_auto_0] [&_>_.seller-button]:min-h-[64px] [&_>_.seller-button]:font-semibold [&_>_.seller-button]:text-[20px]"
+                : "setup-card w-[100%] max-w-[560px] p-[48px] rounded-[24px] [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:[color:#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:[margin:16px_0_32px] [&_>_.seller-button]:w-[100%] [&_>_.seller-button]:mt-[30px] [&_>_.seller-button]:min-h-[56px] [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-[640px] min-[1700px]:p-[55px] min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-[24px] min-[1700px]:[&_.seller-field_input]:min-h-[64px] min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-[64px] min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-[64px] min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:[padding:30px_24px] max-[800px]:[&_h1]:text-[26px]"
+            }
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
@@ -374,6 +388,19 @@ export default function StoreSetupPage() {
                 if (step === "terms") {
                   if (!accepted)
                     throw new Error("Accept the terms to submit your store.");
+                  if (representativePhoto) {
+                    const upload = new FormData();
+                    upload.append("photo", representativePhoto);
+                    setProfile(
+                      await sellerRequest<StoreProfile>(
+                        `${path}/representative-photo`,
+                        token,
+                        "POST",
+                        upload,
+                      ),
+                    );
+                    setRepresentativePhoto(undefined);
+                  }
                   const saved = await sellerRequest<StoreProfile>(
                     `${path}/submit`,
                     token,
@@ -415,10 +442,16 @@ export default function StoreSetupPage() {
             />
             {step === "terms" && (
               <div className="my-5 grid gap-4">
+                <RepresentativePhotoField
+                  file={representativePhoto}
+                  saved={profile?.representativePhotoUrl}
+                  disabled={busy}
+                  onChange={setRepresentativePhoto}
+                />
                 <label>
                   CEO or authorized representative
                   <input
-                    className="mt-2 block w-full rounded-lg border p-3"
+                    className="mt-2 block w-full rounded-lg border border-gray-200 p-3"
                     required
                     minLength={2}
                     maxLength={120}
@@ -431,7 +464,7 @@ export default function StoreSetupPage() {
                 <label>
                   Role
                   <select
-                    className="ml-3 rounded border p-2"
+                    className="ml-3 rounded border border-gray-200 p-2"
                     value={representativeRole}
                     onChange={(event) =>
                       setRepresentativeRole(event.target.value)
@@ -448,12 +481,15 @@ export default function StoreSetupPage() {
               </div>
             )}
             {error && (
-              <p className="seller-error" role="alert">
+              <p
+                className="seller-error [color:#b42318] text-[14px] [margin:20px_auto] text-center max-w-[640px] [&_button]:ml-[15px] [&_button]:underline"
+                role="alert"
+              >
                 {error}
               </p>
             )}
             <button
-              className="seller-button dark"
+              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
               disabled={busy || (step === "terms" && !accepted)}
             >
               {busy
@@ -467,7 +503,7 @@ export default function StoreSetupPage() {
                     : "Continue"}
             </button>
             <button
-              className="setup-back"
+              className="setup-back block [margin:15px_auto_-15px] [color:#7e7e7e] text-[12px]"
               type="button"
               disabled={busy}
               onClick={() => {

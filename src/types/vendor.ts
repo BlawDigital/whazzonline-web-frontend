@@ -1,9 +1,13 @@
+import type { ProductVariant } from "../shared/products/productOptions";
+import type { StorefrontDetails } from "../features/merchants/storefrontDetails";
 export interface Vendor {
+  storefrontDetails?: StorefrontDetails;
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
   representativeName?: string | null;
   representativeRole?: string | null;
   representativeBio?: string | null;
+  representativePhotoUrl?: string | null;
   featuredProductId?: string | null;
   id: string;
   name: string;
@@ -30,6 +34,9 @@ export interface VendorTrustReview {
 }
 
 export interface Product {
+  variants?: ProductVariant[];
+  quantity?: number;
+  selectedVariants?: Record<string, string>;
   categoryPath?: string[];
   reviewAverage?: number;
   reviewCount?: number;
@@ -52,5 +59,6 @@ export interface Product {
   dateListed?: string;
   offerEndsAt?: string;
   likeCount?: number;
+  commentCount?: number;
   salesCount?: number;
 }

@@ -1,7 +1,6 @@
 import { LocateFixed, Search } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import { CommerceBreadcrumb } from "../../../shared/components/CommerceBreadcrumb";
 import {
   currentCoordinates,
@@ -10,16 +9,13 @@ import {
 } from "../../../services/osmLocation";
 import type { DeliveryAddress } from "../types/checkout";
 import { CommerceLayout } from "../components/CommerceLayout";
-
 export default function DeliveryAddressPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const continueWith = (address: DeliveryAddress) =>
     navigate("/checkout/delivery-location", { state: { address } });
-
   const findAddress = async () => {
     setError(null);
     setBusy(true);
@@ -40,7 +36,6 @@ export default function DeliveryAddressPage() {
       setBusy(false);
     }
   };
-
   const locate = async () => {
     setError(null);
     setBusy(true);
@@ -65,7 +60,6 @@ export default function DeliveryAddressPage() {
       setBusy(false);
     }
   };
-
   return (
     <CommerceLayout>
       <main className="mx-auto min-h-[62vh] w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">

@@ -3,12 +3,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { MediaImage } from "../../../shared/media/MediaImage";
 import type { Vendor } from "../../../types/vendor";
-
 export function FeaturedVendorBanner({ vendors }: { vendors: Vendor[] }) {
   const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const featured = vendors[index % vendors.length];
-
   useEffect(() => {
     if (
       vendors.length < 2 ||
@@ -21,7 +19,6 @@ export function FeaturedVendorBanner({ vendors }: { vendors: Vendor[] }) {
     );
     return () => window.clearInterval(timer);
   }, [vendors.length]);
-
   return (
     <section
       aria-label="Featured vendors"

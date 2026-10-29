@@ -1,9 +1,11 @@
 export type StoreProfile = {
+  storefrontDetails?: import("../../merchants/storefrontDetails").StorefrontDetails;
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
   representativeName?: string | null;
   representativeRole?: string | null;
   representativeBio?: string | null;
+  representativePhotoUrl?: string | null;
   id: string;
   userId: string;
   storeName: string;
@@ -31,13 +33,8 @@ export type StoreProfile = {
   trusteeCount?: number;
   trustReviews?: { id: string; reason: string; reviewerName: string }[];
 };
-export type Variant = {
-  type?: string;
-  color?: string;
-  size?: string;
-  quantity: number;
-  imageIndexes?: number[];
-};
+export type Variant =
+  import("../../../shared/products/productOptions").ProductVariant;
 export type SellerProduct = {
   aisleId?: string;
   aisle?: { name: string } | null;

@@ -9,13 +9,22 @@ import {
   LockKeyhole,
   LogOut,
   Settings,
+  UserRound,
+  MapPin,
+  Wallet,
+  Gift,
   ShieldHalf,
   X,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+  useSearchParams,
+} from "react-router-dom";
+import { WalletPinForm } from "../../features/checkout/pages/WalletCheckoutPage";
 import AppHeader from "../../components/layout/AppHeader";
-import { MerchantProfileTabs } from "../../features/profile/components/MerchantProfileTabs";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
   authApi,
@@ -31,7 +40,6 @@ import { ReferralsSection } from "../../features/profile/components/ReferralsSec
 import { SignOutDialog } from "../../features/profile/components/SignOutDialog";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import type { UpdateProfileRequest } from "../../types/auth/auth";
-
 type ProfileUser = {
   id: string;
   firstName?: string | null;
@@ -49,11 +57,18 @@ type Section =
   | "profile"
   | "address"
   | "wallet"
+  | "wallet-pin"
   | "referrals"
   | "about"
   | "faqs"
   | "settings";
-const groups: { title: string; links: { key: Section; label: string }[] }[] = [
+const groups: {
+  title: string;
+  links: {
+    key: Section;
+    label: string;
+  }[];
+}[] = [
   {
     title: "Personal",
     links: [
@@ -76,7 +91,7 @@ function Info({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <dt className="text-xs text-gray-400">{label}</dt>
-      <dd className="mt-1 text-sm font-medium text-gray-800">
+      <dd className="mt-1 break-words text-sm font-medium text-gray-800">
         {display(value)}
       </dd>
     </div>
@@ -102,7 +117,7 @@ function ProfileMain({
       : null;
   return (
     <>
-      <div className="rounded-[22px] bg-[#fafafa] p-5 sm:p-8">
+      <div className="rounded-[22px] border border-[#e3eee8] bg-gradient-to-br from-[#eef8f3] to-white p-5 sm:p-8">
         <div className="flex items-center gap-4 sm:gap-8">
           <div className="relative shrink-0">
             <MediaImage
@@ -123,7 +138,7 @@ function ProfileMain({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold leading-tight text-gray-900 sm:text-3xl">
+            <h1 className="break-words text-lg font-semibold leading-snug text-gray-900 sm:text-3xl">
               {name}
             </h1>
 
@@ -139,15 +154,17 @@ function ProfileMain({
         <button
           type="button"
           onClick={onEdit}
-          className="mt-5 w-full rounded-lg bg-black px-6 py-3 text-xs font-semibold text-white hover:bg-gray-800 sm:mt-6 sm:w-auto"
+          className="mt-5 w-full rounded-full bg-[#085e55] px-6 py-3 text-sm font-medium text-white hover:bg-[#064c45] sm:mt-6 sm:w-auto"
         >
           Edit Profile
         </button>
       </div>
       <div className="mt-7 grid gap-7 lg:grid-cols-2 xl:gap-12">
-        <section className="rounded-[20px] border border-gray-200 p-6 sm:p-8">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Personal Information</h2>
+        <section className="min-w-0 rounded-[20px] border border-gray-200 p-5 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold sm:text-lg">
+              Personal Information
+            </h2>
             <button
               type="button"
               onClick={onEdit}
@@ -176,6 +193,21 @@ function ProfileMain({
             </span>
           </div>
           <div className="mt-6 space-y-3">
+            <Link
+              to="/profile/wallet-pin"
+              className="flex w-full items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-left hover:bg-gray-100"
+            >
+              <LockKeyhole size={20} />
+              <span className="flex-1">
+                <strong className="block text-sm font-medium">
+                  Wallet PIN
+                </strong>
+                <small className="text-xs text-gray-400">
+                  Set up, change or recover your payment PIN
+                </small>
+              </span>
+              <ChevronRight size={16} />
+            </Link>
             <button
               type="button"
               onClick={() => navigate("/auth/reset-password")}
@@ -192,7 +224,7 @@ function ProfileMain({
                   Change Password
                 </strong>
                 <small className="text-xs text-gray-400">
-                  Reset your password by email
+                  Reset your password by email or phone
                 </small>
               </span>
               <ChevronRight size={16} />
@@ -227,15 +259,37 @@ function ProfileMain({
 }
 export default function ProfilePage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
   const dispatch = useDispatch();
   const { data, isLoading, isError, refetch } = useGetCurrentUserQuery();
   const [updateProfile, { isLoading: saving }] = useUpdateProfileMutation();
   const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
-  const [section, setSection] = useState<Section>("profile");
+  const requestedSection = params.get("section");
+  const section: Section = location.pathname.startsWith("/referrals")
+    ? "referrals"
+    : location.pathname === "/profile/wallet-pin"
+      ? "wallet-pin"
+      : [
+            "profile",
+            "address",
+            "wallet",
+            "about",
+            "faqs",
+            "settings",
+            "referrals",
+          ].includes(requestedSection ?? "")
+        ? (requestedSection as Section)
+        : "profile";
+  const setSection = (value: Section) =>
+    navigate(
+      value === "referrals" ? "/referrals" : `/profile?section=${value}`,
+    );
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<UpdateProfileRequest>({});
   const [notice, setNotice] = useState("");
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [mobileNavigation, setMobileNavigation] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const user = (data?.user ?? data) as ProfileUser | undefined;
   const signOut = () => {
@@ -288,11 +342,103 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
-      <MerchantProfileTabs active="profile" />
-      <main className="mx-auto grid max-w-[1600px] gap-8 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+      <main className="mx-auto grid w-full max-w-[1600px] min-w-0 gap-5 px-4 pb-20 pt-5 sm:gap-8 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm lg:hidden">
+          <div className="flex items-center gap-3 px-1">
+            <p className="flex-1 text-sm font-semibold text-[#085e55]">
+              Your account
+            </p>
+            <button
+              type="button"
+              onClick={() => setMobileNavigation(!mobileNavigation)}
+              aria-expanded={mobileNavigation}
+              aria-controls="mobile-account-navigation"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-gray-50 px-3 text-xs"
+            >
+              {mobileNavigation ? "Close menu" : "All settings"}
+              <ChevronDown size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Sign out"
+              onClick={() => setConfirmSignOut(true)}
+              className="grid h-10 w-10 place-items-center rounded-full text-red-600 hover:bg-red-50"
+            >
+              <LogOut size={17} />
+            </button>
+          </div>
+          <nav
+            aria-label="Account shortcuts"
+            className="mt-3 grid grid-cols-4 gap-1"
+          >
+            {(
+              [
+                { key: "profile", label: "Profile", Icon: UserRound },
+                { key: "address", label: "Address", Icon: MapPin },
+                { key: "wallet", label: "Wallet", Icon: Wallet },
+                { key: "referrals", label: "Referrals", Icon: Gift },
+              ] as const
+            ).map(({ key, label, Icon }) => (
+              <button
+                type="button"
+                key={key}
+                onClick={() => {
+                  setSection(key);
+                  setMobileNavigation(false);
+                }}
+                aria-current={
+                  (section === "wallet-pin" ? "wallet" : section) === key
+                    ? "page"
+                    : undefined
+                }
+                className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl text-[11px] ${(section === "wallet-pin" ? "wallet" : section) === key ? "bg-[#eef8f3] font-semibold text-[#168a4c]" : "text-gray-500"}`}
+              >
+                <Icon size={19} />
+                {label}
+              </button>
+            ))}
+          </nav>
+          {mobileNavigation && (
+            <nav
+              id="mobile-account-navigation"
+              aria-label="All account settings"
+              className="mt-3 grid gap-1 border-t border-gray-100 pt-2"
+            >
+              {[
+                { key: "about" as const, label: "About Whazzonline" },
+                { key: "faqs" as const, label: "FAQs" },
+                { key: "settings" as const, label: "Settings" },
+              ].map((link) => (
+                <button
+                  type="button"
+                  key={link.key}
+                  onClick={() => {
+                    setSection(link.key);
+                    setMobileNavigation(false);
+                  }}
+                  className="flex min-h-11 items-center justify-between rounded-lg px-3 text-left text-sm hover:bg-gray-50"
+                >
+                  {link.label}
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+              {user &&
+                ["SELLER", "BUSINESS"].includes(
+                  user.registrationType || "",
+                ) && (
+                  <Link
+                    className="rounded-lg px-3 py-3 text-sm"
+                    to="/subscription"
+                  >
+                    Subscription & billing
+                  </Link>
+                )}
+            </nav>
+          )}
+        </div>
         <aside
           aria-label="Profile navigation"
-          className="flex gap-6 overflow-x-auto lg:block lg:space-y-8"
+          className="hidden lg:block lg:space-y-8"
         >
           {groups.map((group) => (
             <div key={group.title} className="shrink-0 lg:shrink">
@@ -304,7 +450,11 @@ export default function ProfilePage() {
                   <button
                     key={link.key}
                     type="button"
-                    onClick={() => setSection(link.key)}
+                    onClick={() =>
+                      link.key === "referrals"
+                        ? navigate("/referrals")
+                        : setSection(link.key)
+                    }
                     className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm ${section === link.key ? "bg-[#f5f5f5] font-semibold text-gray-900" : "text-gray-500 hover:bg-gray-50"}`}
                   >
                     <ChevronDown size={13} />
@@ -319,6 +469,16 @@ export default function ProfilePage() {
               Account
             </p>
             <div className="flex gap-1 lg:block">
+              {user &&
+                (user.registrationType === "SELLER" ||
+                  user.registrationType === "BUSINESS") && (
+                  <Link
+                    to="/subscription"
+                    className="flex items-center gap-3 whitespace-nowrap px-3 py-3 text-sm text-gray-500 hover:text-gray-900"
+                  >
+                    Subscription & billing
+                  </Link>
+                )}
               <button
                 type="button"
                 onClick={() => setSection("settings")}
@@ -357,7 +517,7 @@ export default function ProfilePage() {
           {isLoading ? (
             <LoadingSkeleton variant="profile" label="Loading your profile" />
           ) : isError || !user ? (
-            <div role="alert" className="rounded-xl border p-6">
+            <div role="alert" className="rounded-xl border border-gray-200 p-6">
               <p>We couldn't load your profile. Please try again.</p>
               <button
                 type="button"
@@ -367,10 +527,52 @@ export default function ProfilePage() {
                 Retry
               </button>
             </div>
+          ) : section === "wallet-pin" ? (
+            <section className="max-w-lg">
+              <h1 className="mb-6 text-xl font-semibold">
+                Wallet PIN settings
+              </h1>
+              <WalletPinForm
+                userId={user.id}
+                onDone={() => {
+                  const destination = params.get("returnTo");
+                  navigate(
+                    destination?.startsWith("/checkout/wallet/") &&
+                      !destination.startsWith("//")
+                      ? destination
+                      : "/profile?section=wallet",
+                  );
+                }}
+              />
+              <button
+                className="mt-5 text-sm text-[#22b162]"
+                onClick={() => navigate("/profile?section=wallet")}
+              >
+                Back to wallet
+              </button>
+            </section>
           ) : section === "wallet" ? (
-            <WalletSection userId={user.id} />
+            <div>
+              {user.registrationType !== "BUYER" && (
+                <button
+                  onClick={() => navigate("/subscription")}
+                  className="mb-4 text-sm text-[#21b163]"
+                >
+                  Merchant subscription
+                </button>
+              )}
+              {user.registrationType !== "BUYER" && (
+                <Link
+                  to="/merchant/payments"
+                  className="mb-4 block text-sm text-[#21b163]"
+                >
+                  Merchant payment account
+                </Link>
+              )}
+              <WalletSection userId={user.id} />
+            </div>
           ) : section === "referrals" ? (
-            <ReferralsSection userId={user.id} />
+            <ReferralsSection />
           ) : section === "profile" ? (
             <ProfileMain
               user={user}
@@ -384,6 +586,16 @@ export default function ProfilePage() {
                   ? "FAQs"
                   : section.charAt(0).toUpperCase() + section.slice(1)}
               </h1>
+              {section === "settings" && (
+                <Link
+                  to="/profile/wallet-pin"
+                  className="mt-6 flex items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm"
+                >
+                  <LockKeyhole size={20} />
+                  <span className="flex-1">Set / change wallet PIN</span>
+                  <ChevronRight size={18} />
+                </Link>
+              )}
               {section === "address" ? (
                 <div className="mt-6 space-y-5">
                   <Info label="State" value={user.state} />

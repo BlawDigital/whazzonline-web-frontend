@@ -1,18 +1,15 @@
 import { Check, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-
 import {
   COUNTRY_OPTIONS,
   getFlagUrl,
   type CountryOption,
 } from "../../data/countries";
-
 type CountryPickerProps = {
   onClose: () => void;
   onSelect: (country: CountryOption) => void;
   selectedCountry: CountryOption;
 };
-
 export function CountryPicker({
   onClose,
   onSelect,
@@ -29,7 +26,6 @@ export function CountryPicker({
         country.dialCode.includes(value),
     );
   }, [query]);
-
   return (
     <div
       aria-labelledby="country-picker-title"

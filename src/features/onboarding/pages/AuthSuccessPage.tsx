@@ -1,7 +1,5 @@
 import { CircleCheck } from "lucide-react";
-
 import { Button } from "../../../shared/components/Button";
-
 export function AuthSuccessPage({ onContinue }: { onContinue: () => void }) {
   return (
     <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">

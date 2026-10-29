@@ -27,6 +27,11 @@ export interface RegisterRequest {
 }
 
 export interface AuthUser {
+  avatarUrl?: string | null;
+  state?: string | null;
+  city?: string | null;
+  emailVerified?: boolean;
+  merchantStoreName?: string | null;
   vendorSetupCompleted?: boolean;
   id: string;
   createdAt: string;
@@ -54,10 +59,17 @@ export interface RegisterResponse {
   user: AuthUser;
 }
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+export type LoginRequest =
+  | {
+      email: string;
+      phone?: never;
+      password: string;
+    }
+  | {
+      phone: string;
+      email?: never;
+      password: string;
+    };
 
 export interface LoginResponse {
   message: string;

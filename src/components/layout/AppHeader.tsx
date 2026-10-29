@@ -1,14 +1,13 @@
 import { isSeller } from "../../features/seller/api/sellerApi";
-import {
-  MessageCircle,
-  Search,
-  ShoppingBag,
-  ShoppingCart,
-  Store,
-  Tag,
-  X,
-} from "lucide-react";
-import { useRef, useState } from "react";
+import { Search, X } from "lucide-react";
+import vendorIcon from "../../assets/images/vendor.png";
+import cart from "../../assets/images/cart.png";
+import chat from "../../assets/images/chat.png";
+import offer from "../../assets/images/offer.png";
+// import notificationBell from "../../assets/images/bell.svg";
+import marketPlace from "../../assets/images/market.png";
+
+import { useRef, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
@@ -16,7 +15,9 @@ import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { useCart } from "../../context/CartContext";
-import "./appHeader.css";
+import { useAppSelector } from "../../app/hooks";
+import { useGetActivityQuery } from "../../api/messaging.api";
+
 interface AppHeaderProps {
   title?: string;
   searchValue?: string;
@@ -38,49 +39,78 @@ export default function AppHeader({
     requestAnimationFrame(() => searchToggle.current?.focus());
   }
   const { itemCount } = useCart();
-
+  const token = useAppSelector((state) => state.auth.accessToken);
+  const { data: activity } = useGetActivityQuery(undefined, {
+    skip: !token,
+    pollingInterval: 10000,
+    refetchOnFocus: true,
+    refetchOnReconnect: true,
+    skipPollingIfUnfocused: true,
+  });
+  const activityCount =
+    (activity?.unreadChats ?? 0) + (activity?.pendingOrders ?? 0);
   const { data: currentUser, isLoading: isLoadingUser } =
-    useGetCurrentUserQuery();
+    useGetCurrentUserQuery(undefined, { skip: !token });
   const user = currentUser?.user ?? currentUser;
   const accountName =
+    (isSeller(user) && user?.merchantStoreName) ||
     user?.fullName ||
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
-    "User";
-  const accountType =
-    user?.registrationType === "BUYER" || user?.role === "CUSTOMER"
+    (token ? "User" : "Guest");
+  const accountType = isSeller(user)
+    ? "Merchant"
+    : user?.registrationType === "BUYER" || user?.role === "CUSTOMER"
       ? "Buyer"
       : user?.role
         ? String(user.role).toLowerCase().replace(/_/g, " ")
         : "Buyer";
-
   const navigation = [
     {
       label: "Home",
       path: "/vendors",
-      icon: Store,
+      icon: vendorIcon,
     },
     {
       label: "Offers",
       path: isSeller(user) ? "/seller/offers" : "/offers",
-      icon: Tag,
+      icon: offer,
     },
     {
-      label: "Chat",
+      label: "Chats & Orders",
       path: "/chat",
-      icon: MessageCircle,
+      icon: chat,
     },
     {
       label: "Marketplace",
       path: "/marketplace",
-      icon: ShoppingBag,
+      icon: marketPlace,
     },
+    // { label: "Notification", path: "/notifications", icon: notificationBell },
     {
       label: "Cart",
       path: "/cart",
-      icon: ShoppingCart,
+      icon: cart,
     },
   ];
+  const merchantProfileActive =
+    isSeller(user) &&
+    (location.pathname === "/seller/shop" ||
+      location.pathname.startsWith("/seller/products"));
+  const navigationActive = (path: string) =>
+    location.pathname.startsWith(path) ||
+    (path === "/chat" &&
+      (location.pathname.startsWith("/seller/orders") ||
+        location.pathname.startsWith("/orders")));
 
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const query = (searchValue ?? searchDraft).trim();
+
+    navigate(query ? `/vendors?q=${encodeURIComponent(query)}` : "/vendors");
+
+    setSearchPath(undefined);
+  };
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
       <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:flex-nowrap lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
@@ -95,15 +125,26 @@ export default function AppHeader({
         </button>
 
         {title && !searchOpen && (
-          <div className="hidden shrink-0 2xl:block">
-            <h1 className="text-lg font-semibold text-white">{title}</h1>
-          </div>
+          // <div className="hidden shrink-0 2xl:block">
+          //   <h1 className="text-lg font-semibold text-white">{title}</h1>
+          // </div>
+          <form
+            role="search"
+            onSubmit={submitSearch}
+            className="origin-right relative min-w-0 flex-1 motion-safe:transition-all motion-safe:duration-200"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeSearch();
+              }
+            }}
+          ></form>
         )}
 
         {/* Search */}
         {searchOpen ? (
           <div
-            className="app-header-search relative min-w-0 flex-1"
+            className="origin-right motion-safe:transition-all motion-safe:duration-200 relative min-w-0 flex-1"
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 event.preventDefault();
@@ -165,26 +206,38 @@ export default function AppHeader({
             className="hidden shrink-0 items-center justify-end lg:flex lg:gap-0 xl:gap-1 2xl:gap-3"
           >
             {navigation.map((item) => {
-              const isActive = location.pathname.startsWith(item.path);
-              const Icon = item.icon;
-
+              const isActive = navigationActive(item.path);
               return (
                 <button
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-4xl px-2 py-2 text-sm font-medium transition 2xl:px-2.5 ${
                     isActive
-                      ? "bg-white text-[#055744]"
+                      ? "bg-[#F7D118] text-[#055744]"
                       : "text-white/90 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <span className="relative">
-                    <Icon className="h-4 w-4" />
+                    <img
+                      src={item.icon}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-5 w-5 object-contain brightness-0 invert"
+                    />
 
-                    {item.path === "/cart" && itemCount > 0 && (
+                    {(item.path === "/cart"
+                      ? itemCount
+                      : item.path === "/chat"
+                        ? activityCount
+                        : 0) > 0 && (
                       <span className="absolute -right-2.5 -top-2.5 grid min-h-4 min-w-4 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[9px] font-bold leading-none text-white">
-                        {itemCount > 99 ? "99+" : itemCount}
+                        {(item.path === "/cart" ? itemCount : activityCount) >
+                        99
+                          ? "99+"
+                          : item.path === "/cart"
+                            ? itemCount
+                            : activityCount}
                       </span>
                     )}
                   </span>
@@ -204,7 +257,8 @@ export default function AppHeader({
               navigate(isSeller(user) ? "/seller/shop" : "/profile")
             }
             aria-label={`Your profile, ${accountName}, ${accountType}`}
-            className="flex max-w-[240px] shrink-0 items-center gap-2 rounded-2xl py-1 pl-1 pr-2 transition hover:bg-white/10 lg:max-w-[170px] xl:max-w-[200px] 2xl:max-w-[240px]"
+            aria-current={merchantProfileActive ? "page" : undefined}
+            className={`flex max-w-60 shrink-0 items-center gap-3 py-1 pl-4 pr-1 transition hover:bg-white/10 lg:max-w-42.5 xl:max-w-50 2xl:max-w-60 ${isSeller(user) ? `flex-row-reverse border-l-2 ${merchantProfileActive ? "border-[#FFD92F]" : "border-white/15"}` : "rounded-2xl"}`}
           >
             <MediaImage
               src={
@@ -221,8 +275,10 @@ export default function AppHeader({
               className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
             />
 
-            <div className="hidden min-w-0 max-w-[180px] whitespace-normal text-left md:block">
-              <div className="break-words text-sm font-semibold leading-tight text-white">
+            <div
+              className={`hidden min-w-0 max-w-45 whitespace-normal md:block ${isSeller(user) ? "text-right" : "text-left"}`}
+            >
+              <div className="wrap-break-word text-sm font-semibold leading-tight text-white">
                 {isLoadingUser ? (
                   <LoadingSkeleton variant="inline" label="Loading account" />
                 ) : (
@@ -230,7 +286,9 @@ export default function AppHeader({
                 )}
               </div>
 
-              <p className="mt-0.5 break-words text-xs capitalize leading-tight text-white/80">
+              <p
+                className={`mt-0.5 wrap-break-word text-xs leading-tight text-white/80 ${isSeller(user) ? "uppercase" : "capitalize"}`}
+              >
                 {accountType}
               </p>
             </div>
@@ -244,8 +302,7 @@ export default function AppHeader({
         className="flex gap-5 overflow-x-auto border-t border-gray-200 bg-white px-4 py-2 lg:hidden scrollbar-none"
       >
         {navigation.map((item) => {
-          const Icon = item.icon;
-          const active = location.pathname.startsWith(item.path);
+          const active = navigationActive(item.path);
 
           return (
             <button
@@ -257,18 +314,42 @@ export default function AppHeader({
                   ? `Cart, ${itemCount} items`
                   : item.label
               }
-              className={`flex shrink-0 items-center gap-1.5 text-xs transition ${
+              aria-current={active ? "page" : undefined}
+              className={`flex shrink-0 items-center gap-1.5 text-xs transition-colors ${
                 active
-                  ? "font-semibold text-[#055744]"
-                  : "text-gray-600 hover:text-[#055744]"
+                  ? "font-semibold text-[#27AE60]"
+                  : "text-gray-700 hover:text-[#27AE60]"
               }`}
             >
               <span className="relative">
-                <Icon size={14} />
+                <span
+                  aria-hidden="true"
+                  className={`block h-5 w-5 shrink-0 bg-current transition-colors ${
+                    active ? "text-[#27AE60]" : "text-gray-700"
+                  }`}
+                  style={{
+                    maskImage: `url(${item.icon})`,
+                    WebkitMaskImage: `url(${item.icon})`,
+                    maskRepeat: "no-repeat",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskPosition: "center",
+                    WebkitMaskPosition: "center",
+                    maskSize: "contain",
+                    WebkitMaskSize: "contain",
+                  }}
+                />
 
-                {item.path === "/cart" && itemCount > 0 && (
+                {(item.path === "/cart"
+                  ? itemCount
+                  : item.path === "/chat"
+                    ? activityCount
+                    : 0) > 0 && (
                   <span className="absolute -right-2 -top-2 grid min-h-3.5 min-w-3.5 place-items-center rounded-full bg-[#27AE60] px-0.5 text-[8px] font-bold leading-none text-white">
-                    {itemCount > 99 ? "99+" : itemCount}
+                    {(item.path === "/cart" ? itemCount : activityCount) > 99
+                      ? "99+"
+                      : item.path === "/cart"
+                        ? itemCount
+                        : activityCount}
                   </span>
                 )}
               </span>

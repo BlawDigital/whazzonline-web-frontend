@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../api/auth.api";
 import { isSeller } from "../../seller/api/sellerApi";
-
 export function MerchantProfileTabs({
   active,
 }: {

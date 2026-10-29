@@ -1,3 +1,5 @@
+import type { ProductVariant } from "../shared/products/productOptions";
+import { readStorefrontDetails } from "../features/merchants/storefrontDetails";
 import { useEffect, useState } from "react";
 
 import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
@@ -19,18 +21,21 @@ type CatalogProduct = {
   description?: string;
   specifications?: unknown;
   variants?: unknown;
+  quantity?: number;
   likeCount?: number;
+  commentCount?: number;
   salesCount?: number;
   dateListed?: string;
   offerEndsAt?: string;
 };
-
 type CatalogVendor = {
+  storefrontDetails?: unknown;
   isBusiness?: boolean;
   socialLinks?: { label: string; url: string }[];
   representativeName?: string;
   representativeRole?: string;
   representativeBio?: string;
+  representativePhotoUrl?: string;
   featuredProductId?: string | null;
   id: string;
   name: string;
@@ -58,9 +63,11 @@ function amount(value: string) {
 export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
   const products = response.products.map((item): Product => {
     const variants = Array.isArray(item.variants)
-      ? (item.variants as Array<{ color?: string; size?: string }>)
+      ? (item.variants as ProductVariant[])
       : [];
     return {
+      variants,
+      quantity: item.quantity,
       categoryPath: item.categoryPath,
       reviewAverage: item.reviewAverage,
       reviewCount: item.reviewCount,
@@ -75,7 +82,8 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       description: item.description,
       dateListed: item.dateListed,
       offerEndsAt: item.offerEndsAt,
-      likeCount: item.likeCount,
+      likeCount: item.likeCount ?? 0,
+      commentCount: item.commentCount ?? 0,
       salesCount: item.salesCount,
       specification:
         typeof item.specifications === "string"
@@ -114,11 +122,13 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     name: item.name,
     description: item.description || "",
     about: item.about || "",
+    storefrontDetails: readStorefrontDetails(item.storefrontDetails),
     isBusiness: item.isBusiness,
     socialLinks: item.socialLinks,
     representativeName: item.representativeName,
     representativeRole: item.representativeRole,
     representativeBio: item.representativeBio,
+    representativePhotoUrl: resolveMediaUrl(item.representativePhotoUrl),
     image: resolveMediaUrl(item.coverUri || item.logoUri),
     logo: resolveMediaUrl(item.logoUri),
     verified: item.verified || false,

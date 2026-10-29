@@ -24,7 +24,7 @@ export function ProductDescription({ product }: { product: Product }) {
 
   return (
     <section className="mt-12 max-w-2xl sm:mt-16">
-      <h2 className="text-[18px] font-semibold text-[#1C1C1C] sm:text-[20px]">
+      <h2 className="text-base font-semibold text-[#1C1C1C]">
         Product Description
       </h2>
       <p className="mt-3 text-xs leading-6 text-gray-600 sm:text-sm sm:leading-7">
@@ -33,10 +33,10 @@ export function ProductDescription({ product }: { product: Product }) {
       <dl className="mt-8 grid gap-7 sm:grid-cols-1 lg:grid-cols-2">
         {details.map((detail) => (
           <div key={detail.label}>
-            <dt className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF]">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9CA3AF]">
               {detail.label}
             </dt>
-            <dd className="mt-2 text-xs leading-6 text-gray-600 sm:text-[16px]">
+            <dd className="mt-2 text-xs leading-6 text-gray-600">
               {detail.value}
             </dd>
           </div>
