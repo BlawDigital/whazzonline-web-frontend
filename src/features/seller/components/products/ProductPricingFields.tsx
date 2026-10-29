@@ -7,7 +7,7 @@ import type { ProductDraft } from "../../utils/productDraft";
 import { naira } from "../../api/sellerApi";
 type Props = {
   draft: ProductDraft;
-  change: <K extends keyof ProductDraft>(
+  change: <K extends keyof ProductDraft>( 
     key: K,
     value: ProductDraft[K],
   ) => void;

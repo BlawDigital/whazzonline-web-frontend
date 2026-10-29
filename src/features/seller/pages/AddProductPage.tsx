@@ -4,7 +4,7 @@ import { ProductBasicsFields } from "../components/products/ProductBasicsFields"
 import { ProductPricingFields } from "../components/products/ProductPricingFields";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { sellerRequest, type SellerProduct } from "../api/sellerApi";
 import { useStorefront } from "../hooks/useStorefront";
 import { ProductPreview } from "../components/products/ProductPreview";
@@ -38,13 +38,62 @@ export default function AddProductPage() {
     token,
     reload,
   } = useStorefront();
-  const [draft, setDraft] = useState<ProductDraft>(emptyDraft);
+  const location = useLocation();
+
+  const incomingImages = (
+    location.state as { images?: File[] } | null
+  )?.images;
+  const [draft, setDraft] = useState<ProductDraft>(() => ({
+    ...emptyDraft,
+    images: incomingImages ?? [],
+  }));
   const [preview, setPreview] = useState(false);
   const [published, setPublished] = useState<SellerProduct | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [urls, setUrls] = useState<string[]>([]);
-  useEffect(() => () => urls.forEach(URL.revokeObjectURL), [urls]);
+  const [formStep, setFormStep] = useState<1 | 2>(1);
+
+  const navigate = useNavigate();
+  const saveAndPostLater = async () => {
+    setBusy(true);
+    setError("");
+
+    try {
+      const formData = productFormData(draft);
+      formData.set("status", "DRAFT");
+
+      await sellerRequest<SellerProduct>(
+        `/vendors/${user.id}/products`,
+        token,
+        "POST",
+        formData,
+      );
+
+      navigate("/seller/shop");
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to save your product draft.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const imageUrls = draft.images.map((file) =>
+      URL.createObjectURL(file),
+    );
+
+    setUrls(imageUrls);
+
+    return () => {
+      imageUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [draft.images]);
+
   useEffect(() => {
     const prevent = (event: BeforeUnloadEvent) => {
       if (!published && (draft.name || draft.images.length)) {
@@ -54,14 +103,16 @@ export default function AddProductPage() {
     window.addEventListener("beforeunload", prevent);
     return () => window.removeEventListener("beforeunload", prevent);
   }, [draft.name, draft.images.length, published]);
+
+
   const change = <K extends keyof ProductDraft>(
     key: K,
     value: ProductDraft[K],
   ) => {
-    if (key === "images")
-      setUrls((value as File[]).map((file) => URL.createObjectURL(file)));
     setDraft((old) => ({ ...old, [key]: value }));
   };
+
+
   const publish = async () => {
     const issue = validateProduct(draft);
     if (issue) {
@@ -157,42 +208,167 @@ export default function AddProductPage() {
   const suggestion =
     similar.length >= 3
       ? {
-          count: similar.length,
-          average: Math.round(
-            similar.reduce((sum, p) => sum + (p.originalPrice ?? p.price), 0) /
-              similar.length,
-          ),
-        }
+        count: similar.length,
+        average: Math.round(
+          similar.reduce((sum, p) => sum + (p.originalPrice ?? p.price), 0) /
+          similar.length,
+        ),
+      }
       : undefined;
   return (
     <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] product-editor pt-[30px] pb-[50px]">
       {preview ? (
         <>
           <button
+            type="button"
             className="preview-back flex items-center gap-[10px] text-[12px] mb-[20px]"
             onClick={() => setPreview(false)}
           >
-            <ArrowLeft size={18} /> Back to editing
+            <ArrowLeft size={18} />
+            Back to editing
           </button>
-          <ProductPreview product={previewProduct} profile={store.profile} />
+
+          <ProductPreview
+            product={previewProduct}
+            profile={store.profile}
+          />
+
+          <div className="mt-8 flex justify-end">
+            <button
+              type="button"
+              className="seller-button bg-[#22b162] text-white px-8 py-3 rounded-lg hover:bg-[#199653] transition-colors disabled:opacity-50"
+              disabled={busy}
+              onClick={() => void publish()}
+            >
+              {busy ? "Publishing…" : "Publish Product"}
+            </button>
+          </div>
         </>
       ) : (
         <form
           id="seller-product-form"
           onSubmit={(event) => {
             event.preventDefault();
+
+            if (formStep === 1) {
+              // Add basic-information-only validation here.
+              setError("");
+              setFormStep(2);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              return;
+            }
+
             void publish();
           }}
+          className="flex min-h-[calc(100vh-110px)] flex-col"
         >
-          <div className="product-form-grid grid [grid-template-columns:1fr_1fr] gap-[7.3%] max-[800px]:grid-cols-[1fr] max-[800px]:gap-[25px]">
-            <ProductBasicsFields draft={draft} change={change} />
-            <ProductPricingFields
-              draft={draft}
-              change={change}
-              suggestion={suggestion}
-              urls={urls}
-              setError={setError}
-            />
+          <div className="flex flex-1 flex-col">
+            {formStep === 1 ? (
+              <section className="w-full flex-1">
+                <div className="mb-8">
+                  <p className="text-sm text-gray-500">
+                    Step 1 of 2
+                  </p>
+                  <h1 className="mt-2 text-2xl font-semibold">
+                    Basic Information
+                  </h1>
+                  <p className="mt-2 text-sm text-gray-500">
+                    Add your product name, category, description and other details.
+                  </p>
+                </div>
+
+                <ProductBasicsFields
+                  draft={draft}
+                  change={change}
+                />
+              </section>
+            ) : (
+              <section className="w-full flex-1">
+                <div className="mb-8">
+                  <p className="text-sm text-gray-500">
+                    Step 2 of 2
+                  </p>
+                  <h1 className="mt-2 text-2xl font-semibold">
+                    Pricing & Inventory
+                  </h1>
+                  <p className="mt-2 text-sm text-gray-500">
+                    Set your price, stock quantity, promotions and product images.
+                  </p>
+                </div>
+
+                <ProductPricingFields
+                  draft={draft}
+                  change={change}
+                  suggestion={suggestion}
+                  urls={urls}
+                  setError={setError}
+                />
+              </section>
+            )}
+          </div>
+
+          <div className="mt-auto flex justify-between gap-3 border-t border-gray-200 pt-6">
+            {formStep === 2 ? (
+              <button
+                type="button"
+                className="seller-button subtle"
+                disabled={busy}
+                onClick={() => {
+                  setFormStep(1);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                <ArrowLeft size={16} className="mr-2 inline" />
+                Back
+              </button>
+            ) : (
+              <Link
+                to="/seller/shop"
+                className="seller-button subtle inline-flex items-center justify-center text-red-500"
+              >
+                Cancel
+              </Link>
+            )}
+
+            {formStep === 1 ? (
+              <button
+                type="submit"
+                className="seller-button bg-[#22b162] text-white px-8 py-3 rounded-lg hover:bg-[#199653] transition-colors"
+                disabled={busy}
+              >
+                Next
+              </button>
+            ) : (
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="seller-button bg-white text-[#22b162] border border-[#22b162] px-6 py-3 rounded-lg hover:bg-[#f0fff5] transition-colors disabled:opacity-50"
+                  disabled={busy}
+                  onClick={() => void saveAndPostLater()}
+                >
+                  {busy ? "Saving…" : "Save and post later"}
+                </button>
+
+                <button
+                  type="button"
+                  className="seller-button bg-[#22b162] text-white px-8 py-3 rounded-lg hover:bg-[#199653] transition-colors"
+                  disabled={busy}
+                  onClick={() => {
+                    const issue = validateProduct(draft);
+                    setError(issue ?? "");
+
+                    if (!issue) {
+                      setPreview(true);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
+                >
+                  Preview Product
+                </button>
+              </div>
+
+            )}
           </div>
         </form>
       )}
@@ -204,31 +380,7 @@ export default function AddProductPage() {
           {error}
         </p>
       )}
-      <div className="product-editor-actions flex justify-center gap-[13px] mt-[50px] [&_.seller-button]:min-w-[180px] max-[800px]:mt-[28px] max-[800px]:[&_.seller-button]:min-w-0 max-[800px]:[&_.seller-button]:[flex:1]">
-        {!preview && (
-          <button
-            className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] subtle"
-            disabled={busy}
-            onClick={() => {
-              const issue = validateProduct(draft);
-              setError(issue ?? "");
-              if (!issue) {
-                setPreview(true);
-                window.scrollTo(0, 0);
-              }
-            }}
-          >
-            Preview Product
-          </button>
-        )}
-        <button
-          className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
-          disabled={busy}
-          onClick={() => void publish()}
-        >
-          {busy ? "Publishing…" : "Publish Product"}
-        </button>
-      </div>
+
     </main>
   );
 }

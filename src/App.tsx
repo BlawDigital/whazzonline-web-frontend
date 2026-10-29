@@ -62,6 +62,7 @@ import { useGetCurrentUserQuery } from "./api/auth.api";
 import { PageMetadata } from "./shared/seo/RouteMetadata";
 import { accountDestination } from "./features/onboarding/authDestination";
 import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
+import AddProductPhotosPage from "./features/seller/pages/AddProductPhotosPage";
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
   const { data, isLoading, error, refetch } = useGetCurrentUserQuery(
@@ -110,6 +111,10 @@ export default function App() {
               element={<SellerProductPage />}
             />
             <Route path="/seller/products/new" element={<AddProductPage />} />
+            <Route
+              path="/seller/products/add-photos"
+              element={<AddProductPhotosPage />}
+            />
             <Route path="/seller/offers" element={<SellerOffersPage />} />
             <Route path="/seller/orders" element={<SellerOrdersPage />} />
             <Route

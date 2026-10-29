@@ -20,7 +20,7 @@ export function ProductBasicsFields({ draft, change }: Props) {
         Product main category
         <select
           required
-          value={draft.mainCategory}
+          value={draft.mainCategory} 
           onChange={(event) => {
             change("mainCategory", event.target.value);
             change("subCategory1", "");

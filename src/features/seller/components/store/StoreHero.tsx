@@ -92,14 +92,15 @@ export function StoreHero({
               </span>
             </div>
           </div>
-          <div className="seller-hero-actions flex gap-[10px] [margin:0_6%_12px_0] shrink-0 [&_.seller-button]:min-h-[36px] [&_.seller-button]:[padding:7px_17px] [&_.seller-button]:text-[12px] max-[800px]:m-[0]">
-            <Link
+          <div className="seller-hero-actions flex gap-2.5 [margin:0_6%_12px_0] shrink-0 [&_.seller-button]:min-h-[36px] [&_.seller-button]:[padding:7px_17px] [&_.seller-button]:text-[12px] max-[800px]:m-[0]">
+            {/* <Link
               className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
               to="/seller/products/new"
             >
               <Plus size={20} />
               Add product
-            </Link>
+            </Link> */}
+
             <button
               className="merchant-profile-menu-toggle [anchor-name:--merchant-profile-options] grid place-items-center w-[42px] h-[42px] rounded-[50%] [background:#085e55] [color:white]"
               aria-label="Merchant profile options"
@@ -124,6 +125,26 @@ export function StoreHero({
               className="merchant-profile-menu fixed inset-auto m-0 max-h-[min(320px,calc(100dvh-32px))] w-[min(240px,calc(100vw-32px))] overflow-auto rounded-xl border border-gray-200 bg-white p-2 text-[#242424] shadow-xl [&:popover-open]:grid [&_a]:block [&_a]:w-full [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:text-left [&_a]:text-sm [&_button]:block [&_button]:w-full [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-sm [&_a:hover]:bg-gray-100 [&_button:hover]:bg-gray-100"
               aria-label="Merchant profile options"
             >
+              <Link
+                to="/seller/products/add-photos"
+                className="rounded-lg text-sm font-medium hover:bg-gray-100"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  gap: "8px",
+                  boxSizing: "border-box",
+                  width: "100%",
+                  margin: 0,
+                  padding: "10px 12px",
+                  textAlign: "left",
+                  textIndent: 0,
+                }}
+              >
+                <Plus size={18} className="shrink-0" />
+                <span>Add product</span>
+              </Link>
+
               <Link to="/profile">Profile & settings</Link>
               <button
                 popoverTarget={menuId}
