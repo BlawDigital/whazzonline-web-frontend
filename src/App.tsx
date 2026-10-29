@@ -64,6 +64,8 @@ import { PageMetadata } from "./shared/seo/RouteMetadata";
 import { accountDestination } from "./features/onboarding/authDestination";
 import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 import AddProductPhotosPage from "./features/seller/pages/AddProductPhotosPage";
+import Faq from "./features/faqs/FAQ"; 
+           
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const accessToken = useAppSelector((state) => state.auth.accessToken);
   const { data, isLoading, error, refetch } = useGetCurrentUserQuery(
@@ -305,6 +307,7 @@ export default function App() {
             <Route path="/marketplace" element={<MarketplacePage />} />
           </Routes>
         </BuyerCompletionGate>
+          <Route path="/faqs/question" element={<Faq />} />
       </BrowserRouter>
     </CartProvider>
   );
