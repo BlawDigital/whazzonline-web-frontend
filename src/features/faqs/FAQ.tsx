@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from "react";
 import { FAQ_CATEGORIES, FAQ_ITEMS } from "./data/faqData";
 import type { ActiveCategory, FaqItem } from "./types/faqTypes";
+import AppHeader from "../../components/layout/AppHeader";
+import AppFooter from "../onboarding/components/layout/AppFooter";
 
 interface FaqRowProps {
   item: FaqItem;
@@ -104,28 +106,71 @@ export default function Faq() {
   };
 
   return (
-    <section
-      aria-labelledby="faq-heading"
-      className="bg-white px-5 py-16 font-['Poppins',sans-serif] sm:px-8 sm:py-24"
-    >
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        {/* Left: headings and support prompt */}
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="text-sm font-semibold tracking-wide text-[#1E8449]">
-            FAQs
-          </p>
-          <h2
-            id="faq-heading"
-            className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl"
-          >
-            Frequently asked questions
-          </h2>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600">
-            Quick answers about ordering, delivery, payments and returns on
-            Whazzonline.
-          </p>
+    <>
+      <AppHeader />
 
-          <div className="mt-8 max-w-md rounded-2xl bg-[#27AE60] p-6 text-white">
+      <section
+        aria-labelledby="faq-heading"
+        className="bg-white px-5 py-16 font-['Poppins',sans-serif] sm:px-8 sm:py-24"
+      >
+        <div className="mx-auto max-w-3xl">
+          {/* Centered headings */}
+          <div className="text-center">
+            <p className="text-sm font-semibold tracking-wide text-[#1E8449]">
+              FAQs
+            </p>
+            <h2
+              id="faq-heading"
+              className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl"
+            >
+              Frequently asked questions
+            </h2>
+            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-slate-600">
+              Quick answers about ordering, delivery, payments and returns on
+              Whazzonline.
+            </p>
+          </div>
+
+          {/* Centered filters */}
+          <div
+            role="group"
+            aria-label="Filter questions by topic"
+            className="mb-8 mt-10 flex flex-wrap justify-center gap-2"
+          >
+            {FAQ_CATEGORIES.map((category) => {
+              const selected = category === activeCategory;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleCategory(category)}
+                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27AE60] focus-visible:ring-offset-2 ${
+                    selected
+                      ? "border-[#27AE60] bg-[#27AE60] text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-[#1E8449]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Accordion */}
+          <ul className="space-y-3">
+            {visibleItems.map((item) => (
+              <FaqRow
+                key={item.id}
+                item={item}
+                isOpen={openId === item.id}
+                onToggle={handleToggle}
+              />
+            ))}
+          </ul>
+
+          {/* Centered support card */}
+          <div className="mx-auto mt-12 max-w-md rounded-2xl bg-[#27AE60] p-6 text-center text-white">
             <p className="text-lg font-semibold">Can't find your answer?</p>
             <p className="mt-2 text-sm leading-relaxed text-white/75">
               Our support team replies within a few hours, every day of the
@@ -139,46 +184,9 @@ export default function Faq() {
             </a>
           </div>
         </div>
+      </section>
 
-        {/* Right: filters and accordion */}
-        <div>
-          <div
-            role="group"
-            aria-label="Filter questions by topic"
-            className="-mx-1 mb-6 flex flex-wrap gap-2"
-          >
-            {FAQ_CATEGORIES.map((category) => {
-              const selected = category === activeCategory;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => handleCategory(category)}
-                  className={`mx-1 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27AE60] focus-visible:ring-offset-2 ${
-                    selected
-                      ? "border-[#27AE60] bg-[#27AE60] text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-[#1E8449]"
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-
-          <ul className="space-y-3">
-            {visibleItems.map((item) => (
-              <FaqRow
-                key={item.id}
-                item={item}
-                isOpen={openId === item.id}
-                onToggle={handleToggle}
-              />
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
+      <AppFooter />
+    </>
   );
 }
