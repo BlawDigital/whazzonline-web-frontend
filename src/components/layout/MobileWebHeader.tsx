@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bell, Menu, Search, ShoppingCart, X } from "lucide-react";
+import {
+  Bell,
+  Menu,
+  Search,
+  ShoppingCart,
+  X,
+  Store,
+  Tag,
+  MessageCircle,
+  ShoppingBag,
+  UserRound,
+} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
@@ -142,7 +153,7 @@ export function MobileWebHeader({
         onClick={(event) => {
           if (event.target === event.currentTarget) setMenuPath(undefined);
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-[min(85vw,340px)] max-w-none border-0 bg-white p-5 shadow-xl backdrop:bg-black/40"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-[min(85vw,340px)] max-w-none border-0 bg-[#085E55] p-5 text-white shadow-xl backdrop:bg-black/40"
       >
         <div className="mb-7 flex items-center justify-between">
           <BrandLogo />
@@ -163,11 +174,26 @@ export function MobileWebHeader({
               aria-current={
                 location.pathname.startsWith(link.to) ? "page" : undefined
               }
-              className="flex min-h-12 items-center justify-between rounded-xl px-4 text-sm text-gray-700 hover:bg-green-50 aria-[current=page]:bg-green-50 aria-[current=page]:text-green-700"
+              className="flex min-h-12 items-center justify-between rounded-xl px-4 text-sm text-white hover:bg-white/10 aria-[current=page]:bg-[#F7D118] aria-[current=page]:text-[#055744]"
             >
-              {link.label}
+              <span className="flex items-center gap-3">
+                {link.to === "/vendors" ? (
+                  <Store size={19} />
+                ) : link.label === "Offers" ? (
+                  <Tag size={19} />
+                ) : link.to === "/chat" ? (
+                  <MessageCircle size={19} />
+                ) : link.to === "/marketplace" ? (
+                  <ShoppingBag size={19} />
+                ) : link.to === "/notifications" ? (
+                  <Bell size={19} />
+                ) : (
+                  <UserRound size={19} />
+                )}
+                <span>{link.label}</span>
+              </span>
               {link.count > 0 && (
-                <span className="rounded-full bg-[#21b163] px-2 py-0.5 text-xs text-white">
+                <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs text-white">
                   {link.count > 99 ? "99+" : link.count}
                 </span>
               )}
@@ -177,7 +203,7 @@ export function MobileWebHeader({
         <Link
           to="/notifications"
           onClick={() => setMenuPath(undefined)}
-          className="mt-7 flex items-center gap-2 border-t border-gray-100 pt-5 text-sm text-gray-500"
+          className="mt-7 flex items-center gap-2 border-t border-white/15 pt-5 text-sm text-white/80"
         >
           <Bell size={18} /> View all notifications
         </Link>

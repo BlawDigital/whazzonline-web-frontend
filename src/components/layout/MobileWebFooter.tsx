@@ -41,21 +41,21 @@ const columns = [
 ];
 export function MobileWebFooter() {
   return (
-    <footer className="bg-[#f4f4f4] px-[7%] pb-14 pt-8 text-[#666] lg:hidden">
-      <div className="[&_img]:w-[76px]">
+    <footer className="bg-[#085E55] px-5 pb-12 pt-8 text-white/85 sm:px-8 lg:hidden">
+      <div className="[&_img]:w-[100px]">
         <BrandLogo />
       </div>
-      <div className="mt-5 grid grid-cols-[1.4fr_1fr_1.1fr_1.25fr] gap-3">
+      <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10">
         {columns.map((column) => (
           <section key={column.title} className="min-w-0">
-            <h2 className="mb-3 text-[9px] font-semibold text-[#252525]">
+            <h2 className="mb-3 text-[13px] font-semibold leading-5 text-white">
               {column.title}
             </h2>
-            <ul className="space-y-2">
+            <ul className="space-y-1">
               {column.links.map(([label, to]) => (
                 <li key={to}>
                   <Link
-                    className="block text-[8px] leading-[1.5] hover:underline"
+                    className="flex min-h-11 items-center py-2 text-[13px] leading-5 hover:text-[#F7D118] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#F7D118] sm:text-sm"
                     to={to}
                   >
                     {label}
@@ -66,11 +66,11 @@ export function MobileWebFooter() {
           </section>
         ))}
       </div>
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200 pt-5">
-        <p className="text-[8px]">
+      <div className="mt-8 flex flex-col items-start gap-5 border-t border-white/15 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="text-xs leading-5">
           © {new Date().getFullYear()} Whazzonline Inc. All rights reserved.
         </p>
-        <nav aria-label="Social networks" className="flex gap-2">
+        <nav aria-label="Social networks" className="flex gap-3">
           {[
             {
               Icon: FaFacebook,
@@ -99,9 +99,9 @@ export function MobileWebFooter() {
               target="_blank"
               rel="noreferrer"
               aria-label={label}
-              className="grid h-7 w-7 place-items-center rounded-full bg-white text-black"
+              className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-[#F7D118] hover:text-[#055744]"
             >
-              <Icon size={17} />
+              <Icon size={21} />
             </a>
           ))}
         </nav>

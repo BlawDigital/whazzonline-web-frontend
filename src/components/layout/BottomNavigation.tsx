@@ -37,8 +37,8 @@ const navigationItems = [
 
 export default function BottomNavigation() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white/95 backdrop-blur lg:hidden">
-      <div className="mx-auto flex h-18 max-w-3xl items-center justify-around px-4">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/15 bg-[#085E55] backdrop-blur lg:hidden">
+      <div className="mx-auto flex h-18 max-w-3xl items-center justify-around px-2 pb-[env(safe-area-inset-bottom)]">
         {navigationItems.map((item) => {
           const Icon = item.icon;
 
@@ -47,7 +47,7 @@ export default function BottomNavigation() {
               key={item.label}
               to={item.path}
               className={({ isActive }) =>
-                `flex minw-16 flex-col items-center gap-1 py-2 text-xs font-medium transition ${isActive ? "text-green-600" : "text-gray-500 hover:text-gray-900"}`
+                `flex min-w-0 flex-1 rounded-xl flex-col items-center gap-1 py-2 text-xs font-medium transition ${isActive ? "bg-[#F7D118] text-[#055744]" : "text-white hover:bg-white/10"}`
               }
             >
               {({ isActive }) => (

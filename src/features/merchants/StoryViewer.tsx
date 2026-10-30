@@ -25,7 +25,8 @@ export function StoryViewer({
   initial = 0,
   onClose,
   onAction,
-  actionLabel = "Shop now",
+  actionLabel = "Visit store",
+  actionDisabled = false,
   expires = true,
   renderDetails,
 }: {
@@ -33,7 +34,8 @@ export function StoryViewer({
   initial?: number;
   onClose: () => void;
   onAction?: (story: Story) => void;
-  actionLabel?: string;
+  actionLabel?: string | ((story: Story) => string);
+  actionDisabled?: boolean | ((story: Story) => boolean);
   expires?: boolean;
   renderDetails?: (story: Story) => React.ReactNode;
 }) {
@@ -137,8 +139,14 @@ export function StoryViewer({
       advance.current();
       return;
     }
-    const timer = window.setTimeout(() => advance.current(), remaining);
-    return () => clearTimeout(timer);
+    const expiresAt = Date.now() + remaining;
+    const timer = window.setInterval(
+      () => {
+        if (Date.now() >= expiresAt) advance.current();
+      },
+      Math.min(remaining, 60_000),
+    );
+    return () => clearInterval(timer);
   }, [post, expires]);
   useEffect(() => {
     if (!post || !ready || stopped || failed || post.mediaType === "VIDEO")
@@ -367,8 +375,18 @@ export function StoryViewer({
             )}
           </div>
           {onAction ? (
-            <button onClick={() => onAction(post)} className="whazz-story-shop">
-              {actionLabel}
+            <button
+              disabled={
+                typeof actionDisabled === "function"
+                  ? actionDisabled(post)
+                  : actionDisabled
+              }
+              onClick={() => onAction(post)}
+              className="whazz-story-shop disabled:opacity-60 disabled:cursor-default"
+            >
+              {typeof actionLabel === "function"
+                ? actionLabel(post)
+                : actionLabel}
             </button>
           ) : (
             <Link
@@ -376,7 +394,9 @@ export function StoryViewer({
               onClick={onClose}
               className="whazz-story-shop"
             >
-              {actionLabel}
+              {typeof actionLabel === "function"
+                ? actionLabel(post)
+                : actionLabel}
             </Link>
           )}
         </div>
