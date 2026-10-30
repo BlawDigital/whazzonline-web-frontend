@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Download, Printer, X } from "lucide-react";
 import { InvoiceDocument } from "./InvoiceDocument";
+import { InvoiceBuyerFlow } from "./InvoiceBuyerFlow";
 import { TransferEvidence } from "./TransferEvidence";
 import { CommerceLayout } from "../checkout/components/CommerceLayout";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
@@ -172,6 +173,16 @@ export default function InvoicePage() {
       );
     }
   }
+  if (invoice && !invoice.isMerchant && invoice.paymentMethod !== "card")
+    return (
+      <div className="print:[&_header]:hidden print:[&_footer]:hidden">
+        <CommerceLayout>
+          <main className="commerce-design print:max-w-none print:p-0">
+            <InvoiceBuyerFlow key={invoice.id} invoice={invoice} />
+          </main>
+        </CommerceLayout>
+      </div>
+    );
   return (
     <div className="print:[&_header]:hidden print:[&_footer]:hidden">
       <CommerceLayout>
@@ -253,6 +264,17 @@ export default function InvoicePage() {
                           <p className="font-semibold">
                             {item.reference} · {item.status}
                           </p>
+                          {item.remitterName && (
+                            <p className="mt-2">
+                              Remitter: {item.remitterName}
+                            </p>
+                          )}
+                          {item.transferAmount != null && (
+                            <p className="mt-1">
+                              Reported amount:{" "}
+                              {formatNaira(item.transferAmount)}
+                            </p>
+                          )}
                           <TransferEvidence
                             invoiceId={invoiceId}
                             files={item.evidence ?? []}

@@ -3,7 +3,13 @@ import { formatNaira } from "../../checkout/utils/currency";
 import type { ChatMessage } from "../types/chat";
 import { MediaImage } from "../../../shared/media/MediaImage";
 
-export function MessageBubble({ message }: { message: ChatMessage }) {
+export function MessageBubble({
+  message,
+  hideProduct = false,
+}: {
+  message: ChatMessage;
+  hideProduct?: boolean;
+}) {
   const outgoing = message.direction === "outgoing";
   return (
     <div className={`mb-4 flex ${outgoing ? "justify-end" : "justify-start"}`}>
@@ -15,11 +21,11 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
             src={message.imageUri}
             kind="product"
             alt="Shared attachment"
-            className="mb-2 max-h-80 w-full rounded-2xl object-cover"
+            className="mb-2 max-h-80 w-full rounded-2xl object-contain"
           />
         ) : null}
         <div
-          className={`rounded-2xl px-4 py-3 ${outgoing ? "rounded-br-md bg-[#20ad65] text-white" : "rounded-bl-md bg-white text-[#222] shadow-sm"}`}
+          className={`rounded-2xl bg-[#fafafa] px-4 py-3 text-[#252525] ${outgoing ? "rounded-br-md" : "rounded-bl-md"}`}
         >
           {message.invoiceId && (
             <Link
@@ -29,7 +35,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
               View invoice / receipt ›
             </Link>
           )}
-          {message.productContext ? (
+          {message.productContext && !hideProduct ? (
             <div className="mb-3 flex items-center gap-3 rounded-xl bg-white p-3 text-[#222]">
               <MediaImage
                 src={message.productContext.imageUri}
@@ -48,12 +54,10 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
               </div>
             </div>
           ) : null}
-          <p className="whitespace-pre-wrap text-sm leading-6">
+          <p className="whitespace-pre-wrap break-words text-[13px] leading-5 [overflow-wrap:anywhere]">
             {message.kind === "voice" ? "Voice message" : message.text}
           </p>
-          <p
-            className={`mt-1 text-right text-[10px] ${outgoing ? "text-white/75" : "text-[#777]"}`}
-          >
+          <p className="mt-2 text-right text-[10px] text-[#a3acbb]">
             {message.timestampLabel}
           </p>
         </div>

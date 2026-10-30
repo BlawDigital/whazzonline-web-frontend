@@ -21,7 +21,17 @@ export const messagingApi = createApi({
   }),
   tagTypes: ["Conversations", "Messages"],
   endpoints: (builder) => ({
-    favoriteConversation: builder.mutation<{favorite:boolean},{id:string;favorite:boolean}>({query:({id,...body}) => ({url:`/buyer/conversations/${encodeURIComponent(id)}/favorite`,method:"PATCH",body}),invalidatesTags:["Conversations"]}),
+    favoriteConversation: builder.mutation<
+      { favorite: boolean },
+      { id: string; favorite: boolean }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/buyer/conversations/${encodeURIComponent(id)}/favorite`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Conversations"],
+    }),
     getActivity: builder.query<
       { unreadChats: number; pendingOrders: number },
       void
@@ -49,6 +59,7 @@ export const messagingApi = createApi({
       {
         conversationId: string;
         kind: "text" | "image";
+        clientMessageId?: string;
         text?: string;
         imageUri?: string;
       }
