@@ -1,253 +1,116 @@
-import { useNavigate } from "react-router-dom";
-import facebook from "../../../../assets/images/facebook.png";
-import instagram from "../../../../assets/images/instagram.png";
-import linkedIn from "../../../../assets/images/linkedIn.png";
+import { Link } from "react-router-dom";
+import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { BrandLogo } from "../../../../components/branding/BrandLogo";
-import { MobileWebFooter } from "../../../../components/layout/MobileWebFooter";
-
-export default function AppFooter({ light = false }: { light?: boolean }) {
-  const navigate = useNavigate();
+const columns = [
+  {
+    title: "Marketplace",
+    links: [
+      ["Buy on Whazzonline", "/vendors"],
+      ["Sell on Whazzonline", "/sell"],
+      ["Whazzonline for Business", "/business"],
+      ["Brand Protection", "/brand-protection"],
+    ],
+  },
+  {
+    title: "COMPANIES",
+    links: [
+      ["About Us", "/about"],
+      ["Careers", "/careers"],
+      ["Sustainability", "/sustainability"],
+      ["Contact", "/contact"],
+    ],
+  },
+  {
+    title: "LEGAL",
+    links: [
+      ["Privacy Policy", "/privacy-policy"],
+      ["Terms of service", "/terms-of-service"],
+      ["Cookie Policy", "/cookie-policy"],
+    ],
+  },
+  {
+    title: "RESOURCES",
+    links: [
+      ["Support Center", "/support"],
+      ["Shipping & Returns", "/shipping-returns"],
+      ["FAQs", "/faqs/question"],
+      ["Payment method", "/payment-methods"],
+      ["Contact Us", "/contact"],
+    ],
+  },
+];
+export default function AppFooter() {
   return (
-    <>
-      <MobileWebFooter />
-      <div className="hidden lg:block">
-        <footer
-          className={
-            light
-              ? "border-t border-gray-100 bg-[#f4f4f4] [&_h3]:text-[#242424] [&_h3]:text-base [&_button]:text-[#666] [&_button:hover]:text-[#222] [&_p]:text-[#777] [&_div.border-t]:border-gray-200"
-              : "border-t border-white/10 bg-[#085E55]"
-          }
-        >
-          <div
-            className={
-              light
-                ? "mx-auto w-[88.4%] max-w-[1440px] pt-4"
-                : "mx-auto w-full max-w-[1600px] px-5 pt-10 sm:px-8 lg:px-10"
-            }
-          >
-            {/* Logo */}
-            <div className="pt-2">
-              <BrandLogo />
-            </div>
-
-            {/* Main footer */}
-            <div
-              className={`grid grid-cols-1 gap-10 pb-12 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 ${light ? "lg:pl-[7%]" : ""}`}
-            >
-              {/* Marketplace */}
-              <div>
-                <h3 className="text-lg font-semibold text-white">
-                  Marketplace
-                </h3>
-
-                <div className="mt-5 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/vendors")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Buy on Whazzonline
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/sell")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Sell on Whazzonline
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/business")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Whazzonline for Business
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/brand-protection")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Brand Protection
-                  </button>
-                </div>
-              </div>
-
-              {/* Companies */}
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
-                  Companies
-                </h3>
-
-                <div className="mt-5 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/about")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    About Us
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/careers")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Careers
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/sustainability")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Sustainability
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/contact")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Contact
-                  </button>
-                </div>
-              </div>
-
-              {/* Legal */}
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
-                  Legal
-                </h3>
-
-                <div className="mt-5 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/privacy")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Privacy Policy
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/terms")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Terms of Service
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/cookies")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Cookie Policy
-                  </button>
-                </div>
-              </div>
-
-              {/* Resources */}
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
-                  Resources
-                </h3>
-
-                <div className="mt-5 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/support")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Support Center
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/shipping-returns")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Shipping & Returns
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/faqs/question")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    FAQs
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/payment-methods")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Payment method
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate("/contact")}
-                    className="block text-sm text-white/70 transition hover:text-white"
-                  >
-                    Contact Us
-                  </button>
-                </div>
-              </div>
-            </div>
-            {/* Bottom */}
-            <div
-              className={`mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pb-10 pt-6 ${light ? "lg:ml-[7%] lg:mr-[5%] lg:pb-28" : ""}`}
-            >
-              <p className="text-sm text-gray-400">
-                © {new Date().getFullYear()} Whazzonline Inc. All rights
-                reserved.
-              </p>
-
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  className="transition-opacity hover:opacity-70"
-                  aria-label="Facebook"
-                >
-                  <img
-                    src={facebook}
-                    alt="Facebook"
-                    className="h-7 w-auto object-contain"
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  className="transition-opacity hover:opacity-70"
-                  aria-label="Instagram"
-                >
-                  <img
-                    src={instagram}
-                    alt="Instagram"
-                    className="h-7 w-auto object-contain"
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  className="transition-opacity hover:opacity-70"
-                  aria-label="LinkedIn"
-                >
-                  <img
-                    src={linkedIn}
-                    alt="LinkedIn"
-                    className="h-7 w-auto object-contain"
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-        </footer>
+    <footer
+      aria-label="Site footer"
+      className="border-t border-white/10 bg-[#085E55] px-5 pb-12 pt-8 text-white/85 sm:px-8 lg:px-10 lg:pt-10"
+    >
+      <div className="mx-auto w-full max-w-[1600px]">
+        <div className="[&_img]:w-[100px] lg:[&_img]:w-[130px]">
+          <BrandLogo />
+        </div>
+        <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10 lg:grid-cols-4 lg:gap-8 lg:py-3">
+          {columns.map((column) => (
+            <section key={column.title} className="min-w-0">
+              <h2 className="mb-3 text-[13px] font-semibold leading-5 text-white lg:text-sm">
+                {column.title}
+              </h2>
+              <ul className="space-y-1">
+                {column.links.map(([label, to]) => (
+                  <li key={to}>
+                    <Link
+                      className="flex min-h-11 items-center py-2 text-[13px] leading-5 hover:text-[#F7D118] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#F7D118] sm:text-sm"
+                      to={to}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-col items-start gap-5 border-t border-white/15 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <p className="text-xs leading-5">
+            © {new Date().getFullYear()} Whazzonline Inc. All rights reserved.
+          </p>
+          <nav aria-label="Social networks" className="flex gap-3">
+            {[
+              {
+                Icon: FaFacebook,
+                label: "Facebook",
+                href: "https://www.facebook.com/search/top?q=whazzonline",
+              },
+              {
+                Icon: FaInstagram,
+                label: "Instagram",
+                href: "https://www.instagram.com/",
+              },
+              {
+                Icon: FaLinkedin,
+                label: "LinkedIn",
+                href: "https://www.linkedin.com/search/results/companies/?keywords=whazzonline",
+              },
+              {
+                Icon: FaTwitter,
+                label: "Twitter",
+                href: "https://twitter.com/search?q=whazzonline",
+              },
+            ].map(({ Icon, label, href }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-[#F7D118] hover:text-[#055744]"
+              >
+                <Icon size={21} />
+              </a>
+            ))}
+          </nav>
+        </div>
       </div>
-    </>
+    </footer>
   );
 }

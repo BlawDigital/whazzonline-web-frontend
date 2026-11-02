@@ -151,34 +151,6 @@ function BuyerMerchantMenuContent({
   if (actions)
     return (
       <div className="mt-4">
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={loading || busy || loadFailed}
-            onClick={() => void save()}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#22b162] px-5 text-xs font-medium text-[#168a4c] disabled:opacity-50"
-          >
-            {saved ? <Check size={16} /> : <Bookmark size={16} />}
-            {loading
-              ? "Loading contact…"
-              : busy
-                ? "Saving…"
-                : saved
-                  ? "Merchant saved"
-                  : "Save merchant contact"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!token) return signIn();
-              navigate(`/chat/vendor/${encodeURIComponent(merchantId)}`);
-            }}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#22b162] px-5 text-xs font-medium text-white"
-          >
-            <MessageCircle size={16} />
-            Message merchant
-          </button>
-        </div>
         {message && (
           <p role="status" className="mt-2 text-xs text-gray-600">
             {message}

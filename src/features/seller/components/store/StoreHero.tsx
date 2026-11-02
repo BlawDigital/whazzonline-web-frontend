@@ -1,4 +1,11 @@
-import { BadgeCheck, Ellipsis, MapPin, Plus, Share2 } from "lucide-react";
+import {
+  BadgeCheck,
+  Camera,
+  Ellipsis,
+  MapPin,
+  Plus,
+  Share2,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { MerchantStoryControl } from "../../../merchants/WhazzStories";
 import { FeaturedProductPanel } from "./FeaturedProductPanel";
@@ -52,52 +59,182 @@ export function StoreHero({
         <StoreImagesEditor
           userId={profile.userId}
           token={token}
+          logoUrl={profile.logoUrl}
+          bannerUrl={profile.bannerUrl}
           onSaved={onSaved}
           onClose={() => setEditingPhotos(false)}
         />
       )}
-      <section
-        className="seller-store-hero h-[310px] rounded-[18px] relative [background-size:cover] [background-position:center] [background-color:#f4f4f4] overflow-hidden max-[800px]:h-auto max-[800px]:min-h-[370px] max-[800px]:pt-[152px] max-[800px]:[&_.merchant-story-control]:w-[112px] max-[800px]:[&_.merchant-story-control]:h-[112px] max-[800px]:[&_.merchant-story-control]:top-[20px] max-[800px]:[&_.merchant-story-control]:left-[18px]"
-        style={
-          profile.bannerUrl
-            ? { backgroundImage: `url(${assetUrl(profile.bannerUrl)})` }
-            : undefined
-        }
-      >
-        <div className="absolute left-5 top-5 h-28 w-28 overflow-hidden rounded-full border-4 border-white bg-white sm:h-32 sm:w-32">
-          <img
-            src={assetUrl(profile.logoUrl)}
-            alt={profile.storeName}
-            className="h-full w-full object-contain"
-          />
+      <section className="seller-store-hero min-w-0 overflow-hidden rounded-2xl border border-gray-100 bg-white">
+        <div
+          className="relative h-36 bg-[#eef4f0] bg-cover bg-center sm:h-44"
+          style={
+            profile.bannerUrl
+              ? { backgroundImage: `url(${assetUrl(profile.bannerUrl)})` }
+              : undefined
+          }
+        >
+          <button
+            type="button"
+            onClick={() => setEditingPhotos(true)}
+            className="absolute right-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-medium text-[#085e55] shadow-sm hover:bg-white sm:right-5 sm:top-5"
+          >
+            <Camera size={16} />
+            Edit Cover Photo
+          </button>
         </div>
-        <MerchantStoryControl
-          showAvatar={false}
-          merchantId={profile.userId}
-          mode={storyMode}
-          onModeChange={setStoryMode}
-        />
-        <div className="seller-hero-bottom absolute bottom-[0] w-[100%] [background:#ffffffdf] min-h-[170px] flex items-end justify-between [padding:48px_18px_28px] gap-[20px] [&_h1]:flex [&_h1]:gap-[7px] [&_h1]:items-center [&_h1]:text-[20px] [&_h1]:font-medium [&_p]:text-[12px] [&_p]:leading-[1.9] [&_p]:max-w-[700px] max-[800px]:relative max-[800px]:min-h-0 max-[800px]:flex-col max-[800px]:items-start max-[800px]:pt-[20px] max-[800px]:gap-[10px]">
-          <div className="min-w-0 max-w-full">
-            <h1>
-              {profile.storeName}{" "}
+        <div className="p-4 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="relative z-10 -mt-14 shrink-0 self-start rounded-full bg-white p-1">
+              <MerchantStoryControl
+                inline
+                merchantId={profile.userId}
+                mode={storyMode}
+                onModeChange={setStoryMode}
+              />
+            </div>
+            <div className="seller-hero-actions flex min-w-0 flex-wrap items-center gap-2.5">
+              <Link
+                className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
+                to="/seller/products/new"
+              >
+                <Plus size={20} />
+                Add product
+              </Link>
+
+              <button
+                className="merchant-profile-menu-toggle grid place-items-center w-[42px] h-[42px] rounded-[50%] [background:#085e55] [color:white]"
+                aria-label="Merchant profile options"
+                aria-controls={menuId}
+                aria-expanded={menuOpen}
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  const viewport = window.visualViewport;
+                  setMenuPosition(
+                    profileMenuPosition(rect, {
+                      width: viewport?.width ?? window.innerWidth,
+                      height: viewport?.height ?? window.innerHeight,
+                      left: viewport?.offsetLeft,
+                      top: viewport?.offsetTop,
+                    }),
+                  );
+                }}
+                popoverTarget={menuId}
+              >
+                <Ellipsis size={24} />
+              </button>
+              <nav
+                ref={menu}
+                style={menuPosition}
+                id={menuId}
+                popover="auto"
+                onToggle={(event) =>
+                  setMenuOpen(event.currentTarget.matches(":popover-open"))
+                }
+                className="merchant-profile-menu fixed inset-auto m-0 max-h-[min(320px,calc(100dvh-32px))] w-[min(240px,calc(100vw-32px))] overflow-auto rounded-xl border border-gray-200 bg-white p-2 text-[#242424] shadow-xl [&:popover-open]:grid [&_a]:block [&_a]:w-full [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:text-left [&_a]:text-sm [&_button]:block [&_button]:w-full [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-sm [&_a:hover]:bg-gray-100 [&_button:hover]:bg-gray-100"
+                aria-label="Merchant profile options"
+              >
+                <Link to="/profile">Profile & settings</Link>
+                <button
+                  popoverTarget={menuId}
+                  popoverTargetAction="hide"
+                  onClick={() => setEditingPhotos(true)}
+                >
+                  Edit profile photo & cover banner
+                </button>
+                <Link to="/subscription">Subscription & billing</Link>
+                <Link to="/merchant/payments">Payment account</Link>
+                <button
+                  popoverTarget={menuId}
+                  popoverTargetAction="hide"
+                  onClick={onAbout}
+                >
+                  Store details
+                </button>
+                <button
+                  popoverTarget={menuId}
+                  popoverTargetAction="hide"
+                  onClick={() => setStoryMode("manage")}
+                >
+                  Manage Stories
+                </button>
+                <FeaturedProductPanel
+                  store={store}
+                  token={token}
+                  onSaved={onSaved}
+                  compact
+                />
+                <button
+                  className="merchant-profile-share"
+                  onClick={() => {
+                    void (async () => {
+                      try {
+                        const url = `${window.location.origin}/vendors/${profile.userId}`;
+                        if (navigator.share)
+                          await navigator.share({
+                            title: profile.storeName,
+                            url,
+                          });
+                        else {
+                          await navigator.clipboard.writeText(url);
+                          setMessage("Store link copied.");
+                        }
+                      } catch {
+                        setMessage(
+                          "Unable to share. Please copy the store URL from the terms screen.",
+                        );
+                      }
+                    })();
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 8,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <Share2 size={18} className="shrink-0" />
+                    <span>Share</span>
+                  </span>
+                </button>
+                <Link to="/seller/support">Merchant support</Link>
+              </nav>
+            </div>
+          </div>
+          <div className="seller-hero-bottom mt-5 min-w-0 space-y-2">
+            <h1 className="flex min-w-0 items-start gap-2 text-xl font-semibold leading-7 text-[#243b31] sm:text-2xl sm:leading-8">
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">
+                {profile.storeName}
+              </span>
               {profile.reviewStatus === "APPROVED" && (
-                <BadgeCheck color="#0095ff" size={22} />
+                <BadgeCheck
+                  size={22}
+                  className="mt-1 shrink-0 text-[#0095ff]"
+                />
               )}
             </h1>
-            <p className="line-clamp-3">{profile.description}</p>
-            <p className="muted flex flex-wrap items-center gap-1 [color:#818181]">
-              {profile.category} · <MapPin size={15} /> {profile.city},{" "}
-              {profile.state}
+            <p className="max-w-3xl break-words text-sm leading-6 text-gray-600">
+              {profile.description}
             </p>
-            <div className="store-stats flex gap-[8px] [color:#22b162] text-[12px] mt-[4px] [&_span]:rounded-[999px] [&_span]:[background:#22b1620c] [&_span]:[padding:3px_8px]">
-              <span style={{ color: "#dc2626", backgroundColor: "#fef2f2" }}>
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-5 text-gray-500">
+              <span>{profile.category}</span>
+              <span aria-hidden="true">·</span>
+              <MapPin size={14} className="shrink-0" />
+              <span>
+                {profile.city}, {profile.state}
+              </span>
+            </p>
+            <div className="store-stats flex flex-wrap gap-2 pt-1 text-xs">
+              <span className="rounded-full bg-red-50 px-2.5 py-1 text-red-600">
                 {store.products
                   .reduce((sum, product) => sum + (product.likeCount ?? 0), 0)
                   .toLocaleString()}{" "}
                 loves
               </span>
-              <span style={{ color: "#008eff", backgroundColor: "#eff6ff" }}>
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[#008eff]">
                 {(
                   profile.trusteeCount ??
                   profile.trustReviewCount ??
@@ -106,123 +243,6 @@ export function StoreHero({
                 Trustees
               </span>
             </div>
-          </div>
-          <div className="seller-hero-actions flex flex-wrap gap-2.5 [margin:0_6%_12px_0] shrink-0 [&_.seller-button]:min-h-[36px] [&_.seller-button]:[padding:7px_17px] [&_.seller-button]:text-[12px] max-[800px]:m-[0]">
-            <Link
-              className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
-              to="/seller/products/new"
-            >
-              <Plus size={20} />
-              Add product
-            </Link>
-
-            <button
-              type="button"
-              className="min-h-11 rounded-full border border-[#085e55] bg-white px-4 text-sm font-medium text-[#085e55]"
-              onClick={() => setEditingPhotos(true)}
-            >
-              Edit Cover Photo
-            </button>
-            <button
-              className="merchant-profile-menu-toggle grid place-items-center w-[42px] h-[42px] rounded-[50%] [background:#085e55] [color:white]"
-              aria-label="Merchant profile options"
-              aria-controls={menuId}
-              aria-expanded={menuOpen}
-              onClick={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                const viewport = window.visualViewport;
-                setMenuPosition(
-                  profileMenuPosition(rect, {
-                    width: viewport?.width ?? window.innerWidth,
-                    height: viewport?.height ?? window.innerHeight,
-                    left: viewport?.offsetLeft,
-                    top: viewport?.offsetTop,
-                  }),
-                );
-              }}
-              popoverTarget={menuId}
-            >
-              <Ellipsis size={24} />
-            </button>
-            <nav
-              ref={menu}
-              style={menuPosition}
-              id={menuId}
-              popover="auto"
-              onToggle={(event) =>
-                setMenuOpen(event.currentTarget.matches(":popover-open"))
-              }
-              className="merchant-profile-menu fixed inset-auto m-0 max-h-[min(320px,calc(100dvh-32px))] w-[min(240px,calc(100vw-32px))] overflow-auto rounded-xl border border-gray-200 bg-white p-2 text-[#242424] shadow-xl [&:popover-open]:grid [&_a]:block [&_a]:w-full [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:text-left [&_a]:text-sm [&_button]:block [&_button]:w-full [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-sm [&_a:hover]:bg-gray-100 [&_button:hover]:bg-gray-100"
-              aria-label="Merchant profile options"
-            >
-              <Link to="/profile">Profile & settings</Link>
-              <button
-                popoverTarget={menuId}
-                popoverTargetAction="hide"
-                onClick={() => setEditingPhotos(true)}
-              >
-                Edit profile photo & cover banner
-              </button>
-              <Link to="/subscription">Subscription & billing</Link>
-              <Link to="/merchant/payments">Payment account</Link>
-              <button
-                popoverTarget={menuId}
-                popoverTargetAction="hide"
-                onClick={onAbout}
-              >
-                Store details
-              </button>
-              <button
-                popoverTarget={menuId}
-                popoverTargetAction="hide"
-                onClick={() => setStoryMode("manage")}
-              >
-                Manage Stories
-              </button>
-              <FeaturedProductPanel
-                store={store}
-                token={token}
-                onSaved={onSaved}
-                compact
-              />
-              <button
-                className="merchant-profile-share"
-                onClick={() => {
-                  void (async () => {
-                    try {
-                      const url = `${window.location.origin}/vendors/${profile.userId}`;
-                      if (navigator.share)
-                        await navigator.share({
-                          title: profile.storeName,
-                          url,
-                        });
-                      else {
-                        await navigator.clipboard.writeText(url);
-                        setMessage("Store link copied.");
-                      }
-                    } catch {
-                      setMessage(
-                        "Unable to share. Please copy the store URL from the terms screen.",
-                      );
-                    }
-                  })();
-                }}
-              >
-                <span
-                  style={{
-                    display: "flex",
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 8,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <Share2 size={18} className="shrink-0" />
-                  <span>Share</span>
-                </span>
-              </button>
-              <Link to="/seller/support">Merchant support</Link>
-            </nav>
           </div>
         </div>
       </section>

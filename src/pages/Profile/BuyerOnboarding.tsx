@@ -13,9 +13,6 @@ import locations from "../../features/seller/data/locations.json";
 import ProgressDots from "../../features/onboarding/components/visuals/ProgressDots";
 import avatar from "../../assets/images/avatar.png";
 import { BrandLogo } from "../../components/branding/BrandLogo";
-import market from "../../assets/images/market.png";
-import offer from "../../assets/images/offer.png";
-import vendor from "../../assets/images/vendor.png";
 
 const paths = [
   "/profile/complete",
@@ -309,7 +306,8 @@ export default function BuyerOnboarding() {
           <div className="grid grid-cols-1 gap-5 min-[1001px]:grid-cols-3">
             {[
               {
-                image: "https://res.cloudinary.com/sqnopokt/image/upload/v1793628440/Frame_2147227710_etpxod.png",
+                image:
+                  "https://res.cloudinary.com/sqnopokt/image/upload/v1793628440/Frame_2147227710_etpxod.png",
                 title: "Explore the marketplace",
                 text: "Browse verified vendors near you and across Nigeria.",
                 action: "Start exploring",
@@ -317,7 +315,8 @@ export default function BuyerOnboarding() {
                 color: "market",
               },
               {
-                image: "https://res.cloudinary.com/sqnopokt/image/upload/v1793628439/Frame_2147227713_fidsap.png",
+                image:
+                  "https://res.cloudinary.com/sqnopokt/image/upload/v1793628439/Frame_2147227713_fidsap.png",
                 title: "Check today's offers",
                 text: "Time-limited deals from vendors – updated every few hours.",
                 action: "See Offers",
@@ -325,7 +324,8 @@ export default function BuyerOnboarding() {
                 color: "offers",
               },
               {
-                image: "https://res.cloudinary.com/sqnopokt/image/upload/v1793628440/Frame_2147227714_2_crwruc.png",
+                image:
+                  "https://res.cloudinary.com/sqnopokt/image/upload/v1793628440/Frame_2147227714_2_crwruc.png",
                 title: "See vendors you may know",
                 text: "Discover skilled local makers – tailors, artists, craftsmen and more.",
                 action: "Find Vendors",
@@ -551,10 +551,22 @@ export default function BuyerOnboarding() {
               <>
                 {interestsQuery.isFetching ? (
                   <p role="status">Loading interests…</p>
-                ) : interestsQuery.isError ? (
-                  <button type="button" onClick={() => void loadInterests()}>
-                    Couldn't load interests. Try again
-                  </button>
+                ) : interestsQuery.isError ||
+                  interestsQuery.data?.length === 0 ? (
+                  <div
+                    role="alert"
+                    className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"
+                  >
+                    Shopping interests are temporarily unavailable. Please try
+                    again.
+                    <button
+                      type="button"
+                      className="mt-3 block min-h-11 rounded-full bg-[#085e55] px-5 py-2 font-medium text-white"
+                      onClick={() => void loadInterests()}
+                    >
+                      Retry interests
+                    </button>
+                  </div>
                 ) : (
                   <div className="mt-8 flex flex-wrap gap-2.5 sm:gap-3 [&>button]:inline-flex [&>button]:min-h-[50px] [&>button]:items-center [&>button]:gap-3.5 [&>button]:rounded-full [&>button]:bg-[#f6f6f6] [&>button]:px-3.5 [&>button]:py-3 [&>button]:text-left [&>button]:text-sm sm:[&>button]:px-4 sm:[&>button]:py-3.5 [&_span]:grid [&_span]:size-6 [&_span]:shrink-0 [&_span]:place-items-center [&_span]:rounded-full [&_span]:bg-[#22b162] [&_span]:text-white">
                     {interestsQuery.data?.map((interest) => (

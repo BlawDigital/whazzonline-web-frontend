@@ -36,7 +36,7 @@ export default function SellerShopPage() {
   if (!store.profile.setupCompleted)
     return <Navigate to="/seller/setup" replace />;
   return (
-    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-shop pt-[28px] pb-[45px] min-[801px]:[&_.seller-store-hero]:h-[360px] min-[801px]:[&_.seller-hero-bottom]:min-h-[204px] min-[801px]:[&_.seller-hero-bottom]:pt-[80px] [&_.seller-hero-actions]:items-center min-[801px]:[&_.seller-hero-actions]:mr-[5%] max-[800px]:[&_.seller-hero-actions]:m-[0] max-[800px]:[&_.seller-hero-actions]:gap-[8px]">
+    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-shop pt-[28px] pb-[45px]">
       <StoreHero
         store={store}
         token={token}
@@ -54,20 +54,6 @@ export default function SellerShopPage() {
           <p className="mt-1 text-xs text-gray-500">
             View your plan, renewal date and payment history.
           </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to="/subscription"
-            className="rounded-full bg-[#22b162] px-5 py-2.5 text-sm text-white"
-          >
-            Manage subscription
-          </Link>
-          <Link
-            to="/merchant/payments"
-            className="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm"
-          >
-            Payment account
-          </Link>
         </div>
       </nav>
       {!store.profile.representativeName && (
