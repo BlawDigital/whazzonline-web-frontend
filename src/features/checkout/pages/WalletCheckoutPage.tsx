@@ -2,8 +2,6 @@ import { WalletPinForm } from "../components/WalletPinForm";
 import {
   Check,
   ChevronLeft,
-  Eye,
-  EyeOff,
   LockKeyhole,
   MapPin,
   Wallet,

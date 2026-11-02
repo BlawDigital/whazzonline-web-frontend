@@ -18,14 +18,12 @@ const story = (id: string, merchant = "shop", age = 0): Story => ({
   merchant: { userId: merchant, storeName: merchant },
 });
 describe("Whazz Story lifecycle", () => {
-  it("labels today and yesterday with a twelve-hour time", () => {
+  it("labels today and yesterday without a timestamp", () => {
     const today = new Date(2026, 9, 26, 14, 34),
       yesterday = new Date(2026, 9, 25, 14, 34);
-    expect(storyAge(today.toISOString(), today.getTime())).toBe(
-      "Today, 2:34 pm",
-    );
+    expect(storyAge(today.toISOString(), today.getTime())).toBe("Today");
     expect(storyAge(yesterday.toISOString(), today.getTime())).toBe(
-      "Yesterday, 2:34 pm",
+      "Yesterday",
     );
     expect(storyAge("invalid", today.getTime())).toBe("");
   });

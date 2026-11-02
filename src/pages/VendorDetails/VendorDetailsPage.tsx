@@ -300,7 +300,7 @@ export default function VendorDetailsPage() {
         </div>
       </main>
 
-      <AppFooter light />
+      <AppFooter />
     </div>
   );
 }

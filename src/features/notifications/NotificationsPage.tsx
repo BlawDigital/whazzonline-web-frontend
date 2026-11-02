@@ -135,7 +135,7 @@ export default function NotificationsPage() {
           </Link>
         )}
       </main>
-      <AppFooter light />
+      <AppFooter />
     </div>
   );
 }

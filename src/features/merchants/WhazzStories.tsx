@@ -5,6 +5,7 @@ import {
 } from "../../shared/components/StatusRing";
 import { StoryViewer } from "./StoryViewer";
 import { activeStory, groupStories, type Story } from "./storyModels";
+import { chronologicalStories, storyPlaylist } from "./storyPlayback";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { CroppedMediaField } from "../../shared/media/CroppedMediaField";
 import { MediaImage } from "../../shared/media/MediaImage";
@@ -129,7 +130,7 @@ function useStories(merchantId?: string) {
         offset += result.items.length;
         hasMore = result.hasMore && result.items.length > 0;
       }
-      return all.filter((story) => activeStory(story));
+      return chronologicalStories(all.filter((story) => activeStory(story)));
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Unable to open Stories.",
@@ -140,6 +141,32 @@ function useStories(merchantId?: string) {
     }
   }
   return {
+    async playlistForMerchant(id: string) {
+      setLoading(true);
+      setError("");
+      try {
+        const all: Story[] = [];
+        let offset = 0,
+          hasMore = true;
+        while (hasMore) {
+          const page = await sellerRequest<StoryPage>(
+            `${endpoint}?kind=STORY&limit=50&offset=${offset}`,
+            token,
+          );
+          all.push(...page.items);
+          offset += page.items.length;
+          hasMore = page.hasMore && page.items.length > 0;
+        }
+        return storyPlaylist(all, id);
+      } catch (cause) {
+        setError(
+          cause instanceof Error ? cause.message : "Unable to open Stories.",
+        );
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    },
     forMerchant,
     ...data,
     items: data.items.filter((story) => activeStory(story, now)),
@@ -238,7 +265,9 @@ export function PublicMerchantStoryAvatar({
 
 export function WhazzStories() {
   const feed = useStories();
-  const [viewing, setViewing] = useState<Story[] | null>(null);
+  const [viewing, setViewing] = useState<ReturnType<
+    typeof storyPlaylist
+  > | null>(null);
   const groups = groupStories(feed.items);
   return (
     <section
@@ -268,9 +297,11 @@ export function WhazzStories() {
               className="whazz-story-bubble [flex:0_0_88px] grid gap-[8px] text-center text-[12px] cursor-pointer [&_>_span:last-child]:overflow-hidden [&_>_span:last-child]:whitespace-nowrap [&_>_span:last-child]:[text-overflow:ellipsis] max-[700px]:[flex-basis:72px]"
               disabled={feed.loading}
               onClick={() =>
-                void feed.forMerchant(post.merchant.userId).then((stories) => {
-                  if (stories?.length) setViewing(stories);
-                })
+                void feed
+                  .playlistForMerchant(post.merchant.userId)
+                  .then((playlist) => {
+                    if (playlist?.stories.length) setViewing(playlist);
+                  })
               }
               aria-label={`View ${post.title} from ${post.merchant.storeName}`}
             >
@@ -304,7 +335,11 @@ export function WhazzStories() {
         )}
       </div>
       {viewing !== null && (
-        <StoryViewer stories={viewing} onClose={() => setViewing(null)} />
+        <StoryViewer
+          stories={viewing.stories}
+          initial={viewing.initial}
+          onClose={() => setViewing(null)}
+        />
       )}
     </section>
   );
@@ -433,20 +468,23 @@ function StoryEditor({
 export function MerchantStoryControl({
   merchantId,
   showAvatar = true,
+  inline = false,
   mode,
   onModeChange,
 }: {
   merchantId: string;
   showAvatar?: boolean;
+  inline?: boolean;
   mode: StoryMode;
   onModeChange: (mode: StoryMode) => void;
 }) {
   const feed = useStories(merchantId);
   const [editing, setEditing] = useState<Story>();
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const latest = feed.items[0];
+  const ownStories = chronologicalStories(feed.items);
   const close = () => {
     setEditing(undefined);
     setViewing(null);
@@ -475,7 +513,9 @@ export function MerchantStoryControl({
   return (
     <>
       {showAvatar && (
-        <div className="merchant-story-control absolute top-[28px] left-[20px] w-[180px] h-[180px] z-[1] max-[700px]:w-[112px] max-[700px]:h-[112px] max-[700px]:top-[20px] max-[700px]:left-[15px]">
+        <div
+          className={`merchant-story-control ${inline ? "relative size-28 shrink-0 sm:size-36" : "absolute top-[28px] left-[20px] w-[180px] h-[180px] z-[1] max-[700px]:w-[112px] max-[700px]:h-[112px] max-[700px]:top-[20px] max-[700px]:left-[15px]"}`}
+        >
           <button
             className="merchant-story-avatar grid place-items-center w-[100%] h-[100%] p-[3px] [color:#22b162] [background:#f5f5f5] [border:0] rounded-[50%] overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover max-[700px]:[border-width:3px]"
             style={
@@ -528,7 +568,7 @@ export function MerchantStoryControl({
         />
       )}
       {mode === "view" && latest && (
-        <StoryViewer stories={feed.items} onClose={close} />
+        <StoryViewer stories={ownStories} onClose={close} />
       )}
       {mode === "manage" && !editing && viewing === null && (
         <StoryDialog title="Your Stories" onClose={close} busy={busy}>
@@ -549,12 +589,14 @@ export function MerchantStoryControl({
             <p>No Stories yet. Add your first update.</p>
           )}
           <div className="whazz-story-manage grid gap-[12px] [&_article]:[border:1px_solid_#eee] [&_article]:rounded-[12px] [&_article]:p-[16px] [&_p]:text-[13px] [&_p]:[color:#777] [&_p]:[margin:8px_0] [&_p]:[overflow-wrap:anywhere] [&_article_>_div]:flex [&_article_>_div]:flex-wrap [&_article_>_div]:gap-[16px] [&_article_>_div]:[color:#168847] [&_article_>_div]:text-[13px]">
-            {feed.items.map((story, index) => (
+            {feed.items.map((story) => (
               <article key={story.id}>
                 <strong>{story.title}</strong>
                 <p>{story.caption}</p>
                 <div>
-                  <button onClick={() => setViewing(index)}>View Story</button>
+                  <button onClick={() => setViewing(story.id)}>
+                    View Story
+                  </button>
                   <button disabled={busy} onClick={() => setEditing(story)}>
                     Edit Story
                   </button>
@@ -578,8 +620,11 @@ export function MerchantStoryControl({
       )}
       {mode === "manage" && viewing !== null && (
         <StoryViewer
-          stories={feed.items}
-          initial={viewing}
+          stories={ownStories}
+          initial={Math.max(
+            0,
+            ownStories.findIndex((story) => story.id === viewing),
+          )}
           onClose={() => setViewing(null)}
         />
       )}

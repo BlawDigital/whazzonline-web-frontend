@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,10 +24,10 @@ import {
   storyAge,
   type Story,
 } from "./storyModels";
-import "./storyViewer.css";
+import { storyGesture } from "./storyPlayback";
 
 export function StoryViewer({
-  stories,
+  stories: incomingStories,
   initial = 0,
   onClose,
   onAction,
@@ -41,6 +47,8 @@ export function StoryViewer({
   showDate?: boolean;
   renderDetails?: (story: Story) => React.ReactNode;
 }) {
+  // Keep playback stable while the feed refreshes or removes expired items.
+  const [stories] = useState(() => incomingStories);
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(
     Math.max(0, Math.min(initial, stories.length - 1)),
@@ -57,37 +65,57 @@ export function StoryViewer({
     audio = useRef<HTMLAudioElement>(null);
   const completed = useRef(false),
     elapsed = useRef(0);
-  const pointer = useRef<{ id: number; x: number; at: number } | null>(null);
+  const pointer = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    at: number;
+    storyId: string;
+  } | null>(null);
+  const backdropPress = useRef(false);
   const close = useRef(onClose),
     advance = useRef(() => {}),
     previous = useRef(() => {});
   const post = stories[index];
+  const activeId = useRef(post?.id);
+  const currentIndex = useRef(index);
   const stopped = paused || holding || hidden;
-  function move(next: number) {
-    if (next >= stories.length) {
-      onClose();
-      return;
-    }
-    if (Math.max(0, next) === index) return;
-    elapsed.current = 0;
-    setProgress(0);
-    setReady(false);
-    setFailed(false);
-    setPlayBlocked(false);
-    setHolding(false);
-    setPaused(false);
-    pointer.current = null;
-    setIndex(Math.max(0, next));
-  }
+  const move = useCallback(
+    (next: number) => {
+      if (next >= stories.length) {
+        completed.current = true;
+        close.current();
+        return;
+      }
+      const target = Math.max(0, next);
+      if (target === currentIndex.current) return;
+      currentIndex.current = target;
+      activeId.current = stories[target].id;
+      completed.current = false;
+      elapsed.current = 0;
+      setProgress(0);
+      setReady(false);
+      setFailed(false);
+      setPlayBlocked(false);
+      setHolding(false);
+      setPaused(false);
+      pointer.current = null;
+      setIndex(target);
+    },
+    [stories],
+  );
+  const advanceFrom = useCallback(
+    (storyId: string | undefined) => {
+      if (activeId.current !== storyId || completed.current) return;
+      completed.current = true;
+      move(currentIndex.current + 1);
+    },
+    [move],
+  );
   useLayoutEffect(() => {
     close.current = onClose;
-    previous.current = () => move(index - 1);
-    advance.current = () => {
-      if (!completed.current) {
-        completed.current = true;
-        move(index + 1);
-      }
-    };
+    previous.current = () => move(currentIndex.current - 1);
+    advance.current = () => advanceFrom(activeId.current);
   });
   useEffect(() => {
     const element = dialog.current;
@@ -124,9 +152,6 @@ export function StoryViewer({
       window.removeEventListener("keydown", keyboard);
     };
   }, []);
-  useLayoutEffect(() => {
-    completed.current = false;
-  }, [post?.id]);
   useEffect(() => {
     if (!post) {
       close.current();
@@ -138,35 +163,36 @@ export function StoryViewer({
         ? Date.parse(post.expiresAt)
         : Date.parse(post.createdAt) + STORY_LIFETIME) - Date.now();
     if (!Number.isFinite(remaining) || remaining <= 0) {
-      advance.current();
+      advanceFrom(post.id);
       return;
     }
     const expiresAt = Date.now() + remaining;
     const timer = window.setInterval(
       () => {
-        if (Date.now() >= expiresAt) advance.current();
+        if (Date.now() >= expiresAt) advanceFrom(post.id);
       },
       Math.min(remaining, 60_000),
     );
     return () => clearInterval(timer);
-  }, [post, expires]);
+  }, [post, expires, advanceFrom]);
   useEffect(() => {
     if (!post || !ready || stopped || failed || post.mediaType === "VIDEO")
       return;
     let before = performance.now();
     const timer = window.setInterval(() => {
+      if (activeId.current !== post.id || pointer.current) return;
       if (expires && !activeStory(post)) {
-        advance.current();
+        advanceFrom(post.id);
         return;
       }
       const now = performance.now();
       elapsed.current += now - before;
       before = now;
       setProgress(Math.min(1, elapsed.current / STORY_IMAGE_DURATION));
-      if (elapsed.current >= STORY_IMAGE_DURATION) advance.current();
+      if (elapsed.current >= STORY_IMAGE_DURATION) advanceFrom(post.id);
     }, 50);
     return () => clearInterval(timer);
-  }, [post, ready, stopped, failed, expires]);
+  }, [post, ready, stopped, failed, expires, advanceFrom]);
   useEffect(() => {
     const players = [video.current, audio.current];
     let active = true;
@@ -194,15 +220,19 @@ export function StoryViewer({
         onClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && backdropPress.current)
+          onClose();
       }}
-      className="whazz-story-viewer fixed inset-0 z-[1000] m-0 h-[100dvh] max-h-none w-screen max-w-none border-0 bg-black/80 p-0 text-white"
+      onPointerDown={(event) => {
+        backdropPress.current = event.target === event.currentTarget;
+      }}
+      className="whazz-story-viewer [--story-width:min(47vw,72dvh)] overflow-hidden [&::backdrop]:bg-transparent [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-white [&_button:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-white [&_a:focus-visible]:outline-offset-4 fixed inset-0 z-[1000] m-0 h-[100dvh] max-h-none w-screen max-w-none border-0 bg-black/80 p-0 text-white"
     >
       <button
         autoFocus
         aria-label="Close Stories"
         onClick={onClose}
-        className="whazz-story-close"
+        className="whazz-story-close absolute right-[2.5vw] top-[4.5dvh] z-30 p-1 text-white max-[700px]:right-2.5 max-[700px]:top-[max(26px,env(safe-area-inset-top))] max-[700px]:[&_svg]:size-[30px]"
       >
         <X size={64} strokeWidth={1.4} />
       </button>
@@ -210,12 +240,12 @@ export function StoryViewer({
         aria-label="Previous story"
         disabled={index === 0}
         onClick={() => move(index - 1)}
-        className="whazz-story-arrow whazz-story-previous"
+        className="whazz-story-arrow absolute top-1/2 z-20 grid size-16 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white disabled:cursor-default disabled:opacity-30 max-[700px]:hidden whazz-story-previous left-[calc((100vw_-_var(--story-width))_/_2_-_9vw)]"
       >
         <ChevronLeft size={36} />
       </button>
       <div
-        className="whazz-story-stage"
+        className="whazz-story-stage relative mx-auto mt-[5.3dvh] h-[83dvh] w-[var(--story-width)] touch-none select-none overflow-hidden bg-[#101817] max-[700px]:m-0 max-[700px]:h-dvh max-[700px]:w-full"
         onContextMenu={(event) => event.preventDefault()}
         onPointerDown={(event) => {
           if (
@@ -227,7 +257,9 @@ export function StoryViewer({
           pointer.current = {
             id: event.pointerId,
             x: event.clientX,
+            y: event.clientY,
             at: performance.now(),
+            storyId: post.id,
           };
           setHolding(true);
         }}
@@ -235,19 +267,21 @@ export function StoryViewer({
           const press = pointer.current;
           pointer.current = null;
           setHolding(false);
-          if (!press || press.id !== event.pointerId) return;
+          if (
+            !press ||
+            press.id !== event.pointerId ||
+            press.storyId !== activeId.current
+          )
+            return;
           if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
-          const delta = event.clientX - press.x;
-          if (Math.abs(delta) > 60) {
-            if (delta > 0) previous.current();
-            else advance.current();
-          } else if (performance.now() - press.at < 220) {
-            const rect = event.currentTarget.getBoundingClientRect();
-            if (event.clientX - rect.left < rect.width * 0.35)
-              previous.current();
-            else advance.current();
-          }
+          const gesture = storyGesture(
+            press,
+            { x: event.clientX, y: event.clientY, at: performance.now() },
+            event.currentTarget.getBoundingClientRect(),
+          );
+          if (gesture === "previous") previous.current();
+          if (gesture === "next") advanceFrom(press.storyId);
         }}
         onPointerCancel={() => {
           pointer.current = null;
@@ -279,34 +313,48 @@ export function StoryViewer({
             autoPlay
             muted
             playsInline
-            onLoadedData={() => setReady(true)}
-            onCanPlay={() => setReady(true)}
-            onWaiting={() => setReady(false)}
+            onLoadedData={() => {
+              if (activeId.current === post.id) setReady(true);
+            }}
+            onCanPlay={() => {
+              if (activeId.current === post.id) setReady(true);
+            }}
+            onWaiting={() => {
+              if (activeId.current === post.id) setReady(false);
+            }}
             onPlaying={() => {
+              if (activeId.current !== post.id) return;
               setReady(true);
               setPlayBlocked(false);
             }}
             onTimeUpdate={(event) => {
               const player = event.currentTarget;
+              if (activeId.current !== post.id) return;
               if (player.duration > 0)
                 setProgress(Math.min(1, player.currentTime / player.duration));
             }}
-            onEnded={() => advance.current()}
-            onError={() => setFailed(true)}
-            className="whazz-story-media"
+            onEnded={() => advanceFrom(post.id)}
+            onError={() => {
+              if (activeId.current === post.id) setFailed(true);
+            }}
+            className="whazz-story-media pointer-events-none h-full w-full object-contain"
           />
         ) : (
           <img
             key={post.id}
             src={assetUrl(post.mediaUrl)}
             alt={post.title}
-            onLoad={() => setReady(true)}
-            onError={() => setFailed(true)}
+            onLoad={() => {
+              if (activeId.current === post.id) setReady(true);
+            }}
+            onError={() => {
+              if (activeId.current === post.id) setFailed(true);
+            }}
             draggable={false}
-            className="whazz-story-media"
+            className="whazz-story-media pointer-events-none h-full w-full object-contain"
           />
         )}
-        <div className="whazz-story-top">
+        <div className="whazz-story-top absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/20 to-transparent px-[max(20px,11%)] py-3.5 max-[700px]:px-3.5 max-[700px]:pt-[max(14px,env(safe-area-inset-top))] max-[700px]:[&>div:last-child]:pr-9">
           <div
             className="flex gap-3"
             aria-label={`Story ${index + 1} of ${stories.length}`}
@@ -357,7 +405,7 @@ export function StoryViewer({
             {renderDetails(post)}
           </div>
         )}
-        <div className="whazz-story-bottom">
+        <div className="whazz-story-bottom absolute inset-x-[3%] bottom-[2.5%] z-10 flex items-center justify-between gap-4 max-[700px]:inset-x-4 max-[700px]:bottom-[max(24px,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-2">
             <button
               aria-label={paused ? "Resume story" : "Pause story"}
@@ -384,7 +432,7 @@ export function StoryViewer({
                   : actionDisabled
               }
               onClick={() => onAction(post)}
-              className="whazz-story-shop disabled:opacity-60 disabled:cursor-default"
+              className="whazz-story-shop inline-flex min-h-12 min-w-40 items-center justify-center rounded-full bg-[#22b162] px-8 py-2.5 text-base font-semibold text-white disabled:opacity-60 disabled:cursor-default"
             >
               {typeof actionLabel === "function"
                 ? actionLabel(post)
@@ -394,7 +442,7 @@ export function StoryViewer({
             <Link
               to={`/vendors/${encodeURIComponent(post.merchant.userId)}`}
               onClick={onClose}
-              className="whazz-story-shop"
+              className="whazz-story-shop inline-flex min-h-12 min-w-40 items-center justify-center rounded-full bg-[#22b162] px-8 py-2.5 text-base font-semibold text-white"
             >
               {typeof actionLabel === "function"
                 ? actionLabel(post)
@@ -429,7 +477,7 @@ export function StoryViewer({
       <button
         aria-label="Next story"
         onClick={() => advance.current()}
-        className="whazz-story-arrow whazz-story-next"
+        className="whazz-story-arrow absolute top-1/2 z-20 grid size-16 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white disabled:cursor-default disabled:opacity-30 max-[700px]:hidden whazz-story-next right-[calc((100vw_-_var(--story-width))_/_2_-_9vw)]"
       >
         <ChevronRight size={36} />
       </button>
