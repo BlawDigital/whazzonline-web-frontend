@@ -25,7 +25,7 @@ export function storyAge(value: string, now = Date.now()) {
       : date.toDateString() === yesterday.toDateString()
         ? "Yesterday"
         : date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return `${day}, ${date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }).toLowerCase()}`;
+  return day;
 }
 export function activeStory(story: Story, now = Date.now()) {
   return (

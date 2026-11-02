@@ -18,6 +18,7 @@ export type ProductDraft = {
   specifications: { name: string; value: string }[];
   variants: Variant[];
   images: File[];
+  video?: File;
 };
 export function validateProduct(draft: ProductDraft): string | null {
   if (!draft.name.trim() || !draft.mainCategory || !draft.subCategory1)
@@ -40,10 +41,10 @@ export function validateProduct(draft: ProductDraft): string | null {
     draft.images.some(
       (file) =>
         !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-        file.size > 5 * 1024 * 1024,
+        file.size > 50 * 1024 * 1024,
     )
   )
-    return "Product images must be PNG, JPEG, or WebP, up to 5MB each.";
+    return "Product images must be PNG, JPEG, or WebP, up to 50 MB each.";
   if (
     draft.variants.some(
       (item) =>
@@ -118,6 +119,7 @@ export function productFormData(draft: ProductDraft) {
     form.append("promoPrice", draft.promoPrice);
     form.append("promoDurationHours", String(draft.promoDuration));
   }
+  if (draft.video) form.append("video", draft.video);
   draft.images.forEach((file) => form.append("images", file));
   return form;
 }

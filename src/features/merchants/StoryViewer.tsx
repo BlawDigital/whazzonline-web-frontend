@@ -28,6 +28,7 @@ export function StoryViewer({
   actionLabel = "Visit store",
   actionDisabled = false,
   expires = true,
+  showDate = true,
   renderDetails,
 }: {
   stories: Story[];
@@ -37,6 +38,7 @@ export function StoryViewer({
   actionLabel?: string | ((story: Story) => string);
   actionDisabled?: boolean | ((story: Story) => boolean);
   expires?: boolean;
+  showDate?: boolean;
   renderDetails?: (story: Story) => React.ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -341,7 +343,7 @@ export function StoryViewer({
                 dateTime={post.createdAt}
                 className="block text-sm text-white/85"
               >
-                {storyAge(post.createdAt)}
+                {showDate && storyAge(post.createdAt)}
               </time>
             </div>
           </div>

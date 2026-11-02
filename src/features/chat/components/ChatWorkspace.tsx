@@ -1,3 +1,4 @@
+import { chatTime } from "../chatTime";
 import { SendInvoiceDialog } from "../../invoices/SendInvoiceDialog";
 import { Link } from "react-router-dom";
 import { useGetCurrentUserQuery } from "../../../api/auth.api";
@@ -150,8 +151,8 @@ export function ChatWorkspace({
     if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type))
       return setComposerError("Choose a JPEG, PNG, or WebP image.");
-    if (file.size > 8 * 1024 * 1024)
-      return setComposerError("Choose an image smaller than 8 MB.");
+    if (file.size > 5 * 1024 * 1024)
+      return setComposerError("Choose an image up to 5 MB.");
     setAttachment(file);
     setComposerError(null);
   };
@@ -332,6 +333,7 @@ export function ChatWorkspace({
                 <button
                   key={conversation.id}
                   onClick={() => {
+                    atBottom.current = true;
                     setSelectedId(conversation.id);
                     setMessageSearch("");
                     setSearchingChat(false);
@@ -377,7 +379,10 @@ export function ChatWorkspace({
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-3">
                     <time className="text-[10px] text-gray-500">
-                      {conversation.timestampLabel}
+                      {chatTime(
+                        conversation.updatedAt,
+                        conversation.timestampLabel,
+                      )}
                     </time>
                     {conversation.unreadCount > 0 ? (
                       <span
@@ -432,7 +437,7 @@ export function ChatWorkspace({
                         to={profilePath}
                         className="mt-1 text-xs text-gray-500"
                       >
-                        View merchant
+                        View Vendor
                       </Link>
                     ) : (
                       <span className="mt-1 block text-xs text-gray-500">
@@ -518,7 +523,7 @@ export function ChatWorkspace({
                         to={profilePath}
                         className="rounded-lg bg-white px-3 py-2"
                       >
-                        View merchant
+                        View Vendor
                       </Link>
                     )}
                     {selectedConversation.vendorId === user?.id && (
@@ -536,7 +541,7 @@ export function ChatWorkspace({
                     {selectedConversation.orderId && (
                       <Link
                         role="menuitem"
-                        to={`${isSeller(user) ? "/seller" : ""}/orders/${selectedConversation.orderId}`}
+                        to={`${selectedConversation.vendorId === user?.id ? "/seller" : ""}/orders/${selectedConversation.orderId}`}
                         className="rounded-lg bg-white px-3 py-2"
                       >
                         View order
@@ -641,6 +646,7 @@ export function ChatWorkspace({
                         </div>
                       )}
                       <MessageBubble
+                        merchant={selectedConversation.vendorId === user?.id}
                         message={message}
                         hideProduct={!!threadProduct}
                       />

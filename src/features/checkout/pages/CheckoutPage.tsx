@@ -166,7 +166,9 @@ export default function CheckoutPage() {
       // Guest checkout
       if (isGuest) {
         if (paymentMethod === "wallet") {
-          setError("Sign in to use your wallet, or select another payment method.");
+          setError(
+            "Sign in to use your wallet, or select another payment method.",
+          );
           return;
         }
         const { firstName, lastName, email, phone } = guestDetails;
@@ -452,10 +454,19 @@ export default function CheckoutPage() {
             </button>
             <button
               type="button"
-              disabled={isProcessing || itemCount === 0 || catalogLoading || !address || !quote.currentData || !!quote.error}
+              disabled={
+                isProcessing ||
+                itemCount === 0 ||
+                catalogLoading ||
+                !address ||
+                !quote.currentData ||
+                !!quote.error
+              }
               onClick={() => void submit(true)}
               className="h-14 w-full max-w-xs rounded-xl border border-gray-100 text-sm disabled:opacity-50"
-            >View Invoice</button>
+            >
+              View Invoice
+            </button>
           </div>
         </section>
       </main>

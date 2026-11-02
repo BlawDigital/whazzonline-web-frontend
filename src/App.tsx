@@ -1,4 +1,5 @@
 import NotificationsPage from "./features/notifications/NotificationsPage";
+import { BuyerCompletionGate } from "./features/onboarding/BuyerCompletionGate";
 import InvoicePage from "./features/invoices/InvoicePage";
 import { SessionGuard } from "./components/SessionGuard";
 import CreateMerchantOrderPage from "./features/invoices/CreateMerchantOrderPage";
@@ -101,194 +102,209 @@ export default function App() {
         <RouteScrollReset />
         <PageMetadata />
         <FloatingNotifications />
-        <Routes>
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/seller/setup" element={<StoreSetupPage />} />
-          <Route element={<SellerLayout />}>
-            <Route path="/seller/shop" element={<SellerShopPage />} />
-            <Route
-              path="/seller/products/:productId"
-              element={<SellerProductPage />}
-            />
-            <Route path="/seller/products/new" element={<AddProductPage />} />
-            <Route
-              path="/seller/products/add-photos"
-              element={<AddProductPhotosPage />}
-            />
-            <Route path="/seller/offers" element={<SellerOffersPage />} />
-            <Route path="/seller/orders" element={<SellerOrdersPage />} />
-            <Route
-              path="/seller/orders/create"
-              element={<CreateMerchantOrderPage />}
-            />
-            <Route
-              path="/seller/orders/:orderId"
-              element={<SellerOrderDetailPage />}
-            />
-            <Route
-              path="/seller/orders/:orderId/status"
-              element={<SellerOrderStatusPage />}
-            />
-            <Route
-              path="/seller/orders/:orderId/delivery"
-              element={<SellerOrderDeliveryPage />}
-            />
-            <Route
-              path="/seller/orders/:orderId/request-delivery"
-              element={<SellerRequestDeliveryPage />}
-            />
-            <Route
-              path="/seller/orders/:orderId/report"
-              element={<SellerOrderDisputePage />}
-            />
-            <Route path="/seller/support" element={<SellerSupportPage />} />
-            <Route
-              path="/seller/support/:ticketId"
-              element={<SellerSupportTicketPage />}
-            />
-            <Route
-              path="/seller/notifications"
-              element={<SellerNotificationsPage />}
-            />
-          </Route>
-          <Route path="/ref/:code" element={<ReferralInvitationPage />} />
-          <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
-          <Route path="/" element={<GuestOnboarding />} />
+        <BuyerCompletionGate>
+          <Routes>
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/seller/setup" element={<StoreSetupPage />} />
+            <Route element={<SellerLayout />}>
+              <Route path="/seller/shop" element={<SellerShopPage />} />
+              <Route
+                path="/seller/products/:productId"
+                element={<SellerProductPage />}
+              />
+              <Route path="/seller/products/new" element={<AddProductPage />} />
+              <Route
+                path="/seller/products/add-photos"
+                element={<AddProductPhotosPage />}
+              />
+              <Route path="/seller/offers" element={<SellerOffersPage />} />
+              <Route path="/seller/orders" element={<SellerOrdersPage />} />
+              <Route
+                path="/seller/orders/create"
+                element={<CreateMerchantOrderPage />}
+              />
+              <Route
+                path="/seller/orders/:orderId"
+                element={<SellerOrderDetailPage />}
+              />
+              <Route
+                path="/seller/orders/:orderId/status"
+                element={<SellerOrderStatusPage />}
+              />
+              <Route
+                path="/seller/orders/:orderId/delivery"
+                element={<SellerOrderDeliveryPage />}
+              />
+              <Route
+                path="/seller/orders/:orderId/request-delivery"
+                element={<SellerRequestDeliveryPage />}
+              />
+              <Route
+                path="/seller/orders/:orderId/report"
+                element={<SellerOrderDisputePage />}
+              />
+              <Route path="/seller/support" element={<SellerSupportPage />} />
+              <Route
+                path="/seller/support/:ticketId"
+                element={<SellerSupportTicketPage />}
+              />
+              <Route
+                path="/seller/notifications"
+                element={<SellerNotificationsPage />}
+              />
+            </Route>
+            <Route path="/ref/:code" element={<ReferralInvitationPage />} />
+            <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
+            <Route path="/" element={<GuestOnboarding />} />
 
-          <Route path="/onboarding" element={<GuestOnboarding />} />
-          {/* Offers */}
-          <Route path="/offers" element={<ProductsPage />} />
-          <Route path="/support" element={<SupportPage />} />
-          {/* Vendors */}
-          <Route path="/vendors" element={<VendorsPage />} />
+            <Route path="/onboarding" element={<GuestOnboarding />} />
+            {/* Offers */}
+            <Route path="/offers" element={<ProductsPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            {/* Vendors */}
+            <Route path="/vendors" element={<VendorsPage />} />
 
-          {/* Vendor storefront */}
-          <Route path="/vendors/:vendorId" element={<VendorDetailsPage />} />
+            {/* Vendor storefront */}
+            <Route path="/vendors/:vendorId" element={<VendorDetailsPage />} />
 
-          {/* Product details */}
-          <Route
-            path="/vendors/:vendorId/products/:productId"
-            element={<ProductDetailsPage />}
-          />
-          {/* Product details */}
-          <Route
-            path="/marketplace/product/:vendorId/:productId"
-            element={<ProductDetailsPage />}
-          />
-
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
-          <Route
-            path="/checkout/wallet/:orderId"
-            element={<WalletCheckoutPage />}
-          />
-          <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
-
-          <Route
-            path="/auth/login"
-            element={<GuestOnboarding entry="signin" />}
-          />
-
-          <Route
-            path="/auth/register"
-            element={<GuestOnboarding entry="signup" />}
-          />
-
-          <Route
-            path="/auth/register/method"
-            element={<GuestOnboarding entry="signup" />}
-          />
-          <Route
-            path="/auth/register/phone/verify"
-            element={<PhoneRegistrationPage />}
-          />
-          <Route
-            path="/auth/register/email"
-            element={<EmailRegistrationPage />}
-          />
-          <Route
-            path="/auth/register/email/verify"
-            element={<EmailVerificationFormPage />}
-          />
-          {/* These routes are public now for guest purchase */}
-
-          <Route
-            path="/checkout/delivery-address"
-            element={<DeliveryAddressPage />}
-          />
-          <Route
-            path="/checkout/delivery-location"
-            element={<DeliveryLocationPage />}
-          />
-          <Route path="/checkout/payment" element={<CheckoutPage />} />
-
-          {/* paystack callback */}
-          <Route
-            path="/checkout/payment/callback"
-            element={<PaystackCallbackPage />}
-          />
-
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/vendors" replace />} />
-          {/* Profile */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/chat" element={<ChatPage />} />
+            {/* Product details */}
             <Route
-              path="/chat/:conversationId"
-              element={<ChatConversationPage />}
+              path="/vendors/:vendorId/products/:productId"
+              element={<ProductDetailsPage />}
             />
-            <Route path="/chat/vendor/:vendorId" element={<StartChatPage />} />
-            <Route path="/orders" element={<OrdersPage />} />
-            <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+            {/* Product details */}
             <Route
-              path="/orders/:orderId/return"
-              element={<ReturnOrderPage />}
+              path="/marketplace/product/:vendorId/:productId"
+              element={<ProductDetailsPage />}
             />
+
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
             <Route
-              path="/orders/:orderId/report"
-              element={<ReportOrderPage />}
+              path="/checkout/wallet/:orderId"
+              element={<WalletCheckoutPage />}
             />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/profile/wallet-pin" element={<ProfilePage />} />
-            <Route
-              path="/merchant/payments"
-              element={<MerchantPaymentsPage />}
-            />
-            <Route path="/referrals" element={<ProfilePage />} />
-            <Route path="/referrals/:view" element={<ProfilePage />} />
-            <Route
-              path="/subscription"
-              element={<MerchantSubscriptionPage />}
-            />
-          </Route>
-          {/* Profile */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/profile/complete" element={<CompleteProfilePage />} />
+            <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
 
             <Route
-              path="/profile/complete/2"
-              element={<CompleteProfileStep2 />}
+              path="/auth/login"
+              element={<GuestOnboarding entry="signin" />}
+            />
+
+            <Route
+              path="/auth/register"
+              element={<GuestOnboarding entry="signup" />}
+            />
+
+            <Route
+              path="/auth/register/method"
+              element={<GuestOnboarding entry="signup" />}
             />
             <Route
-              path="/profile/complete/3"
-              element={<CompleteProfileStep3 />}
+              path="/auth/register/phone/verify"
+              element={<PhoneRegistrationPage />}
             />
             <Route
-              path="/profile/complete/4"
-              element={<CompleteProfileStep4 />}
+              path="/auth/register/email"
+              element={<EmailRegistrationPage />}
             />
-          </Route>
-          <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
-          <Route
-            path="/auth/reset-password/verify"
-            element={<ResetPasswordVerifyPage />}
-          />
-          <Route
-            path="/auth/reset-password/new"
-            element={<ResetPasswordNewPage />}
-          />
-          <Route path="/marketplace" element={<MarketplacePage />} />
-        </Routes>
+            <Route
+              path="/auth/register/email/verify"
+              element={<EmailVerificationFormPage />}
+            />
+            {/* These routes are public now for guest purchase */}
+
+            <Route
+              path="/checkout/delivery-address"
+              element={<DeliveryAddressPage />}
+            />
+            <Route
+              path="/checkout/delivery-location"
+              element={<DeliveryLocationPage />}
+            />
+            <Route path="/checkout/payment" element={<CheckoutPage />} />
+
+            {/* paystack callback */}
+            <Route
+              path="/checkout/payment/callback"
+              element={<PaystackCallbackPage />}
+            />
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/vendors" replace />} />
+            {/* Profile */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/chat" element={<ChatPage />} />
+              <Route
+                path="/chat/:conversationId"
+                element={<ChatConversationPage />}
+              />
+              <Route
+                path="/chat/vendor/:vendorId"
+                element={<StartChatPage />}
+              />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
+              <Route
+                path="/orders/:orderId/return"
+                element={<ReturnOrderPage />}
+              />
+              <Route
+                path="/orders/:orderId/report"
+                element={<ReportOrderPage />}
+              />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/wallet-pin" element={<ProfilePage />} />
+              <Route
+                path="/merchant/payments"
+                element={<MerchantPaymentsPage />}
+              />
+              <Route path="/referrals" element={<ProfilePage />} />
+              <Route path="/referrals/:view" element={<ProfilePage />} />
+              <Route
+                path="/subscription"
+                element={<MerchantSubscriptionPage />}
+              />
+            </Route>
+            {/* Profile */}
+            <Route element={<ProtectedRoute />}>
+              <Route
+                path="/profile/complete"
+                element={<CompleteProfilePage />}
+              />
+              <Route
+                path="/profile/complete/5"
+                element={<CompleteProfilePage />}
+              />
+
+              <Route
+                path="/profile/complete/2"
+                element={<CompleteProfileStep2 />}
+              />
+              <Route
+                path="/profile/complete/3"
+                element={<CompleteProfileStep3 />}
+              />
+              <Route
+                path="/profile/complete/4"
+                element={<CompleteProfileStep4 />}
+              />
+            </Route>
+            <Route
+              path="/auth/reset-password"
+              element={<ResetPasswordPage />}
+            />
+            <Route
+              path="/auth/reset-password/verify"
+              element={<ResetPasswordVerifyPage />}
+            />
+            <Route
+              path="/auth/reset-password/new"
+              element={<ResetPasswordNewPage />}
+            />
+            <Route path="/marketplace" element={<MarketplacePage />} />
+          </Routes>
+        </BuyerCompletionGate>
       </BrowserRouter>
     </CartProvider>
   );

@@ -54,7 +54,7 @@ export function RecommendedProducts({
               <MediaImage
                 alt={product.name}
                 kind="product"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
                 loading="lazy"
                 src={product.image}
               />

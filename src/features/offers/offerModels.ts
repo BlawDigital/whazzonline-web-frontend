@@ -7,7 +7,9 @@ export type OfferStatus = "DRAFT" | "ACTIVE" | "SCHEDULED" | "ENDED";
 export type OfferProduct = Pick<
   SellerProduct,
   "id" | "name" | "unitPrice" | "quantity" | "imageUrls" | "status" | "category"
->;
+> & {
+  variants?: SellerProduct["variants"];
+};
 export type OfferMerchant = Pick<StoreProfile, "userId" | "storeName"> &
   Partial<StoreProfile>;
 export type Offer = {
@@ -87,14 +89,11 @@ export function offerCountdown(value: string, now = Date.now()) {
   const remaining = Date.parse(value) - now;
   if (!Number.isFinite(remaining)) return "Time unavailable";
   if (remaining <= 0) return "Ended";
-  let seconds = Math.ceil(remaining / 1000);
-  const days = Math.floor(seconds / 86400);
-  seconds %= 86400;
-  const hours = Math.floor(seconds / 3600);
-  seconds %= 3600;
-  const minutes = Math.floor(seconds / 60);
-  seconds %= 60;
-  return `${days ? `${days}d ` : ""}${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+  const totalMinutes = Math.max(1, Math.ceil(remaining / 60000));
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  return `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m`;
 }
 export function offerSummary(offer: Offer) {
   if (offer.type === "BUNDLE_DEAL") return "Bundle deal";

@@ -1,4 +1,5 @@
 type AccountUser = {
+  buyerOnboardingStep?: number | null;
   registrationType?: string | null;
   role?: string | null;
   vendorSetupCompleted?: boolean;
@@ -30,6 +31,20 @@ export function accountDestination(
       ? safeReturnPath(options.returnTo)
       : "/seller/setup";
   const buyer = user.registrationType === "BUYER" || user.role === "CUSTOMER";
+  if (
+    buyer &&
+    typeof user.buyerOnboardingStep === "number" &&
+    user.buyerOnboardingStep < 4
+  ) {
+    return (
+      [
+        "/profile/complete",
+        "/profile/complete/2",
+        "/profile/complete/4",
+        "/profile/complete/3",
+      ][user.buyerOnboardingStep] ?? "/profile/complete"
+    );
+  }
   if (
     buyer &&
     (options.registration ||

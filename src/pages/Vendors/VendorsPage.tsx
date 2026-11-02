@@ -229,13 +229,12 @@ export default function VendorsPage() {
         <section className="mb-12">
           <div className="mb-5">
             <h2 className="text-xl font-bold text-gray-900">
-              Scroll to discover more
+              Discover merchants and their updates
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
-              Discover merchants and their updates
+            <p className="mt-2 inline-flex rounded-full bg-[#eef8f4] px-3 py-1 text-[11px] text-[#437568]">
+              Scroll contents from merchants – Coming soon
             </p>
-            <p className="mt-2 inline-flex rounded-full bg-[#eef8f4] px-3 py-1 text-[11px] text-[#437568]">Scroll contents from merchants · Coming soon</p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

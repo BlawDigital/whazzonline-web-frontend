@@ -17,16 +17,28 @@ export function ProductMediaGallery({
     src,
   }));
   const activeImage = gallery[selectedImage] ?? gallery[0];
+  const videoSelected = !!product.videoUrl && selectedImage === gallery.length;
 
   return (
     <div>
       <div className="aspect-square overflow-hidden rounded-2xl bg-[#f7f7f7]">
-        <MediaImage
-          alt={product.name}
-          kind="product"
-          className="h-full w-full object-contain"
-          src={activeImage.src}
-        />
+        {videoSelected ? (
+          <video
+            key={product.videoUrl}
+            src={product.videoUrl!}
+            controls
+            muted
+            playsInline
+            className="h-full w-full object-contain"
+          />
+        ) : (
+          <MediaImage
+            alt={product.name}
+            kind="product"
+            className="h-full w-full object-contain"
+            src={activeImage.src}
+          />
+        )}
       </div>
       <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
         {gallery.map((image) => {
@@ -49,6 +61,16 @@ export function ProductMediaGallery({
             </button>
           );
         })}
+        {product.videoUrl && (
+          <button
+            type="button"
+            className={`h-16 w-20 shrink-0 rounded-xl border-2 bg-gray-50 text-sm ${videoSelected ? "border-[#27AE60]" : "border-transparent"}`}
+            aria-pressed={videoSelected}
+            onClick={() => onSelect(gallery.length)}
+          >
+            ▶ Video
+          </button>
+        )}
       </div>
     </div>
   );

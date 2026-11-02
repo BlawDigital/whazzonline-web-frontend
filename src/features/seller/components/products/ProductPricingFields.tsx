@@ -1,3 +1,4 @@
+import { ProductVideoField } from "./ProductVideoField";
 import { ProductVariantsEditor } from "./ProductVariantsEditor";
 import { removeVariantImage } from "../../../../shared/products/productOptions";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import type { ProductDraft } from "../../utils/productDraft";
 import { naira } from "../../api/sellerApi";
 type Props = {
   draft: ProductDraft;
-  change: <K extends keyof ProductDraft>( 
+  change: <K extends keyof ProductDraft>(
     key: K,
     value: ProductDraft[K],
   ) => void;
@@ -127,7 +128,7 @@ export function ProductPricingFields({
       <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
         Product Gallery
       </label>
-      <div className="product-gallery flex flex-wrap gap-[8px] mt-[8px] [&_>_div]:w-[130px] [&_>_div]:h-[130px] [&_>_div]:[background:#f7f7f7] [&_>_div]:rounded-[15px] [&_>_div]:relative [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_>_div_>_button]:absolute [&_>_div_>_button]:right-[7px] [&_>_div_>_button]:top-[5px] [&_>_div_>_button]:[background:white] [&_>_div_>_button]:rounded-[50%] [&_>_div_>_button]:h-[22px] [&_>_div_>_button]:w-[22px]">
+      <div className="product-gallery flex flex-wrap gap-[8px] mt-[8px] [&_>_div]:w-[130px] [&_>_div]:h-[130px] [&_>_div]:[background:#f7f7f7] [&_>_div]:rounded-[15px] [&_>_div]:relative [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-contain [&_>_div_>_button]:absolute [&_>_div_>_button]:right-[7px] [&_>_div_>_button]:top-[5px] [&_>_div_>_button]:[background:white] [&_>_div_>_button]:rounded-[50%] [&_>_div_>_button]:h-[22px] [&_>_div_>_button]:w-[22px]">
         {urls.map((src, index) => (
           <div key={src} className="overflow-hidden">
             <img src={src} alt={`Product image ${index + 1}`} />
@@ -176,16 +177,18 @@ export function ProductPricingFields({
                     (file) =>
                       !["image/png", "image/jpeg", "image/webp"].includes(
                         file.type,
-                      ) || file.size > 5 * 1024 * 1024,
+                      ) || file.size > 50 * 1024 * 1024,
                   )
                 ) {
-                  setError("Choose PNG, JPEG, or WebP images up to 5MB each.");
+                  setError(
+                    "Choose PNG, JPEG, or WebP images up to 50 MB each.",
+                  );
                   return;
                 }
                 setError("");
                 setCroppedFiles([]);
                 setEditingImage(null);
-                setCropQueue(files);
+                change("images", [...draft.images, ...files]);
                 event.target.value = "";
               }}
             />
@@ -222,9 +225,14 @@ export function ProductPricingFields({
           }}
         />
       )}
+      <ProductVideoField
+        file={draft.video}
+        onChange={(file) => change("video", file)}
+        onError={setError}
+      />
       <p className="mt-3 text-xs text-gray-500">
-        Product images use a square 1200 × 1200 frame. Crop each image before
-        adding it.
+        Add up to five images, 50 MB each. Images fit the whole frame. Cropping
+        is optional.
       </p>
     </section>
   );

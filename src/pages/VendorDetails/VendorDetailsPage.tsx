@@ -126,7 +126,6 @@ export default function VendorDetailsPage() {
 
         {/* <WhazzStories /> */}
         <VendorStoreHero vendor={vendor} />
-        <BuyerMerchantMenu merchantId={vendor.id} name={vendor.name} actions />
 
         <StoreSectionTabs
           soft
@@ -306,4 +305,3 @@ export default function VendorDetailsPage() {
     </div>
   );
 }
-import { BuyerMerchantMenu } from "../../features/merchants/BuyerMerchantMenu";

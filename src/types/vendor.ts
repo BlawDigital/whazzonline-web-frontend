@@ -34,6 +34,7 @@ export interface VendorTrustReview {
 }
 
 export interface Product {
+  videoUrl?: string | null;
   variants?: ProductVariant[];
   quantity?: number;
   selectedVariants?: Record<string, string>;

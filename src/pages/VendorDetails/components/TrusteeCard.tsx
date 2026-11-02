@@ -21,7 +21,7 @@ export function TrusteeCard({ trustee }: Props) {
         {trustee.avatar ? (
           <img
             alt={trustee.name}
-            className="h-10 w-10 shrink-0 rounded-full bg-[#FFD4B8] object-cover"
+            className="h-10 w-10 shrink-0 rounded-full bg-[#FFD4B8] object-contain"
             src={trustee.avatar}
           />
         ) : (

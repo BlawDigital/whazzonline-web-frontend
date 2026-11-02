@@ -466,7 +466,8 @@ function OffersHubContent({
                   </p>
                   {typeof offer.vendorProfile?.trusteeCount === "number" && (
                     <p className="mt-2 text-xs text-[#008eff]">
-                      {offer.vendorProfile.trusteeCount.toLocaleString()} Trustees
+                      {offer.vendorProfile.trusteeCount.toLocaleString()}{" "}
+                      Trustees
                     </p>
                   )}
                 </div>

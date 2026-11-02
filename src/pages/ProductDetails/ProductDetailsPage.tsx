@@ -69,7 +69,6 @@ export default function ProductDetailsPage() {
       <AppHeader />
 
       <main className="mx-auto w-full max-w-340 px-4 pb-24 pt-7 sm:px-6 lg:px-8">
-      
         <section className="mt-8 grid gap-9 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 xl:gap-24">
           <ProductShopping key={product.id} product={product} vendor={vendor} />
         </section>

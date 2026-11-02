@@ -15,7 +15,7 @@ export function SellerSummaryCard({
 }) {
   return (
     <section className="mt-5 rounded-2xl border border-gray-200 bg-[#fafafa] p-4 sm:p-5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <MediaImage
           src={vendor.logo}
           kind="avatar"
@@ -32,24 +32,26 @@ export function SellerSummaryCard({
             ) : null}
           </div>
           <p className="mt-0.5 text-[12px] text-[#575757]">
-            {[vendor.categories.join(" & "),vendor.location].filter(Boolean).join(" · ")}
+            {[vendor.categories.join(" & "), vendor.location]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onMessage}
-            className="grid h-9 w-9 place-items-center rounded-lg bg-[#e7f7ee]"
-            aria-label={`Chat with ${vendor.name}`}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#e7f7ee] px-4 text-sm text-[#085e55]"
+            aria-label={`Message ${vendor.name}`}
           >
-            <ChatIcon color="#27AE60" size={18} />
+            <ChatIcon color="#27AE60" size={18} /> Message
           </button>
           <button
-            className="text-[14px] font-semibold text-[#27AE60] hover:underline"
+            className="min-h-11 rounded-full border border-[#085e55] px-4 text-sm font-medium text-[#085e55]"
             onClick={onVisit}
             type="button"
           >
-            Visit store
+            View Vendor
           </button>
         </div>
       </div>

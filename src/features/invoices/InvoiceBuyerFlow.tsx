@@ -1,5 +1,11 @@
+import { downloadInvoicePdf } from "./downloadInvoicePdf";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import {
   ArrowLeft,
   Camera,
@@ -39,17 +45,23 @@ export function InvoiceBuyerFlow({ invoice }: { invoice: Invoice }) {
   const go = (next: string) => {
     const updated = new URLSearchParams(params);
     updated.set("step", next);
-    navigate({pathname:location.pathname,search:`?${updated}`,hash:location.hash});
+    navigate({
+      pathname: location.pathname,
+      search: `?${updated}`,
+      hash: location.hash,
+    });
     setError("");
   };
   const receiptPreview = files.find((file) => file.type.startsWith("image/"));
   const [preview, setPreview] = useState("");
   useEffect(() => {
-    return () => { if(preview) URL.revokeObjectURL(preview); };
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
   }, [preview]);
   function chooseFiles(next: File[]) {
     setFiles(next);
-    const image = next.find(file=>file.type.startsWith("image/"));
+    const image = next.find((file) => file.type.startsWith("image/"));
     setPreview(image ? URL.createObjectURL(image) : "");
   }
 
@@ -276,7 +288,7 @@ export function InvoiceBuyerFlow({ invoice }: { invoice: Invoice }) {
                     disabled={isLoading}
                     aria-label={`Remove ${file.name}`}
                     onClick={() =>
-                        chooseFiles(files.filter((_, i) => i !== index))
+                      chooseFiles(files.filter((_, i) => i !== index))
                     }
                   >
                     <X size={16} />
@@ -374,7 +386,7 @@ export function InvoiceBuyerFlow({ invoice }: { invoice: Invoice }) {
             <Printer size={20} /> Print Invoice
           </button>
           <button
-            onClick={() => window.print()}
+            onClick={() => downloadInvoicePdf(invoice)}
             className="flex items-center gap-2 rounded-lg bg-[#21b163] px-3 py-3 text-xs font-semibold text-white"
           >
             <Download size={20} /> Download PDF
