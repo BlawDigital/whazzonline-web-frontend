@@ -5,12 +5,17 @@ import {
   Search,
   ShoppingCart,
   X,
-  Store,
-  Tag,
-  MessageCircle,
-  ShoppingBag,
   UserRound,
 } from "lucide-react";
+
+import vendorIcon from "../../assets/images/vendor.png";
+import cart from "../../assets/images/cart.png";
+import chat from "../../assets/images/chat.png";
+import offer from "../../assets/images/offer.png";
+import marketPlace from "../../assets/images/market.png";
+import notificationBell from "../../assets/images/bell.svg";
+
+
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
@@ -29,13 +34,13 @@ export function MobileWebHeader({
   itemCount: number;
   activityCount: number;
   user:
-    | {
-        avatarUrl?: string | null;
-        firstName?: string | null;
-        role?: string;
-        registrationType?: string;
-      }
-    | undefined;
+  | {
+    avatarUrl?: string | null;
+    firstName?: string | null;
+    role?: string;
+    registrationType?: string;
+  }
+  | undefined;
   token?: string | null;
 }) {
   const location = useLocation(),
@@ -178,18 +183,21 @@ export function MobileWebHeader({
             >
               <span className="flex items-center gap-3">
                 {link.to === "/vendors" ? (
-                  <Store size={19} />
+                  <img src={vendorIcon} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
+                ) : link.to === "/cart" ? (
+                  <img src={cart} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert " />
                 ) : link.label === "Offers" ? (
-                  <Tag size={19} />
+                  <img src={offer} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
                 ) : link.to === "/chat" ? (
-                  <MessageCircle size={19} />
+                  <img src={chat} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
                 ) : link.to === "/marketplace" ? (
-                  <ShoppingBag size={19} />
+                  <img src={marketPlace} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
                 ) : link.to === "/notifications" ? (
-                  <Bell size={19} />
+                  <img src={notificationBell} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
                 ) : (
                   <UserRound size={19} />
                 )}
+
                 <span>{link.label}</span>
               </span>
               {link.count > 0 && (
