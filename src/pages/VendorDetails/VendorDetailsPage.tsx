@@ -14,7 +14,7 @@ import { VendorStoreHero } from "./components/VendorStoreHero";
 import { VendorMap } from "./components/VendorMap";
 import { VendorTrustees } from "./components/VendorTrustees";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
-
+// import { WhazzStories } from "../../features/merchants/WhazzStories";
 import { MerchantAbout } from "../../features/merchants/MerchantAbout";
 import { MerchantAisles } from "../../features/merchants/MerchantAisles";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
@@ -115,7 +115,7 @@ export default function VendorDetailsPage() {
     <div className="min-h-screen bg-white">
       <AppHeader />
 
-      <main className="mx-auto w-[88.4%] max-w-[1440px] pb-20 pt-7">
+      <main className="mx-auto w-[88.4%] max-w-360 pb-20 pt-7">
         {/* <CommerceBreadcrumb
           items={[
             { label: "Home", to: "/vendors" },
@@ -124,6 +124,7 @@ export default function VendorDetailsPage() {
           ]}
         /> */}
 
+        {/* <WhazzStories /> */}
         <VendorStoreHero vendor={vendor} />
 
         <StoreSectionTabs
