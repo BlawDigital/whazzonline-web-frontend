@@ -23,8 +23,8 @@ export function CartItemCard({
   quotedTotal,
 }: Props) {
   return (
-    <article className="grid grid-cols-[75px_minmax(0,1fr)] gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 sm:grid-cols-[150px_1fr_auto] sm:items-center sm:p-5">
-      <div className="aspect-square w-full overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-36 sm:w-36">
+    <article className="grid grid-cols-[75px_minmax(0,1fr)] gap-4 rounded-xl border border-[#e8e8e8] bg-white p-4 sm:grid-cols-[144px_minmax(0,1fr)_auto_auto] sm:items-center sm:p-5">
+      <div className="row-span-2 aspect-square w-full sm:row-span-1 overflow-hidden rounded-[5px] bg-[#F8F8F8] sm:h-36 sm:w-36">
         <MediaImage
           src={item.product.image}
           kind="product"
@@ -47,30 +47,30 @@ export function CartItemCard({
               .join(" · ")}
           </p>
         )}
-        <div className="mt-4 inline-flex h-9 items-center overflow-hidden rounded-lg bg-[#f6f6f6]">
-          <button
-            type="button"
-            onClick={onDecrease}
-            aria-label="Decrease quantity"
-            className="grid h-full w-10 place-items-center text-[#777] hover:bg-[#ededed]"
-          >
-            <Minus size={14} />
-          </button>
-          <span className="grid h-full min-w-10 place-items-center bg-[#efefef] text-xs font-semibold">
-            {item.quantity}
-          </span>
-          <button
-            type="button"
-            onClick={onIncrease}
-            aria-label="Increase quantity"
-            className="grid h-full w-10 place-items-center text-[#777] hover:bg-[#ededed]"
-          >
-            <Plus size={14} />
-          </button>
-        </div>
+      </div>
+      <div className="self-center justify-self-start inline-flex h-11 items-center overflow-hidden rounded-lg bg-[#f6f6f6]">
+        <button
+          type="button"
+          onClick={onDecrease}
+          aria-label="Decrease quantity"
+          className="grid h-full w-11 place-items-center text-[#777] hover:bg-[#ededed]"
+        >
+          <Minus size={14} />
+        </button>
+        <span className="grid h-full min-w-11 place-items-center bg-[#efefef] text-xs font-semibold">
+          {item.quantity}
+        </span>
+        <button
+          type="button"
+          onClick={onIncrease}
+          aria-label="Increase quantity"
+          className="grid h-full w-11 place-items-center text-[#777] hover:bg-[#ededed]"
+        >
+          <Plus size={14} />
+        </button>
       </div>
 
-      <div className="flex items-center justify-between gap-4 sm:h-full sm:flex-col sm:items-end">
+      <div className="col-span-2 flex items-center justify-between gap-4 sm:col-span-1 sm:justify-center sm:gap-4 sm:flex-col sm:items-end">
         <p className="text-base font-bold text-[#161616]">
           {formatNaira(quotedTotal ?? item.product.price * item.quantity)}
         </p>

@@ -125,7 +125,7 @@ export function VendorMap({
             src={vendor.logo || vendor.image}
             kind="avatar"
             alt=""
-            className="h-6 w-6 rounded-full object-cover"
+            className="h-6 w-6 rounded-full object-contain"
           />
           View store photo
         </button>
@@ -155,7 +155,7 @@ export function VendorMap({
               src={vendor.logo || vendor.image}
               kind="vendor"
               alt={vendor.name}
-              className="aspect-square w-full rounded-full object-cover"
+              className="aspect-square w-full rounded-full object-contain"
             />
           </div>
         </div>

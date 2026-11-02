@@ -27,6 +27,7 @@ export interface RegisterRequest {
 }
 
 export interface AuthUser {
+  buyerOnboardingStep?: number | null;
   avatarUrl?: string | null;
   state?: string | null;
   city?: string | null;
@@ -78,6 +79,7 @@ export interface LoginResponse {
 }
 
 export interface UpdateProfileRequest {
+  buyerOnboardingStep?: number;
   firstName?: string;
   lastName?: string;
   dateOfBirth?: string;

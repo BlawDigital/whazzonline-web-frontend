@@ -46,7 +46,7 @@ export default function AppFooter({ light = false }: { light?: boolean }) {
                     onClick={() => navigate("/vendors")}
                     className="block text-sm text-white/70 transition hover:text-white"
                   >
-                    Buy on WhazzOnline
+                    Buy on Whazzonline
                   </button>
 
                   <button
@@ -54,7 +54,7 @@ export default function AppFooter({ light = false }: { light?: boolean }) {
                     onClick={() => navigate("/sell")}
                     className="block text-sm text-white/70 transition hover:text-white"
                   >
-                    Sell on WhazzOnline
+                    Sell on Whazzonline
                   </button>
 
                   <button
@@ -62,7 +62,7 @@ export default function AppFooter({ light = false }: { light?: boolean }) {
                     onClick={() => navigate("/business")}
                     className="block text-sm text-white/70 transition hover:text-white"
                   >
-                    WhazzOnline for Business
+                    Whazzonline for Business
                   </button>
 
                   <button
@@ -203,7 +203,7 @@ export default function AppFooter({ light = false }: { light?: boolean }) {
               className={`mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pb-10 pt-6 ${light ? "lg:ml-[7%] lg:mr-[5%] lg:pb-28" : ""}`}
             >
               <p className="text-sm text-gray-400">
-                © {new Date().getFullYear()} WhazzOnline Inc. All rights
+                © {new Date().getFullYear()} Whazzonline Inc. All rights
                 reserved.
               </p>
 

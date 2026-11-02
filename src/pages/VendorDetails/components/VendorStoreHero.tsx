@@ -2,7 +2,6 @@ import { MapPin, BadgeCheck } from "lucide-react";
 import type { Vendor } from "../../../types/vendor";
 import { MediaImage } from "../../../shared/media/MediaImage";
 import { BuyerMerchantMenu } from "../../../features/merchants/BuyerMerchantMenu";
-import { PublicMerchantStoryAvatar } from "../../../features/merchants/WhazzStories";
 
 export function VendorStoreHero({ vendor }: { vendor: Vendor }) {
   return (
@@ -17,10 +16,11 @@ export function VendorStoreHero({ vendor }: { vendor: Vendor }) {
         <div className="absolute inset-x-0 bottom-0 h-[62%] border-t border-white/60 bg-white/95 backdrop-blur-[2px]" />
       </div>
       <div className="relative ml-4 mt-20 h-24 w-24 sm:absolute sm:left-4 sm:top-5 sm:ml-0 sm:mt-0 sm:h-32 sm:w-32">
-        <PublicMerchantStoryAvatar
-          merchantId={vendor.id}
-          name={vendor.name}
-          logo={vendor.logo}
+        <MediaImage
+          kind="avatar"
+          src={vendor.logo}
+          alt={vendor.name}
+          className="h-full w-full rounded-full border-4 border-white bg-white object-contain"
         />
       </div>
       <div className="relative px-4 pb-6 pt-3 pr-16 sm:absolute sm:bottom-5 sm:left-4 sm:right-16 sm:max-w-xl sm:p-0">

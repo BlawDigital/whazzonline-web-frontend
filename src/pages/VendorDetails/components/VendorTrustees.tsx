@@ -16,7 +16,7 @@ export function VendorTrustees({ vendor }: { vendor: Vendor }) {
                 src={review.avatarUrl}
                 kind="avatar"
                 alt=""
-                className="h-11 w-11 shrink-0 rounded-full object-cover"
+                className="h-11 w-11 shrink-0 rounded-full object-contain"
               />
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-medium text-gray-900">

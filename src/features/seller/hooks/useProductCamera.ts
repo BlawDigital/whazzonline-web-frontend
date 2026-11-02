@@ -1,13 +1,12 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useProductCamera() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const [facingMode, setFacingMode] = useState<
-    "environment" | "user"
-  >("environment");
+  const [facingMode, setFacingMode] = useState<"environment" | "user">(
+    "environment",
+  );
 
   const [cameraError, setCameraError] = useState("");
 
@@ -64,8 +63,7 @@ export function useProductCamera() {
   );
 
   const switchCamera = useCallback(async () => {
-    const nextMode =
-      facingMode === "environment" ? "user" : "environment";
+    const nextMode = facingMode === "environment" ? "user" : "environment";
 
     await startCamera(nextMode);
   }, [facingMode, startCamera]);

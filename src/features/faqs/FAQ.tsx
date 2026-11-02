@@ -92,7 +92,7 @@ export default function Faq() {
       activeCategory === "All"
         ? FAQ_ITEMS
         : FAQ_ITEMS.filter((item) => item.category === activeCategory),
-    [activeCategory]
+    [activeCategory],
   );
 
   const handleToggle = (id: string) =>

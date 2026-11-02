@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import {
   Ban,
   Camera,
+  ChevronLeft,
   ChevronDown,
   ChevronRight,
   EyeOff,
@@ -23,7 +24,7 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
-import { WalletPinForm } from "../../features/checkout/pages/WalletCheckoutPage";
+import { WalletPinForm } from "../../features/checkout/components/WalletPinForm";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../../features/onboarding/components/layout/AppFooter";
 import {
@@ -342,7 +343,7 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader />
-      <main className="mx-auto grid w-full max-w-[1600px] min-w-0 gap-5 px-4 pb-20 pt-5 sm:gap-8 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
+      <main className="mx-auto grid w-full max-w-[1600px] min-w-0 gap-5 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:gap-8 sm:px-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12 lg:px-10">
         <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm lg:hidden">
           <div className="flex items-center gap-3 px-1">
             <p className="flex-1 text-sm font-semibold text-[#085e55]">
@@ -528,10 +529,21 @@ export default function ProfilePage() {
               </button>
             </div>
           ) : section === "wallet-pin" ? (
-            <section className="max-w-lg">
-              <h1 className="mb-6 text-xl font-semibold">
+            <section className="w-full min-w-0 max-w-2xl">
+              <button
+                type="button"
+                className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-medium text-[#085e55] hover:underline"
+                onClick={() => navigate("/profile?section=wallet")}
+              >
+                <ChevronLeft size={18} />
+                Back to wallet
+              </button>
+              <h1 className="text-2xl font-semibold tracking-tight text-[#163a31] sm:text-[28px]">
                 Wallet PIN settings
               </h1>
+              <p className="mb-6 mt-2 text-sm leading-6 text-gray-500">
+                Manage the PIN you use for wallet payments.
+              </p>
               <WalletPinForm
                 userId={user.id}
                 onDone={() => {
@@ -544,12 +556,6 @@ export default function ProfilePage() {
                   );
                 }}
               />
-              <button
-                className="mt-5 text-sm text-[#22b162]"
-                onClick={() => navigate("/profile?section=wallet")}
-              >
-                Back to wallet
-              </button>
             </section>
           ) : section === "wallet" ? (
             <div>

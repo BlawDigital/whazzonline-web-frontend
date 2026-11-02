@@ -1,4 +1,4 @@
-import type { ActiveCategory, FaqItem } from "../types/faqTypes"
+import type { ActiveCategory, FaqItem } from "../types/faqTypes";
 
 export const FAQ_CATEGORIES: ReadonlyArray<ActiveCategory> = [
   "All",

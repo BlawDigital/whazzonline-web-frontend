@@ -36,6 +36,7 @@ export type StoreProfile = {
 export type Variant =
   import("../../../shared/products/productOptions").ProductVariant;
 export type SellerProduct = {
+  videoUrl?: string | null;
   aisleId?: string;
   aisle?: { name: string } | null;
   id: string;

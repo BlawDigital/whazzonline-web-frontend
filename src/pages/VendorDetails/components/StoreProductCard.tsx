@@ -14,16 +14,12 @@ type StoreProductCardProps = {
 
 const formatPrice = (price: number) => `₦${price.toLocaleString("en-NG")}`;
 
-export function StoreProductCard({
-  onClick,
-  product,
-}: StoreProductCardProps) {
+export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
   const { data: myLikes, isLoading: loadingLikes } =
     useGetMyProductLikesQuery();
 
   const [likeProduct, { isLoading: liking }] = useLikeProductMutation();
-  const [unlikeProduct, { isLoading: unliking }] =
-    useUnlikeProductMutation();
+  const [unlikeProduct, { isLoading: unliking }] = useUnlikeProductMutation();
 
   const liked = myLikes?.productIds.includes(product.id) ?? false;
   const [likeCount, setLikeCount] = useState(product.likeCount ?? 0);
@@ -58,14 +54,10 @@ export function StoreProductCard({
         type="button"
       >
         <div className="relative aspect-square overflow-hidden rounded-lg bg-[#f7f7f7]">
-          {product.originalPrice &&
-          product.originalPrice > product.price ? (
+          {product.originalPrice && product.originalPrice > product.price ? (
             <span className="absolute left-3 top-3 z-10 rounded-full bg-orange-500 px-2 py-1 text-[10px] font-bold text-white">
               SAVE{" "}
-              {Math.round(
-                (1 - product.price / product.originalPrice) * 100,
-              )}
-              %
+              {Math.round((1 - product.price / product.originalPrice) * 100)}%
             </span>
           ) : null}
 
@@ -81,8 +73,7 @@ export function StoreProductCard({
         <div className="px-1 pb-2 pt-3 sm:px-2">
           <p className="text-sm font-semibold text-gray-950 sm:text-base">
             {formatPrice(product.price)}{" "}
-            {product.originalPrice &&
-            product.originalPrice > product.price ? (
+            {product.originalPrice && product.originalPrice > product.price ? (
               <span className="ml-2 text-xs font-normal text-gray-400 line-through">
                 {formatPrice(product.originalPrice)}
               </span>
@@ -95,7 +86,7 @@ export function StoreProductCard({
 
           {product.offerEndsAt ? (
             <p className="mt-1 text-xs text-orange-600">
-              <OfferTiming endsAt={product.offerEndsAt}/>
+              <OfferTiming endsAt={product.offerEndsAt} />
             </p>
           ) : null}
         </div>
@@ -153,4 +144,3 @@ export function StoreProductCard({
   );
 }
 import { OfferTiming } from "../../../shared/time/OfferTimingLabel";
-

@@ -281,7 +281,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     const base = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
 
     if (base) {
-      void fetch(`${base}/buyer/marketplace`).catch(() => { });
+      void fetch(`${base}/buyer/marketplace`).catch(() => {});
     }
   }, [authMode, step]);
 

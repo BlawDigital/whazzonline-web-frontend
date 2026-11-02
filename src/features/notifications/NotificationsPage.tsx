@@ -80,9 +80,11 @@ export default function NotificationsPage() {
             aria-label={`${category} notifications`}
             className="mt-8 space-y-3 sm:mt-10"
           >
-            {!!data && !seller && (category === "all" || category === "orders") && (
-              <TrusteePrompts key={token} token={token} />
-            )}
+            {!!data &&
+              !seller &&
+              (category === "all" || category === "orders") && (
+                <TrusteePrompts key={token} token={token} />
+              )}
             {error && (
               <div
                 role="alert"

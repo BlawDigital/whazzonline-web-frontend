@@ -47,7 +47,7 @@ const date = (value: string) =>
     minute: "2-digit",
   });
 function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
-  link = referralShareLink(link, window.location.origin);
+  link = referralShareLink(link);
   eligible = eligible && !!link;
   const [message, setMessage] = useState("");
   async function copy() {
@@ -163,7 +163,7 @@ function ShareModal({
   eligible: boolean;
   onClose: () => void;
 }) {
-  link = referralShareLink(link, window.location.origin);
+  link = referralShareLink(link);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current;

@@ -14,7 +14,7 @@ import { VendorStoreHero } from "./components/VendorStoreHero";
 import { VendorMap } from "./components/VendorMap";
 import { VendorTrustees } from "./components/VendorTrustees";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
-import { WhazzStories } from "../../features/merchants/WhazzStories";
+
 import { MerchantAbout } from "../../features/merchants/MerchantAbout";
 import { MerchantAisles } from "../../features/merchants/MerchantAisles";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
@@ -124,9 +124,7 @@ export default function VendorDetailsPage() {
           ]}
         /> */}
 
-        <WhazzStories />
         <VendorStoreHero vendor={vendor} />
-        <BuyerMerchantMenu merchantId={vendor.id} name={vendor.name} actions />
 
         <StoreSectionTabs
           soft
@@ -306,4 +304,3 @@ export default function VendorDetailsPage() {
     </div>
   );
 }
-import { BuyerMerchantMenu } from "../../features/merchants/BuyerMerchantMenu";

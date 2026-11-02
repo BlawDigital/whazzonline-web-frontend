@@ -1,3 +1,4 @@
+import { downloadInvoicePdf } from "./downloadInvoicePdf";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -209,7 +210,7 @@ export default function InvoicePage() {
                 Print Invoice
               </button>
               <button
-                onClick={() => window.print()}
+                onClick={() => invoice && downloadInvoicePdf(invoice)}
                 className="flex items-center gap-2 rounded-lg bg-[#22b162] px-4 py-3 text-xs font-semibold text-white"
               >
                 <Download size={16} /> Download PDF
@@ -489,7 +490,7 @@ export default function InvoicePage() {
               )}
               {invoice.status === "PAID" && (
                 <button
-                  onClick={() => window.print()}
+                  onClick={() => invoice && downloadInvoicePdf(invoice)}
                   className="mt-6 rounded-full bg-[#21b163] px-6 py-3 text-sm font-semibold text-white print:hidden"
                 >
                   Save receipt as PDF

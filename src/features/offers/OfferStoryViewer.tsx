@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { StoryViewer } from "../merchants/StoryViewer";
 import type { Story } from "../merchants/storyModels";
+import { OfferPrice } from "./OfferShared";
 import {
   offerLabels,
   offerStatus,
@@ -58,6 +59,7 @@ export function OfferStoryViewer({
         stories.findIndex((story) => story.id.startsWith(selectedId + ":")),
       )}
       expires={false}
+      showDate={false}
       actionLabel={(story) => {
         const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
         const status = offer && offerStatus(offer);
@@ -79,6 +81,11 @@ export function OfferStoryViewer({
         return offer ? (
           <div className="rounded-xl bg-black/65 p-4 text-white">
             <p className="text-xl font-semibold">{offerSummary(offer)}</p>
+            {offer.products[0] &&
+              offer.type !== "BUNDLE_DEAL" &&
+              offer.type !== "DELIVERY" && (
+                <OfferPrice offer={offer} price={offer.products[0].unitPrice} />
+              )}
             <p className="mt-1 font-medium">
               {offer.name || offerLabels[offer.type]}
             </p>

@@ -4,7 +4,6 @@ import { useCart } from "../../context/CartContext";
 import { assetUrl, naira } from "../seller/api/sellerApi";
 import { MediaImage } from "../../shared/media/MediaImage";
 import {
-  formatOfferDate,
   offerCountdown,
   offerLabels,
   offerStatus,
@@ -158,26 +157,17 @@ export function OfferProductPreview({
       )}
       <div className="mt-7 grid gap-4 rounded-2xl bg-gray-50 p-5 text-sm">
         <div>
-          <h4 className="mb-2 text-xs text-gray-500">Start time</h4>
-          <time dateTime={offer.startsAt}>
-            {formatOfferDate(offer.startsAt)}
-          </time>
-        </div>
-        <div>
           <h4 className="mb-2 text-xs text-gray-500">
             {status === "ENDED" ? "Offer ended" : "Time remaining"}
           </h4>
           <p className="text-lg font-semibold tabular-nums text-[#22b162]">
             {status === "DRAFT"
               ? "Starts after publishing"
-              : offerCountdown(offer.endsAt, now)}
+              : offerCountdown(
+                  status === "SCHEDULED" ? offer.startsAt : offer.endsAt,
+                  now,
+                )}
           </p>
-          <time
-            dateTime={offer.endsAt}
-            className="mt-1 block text-xs text-gray-500"
-          >
-            {formatOfferDate(offer.endsAt)}
-          </time>
         </div>
       </div>
       {offer.products.length > 1 && (
@@ -222,7 +212,7 @@ export function OfferProductPreview({
                 quantity: 1,
               })),
             );
-            navigate("/cart"); 
+            navigate("/cart");
           }}
           className="mt-7 block w-full rounded-full bg-[#22b162] px-5 py-3 text-center text-sm text-white disabled:opacity-40"
         >

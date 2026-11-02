@@ -6,6 +6,7 @@ import type { Product, Vendor, VendorTrustReview } from "../types/vendor";
 import { resolveMediaUrl } from "../shared/media/resolveMediaUrl";
 
 type CatalogProduct = {
+  videoUrl?: string | null;
   categoryPath?: string[];
   reviewAverage?: number;
   reviewCount?: number;
@@ -66,6 +67,7 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       ? (item.variants as ProductVariant[])
       : [];
     return {
+      videoUrl: item.videoUrl ? resolveMediaUrl(item.videoUrl) : undefined,
       variants,
       quantity: item.quantity,
       categoryPath: item.categoryPath,

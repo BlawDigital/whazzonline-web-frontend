@@ -432,10 +432,12 @@ function StoryEditor({
 }
 export function MerchantStoryControl({
   merchantId,
+  showAvatar = true,
   mode,
   onModeChange,
 }: {
   merchantId: string;
+  showAvatar?: boolean;
   mode: StoryMode;
   onModeChange: (mode: StoryMode) => void;
 }) {
@@ -472,44 +474,46 @@ export function MerchantStoryControl({
   }
   return (
     <>
-      <div className="merchant-story-control absolute top-[28px] left-[20px] w-[180px] h-[180px] z-[1] max-[700px]:w-[112px] max-[700px]:h-[112px] max-[700px]:top-[20px] max-[700px]:left-[15px]">
-        <button
-          className="merchant-story-avatar grid place-items-center w-[100%] h-[100%] p-[3px] [color:#22b162] [background:#f5f5f5] [border:0] rounded-[50%] overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover max-[700px]:[border-width:3px]"
-          style={
-            latest
-              ? {
-                  background: statusRingBackground(feed.items.length),
-                }
-              : { background: "#f5f5f5", border: "3px solid #22b162" }
-          }
-          aria-label={latest ? "View your Stories" : "Add Story"}
-          onClick={() => onModeChange(latest ? "view" : "create")}
-        >
-          {latest ? (
-            latest.mediaType === "VIDEO" ? (
-              <video
-                src={assetUrl(latest.mediaUrl)}
-                muted
-                playsInline
-                preload="metadata"
-              />
-            ) : (
-              <img src={assetUrl(latest.mediaUrl)} alt="Your latest Story" />
-            )
-          ) : (
-            <Plus aria-hidden size={52} strokeWidth={2.5} />
-          )}
-        </button>
-        {latest && (
+      {showAvatar && (
+        <div className="merchant-story-control absolute top-[28px] left-[20px] w-[180px] h-[180px] z-[1] max-[700px]:w-[112px] max-[700px]:h-[112px] max-[700px]:top-[20px] max-[700px]:left-[15px]">
           <button
-            className="merchant-story-add absolute bottom-[8px] right-[8px] grid place-items-center w-[34px] h-[34px] rounded-[50%] [border:2px_solid_white] [color:white] [background:#22b162]"
-            aria-label="Add Story"
-            onClick={() => onModeChange("create")}
+            className="merchant-story-avatar grid place-items-center w-[100%] h-[100%] p-[3px] [color:#22b162] [background:#f5f5f5] [border:0] rounded-[50%] overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover max-[700px]:[border-width:3px]"
+            style={
+              latest
+                ? {
+                    background: statusRingBackground(feed.items.length),
+                  }
+                : { background: "#f5f5f5", border: "3px solid #22b162" }
+            }
+            aria-label={latest ? "View your Stories" : "Add Story"}
+            onClick={() => onModeChange(latest ? "view" : "create")}
           >
-            <Plus size={21} />
+            {latest ? (
+              latest.mediaType === "VIDEO" ? (
+                <video
+                  src={assetUrl(latest.mediaUrl)}
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <img src={assetUrl(latest.mediaUrl)} alt="Your latest Story" />
+              )
+            ) : (
+              <Plus aria-hidden size={52} strokeWidth={2.5} />
+            )}
           </button>
-        )}
-      </div>
+          {latest && (
+            <button
+              className="merchant-story-add absolute bottom-[8px] right-[8px] grid place-items-center w-[34px] h-[34px] rounded-[50%] [border:2px_solid_white] [color:white] [background:#22b162]"
+              aria-label="Add Story"
+              onClick={() => onModeChange("create")}
+            >
+              <Plus size={21} />
+            </button>
+          )}
+        </div>
+      )}
       {(mode === "create" || editing) && (
         <StoryEditor
           key={editing?.id ?? "new"}

@@ -214,7 +214,7 @@ export function ProductVariantsEditor({
                   <img
                     src={src}
                     alt={`Image ${i + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                   <span className="absolute bottom-0 right-0 bg-white px-1 text-xs">
                     {i + 1}

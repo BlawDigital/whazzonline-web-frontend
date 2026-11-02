@@ -2,13 +2,16 @@ import { Link } from "react-router-dom";
 import { formatNaira } from "../../checkout/utils/currency";
 import type { ChatMessage } from "../types/chat";
 import { MediaImage } from "../../../shared/media/MediaImage";
+import { chatTime } from "../chatTime";
 
 export function MessageBubble({
   message,
   hideProduct = false,
+  merchant = false,
 }: {
   message: ChatMessage;
   hideProduct?: boolean;
+  merchant?: boolean;
 }) {
   const outgoing = message.direction === "outgoing";
   return (
@@ -35,6 +38,14 @@ export function MessageBubble({
               View invoice / receipt ›
             </Link>
           )}
+          {message.orderId && (
+            <Link
+              to={`${merchant ? "/seller" : ""}/orders/${message.orderId}`}
+              className="mb-3 block rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-[#085e55]"
+            >
+              View order ›
+            </Link>
+          )}
           {message.productContext && !hideProduct ? (
             <div className="mb-3 flex items-center gap-3 rounded-xl bg-white p-3 text-[#222]">
               <MediaImage
@@ -58,7 +69,7 @@ export function MessageBubble({
             {message.kind === "voice" ? "Voice message" : message.text}
           </p>
           <p className="mt-2 text-right text-[10px] text-[#a3acbb]">
-            {message.timestampLabel}
+            {chatTime(message.sentAt, message.timestampLabel)}
           </p>
         </div>
       </div>
