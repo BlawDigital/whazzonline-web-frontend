@@ -9,6 +9,8 @@ import {
   CheckCheck,
   Ellipsis,
   ImagePlus,
+  Paperclip,
+  SlidersHorizontal,
   MessageCircleMore,
   Pin,
   Search,
@@ -16,7 +18,9 @@ import {
   X,
 } from "lucide-react";
 import {
+  Fragment,
   useEffect,
+  useRef,
   useMemo,
   useState,
   type ChangeEvent,
@@ -36,6 +40,8 @@ import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
 import type { ConversationFilter } from "../types/chat";
 import { MessageBubble } from "./MessageBubble";
+import { formatNaira } from "../../checkout/utils/currency";
+import { messageDay } from "../messageDay";
 import { MediaImage } from "../../../shared/media/MediaImage";
 
 const filters: Array<{ id: ConversationFilter; label: string }> = [
@@ -51,8 +57,16 @@ export function ChatWorkspace({
 }) {
   const { data: account } = useGetCurrentUserQuery();
   const user = account?.user ?? account;
-  const business =
-    user?.registrationType === "BUSINESS" || user?.role === "BUSINESS";
+  const business = isSeller(user);
+  const [showFilters, setShowFilters] = useState(false);
+  const messageList = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const sendLock = useRef(false);
+  const sendAttempt = useRef<{
+    signature: string;
+    id: string;
+    imageUri?: string;
+  } | null>(null);
   const [productFilter, setProductFilter] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ConversationFilter>("all");
@@ -91,7 +105,7 @@ export function ChatWorkspace({
     (conversation) => conversation.id === activeConversationId,
   );
   const {
-    data: messages = [],
+    currentData: messages = [],
     error: messagesError,
     isLoading: messagesLoading,
     refetch: refetchMessages,
@@ -145,18 +159,29 @@ export function ChatWorkspace({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const text = draft.trim();
-    if (!activeConversationId || (!text && !attachment)) return;
+    if (!activeConversationId || (!text && !attachment) || sendLock.current)
+      return;
+    sendLock.current = true;
+    const signature = JSON.stringify([
+      activeConversationId,
+      text,
+      attachment && [attachment.name, attachment.size, attachment.lastModified],
+    ]);
+    if (sendAttempt.current?.signature !== signature)
+      sendAttempt.current = { signature, id: crypto.randomUUID() };
     setComposerError(null);
     try {
-      let imageUri: string | undefined;
-      if (attachment)
+      let imageUri = sendAttempt.current.imageUri;
+      if (attachment && !imageUri)
         imageUri = (
           await uploadImage({
             conversationId: activeConversationId,
             file: attachment,
           }).unwrap()
         ).url;
+      sendAttempt.current.imageUri = imageUri;
       await sendMessage({
+        clientMessageId: sendAttempt.current.id,
         conversationId: activeConversationId,
         kind: attachment ? "image" : "text",
         text: text || undefined,
@@ -164,6 +189,8 @@ export function ChatWorkspace({
       }).unwrap();
       setDraft("");
       setAttachment(null);
+      sendAttempt.current = null;
+      atBottom.current = true;
     } catch (requestError) {
       setComposerError(
         getApiErrorMessage(
@@ -171,127 +198,151 @@ export function ChatWorkspace({
           "We could not send that message. Check your connection and try again.",
         ),
       );
+    } finally {
+      sendLock.current = false;
     }
   };
 
+  useEffect(() => {
+    const node = messageList.current;
+    if (node && atBottom.current) node.scrollTop = node.scrollHeight;
+  }, [messages, activeConversationId]);
+  const threadProduct = messages.find(
+    (message) => message.productContext,
+  )?.productContext;
+  const profilePath =
+    selectedConversation && selectedConversation.vendorId !== user?.id
+      ? `/vendors/${encodeURIComponent(selectedConversation.vendorId)}`
+      : undefined;
   return (
     <CommerceLayout>
-      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <ChatsOrdersTabs active="chats" />
-        <label className="relative mt-6 block w-full lg:max-w-[460px]">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4A5565]"
-            size={15}
-          />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search chats..."
-            className="h-11 w-full rounded-full border border-[#EAEAEA] bg-[#FAFAFA] pl-11 pr-4 text-[15px] font-[400] outline-none focus:border-[#20ad65] focus:ring-2 focus:ring-green-100"
-          />
-        </label>
-
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          {business && (
-            <label>
-              Organize by product{" "}
-              <select
-                className="rounded border border-gray-200 p-2"
-                value={productFilter}
-                onChange={(event) => setProductFilter(event.target.value)}
-              >
-                <option value="">All conversations</option>
-                {Array.from(
-                  new Map(
-                    (data?.conversations || [])
-                      .filter((item) => item.productId)
-                      .map((item) => [
-                        item.productId,
-                        item.productName || item.subject || "Product",
-                      ]),
-                  ),
-                ).map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+      <main className="mx-auto w-full max-w-[1800px] py-7 lg:py-8">
+        <div className="px-[5.8%]">
+          <ChatsOrdersTabs active="chats" />
         </div>
-        <section className="mt-5 overflow-hidden rounded-xl border border-[#e5e5e5] bg-white lg:grid lg:h-[680px] lg:grid-cols-[400px_minmax(0,1fr)]">
+        <section className="chat-workspace grid min-w-0 lg:h-[800px] lg:grid-cols-[minmax(290px,30%)_minmax(0,1fr)]">
           <aside
-            className={`${activeConversationId ? "hidden lg:flex" : "flex"} min-h-[640px] flex-col border-r border-[#e8e8e8] lg:min-h-0`}
+            className={`${activeConversationId ? "hidden lg:flex" : "flex"} min-w-0 flex-col lg:border-r lg:border-[#e8e8e8]`}
           >
-            <div className="grid grid-cols-3 border-b border-[#ededed] px-3 pt-3">
-              {filters.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFilter(item.id)}
-                  className={`relative h-12 text-[16px] ${filter === item.id ? "text-[#27AE60] font-[700]" : "text-[#545454] font-[500] hover:text-[#20ad65]"}`}
-                >
-                  {item.label}
-                  {item.id !== "all"
-                    ? ` (${(data?.conversations ?? []).filter((conversation) => (item.id === "unread" ? conversation.unreadCount > 0 : conversation.favorite)).length})`
-                    : null}
-                  {filter === item.id ? (
-                    <span className="absolute inset-x-2 bottom-0 h-0.5 bg-[#20ad65]" />
-                  ) : null}
-                </button>
-              ))}
+            <div className="flex items-center gap-3 px-5 pb-5">
+              <label className="relative min-w-0 flex-1">
+                <Search
+                  size={16}
+                  className="absolute left-4 top-3.5 text-gray-400"
+                />
+                <input
+                  aria-label="Search chats"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search product"
+                  className="h-11 w-full rounded-full border border-gray-200 bg-[#fafafa] pl-11 pr-4 text-sm outline-green-500"
+                />
+              </label>
+              <button
+                aria-label="Filter chats"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters(!showFilters)}
+                className="flex h-11 items-center gap-2 rounded-lg bg-[#f5f5f5] px-3 text-xs text-[#667080]"
+              >
+                <SlidersHorizontal size={17} /> Filters
+              </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {isLoading ? (
+            {showFilters && (
+              <div className="mx-5 mb-4 rounded-xl border border-gray-100 p-3">
+                <div className="flex flex-wrap gap-2">
+                  {filters.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => setFilter(item.id)}
+                      aria-pressed={filter === item.id}
+                      className={`rounded-full px-3 py-2 text-xs ${filter === item.id ? "bg-green-50 text-green-700" : "bg-gray-50 text-gray-600"}`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {business && (
+                  <label className="mt-3 block text-xs text-gray-500">
+                    Product
+                    <select
+                      aria-label="Filter conversations by product"
+                      value={productFilter}
+                      onChange={(event) => setProductFilter(event.target.value)}
+                      className="mt-2 w-full rounded-lg border border-gray-200 p-2"
+                    >
+                      <option value="">All products</option>
+                      {Array.from(
+                        new Map(
+                          (data?.conversations ?? [])
+                            .filter((c) => c.productId)
+                            .map((c) => [
+                              c.productId,
+                              c.productName || c.subject || "Product",
+                            ]),
+                        ),
+                      ).map(([id, name]) => (
+                        <option key={id} value={id}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+            )}
+            <div
+              className="min-h-0 flex-1 overflow-y-auto"
+              aria-label="Conversations"
+            >
+              {isLoading && (
                 <LoadingSkeleton
                   variant="list"
                   count={5}
                   label="Loading conversations"
-                  className="p-3"
+                  className="p-5"
                 />
-              ) : null}
-              {error ? (
-                <div className="p-5 text-center">
-                  <p className="text-xs text-red-600">
-                    {getApiErrorMessage(
-                      error,
-                      "We could not load your conversations right now.",
-                    )}
-                  </p>
+              )}
+              {error && (
+                <div role="alert" className="p-5 text-sm text-red-600">
+                  {getApiErrorMessage(
+                    error,
+                    "We could not load your conversations.",
+                  )}
                   <button
-                    type="button"
                     onClick={() => void refetch()}
-                    className="mt-3 text-xs font-semibold text-[#20ad65]"
+                    className="mt-3 block text-green-700"
                   >
                     Try again
                   </button>
                 </div>
-              ) : null}
-              {!isLoading && !error && !conversations.length ? (
-                <div className="px-5 py-16 text-center">
+              )}
+              {!isLoading && !error && !conversations.length && (
+                <div className="p-10 text-center text-sm text-gray-500">
                   <MessageCircleMore
-                    className="mx-auto text-[#20ad65]"
-                    size={32}
+                    size={30}
+                    className="mx-auto mb-3 text-green-600"
                   />
-                  <p className="mt-3 text-sm font-semibold">No chats found</p>
-                  <p className="mt-1 text-xs leading-5 text-[#777]">
-                    Start a conversation from a seller’s store.
+                  No chats found
+                  <p className="mt-2 text-xs">
+                    Start a conversation from a merchant’s store.
                   </p>
                 </div>
-              ) : null}
+              )}
               {conversations.map((conversation) => (
                 <button
                   key={conversation.id}
-                  type="button"
                   onClick={() => {
                     setSelectedId(conversation.id);
                     setMessageSearch("");
                     setSearchingChat(false);
                     setConversationMenu(false);
+                    setDraft("");
+                    setAttachment(null);
+                    setComposerError(null);
                   }}
-                  className={`flex mt-2 min-h-18 w-full items-center border-b border-[#f0f0f0] px-4 py-3 text-left transition ${activeConversationId === conversation.id ? "bg-[#e8f8ef]" : "hover:bg-[#fafafa]"}`}
+                  className={`flex min-h-[94px] w-full items-center gap-3 border-b border-gray-100 border-l-[3px] px-5 py-4 text-left lg:px-[8%] ${selectedId === conversation.id ? "border-l-[#21b163] bg-[#eaf8f1]" : "border-l-transparent hover:bg-gray-50"}`}
                 >
-                  <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gray-100 text-sm font-medium text-gray-600">
                     {conversation.avatarUri ? (
                       <MediaImage
                         src={conversation.avatarUri}
@@ -303,75 +354,64 @@ export function ChatWorkspace({
                       conversation.name.slice(0, 2).toUpperCase()
                     )}
                   </div>
-                  <div className="ml-3 min-w-0 flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1">
-                      <p
-                        className={`truncate text-[16px] ${conversation.unreadCount ? "font-semibold" : "font-medium"}`}
+                      <span
+                        className={`truncate text-sm ${conversation.unreadCount ? "font-semibold" : "font-medium"}`}
                       >
                         {conversation.name}
-                      </p>
-                      {!!conversation.unreadCount && (
-                        <span className="ml-1 rounded bg-green-50 px-1.5 text-[10px] font-semibold text-green-700">
-                          New
-                        </span>
-                      )}
-                      {conversation.verified ? (
+                      </span>
+                      {conversation.verified && (
                         <BadgeCheck
-                          className="fill-blue-500 text-white"
-                          size={16}
+                          size={18}
+                          className="shrink-0 fill-[#008eff] text-white"
                         />
-                      ) : null}
+                      )}
                     </div>
-                    <div className="mt-1 flex items-center gap-1">
-                      {conversation.previewRead ? (
-                        <CheckCheck size={12} className="text-[#899]" />
-                      ) : null}
-                      <p
-                        className={`truncate text-[14px] font-[400] ${conversation.typing ? "text-[#20ad65]" : "text-[#666666]"}`}
-                      >
-                        {conversation.typing
-                          ? "typing..."
-                          : conversation.preview}
-                      </p>
-                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#777]">
+                      {conversation.previewRead && (
+                        <CheckCheck size={14} className="mr-1 inline" />
+                      )}
+                      {conversation.typing ? "typing…" : conversation.preview}
+                    </p>
                   </div>
-                  <div className="ml-2 flex min-h-10 flex-col items-end justify-between">
-                    {conversation.favorite && (
+                  <div className="flex shrink-0 flex-col items-end gap-3">
+                    <time className="text-[10px] text-gray-500">
+                      {conversation.timestampLabel}
+                    </time>
+                    {conversation.unreadCount > 0 ? (
+                      <span
+                        aria-label={`${conversation.unreadCount} unread messages`}
+                        className="grid min-h-5 min-w-5 place-items-center rounded-full bg-[#21b163] px-1 text-[10px] text-white"
+                      >
+                        {conversation.unreadCount}
+                      </span>
+                    ) : conversation.favorite ? (
                       <Pin
                         size={12}
                         aria-label="Pinned conversation"
-                        className="fill-green-600 text-green-600"
+                        className="text-green-600"
                       />
-                    )}
-                    <span className="text-[14px] font-[400] text-[#666666]">
-                      {conversation.timestampLabel}
-                    </span>
-                    {conversation.unreadCount ? (
-                      <span className="grid h-4 min-w-4 place-items-center rounded-full bg-[#20ad65] px-1 text-[8px] text-white">
-                        {conversation.unreadCount}
-                      </span>
                     ) : null}
                   </div>
                 </button>
               ))}
             </div>
           </aside>
-
           <div
-            className={`${activeConversationId ? "flex" : "hidden lg:flex"} min-h-[540px] flex-col lg:min-h-0`}
+            className={`${activeConversationId ? "flex" : "hidden lg:flex"} min-h-[600px] min-w-0 flex-col lg:min-h-0`}
           >
             {selectedConversation ? (
               <>
-                <header className="flex h-16 shrink-0 items-center border-b border-[#ededed] px-4 sm:px-5">
+                <div className="flex min-h-[70px] shrink-0 items-center gap-3 border-b border-gray-200 px-4 lg:px-[10%]">
                   <button
-                    type="button"
                     onClick={() => setSelectedId(null)}
-                    className="mr-2 grid h-9 w-9 place-items-center rounded-full hover:bg-[#f5f5f5] lg:hidden"
                     aria-label="Back to chat list"
+                    className="grid h-9 w-8 shrink-0 place-items-center lg:hidden"
                   >
-                    <ArrowLeft size={18} />
+                    <ArrowLeft size={20} />
                   </button>
-                  <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-[#edf7f1] text-xs font-semibold text-[#20ad65]">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gray-100 text-xs">
                     {selectedConversation.avatarUri ? (
                       <MediaImage
                         src={selectedConversation.avatarUri}
@@ -383,45 +423,25 @@ export function ChatWorkspace({
                       selectedConversation.name.slice(0, 2).toUpperCase()
                     )}
                   </div>
-                  <div className="ml-3 min-w-0 flex-1">
-                    <div className="flex items-center gap-1">
-                      <h2 className="truncate text-[16px] font-[500] text-[#121212]">
-                        {selectedConversation.name}
-                      </h2>
-                      {selectedConversation.verified ? (
-                        <BadgeCheck
-                          className="fill-blue-500 text-white"
-                          size={14}
-                        />
-                      ) : null}
-                    </div>
-                    <p className="mt-0.5 text-[14px] font-[400] text-[#666666]">
-                      {isSeller(user) ? "Customer" : "Vendor"}
-                    </p>
-                  </div>
-                  <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-1 sm:gap-2">
-                    {selectedConversation.vendorId === user?.id && (
-                      <button
-                        onClick={() => setInvoiceDialog(true)}
-                        className="rounded-full bg-[#21b163] px-3 py-2 text-xs font-semibold text-white"
-                      >
-                        Send invoice
-                      </button>
-                    )}
-                    {selectedConversation.orderId && (
+                  <div className="min-w-0 flex-1">
+                    <h1 className="truncate text-sm font-medium">
+                      {selectedConversation.name}
+                    </h1>
+                    {profilePath ? (
                       <Link
-                        className="rounded-full bg-green-50 px-3 py-2 text-xs text-green-700"
-                        to={
-                          isSeller(user)
-                            ? `/seller/orders/${selectedConversation.orderId}`
-                            : `/orders/${selectedConversation.orderId}`
-                        }
+                        to={profilePath}
+                        className="mt-1 text-xs text-gray-500"
                       >
-                        View Order
+                        View merchant
                       </Link>
+                    ) : (
+                      <span className="mt-1 block text-xs text-gray-500">
+                        Buyer
+                      </span>
                     )}
+                  </div>
+                  <div className="flex shrink-0 gap-2">
                     <button
-                      type="button"
                       aria-label="Search conversation"
                       aria-pressed={searchingChat}
                       onClick={() => {
@@ -429,12 +449,11 @@ export function ChatWorkspace({
                         setMessageSearch("");
                         setConversationMenu(false);
                       }}
-                      className="grid h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
+                      className="grid h-9 w-9 place-items-center rounded-full bg-[#f5f5f5]"
                     >
-                      <Search color="#121212" size={14} />
+                      <Search size={18} />
                     </button>
                     <button
-                      type="button"
                       aria-label={
                         selectedConversation.favorite
                           ? "Unpin conversation"
@@ -443,10 +462,10 @@ export function ChatWorkspace({
                       aria-pressed={selectedConversation.favorite}
                       disabled={favoriteState.isLoading}
                       onClick={() => void toggleFavorite()}
-                      className="grid text-[#121212] h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
+                      className="grid h-9 w-9 place-items-center rounded-full bg-[#f5f5f5]"
                     >
                       <Pin
-                        size={14}
+                        size={18}
                         className={
                           selectedConversation.favorite
                             ? "fill-green-600 text-green-600"
@@ -455,73 +474,93 @@ export function ChatWorkspace({
                       />
                     </button>
                     <button
-                      type="button"
                       aria-label="More conversation options"
                       aria-expanded={conversationMenu}
                       onClick={() => setConversationMenu(!conversationMenu)}
-                      className="grid text-[#121212] h-8 w-8 place-items-center rounded-full bg-[#f7f7f7]"
+                      className="grid h-9 w-9 place-items-center rounded-full bg-[#f5f5f5]"
                     >
-                      <Ellipsis size={16} />
+                      <Ellipsis size={20} />
                     </button>
                   </div>
-                </header>
+                </div>
                 {conversationMenu && (
                   <div
                     role="menu"
                     aria-label="Conversation options"
-                    className="flex flex-wrap gap-2 border-b border-gray-100 bg-gray-50 p-3 text-xs"
+                    className="flex flex-wrap gap-2 border-b border-gray-100 bg-[#fafafa] p-3 text-xs"
                   >
                     <button
                       role="menuitem"
-                      className="rounded-lg bg-white px-3 py-2"
                       onClick={() => {
                         setSearchingChat(true);
                         setConversationMenu(false);
                       }}
+                      className="rounded-lg bg-white px-3 py-2"
                     >
                       Search messages
                     </button>
                     <button
                       role="menuitem"
                       disabled={favoriteState.isLoading}
-                      className="rounded-lg bg-white px-3 py-2"
                       onClick={() => {
                         void toggleFavorite();
                         setConversationMenu(false);
                       }}
+                      className="rounded-lg bg-white px-3 py-2"
                     >
                       {selectedConversation.favorite
                         ? "Remove from favorites"
                         : "Add to favorites"}
                     </button>
-                    {selectedConversation.vendorId !== user?.id && (
+                    {profilePath && (
                       <Link
                         role="menuitem"
+                        to={profilePath}
                         className="rounded-lg bg-white px-3 py-2"
-                        to={`/vendors/${encodeURIComponent(selectedConversation.vendorId)}`}
                       >
                         View merchant
                       </Link>
                     )}
+                    {selectedConversation.vendorId === user?.id && (
+                      <button
+                        role="menuitem"
+                        onClick={() => {
+                          setInvoiceDialog(true);
+                          setConversationMenu(false);
+                        }}
+                        className="rounded-lg bg-[#21b163] px-3 py-2 text-white"
+                      >
+                        Send invoice
+                      </button>
+                    )}
+                    {selectedConversation.orderId && (
+                      <Link
+                        role="menuitem"
+                        to={`${isSeller(user) ? "/seller" : ""}/orders/${selectedConversation.orderId}`}
+                        className="rounded-lg bg-white px-3 py-2"
+                      >
+                        View order
+                      </Link>
+                    )}
                     <button
                       role="menuitem"
-                      className="ml-auto p-2"
-                      onClick={() => setConversationMenu(false)}
                       aria-label="Close conversation options"
+                      onClick={() => setConversationMenu(false)}
+                      className="ml-auto p-2"
                     >
                       <X size={16} />
                     </button>
                   </div>
                 )}
                 {searchingChat && (
-                  <div className="flex items-center gap-2 border-b border-gray-100 p-3">
+                  <div className="flex items-center gap-3 border-b border-gray-100 p-3">
                     <input
                       autoFocus
                       aria-label="Search messages in this conversation"
-                      placeholder="Search messages in this conversation"
-                      className="min-w-0 flex-1 rounded-lg bg-gray-50 px-3 py-2 text-sm"
                       value={messageSearch}
                       onChange={(event) => setMessageSearch(event.target.value)}
+                      placeholder="Search messages"
+                      className="min-w-0 flex-1 rounded-lg bg-gray-50 p-2 text-sm"
                     />
                     <span className="text-xs text-gray-500">
                       {visibleMessages.length} found
@@ -537,122 +576,189 @@ export function ChatWorkspace({
                     </button>
                   </div>
                 )}
-                <div className="min-h-0 flex-1 overflow-y-auto bg-white px-4 py-5 sm:px-6">
-                  {messagesLoading ? (
+                <div
+                  ref={messageList}
+                  onScroll={(event) => {
+                    const node = event.currentTarget;
+                    atBottom.current =
+                      node.scrollHeight - node.scrollTop - node.clientHeight <
+                      80;
+                  }}
+                  className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-6"
+                  aria-label="Messages"
+                >
+                  {threadProduct && (
+                    <div className="mb-7 text-center">
+                      <p className="mb-3 text-[10px] tracking-widest text-[#a3acbb]">
+                        DISCUSSION THREAD FOR
+                      </p>
+                      <div className="mx-auto flex max-w-[420px] items-center gap-3 rounded-2xl border border-gray-200 bg-[#fafafa] p-3 text-left">
+                        <MediaImage
+                          src={threadProduct.imageUri}
+                          kind="product"
+                          alt=""
+                          className="h-16 w-16 shrink-0 rounded-xl bg-white object-contain"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold">
+                            {threadProduct.name}
+                          </p>
+                          <p className="mt-1 text-xs font-semibold text-[#21b163]">
+                            {formatNaira(threadProduct.unitPrice)}
+                          </p>
+                        </div>
+                        {selectedConversation.productId && (
+                          <Link
+                            to={`/vendors/${selectedConversation.vendorId}/products/${selectedConversation.productId}`}
+                            className="border-l border-gray-200 pl-3 text-[10px] font-semibold text-[#21b163]"
+                          >
+                            View Item
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {messagesLoading && (
                     <LoadingSkeleton
                       variant="list"
                       count={4}
                       label="Loading messages"
-                      className="py-6"
                     />
-                  ) : null}
-                  {visibleMessages.map((message) => (
-                    <MessageBubble key={message.id} message={message} />
+                  )}
+                  {visibleMessages.map((message, index) => (
+                    <Fragment key={message.id}>
+                      {(!index ||
+                        new Date(message.sentAt).toDateString() !==
+                          new Date(
+                            visibleMessages[index - 1].sentAt,
+                          ).toDateString()) && (
+                        <div className="my-6 flex items-center gap-6 px-[6%]">
+                          <span className="h-px flex-1 bg-gray-100" />
+                          <time className="text-[10px] uppercase text-[#a3acbb]">
+                            {messageDay(message.sentAt)}
+                          </time>
+                          <span className="h-px flex-1 bg-gray-100" />
+                        </div>
+                      )}
+                      <MessageBubble
+                        message={message}
+                        hideProduct={!!threadProduct}
+                      />
+                    </Fragment>
                   ))}
                   {!messagesLoading &&
-                    messageSearch &&
+                    !messagesError &&
                     !visibleMessages.length && (
                       <p className="py-10 text-center text-sm text-gray-500">
-                        No messages match your search.
+                        {messageSearch
+                          ? "No messages match your search."
+                          : "Send a message to start this conversation."}
                       </p>
                     )}
-                  {!messagesLoading && !messages.length && !messagesError ? (
-                    <p className="py-16 text-center text-xs text-[#777]">
-                      Send a message to start this conversation.
-                    </p>
-                  ) : null}
-                  {messagesError ? (
-                    <div className="py-8 text-center">
-                      <p className="text-xs text-red-600">
-                        {getApiErrorMessage(
-                          messagesError,
-                          "We could not load these messages.",
-                        )}
-                      </p>
+                  {messagesError && (
+                    <div
+                      role="alert"
+                      className="py-8 text-center text-xs text-red-600"
+                    >
+                      {getApiErrorMessage(
+                        messagesError,
+                        "Unable to load messages.",
+                      )}
                       <button
-                        type="button"
                         onClick={() => void refetchMessages()}
-                        className="mt-2 text-xs font-semibold text-[#20ad65]"
+                        className="ml-2 text-green-700"
                       >
                         Reload messages
                       </button>
                     </div>
-                  ) : null}
+                  )}
                 </div>
-                {attachment ? (
-                  <div className="flex items-center border-t border-[#ededed] px-4 py-2">
-                    <span className="truncate text-[10px] text-[#666]">
-                      {attachment.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setAttachment(null)}
-                      className="ml-auto p-1"
-                      aria-label="Remove attachment"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                ) : null}
-                {composerError ? (
-                  <p className="border-t border-red-100 bg-red-50 px-4 py-2 text-[10px] text-red-600">
-                    {composerError}
-                  </p>
-                ) : null}
                 <form
-                  className="flex shrink-0 items-center gap-2 border-t border-[#ededed] p-3"
                   onSubmit={(event) => void submit(event)}
+                  className="mx-4 mb-4 mt-2 shrink-0 rounded-[22px] border border-gray-200 bg-[#fafafa] p-3 sm:p-4 lg:mx-5 lg:mb-8"
                 >
-                  <label className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full bg-[#626262] text-white">
-                    <ImagePlus size={14} />
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={chooseAttachment}
-                      className="sr-only"
-                    />
-                  </label>
-                  <div className="flex h-9 flex-1 items-center rounded-full bg-[#F4F4F4] px-4">
-                    <input
+                  <div className="mb-3 flex items-center gap-4">
+                    <label className="grid h-7 w-7 cursor-pointer place-items-center">
+                      <Paperclip size={19} />
+                      <input
+                        aria-label="Attach an image"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={chooseAttachment}
+                        disabled={isSending || isUploading}
+                        className="sr-only"
+                      />
+                    </label>
+                    <label className="grid h-7 w-7 cursor-pointer place-items-center">
+                      <ImagePlus size={19} />
+                      <input
+                        aria-label="Choose a photo"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={chooseAttachment}
+                        disabled={isSending || isUploading}
+                        className="sr-only"
+                      />
+                    </label>
+                    {attachment && (
+                      <span className="flex min-w-0 flex-1 items-center gap-2 text-xs text-gray-500">
+                        <span className="truncate">{attachment.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setAttachment(null)}
+                          aria-label="Remove attachment"
+                        >
+                          <X size={14} />
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-end gap-3">
+                    <textarea
+                      aria-label="Type your message"
                       value={draft}
                       onChange={(event) => setDraft(event.target.value)}
                       maxLength={4000}
-                      placeholder="Message..."
-                      className="min-w-0 flex-1 bg-transparent text-[11px] outline-none"
+                      placeholder="Type your message…"
+                      rows={2}
+                      className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-[#a3acbb]"
                     />
                     <button
                       type="submit"
+                      aria-label="Send message"
                       disabled={
                         isSending ||
                         isUploading ||
                         (!draft.trim() && !attachment)
                       }
-                      className="grid h-8 w-8 place-items-center text-[#20ad65] disabled:text-[#aaa]"
-                      aria-label="Send message"
+                      className="mb-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#21b163] text-white disabled:opacity-40"
                     >
-                      {isSending || isUploading ? (
-                        <LoadingSkeleton
-                          variant="inline"
-                          label="Sending message"
-                        />
-                      ) : (
-                        <SendHorizontal size={16} />
-                      )}
+                      <SendHorizontal size={18} />
                     </button>
                   </div>
+                  {(isSending || isUploading) && (
+                    <p role="status" className="mt-2 text-xs text-gray-500">
+                      Sending message…
+                    </p>
+                  )}
+                  {composerError && (
+                    <p role="alert" className="mt-2 text-xs text-red-600">
+                      {composerError}
+                    </p>
+                  )}
                 </form>
               </>
             ) : (
-              <div className="grid flex-1 place-items-center text-center">
+              <div className="grid flex-1 place-items-center text-center text-gray-500">
                 <div>
                   <MessageCircleMore
-                    className="mx-auto text-[#20ad65]"
-                    size={38}
+                    size={36}
+                    className="mx-auto mb-3 text-green-600"
                   />
-                  <p className="mt-3 text-sm font-semibold">
+                  <h1 className="text-base font-medium">
                     Select a conversation
-                  </p>
-                  <p className="mt-1 text-xs text-[#777]">
+                  </h1>
+                  <p className="mt-2 text-sm">
                     Choose a chat to view its messages.
                   </p>
                 </div>

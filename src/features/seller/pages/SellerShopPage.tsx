@@ -36,7 +36,7 @@ export default function SellerShopPage() {
   if (!store.profile.setupCompleted)
     return <Navigate to="/seller/setup" replace />;
   return (
-    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-shop pt-[28px] pb-[45px] [&_.seller-store-hero]:h-[360px] [&_.seller-hero-bottom]:min-h-[204px] [&_.seller-hero-bottom]:pt-[80px] [&_.seller-hero-actions]:items-center [&_.seller-hero-actions]:mr-[5%] max-[700px]:[&_.seller-store-hero]:h-[370px] max-[700px]:[&_.seller-hero-bottom]:pt-[48px] max-[700px]:[&_.seller-hero-actions]:m-[0] max-[700px]:[&_.seller-hero-actions]:gap-[8px]">
+    <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] seller-shop pt-[28px] pb-[45px] min-[801px]:[&_.seller-store-hero]:h-[360px] min-[801px]:[&_.seller-hero-bottom]:min-h-[204px] min-[801px]:[&_.seller-hero-bottom]:pt-[80px] [&_.seller-hero-actions]:items-center min-[801px]:[&_.seller-hero-actions]:mr-[5%] max-[800px]:[&_.seller-hero-actions]:m-[0] max-[800px]:[&_.seller-hero-actions]:gap-[8px]">
       <StoreHero
         store={store}
         token={token}

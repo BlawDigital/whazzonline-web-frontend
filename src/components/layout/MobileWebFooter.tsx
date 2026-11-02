@@ -1,0 +1,111 @@
+import { Link } from "react-router-dom";
+import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
+import { BrandLogo } from "../branding/BrandLogo";
+const columns = [
+  {
+    title: "Marketplace",
+    links: [
+      ["Buy on Whazzonline", "/vendors"],
+      ["Sell on Whazzonline", "/sell"],
+      ["Whazzonline for Business", "/business"],
+      ["Brand Protection", "/brand-protection"],
+    ],
+  },
+  {
+    title: "COMPANIES",
+    links: [
+      ["About Us", "/about"],
+      ["Careers", "/careers"],
+      ["Sustainability", "/sustainability"],
+      ["Contact", "/contact"],
+    ],
+  },
+  {
+    title: "LEGAL",
+    links: [
+      ["Privacy Policy", "/privacy-policy"],
+      ["Terms of service", "/terms-of-service"],
+      ["Cookie Policy", "/cookie-policy"],
+    ],
+  },
+  {
+    title: "RESOURCES",
+    links: [
+      ["Support Center", "/support"],
+      ["Shipping & Returns", "/shipping-returns"],
+      ["FAQs", "/faqs/question"],
+      ["Payment method", "/payment-methods"],
+      ["Contact Us", "/contact"],
+    ],
+  },
+];
+export function MobileWebFooter() {
+  return (
+    <footer className="bg-[#085E55] px-5 pb-12 pt-8 text-white/85 sm:px-8 lg:hidden">
+      <div className="[&_img]:w-[100px]">
+        <BrandLogo />
+      </div>
+      <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10">
+        {columns.map((column) => (
+          <section key={column.title} className="min-w-0">
+            <h2 className="mb-3 text-[13px] font-semibold leading-5 text-white">
+              {column.title}
+            </h2>
+            <ul className="space-y-1">
+              {column.links.map(([label, to]) => (
+                <li key={to}>
+                  <Link
+                    className="flex min-h-11 items-center py-2 text-[13px] leading-5 hover:text-[#F7D118] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#F7D118] sm:text-sm"
+                    to={to}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div className="mt-8 flex flex-col items-start gap-5 border-t border-white/15 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p className="text-xs leading-5">
+          © {new Date().getFullYear()} Whazzonline Inc. All rights reserved.
+        </p>
+        <nav aria-label="Social networks" className="flex gap-3">
+          {[
+            {
+              Icon: FaFacebook,
+              label: "Facebook",
+              href: "https://www.facebook.com/search/top?q=whazzonline",
+            },
+            {
+              Icon: FaInstagram,
+              label: "Instagram",
+              href: "https://www.instagram.com/",
+            },
+            {
+              Icon: FaLinkedin,
+              label: "LinkedIn",
+              href: "https://www.linkedin.com/search/results/companies/?keywords=whazzonline",
+            },
+            {
+              Icon: FaTwitter,
+              label: "Twitter",
+              href: "https://twitter.com/search?q=whazzonline",
+            },
+          ].map(({ Icon, label, href }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={label}
+              className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-[#F7D118] hover:text-[#055744]"
+            >
+              <Icon size={21} />
+            </a>
+          ))}
+        </nav>
+      </div>
+    </footer>
+  );
+}

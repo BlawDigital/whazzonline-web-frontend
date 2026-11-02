@@ -1,4 +1,5 @@
 import { isSeller } from "../../features/seller/api/sellerApi";
+import { MobileWebHeader } from "./MobileWebHeader";
 import { Search, X } from "lucide-react";
 import vendorIcon from "../../assets/images/vendor.png";
 import cart from "../../assets/images/cart.png";
@@ -113,7 +114,15 @@ export default function AppHeader({
   };
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-[#085E55]">
-      <div className="mx-auto flex min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:flex-nowrap lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
+      <MobileWebHeader
+        searchValue={searchValue}
+        onSearchChange={onSearchChange}
+        itemCount={itemCount}
+        activityCount={activityCount}
+        user={user}
+        token={token}
+      />
+      <div className="mx-auto hidden min-h-20 w-full max-w-[1600px] flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:gap-x-5 sm:px-6 lg:flex lg:flex-nowrap lg:gap-x-3 lg:px-4 xl:gap-x-4 xl:px-6 2xl:gap-x-5 2xl:px-8">
         {/* Logo */}
         <button
           type="button"
@@ -297,10 +306,7 @@ export default function AppHeader({
       </div>
 
       {/* Mobile Navigation */}
-      <nav
-        aria-label="Main navigation"
-        className="flex gap-5 overflow-x-auto border-t border-gray-200 bg-white px-4 py-2 lg:hidden scrollbar-none"
-      >
+      <nav aria-label="Main navigation" className="hidden">
         {navigation.map((item) => {
           const active = navigationActive(item.path);
 

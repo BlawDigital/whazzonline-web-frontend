@@ -3,11 +3,12 @@ import { StoryViewer } from "../merchants/StoryViewer";
 import type { Story } from "../merchants/storyModels";
 import {
   offerLabels,
+  offerStatus,
   offerSummary,
   offerTime,
   type Offer,
 } from "./offerModels";
-function offerStories(offers: Offer[]): Story[] {
+export function offerStories(offers: Offer[]): Story[] {
   return offers.flatMap((offer) =>
     (offer.mediaUrls?.length
       ? offer.mediaUrls
@@ -23,7 +24,7 @@ function offerStories(offers: Offer[]): Story[] {
         caption: offer.description || "",
         topic: "OFFER",
         createdAt: offer.startsAt,
-        expiresAt: offer.endsAt,
+        expiresAt: offerStatus(offer) === "ACTIVE" ? offer.endsAt : undefined,
         mediaUrl,
         mediaType: /\.(mp4|webm|mov)(?:\?|$)/i.test(mediaUrl)
           ? "VIDEO"
@@ -57,6 +58,21 @@ export function OfferStoryViewer({
         stories.findIndex((story) => story.id.startsWith(selectedId + ":")),
       )}
       expires={false}
+      actionLabel={(story) => {
+        const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
+        const status = offer && offerStatus(offer);
+        return status === "ACTIVE"
+          ? "Shop now"
+          : status === "ENDED"
+            ? "Offer ended"
+            : status === "SCHEDULED"
+              ? "Offer not started"
+              : "Draft preview";
+      }}
+      actionDisabled={(story) => {
+        const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
+        return !offer || offerStatus(offer) !== "ACTIVE";
+      }}
       onClose={onClose}
       renderDetails={(story) => {
         const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
@@ -81,7 +97,7 @@ export function OfferStoryViewer({
       }}
       onAction={(story) => {
         const offer = offers.find((item) => story.id.startsWith(item.id + ":"));
-        if (offer) onShop(offer);
+        if (offer && offerStatus(offer) === "ACTIVE") onShop(offer);
       }}
     />
   );

@@ -45,6 +45,8 @@ export type Invoice = {
     evidence?: { id: string; name: string; mime: string }[];
     id: string;
     reference: string;
+    remitterName?: string | null;
+    transferAmount?: number | null;
     note: string | null;
     status: string;
     createdAt: string;
@@ -117,12 +119,14 @@ export const invoiceApi = commerceApi
           reference: string;
           note: string;
           evidence?: File[];
+          remitterName?: string;
+          transferAmount?: number;
         }
       >({
         query: ({ id, evidence, ...fields }) => {
           const body = new FormData();
           Object.entries(fields).forEach(([key, value]) =>
-            body.append(key, value),
+            value === undefined ? undefined : body.append(key, String(value)),
           );
           evidence?.forEach((file) => body.append("evidence", file));
           return {

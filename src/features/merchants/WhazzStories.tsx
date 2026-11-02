@@ -257,7 +257,7 @@ export function WhazzStories() {
         <LoadingSkeleton label="Loading Stories" />
       )}
       {!feed.loading && !feed.error && !feed.items.length && (
-        <p>Merchant Stories will appear here.</p>
+        <p>No Merchant Stories for now.</p>
       )}
       <div className="whazz-story-row flex gap-[18px] overflow-x-auto [padding:2px_0_6px]">
         {groups.map((group) => {
