@@ -3,17 +3,16 @@ import facebook from "../../../../assets/images/facebook.png";
 import instagram from "../../../../assets/images/instagram.png";
 import linkedIn from "../../../../assets/images/linkedIn.png";
 import { BrandLogo } from "../../../../components/branding/BrandLogo";
+import { BrandMark } from "../../../../components/branding/BrandMark";
 
 export default function AppFooter({ light = false }: { light?: boolean }) {
   const navigate = useNavigate();
   return (
     <footer className={light ? "border-t border-gray-100 bg-[#f4f4f4] [&_h3]:text-[#242424] [&_h3]:text-base [&_button]:text-[#666] [&_button:hover]:text-[#222] [&_p]:text-[#777] [&_div.border-t]:border-gray-200" : "border-t border-white/10 bg-[#085E55]"}>
       <div className={light ? "mx-auto w-[88.4%] max-w-[1440px] pt-4" : "mx-auto w-full max-w-[1600px] px-5 pt-10 sm:px-8 lg:px-10"}>
-        {/* Logo */}
-        <div className="pt-2">
-          <BrandLogo />
-        </div>
-
+       <div className="pt-2">
+  {light ? <BrandMark /> : <BrandLogo />}
+</div>
         {/* Main footer */}
         <div className={`grid grid-cols-1 gap-10 pb-12 pt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 ${light ? "lg:pl-[7%]" : ""}`}>
           {/* Marketplace */}
