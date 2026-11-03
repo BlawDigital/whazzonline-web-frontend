@@ -4,6 +4,11 @@ import {
   variantValues,
 } from "../../../shared/products/productOptions";
 import type { Variant } from "../api/sellerApi";
+
+export const MAX_VIDEO_SECONDS = 7;
+export const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+
 export type ProductDraft = {
   name: string;
   mainCategory: string;
@@ -18,7 +23,9 @@ export type ProductDraft = {
   specifications: { name: string; value: string }[];
   variants: Variant[];
   images: File[];
+  video: File | null;
 };
+
 export function validateProduct(draft: ProductDraft): string | null {
   if (!draft.name.trim() || !draft.mainCategory || !draft.subCategory1)
     return "Add the product name and categories.";
@@ -34,16 +41,20 @@ export function validateProduct(draft: ProductDraft): string | null {
       Number(draft.promoPrice) >= Number(draft.price))
   )
     return "Promo price must be greater than zero and lower than the actual price.";
-  if (draft.images.length < 1 || draft.images.length > 5)
-    return "Add between one and five product images.";
-  if (
+   if (
     draft.images.some(
       (file) =>
         !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-        file.size > 5 * 1024 * 1024,
+        file.size > 50 * 1024 * 1024,
     )
   )
-    return "Product images must be PNG, JPEG, or WebP, up to 5MB each.";
+    return "Product images must be PNG, JPEG, or WebP, up to 50MB each.";
+  if (
+    draft.video &&
+    (!VIDEO_TYPES.includes(draft.video.type) ||
+      draft.video.size > MAX_VIDEO_BYTES)
+  )
+    return "Product video must be MP4, WebM, or MOV, up to 20MB.";
   if (
     draft.variants.some(
       (item) =>
@@ -91,6 +102,7 @@ export function validateProduct(draft: ProductDraft): string | null {
     return "Each specification needs a unique name.";
   return null;
 }
+
 export function productFormData(draft: ProductDraft) {
   const form = new FormData();
   const values = {
@@ -119,5 +131,6 @@ export function productFormData(draft: ProductDraft) {
     form.append("promoDurationHours", String(draft.promoDuration));
   }
   draft.images.forEach((file) => form.append("images", file));
+  if (draft.video) form.append("video", draft.video);
   return form;
 }
