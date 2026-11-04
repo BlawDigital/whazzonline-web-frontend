@@ -71,7 +71,9 @@ export default function VendorDetailsPage() {
   if (loading)
     return (
       <>
-        <AppHeader />
+        <div className="relative z-[1000]">
+          <AppHeader />
+        </div>
         <main className="mx-auto max-w-340 px-5 py-10">
           <LoadingSkeleton variant="details" label="Loading vendor" />
           <LoadingSkeleton
@@ -163,7 +165,9 @@ export default function VendorDetailsPage() {
           ) : isTrustees ? (
             <VendorTrustees vendor={vendor} />
           ) : isMap ? (
-            <VendorMap vendor={vendor} />
+            <div className="relative z-0 isolate [&_.leaflet-container]:!z-0">
+              <VendorMap vendor={vendor} />
+            </div>
           ) : (
             <>
               <FeaturedProductsBanner
@@ -251,40 +255,36 @@ export default function VendorDetailsPage() {
                   No products match your search or category.
                 </div>
               )}
+              {!isMap && (
+                <div className="mt-12 flex flex-col items-center gap-4">
+                  {filteredProducts.length > 8 && (
+                    <button
+                      className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                      onClick={() => setShowAll((value) => !value)}
+                      type="button"
+                    >
+                      {showAll ? "Show fewer products" : "View more products"}
+                    </button>
+                  )}
 
-              <div className="mt-12 flex flex-col items-center gap-4">
-                {filteredProducts.length > 8 ? (
                   <button
                     className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                    onClick={() => setShowAll((value) => !value)}
+                    onClick={() =>
+                      window.scrollTo({ top: 0, behavior: "smooth" })
+                    }
                     type="button"
                   >
-                    {showAll ? "Show fewer products" : "View more products"}
+                    Back to Top
                   </button>
-                ) : null}
+                </div>
+              )}
 
-                <button
-                  className="rounded-full border border-gray-200 px-6 py-2.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-                  onClick={() =>
-                    window.scrollTo({ top: 0, behavior: "smooth" })
-                  }
-                  type="button"
-                >
-                  Back to Top
-                </button>
-              </div>
             </>
           )}
 
           {isTrustees || isMap ? (
             <div className="mt-12 flex justify-center">
-              <button
-                className="rounded-full border border-gray-200 px-7 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                type="button"
-              >
-                Back to Top
-              </button>
+
             </div>
           ) : null}
           {activeTab === "All Products" && (

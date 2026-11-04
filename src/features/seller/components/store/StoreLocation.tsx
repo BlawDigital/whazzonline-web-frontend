@@ -1,6 +1,5 @@
 import { VendorMap } from "../../../../pages/VendorDetails/components/VendorMap";
 import type { Storefront } from "../../types/seller";
-import { StorePageActions } from "./StorePageActions";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -58,7 +57,6 @@ export function StoreLocation({ store }: { store: Storefront }) {
           categories: store.categories.map((category) => category.name),
         }}
       />
-      <StorePageActions label="View more products" hasMore={false} />
     </section>
   );
 }

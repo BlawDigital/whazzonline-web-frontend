@@ -4,8 +4,7 @@ import { Camera, Images, RefreshCw, X } from "lucide-react";
 import { useProductCamera } from "../hooks/useProductCamera";
 
 export default function AddProductPhotosPage() {
-  const { videoRef, cameraError, startCamera, stopCamera, switchCamera } =
-    useProductCamera();
+  const { videoRef, cameraError, startCamera, stopCamera, switchCamera } = useProductCamera();
 
   const navigate = useNavigate();
   const galleryRef = useRef<HTMLInputElement>(null);
