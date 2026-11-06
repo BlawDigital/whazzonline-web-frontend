@@ -20,6 +20,10 @@ import {
 } from "./OfferShared";
 import { OfferBanner, OfferProductPreview } from "./OfferPreview";
 import { OfferStoryViewer } from "./OfferStoryViewer";
+import { StatusRing } from "../../shared/components/StatusRing";
+import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
+import { useStatusViews } from "../../shared/media/statusViews";
+import { offerMediaUrls } from "./offerModels";
 import { MediaImage } from "../../shared/media/MediaImage";
 const statuses: [string, OfferStatus | "ALL"][] = [
   ["All", "ALL"],
@@ -49,6 +53,7 @@ function OffersHubContent({
   onDraft,
 }: OffersHubProps) {
   const [searchParams] = useSearchParams();
+  const { isViewed } = useStatusViews("offer");
   const [dismissedOffer, setDismissedOffer] = useState("");
   const [savedOffers, setSavedOffers] = useState<Offer[]>([]);
   const [explore, setExplore] = useState<Offer[]>([]);
@@ -161,6 +166,12 @@ function OffersHubContent({
           return groups;
         }, new Map<string, Offer[]>())
         .values(),
+    ).map((group) =>
+      group.sort(
+        (a, b) =>
+          Date.parse(a.startsAt) - Date.parse(b.startsAt) ||
+          a.id.localeCompare(b.id),
+      ),
     );
   const savedGroups = grouped(saved),
     mineGroups = grouped(mine ?? []);
@@ -352,7 +363,7 @@ function OffersHubContent({
                       <OfferStory
                         key={group[0].id}
                         offer={group[0]}
-                        count={group.length}
+                        offers={group}
                         now={now}
                         onClick={() => open(group)}
                       />
@@ -398,7 +409,7 @@ function OffersHubContent({
                 <OfferStory
                   key={group[0].id}
                   offer={group[0]}
-                  count={group.length}
+                  offers={group}
                   now={now}
                   onClick={() => open(group)}
                 />
@@ -415,18 +426,21 @@ function OffersHubContent({
           Discover more deals from merchants
         </p>
         <div className="mt-6 flex gap-5 overflow-x-auto pb-3">
-          {grouped(discovery)
-            .map((group) => group[0])
-            .map((offer) => (
+          {grouped(discovery).map((group) => {
+            const offer = group[group.length - 1];
+            const segments = group.flatMap((item) =>
+              offerMediaUrls(item).map((url, index) => ({
+                id: `${item.id}:${index}`,
+                url,
+              })),
+            );
+            const thumbnail = segments.at(-1)?.url;
+            return (
               <button
                 type="button"
                 key={offer.id}
                 onClick={() => {
-                  const group = grouped(discovery).find((items) =>
-                    items.some((item) => item.id === offer.id),
-                  ) ?? [offer];
-                  setViewOffers(group);
-                  setView(offer);
+                  open(group);
                 }}
                 className="w-72 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-[#f5f5f5] text-left transition hover:border-green-400"
               >
@@ -441,12 +455,16 @@ function OffersHubContent({
                   className="h-24 w-full object-cover"
                 />
                 <div className="px-4 pb-4">
-                  <MediaImage
-                    src={offer.vendorProfile?.logoUrl}
-                    kind="avatar"
-                    alt=""
-                    className="relative -mt-12 mb-2 h-16 w-16 rounded-full border-4 border-white bg-white object-contain"
-                  />
+                  <StatusRing
+                    count={segments.length}
+                    viewed={segments.map((segment) => isViewed(segment.id))}
+                    className="relative -mt-8 mb-2 size-16 bg-white"
+                  >
+                    <StatusThumbnail
+                      src={thumbnail}
+                      video={/\.(mp4|webm|mov)(?:\?|$)/i.test(thumbnail ?? "")}
+                    />
+                  </StatusRing>
                   <p className="font-semibold">
                     {offer.vendorProfile?.storeName}
                   </p>
@@ -472,7 +490,8 @@ function OffersHubContent({
                   )}
                 </div>
               </button>
-            ))}
+            );
+          })}
         </div>
         {!pending && !discovery.length && (
           <p className="py-7 text-sm text-gray-500">

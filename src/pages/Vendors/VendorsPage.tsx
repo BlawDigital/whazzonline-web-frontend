@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAppSelector } from "../../app/hooks";
 import { MerchantFeed } from "../../features/merchants/MerchantContent";
 import { WhazzStories } from "../../features/merchants/WhazzStories";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -28,12 +29,13 @@ const categories = [
 ];
 
 export default function VendorsPage() {
+  const token = useAppSelector((state) => state.auth.accessToken);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [category, setCategory] = useState("All");
   const [expanded, setExpanded] = useState(false);
   const [search, setSearch] = useState(() => params.get("q") ?? "");
-  const { vendors, products, loading, error } = useMarketplaceCatalog();
+  const { vendors, products, loading, error, retry } = useMarketplaceCatalog();
 
   useEffect(() => {
     setSearch(params.get("q") ?? "");
@@ -148,33 +150,38 @@ export default function VendorsPage() {
         ) : null}
         {error ? (
           <p role="alert" className="text-red-600">
-            {error}
+            {error}{" "}
+            <button type="button" className="underline" onClick={retry}>
+              Try again
+            </button>
           </p>
         ) : null}
 
         {/* Complete Profile */}
-        <section className="mb-10">
-          <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div>
-              <h1 className="mt-1 text-[20px] font-semibold leading-7 tracking-tight text-gray-900 sm:text-[24px] sm:leading-8">
-                Complete your profile
-              </h1>
+        {token && (
+          <section className="mb-10">
+            <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div>
+                <h1 className="mt-1 text-[20px] font-semibold leading-7 tracking-tight text-gray-900 sm:text-[24px] sm:leading-8">
+                  Complete your profile
+                </h1>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
-                Set up your profile to unlock more personalized experience and
-                access exclusive vendor collections.
-              </p>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
+                  Set up your profile to unlock more personalized experience and
+                  access exclusive vendor collections.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                className="h-11 shrink-0 rounded-full bg-[#27AE60] px-7 text-sm font-semibold text-white transition hover:bg-gray-800"
+              >
+                Start
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => navigate("/profile")}
-              className="h-11 shrink-0 rounded-full bg-[#27AE60] px-7 text-sm font-semibold text-white transition hover:bg-gray-800"
-            >
-              Start
-            </button>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Near Me */}
         <section className="mb-12">

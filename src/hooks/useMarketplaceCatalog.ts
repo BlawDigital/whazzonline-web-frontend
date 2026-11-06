@@ -157,6 +157,7 @@ export function useMarketplaceCatalog() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -170,19 +171,26 @@ export function useMarketplaceCatalog() {
         setCatalog(mapMarketplaceCatalog(response));
         setError(null);
       })
-      .catch((cause: unknown) => {
+      .catch(() => {
         if (controller.signal.aborted) return;
         setError(
-          cause instanceof Error
-            ? cause.message
-            : "Marketplace is temporarily unavailable.",
+          "We couldn’t load the products and vendors. Please try again.",
         );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [revision]);
 
-  return { ...catalog, loading, error };
+  return {
+    ...catalog,
+    loading,
+    error,
+    retry: () => {
+      setLoading(true);
+      setError(null);
+      setRevision((value) => value + 1);
+    },
+  };
 }

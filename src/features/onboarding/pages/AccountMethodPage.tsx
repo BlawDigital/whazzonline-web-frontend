@@ -29,8 +29,8 @@ export function AccountMethodPage({
       "Social sign-up will be available soon. Please use your phone for now.",
     );
   return (
-    <div className="grid min-h-[100dvh] flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
-      <section className="w-full max-w-[410px] rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">
+    <div className="grid min-h-[100dvh] w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] place-items-center px-4 py-8 sm:min-h-[calc(100dvh-24px)] sm:px-5 sm:py-14">
+      <section className="w-full min-w-0 max-w-[410px] rounded-[18px] bg-surface-subtle p-5 shadow-card sm:p-10">
         <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
           Create your account
         </h1>

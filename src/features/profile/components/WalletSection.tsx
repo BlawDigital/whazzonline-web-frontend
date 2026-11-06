@@ -127,7 +127,7 @@ export function WalletSection({ userId }: { userId: string }) {
               </button>
               {!summary.accountNumber && (
                 <p className="text-xs text-gray-500">
-                  Wallet funding account is not connected. 
+                  Wallet funding account is not connected.
                 </p>
               )}
               <button

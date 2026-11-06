@@ -40,9 +40,7 @@ export default function AddProductPage() {
   } = useStorefront();
   const location = useLocation();
 
-  const incomingImages = (
-    location.state as { images?: File[] } | null
-  )?.images;
+  const incomingImages = (location.state as { images?: File[] } | null)?.images;
   const [draft, setDraft] = useState<ProductDraft>(() => ({
     ...emptyDraft,
     images: incomingImages ?? [],
@@ -83,9 +81,7 @@ export default function AddProductPage() {
   };
 
   useEffect(() => {
-    const imageUrls = draft.images.map((file) =>
-      URL.createObjectURL(file),
-    );
+    const imageUrls = draft.images.map((file) => URL.createObjectURL(file));
 
     setUrls(imageUrls);
 
@@ -104,14 +100,12 @@ export default function AddProductPage() {
     return () => window.removeEventListener("beforeunload", prevent);
   }, [draft.name, draft.images.length, published]);
 
-
   const change = <K extends keyof ProductDraft>(
     key: K,
     value: ProductDraft[K],
   ) => {
     setDraft((old) => ({ ...old, [key]: value }));
   };
-
 
   const publish = async () => {
     const issue = validateProduct(draft);
@@ -172,7 +166,8 @@ export default function AddProductPage() {
         </div>
         <h1>Your product is live.</h1>
         <p>
-          {published.name} is now available in your store for buyers to discover.
+          {published.name} is now available in your store for buyers to
+          discover.
         </p>
         <Link
           className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
@@ -208,12 +203,12 @@ export default function AddProductPage() {
   const suggestion =
     similar.length >= 3
       ? {
-        count: similar.length,
-        average: Math.round(
-          similar.reduce((sum, p) => sum + (p.originalPrice ?? p.price), 0) /
-          similar.length,
-        ),
-      }
+          count: similar.length,
+          average: Math.round(
+            similar.reduce((sum, p) => sum + (p.originalPrice ?? p.price), 0) /
+              similar.length,
+          ),
+        }
       : undefined;
   return (
     <main className="seller-container max-w-[1440px] w-[88.4%] m-[auto] max-[800px]:w-[92%] product-editor pt-[30px] pb-[50px]">
@@ -228,10 +223,7 @@ export default function AddProductPage() {
             Back to editing
           </button>
 
-          <ProductPreview
-            product={previewProduct}
-            profile={store.profile}
-          />
+          <ProductPreview product={previewProduct} profile={store.profile} />
 
           <div className="mt-8 flex justify-end">
             <button
@@ -266,33 +258,28 @@ export default function AddProductPage() {
             {formStep === 1 ? (
               <section className="w-full flex-1">
                 <div className="mb-8">
-                  <p className="text-sm text-gray-500">
-                    Step 1 of 2
-                  </p>
+                  <p className="text-sm text-gray-500">Step 1 of 2</p>
                   <h1 className="mt-2 text-2xl font-semibold">
                     Basic Information
                   </h1>
                   <p className="mt-2 text-sm text-gray-500">
-                    Add your product name, category, description and other details.
+                    Add your product name, category, description and other
+                    details.
                   </p>
                 </div>
 
-                <ProductBasicsFields
-                  draft={draft}
-                  change={change}
-                />
+                <ProductBasicsFields draft={draft} change={change} />
               </section>
             ) : (
               <section className="w-full flex-1">
                 <div className="mb-8">
-                  <p className="text-sm text-gray-500">
-                    Step 2 of 2
-                  </p>
+                  <p className="text-sm text-gray-500">Step 2 of 2</p>
                   <h1 className="mt-2 text-2xl font-semibold">
                     Pricing & Inventory
                   </h1>
                   <p className="mt-2 text-sm text-gray-500">
-                    Set your price, stock quantity, promotions and product images.
+                    Set your price, stock quantity, promotions and product
+                    images.
                   </p>
                 </div>
 
@@ -339,7 +326,6 @@ export default function AddProductPage() {
                 Next
               </button>
             ) : (
-
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -367,7 +353,6 @@ export default function AddProductPage() {
                   Preview Product
                 </button>
               </div>
-
             )}
           </div>
         </form>
@@ -380,7 +365,6 @@ export default function AddProductPage() {
           {error}
         </p>
       )}
-
     </main>
   );
 }

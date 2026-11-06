@@ -8,6 +8,11 @@ import { STORY_IMAGE_DURATION, type Story } from "./storyModels";
 vi.mock("../seller/api/sellerApi", () => ({
   assetUrl: (value?: string) => value,
 }));
+vi.mock("../../app/hooks", () => ({
+  useAppSelector: (
+    select: (state: { auth: { accessToken: null } }) => unknown,
+  ) => select({ auth: { accessToken: null } }),
+}));
 const post = (id: string, merchant = "a", type = "IMAGE"): Story => ({
   id,
   title: id,
@@ -21,6 +26,7 @@ const post = (id: string, merchant = "a", type = "IMAGE"): Story => ({
 describe("story playback in the viewer", () => {
   let host: HTMLDivElement, root: Root;
   beforeEach(() => {
+    localStorage.clear();
     vi.useFakeTimers({
       toFake: [
         "setInterval",
@@ -77,6 +83,48 @@ describe("story playback in the viewer", () => {
       media().dispatchEvent(new Event("load"));
     });
   }
+  it("marks only loaded stories as viewed and preserves unviewed segments", async () => {
+    await render([post("first"), post("second"), post("third")]);
+    expect(localStorage.getItem("whazzonline:views:guest")).toBeNull();
+    await loaded();
+    const saved = JSON.parse(localStorage.getItem("whazzonline:views:guest")!);
+    expect(saved["story:first"]).toBeGreaterThan(Date.now());
+    expect(saved["story:second"]).toBeUndefined();
+    expect(saved["story:third"]).toBeUndefined();
+    await act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    });
+    expect(
+      JSON.parse(localStorage.getItem("whazzonline:views:guest")!)[
+        "story:second"
+      ],
+    ).toBeUndefined();
+    await loaded();
+    expect(
+      JSON.parse(localStorage.getItem("whazzonline:views:guest")!)[
+        "story:second"
+      ],
+    ).toBeGreaterThan(Date.now());
+  });
+  it("does not mark failed media as viewed", async () => {
+    await render([post("broken")]);
+    await act(() => {
+      media().dispatchEvent(new Event("error"));
+    });
+    expect(localStorage.getItem("whazzonline:views:guest")).toBeNull();
+  });
+  it("marks a video only after playback starts", async () => {
+    await render([post("clip", "a", "VIDEO")]);
+    const clip = host.querySelector("video")!;
+    await act(() => clip.dispatchEvent(new Event("loadeddata")));
+    expect(localStorage.getItem("whazzonline:views:guest")).toBeNull();
+    await act(() => clip.dispatchEvent(new Event("playing")));
+    expect(
+      JSON.parse(localStorage.getItem("whazzonline:views:guest")!)[
+        "story:clip"
+      ],
+    ).toBeGreaterThan(Date.now());
+  });
   async function pointer(
     type: "pointerdown" | "pointerup",
     x: number,

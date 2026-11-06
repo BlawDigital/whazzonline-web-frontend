@@ -1,11 +1,5 @@
 import { WalletPinForm } from "../components/WalletPinForm";
-import {
-  Check,
-  ChevronLeft,
-  LockKeyhole,
-  MapPin,
-  Wallet,
-} from "lucide-react";
+import { Check, ChevronLeft, LockKeyhole, MapPin, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";

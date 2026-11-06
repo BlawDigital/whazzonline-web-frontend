@@ -25,6 +25,7 @@ import {
   type Story,
 } from "./storyModels";
 import { storyGesture } from "./storyPlayback";
+import { useStatusViews } from "../../shared/media/statusViews";
 
 export function StoryViewer({
   stories: incomingStories,
@@ -36,6 +37,7 @@ export function StoryViewer({
   expires = true,
   showDate = true,
   renderDetails,
+  viewKind = "story",
 }: {
   stories: Story[];
   initial?: number;
@@ -46,6 +48,7 @@ export function StoryViewer({
   expires?: boolean;
   showDate?: boolean;
   renderDetails?: (story: Story) => React.ReactNode;
+  viewKind?: "story" | "offer";
 }) {
   // Keep playback stable while the feed refreshes or removes expired items.
   const [stories] = useState(() => incomingStories);
@@ -80,6 +83,11 @@ export function StoryViewer({
   const activeId = useRef(post?.id);
   const currentIndex = useRef(index);
   const stopped = paused || holding || hidden;
+  const { markViewed } = useStatusViews(viewKind);
+  useEffect(() => {
+    if (post && post.mediaType !== "VIDEO" && ready && !failed && !hidden)
+      markViewed(post.id, post.expiresAt);
+  }, [post, ready, failed, hidden, playBlocked, markViewed]);
   const move = useCallback(
     (next: number) => {
       if (next >= stories.length) {
@@ -326,6 +334,7 @@ export function StoryViewer({
               if (activeId.current !== post.id) return;
               setReady(true);
               setPlayBlocked(false);
+              if (!document.hidden) markViewed(post.id, post.expiresAt);
             }}
             onTimeUpdate={(event) => {
               const player = event.currentTarget;

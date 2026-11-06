@@ -278,14 +278,11 @@ export default function VendorDetailsPage() {
                   </button>
                 </div>
               )}
-
             </>
           )}
 
           {isTrustees || isMap ? (
-            <div className="mt-12 flex justify-center">
-
-            </div>
+            <div className="mt-12 flex justify-center"></div>
           ) : null}
           {activeTab === "All Products" && (
             <>

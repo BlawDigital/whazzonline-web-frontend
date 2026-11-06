@@ -36,6 +36,15 @@ export type Offer = {
 export type FeedOffer = Omit<Offer, "products"> & {
   products: { product: OfferProduct }[];
 };
+export function offerMediaUrls(offer: Offer) {
+  return offer.mediaUrls?.length
+    ? offer.mediaUrls
+    : [
+        offer.vendorProfile?.bannerUrl ||
+          offer.products[0]?.imageUrls?.[0] ||
+          "",
+      ];
+}
 export const offerLabels: Record<OfferType, string> = {
   PRICE_DISCOUNT: "Price discount",
   BUNDLE_DEAL: "Bundle deal",

@@ -4,6 +4,7 @@ import type { Story } from "../merchants/storyModels";
 import { OfferPrice } from "./OfferShared";
 import {
   offerLabels,
+  offerMediaUrls,
   offerStatus,
   offerSummary,
   offerTime,
@@ -11,14 +12,7 @@ import {
 } from "./offerModels";
 export function offerStories(offers: Offer[]): Story[] {
   return offers.flatMap((offer) =>
-    (offer.mediaUrls?.length
-      ? offer.mediaUrls
-      : [
-          offer.vendorProfile?.bannerUrl ||
-            offer.products[0]?.imageUrls?.[0] ||
-            "",
-        ]
-    ).map((mediaUrl, index) => {
+    offerMediaUrls(offer).map((mediaUrl, index) => {
       return {
         id: `${offer.id}:${index}`,
         title: offer.name || offerLabels[offer.type],
@@ -53,6 +47,7 @@ export function OfferStoryViewer({
   const stories = useMemo(() => offerStories(offers), [offers]);
   return (
     <StoryViewer
+      viewKind="offer"
       stories={stories}
       initial={Math.max(
         0,
