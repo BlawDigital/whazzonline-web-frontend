@@ -20,6 +20,10 @@ import {
 } from "./OfferShared";
 import { OfferBanner, OfferProductPreview } from "./OfferPreview";
 import { OfferStoryViewer } from "./OfferStoryViewer";
+import { StatusRing } from "../../shared/components/StatusRing";
+import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
+import { useStatusViews } from "../../shared/media/statusViews";
+import { offerMediaUrls } from "./offerModels";
 import { MediaImage } from "../../shared/media/MediaImage";
 const statuses: [string, OfferStatus | "ALL"][] = [
   ["All", "ALL"],
@@ -49,6 +53,7 @@ function OffersHubContent({
   onDraft,
 }: OffersHubProps) {
   const [searchParams] = useSearchParams();
+  const { isViewed } = useStatusViews("offer");
   const [dismissedOffer, setDismissedOffer] = useState("");
   const [savedOffers, setSavedOffers] = useState<Offer[]>([]);
   const [explore, setExplore] = useState<Offer[]>([]);
@@ -107,26 +112,41 @@ function OffersHubContent({
     return () => abort.abort();
   }, [token, revision]);
   const requestedOffer = searchParams.get("offer") || "";
-  const allOffers = [...(ownOffers ?? []), ...savedOffers, ...explore];
+  const ownIds = new Set(ownOffers?.map((offer) => offer.id));
+  const visibleOffer = (offer: Offer) =>
+    ownIds.has(offer.id)
+      ? status === "ENDED"
+        ? offerStatus(offer, now) === "ENDED"
+        : offerStatus(offer, now) !== "ENDED"
+      : offerStatus(offer, now) === "ACTIVE";
+  const allOffers = [...(ownOffers ?? []), ...savedOffers, ...explore].filter(
+    visibleOffer,
+  );
   const deepOffer =
     requestedOffer !== dismissedOffer
       ? allOffers.find((offer) => offer.id === requestedOffer)
       : undefined;
-  const view = selectedView ?? deepOffer ?? null;
-  const viewOffers = selectedGroup.some((offer) => offer.id === view?.id)
+  const candidate = selectedView ?? deepOffer ?? null;
+  const rawGroup = selectedGroup.some((offer) => offer.id === candidate?.id)
     ? selectedGroup
-    : view
+    : candidate
       ? Array.from(
           new Map(
             allOffers
               .filter(
                 (offer) =>
-                  offer.vendorProfile?.userId === view.vendorProfile?.userId,
+                  offer.vendorProfile?.userId ===
+                  candidate.vendorProfile?.userId,
               )
               .map((offer) => [offer.id, offer]),
           ).values(),
         )
       : [];
+  const viewOffers = rawGroup.filter(visibleOffer);
+  const view =
+    viewOffers.find((offer) => offer.id === candidate?.id) ??
+    viewOffers[0] ??
+    null;
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view?.id]);
@@ -139,7 +159,11 @@ function OffersHubContent({
     (o) => matches(o) && offerStatus(o, now) === "ACTIVE",
   );
   const mine = ownOffers?.filter(
-    (o) => matches(o) && (status === "ALL" || offerStatus(o, now) === status),
+    (o) =>
+      matches(o) &&
+      (status === "ALL"
+        ? offerStatus(o, now) !== "ENDED"
+        : offerStatus(o, now) === status),
   );
   const discovery = [
     ...new Map(
@@ -161,6 +185,12 @@ function OffersHubContent({
           return groups;
         }, new Map<string, Offer[]>())
         .values(),
+    ).map((group) =>
+      group.sort(
+        (a, b) =>
+          Date.parse(a.startsAt) - Date.parse(b.startsAt) ||
+          a.id.localeCompare(b.id),
+      ),
     );
   const savedGroups = grouped(saved),
     mineGroups = grouped(mine ?? []);
@@ -352,7 +382,7 @@ function OffersHubContent({
                       <OfferStory
                         key={group[0].id}
                         offer={group[0]}
-                        count={group.length}
+                        offers={group}
                         now={now}
                         onClick={() => open(group)}
                       />
@@ -398,7 +428,7 @@ function OffersHubContent({
                 <OfferStory
                   key={group[0].id}
                   offer={group[0]}
-                  count={group.length}
+                  offers={group}
                   now={now}
                   onClick={() => open(group)}
                 />
@@ -415,18 +445,21 @@ function OffersHubContent({
           Discover more deals from merchants
         </p>
         <div className="mt-6 flex gap-5 overflow-x-auto pb-3">
-          {grouped(discovery)
-            .map((group) => group[0])
-            .map((offer) => (
+          {grouped(discovery).map((group) => {
+            const offer = group[group.length - 1];
+            const segments = group.flatMap((item) =>
+              offerMediaUrls(item).map((url, index) => ({
+                id: `${item.id}:${index}`,
+                url,
+              })),
+            );
+            const thumbnail = segments.at(-1)?.url;
+            return (
               <button
                 type="button"
                 key={offer.id}
                 onClick={() => {
-                  const group = grouped(discovery).find((items) =>
-                    items.some((item) => item.id === offer.id),
-                  ) ?? [offer];
-                  setViewOffers(group);
-                  setView(offer);
+                  open(group);
                 }}
                 className="w-72 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-[#f5f5f5] text-left transition hover:border-green-400"
               >
@@ -441,12 +474,16 @@ function OffersHubContent({
                   className="h-24 w-full object-cover"
                 />
                 <div className="px-4 pb-4">
-                  <MediaImage
-                    src={offer.vendorProfile?.logoUrl}
-                    kind="avatar"
-                    alt=""
-                    className="relative -mt-12 mb-2 h-16 w-16 rounded-full border-4 border-white bg-white object-contain"
-                  />
+                  <StatusRing
+                    count={segments.length}
+                    viewed={segments.map((segment) => isViewed(segment.id))}
+                    className="relative -mt-8 mb-2 size-16 bg-white"
+                  >
+                    <StatusThumbnail
+                      src={thumbnail}
+                      video={/\.(mp4|webm|mov)(?:\?|$)/i.test(thumbnail ?? "")}
+                    />
+                  </StatusRing>
                   <p className="font-semibold">
                     {offer.vendorProfile?.storeName}
                   </p>
@@ -472,7 +509,8 @@ function OffersHubContent({
                   )}
                 </div>
               </button>
-            ))}
+            );
+          })}
         </div>
         {!pending && !discovery.length && (
           <p className="py-7 text-sm text-gray-500">
@@ -484,6 +522,7 @@ function OffersHubContent({
       </section>
       {view && (
         <OfferStoryViewer
+          includeInactive={viewOffers.every((offer) => ownIds.has(offer.id))}
           offers={viewOffers}
           selectedId={view.id}
           onClose={() => {

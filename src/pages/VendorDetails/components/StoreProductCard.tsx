@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAppSelector } from "../../../app/hooks";
 import {
   useGetMyProductLikesQuery,
   useLikeProductMutation,
@@ -15,8 +17,13 @@ type StoreProductCardProps = {
 const formatPrice = (price: number) => `₦${price.toLocaleString("en-NG")}`;
 
 export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
-  const { data: myLikes, isLoading: loadingLikes } =
-    useGetMyProductLikesQuery();
+  const token = useAppSelector((state) => state.auth.accessToken);
+  const navigate = useNavigate(),
+    location = useLocation();
+  const { data: myLikes, isLoading: loadingLikes } = useGetMyProductLikesQuery(
+    undefined,
+    { skip: !token },
+  );
 
   const [likeProduct, { isLoading: liking }] = useLikeProductMutation();
   const [unlikeProduct, { isLoading: unliking }] = useUnlikeProductMutation();
@@ -32,6 +39,12 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
 
   const handleLike = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+    if (!token) {
+      navigate("/auth/login", {
+        state: { from: location, loginRequired: true },
+      });
+      return;
+    }
 
     if (likeBusy || loadingLikes) return;
 
@@ -96,7 +109,7 @@ export function StoreProductCard({ onClick, product }: StoreProductCardProps) {
         <button
           aria-label={liked ? "Unlike product" : "Like product"}
           aria-pressed={liked}
-          disabled={loadingLikes || likeBusy}
+          disabled={!!token && (loadingLikes || likeBusy)}
           className="inline-flex items-center gap-1.5 rounded-md py-1 text-sm text-gray-500 transition hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-60"
           onClick={handleLike}
           type="button"

@@ -1,4 +1,6 @@
 import { StatusRing } from "../../shared/components/StatusRing";
+import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
+import { useStatusViews } from "../../shared/media/statusViews";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   Check,
@@ -13,10 +15,11 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { assetUrl, naira } from "../seller/api/sellerApi";
-import { MediaImage } from "../../shared/media/MediaImage";
+import { naira } from "../seller/api/sellerApi";
 import {
   offerLabels,
+  offerMediaUrls,
+  representativeOffer,
   offerTime,
   type Offer,
   type OfferType,
@@ -265,28 +268,35 @@ export function OfferStory({
   offer,
   now,
   onClick,
-  count = 1,
+  offers = [offer],
 }: {
   offer: Offer;
-  count?: number;
+  offers?: Offer[];
   now: number;
   onClick: () => void;
 }) {
+  const { isViewed } = useStatusViews("offer");
+  offer = representativeOffer(offers, now) ?? offer;
+  const segments = offers.flatMap((item) =>
+    offerMediaUrls(item).map((url, index) => ({
+      id: `${item.id}:${index}`,
+      url,
+    })),
+  );
+  const thumbnail = segments.at(-1)?.url;
   return (
     <button
       onClick={onClick}
       className="flex w-fit max-w-full items-center gap-5 text-left sm:gap-6"
     >
-      <StatusRing count={count} className="h-[112px] w-[112px]">
-        <MediaImage
-          kind="vendor"
-          src={assetUrl(
-            offer.vendorProfile?.bannerUrl ||
-              offer.mediaUrls?.[0] ||
-              offer.products[0]?.imageUrls?.[0],
-          )}
-          alt=""
-          className="h-full w-full rounded-full border-[3px] border-white object-cover"
+      <StatusRing
+        count={segments.length}
+        viewed={segments.map((segment) => isViewed(segment.id))}
+        className="size-20 sm:size-28"
+      >
+        <StatusThumbnail
+          src={thumbnail}
+          video={/\.(mp4|webm|mov)(?:\?|$)/i.test(thumbnail ?? "")}
         />
       </StatusRing>
       <span className="min-w-0">

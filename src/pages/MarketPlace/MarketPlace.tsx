@@ -72,7 +72,7 @@ function ProductTile({
 }
 
 export default function MarketplacePage() {
-  const { products, vendors, loading, error } = useMarketplaceCatalog();
+  const { products, vendors, loading, error, retry } = useMarketplaceCatalog();
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(4);
@@ -164,7 +164,10 @@ export default function MarketplacePage() {
         )}
         {error && (
           <p role="alert" className="py-10 text-sm text-red-600">
-            {error}
+            {error}{" "}
+            <button type="button" className="underline" onClick={retry}>
+              Try again
+            </button>
           </p>
         )}
         {!loading && !error && sections.length === 0 && (

@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  Bell,
-  Menu,
-  Search,
-  ShoppingCart,
-  X,
-  UserRound,
-} from "lucide-react";
+import { Bell, Menu, Search, ShoppingCart, X, UserRound } from "lucide-react";
 
 import vendorIcon from "../../assets/images/vendor.png";
 import cart from "../../assets/images/cart.png";
@@ -14,7 +7,6 @@ import chat from "../../assets/images/chat.png";
 import offer from "../../assets/images/offer.png";
 import marketPlace from "../../assets/images/market.png";
 import notificationBell from "../../assets/images/bell.svg";
-
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "../branding/BrandLogo";
@@ -34,13 +26,13 @@ export function MobileWebHeader({
   itemCount: number;
   activityCount: number;
   user:
-  | {
-    avatarUrl?: string | null;
-    firstName?: string | null;
-    role?: string;
-    registrationType?: string;
-  }
-  | undefined;
+    | {
+        avatarUrl?: string | null;
+        firstName?: string | null;
+        role?: string;
+        registrationType?: string;
+      }
+    | undefined;
   token?: string | null;
 }) {
   const location = useLocation(),
@@ -183,17 +175,41 @@ export function MobileWebHeader({
             >
               <span className="flex items-center gap-3">
                 {link.to === "/vendors" ? (
-                  <img src={vendorIcon} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
+                  <img
+                    src={vendorIcon}
+                    alt=""
+                    className="w-[19px] h-[19px] object-contain brightness-0 invert"
+                  />
                 ) : link.to === "/cart" ? (
-                  <img src={cart} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert " />
+                  <img
+                    src={cart}
+                    alt=""
+                    className="w-[19px] h-[19px] object-contain brightness-0 invert "
+                  />
                 ) : link.label === "Offers" ? (
-                  <img src={offer} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
+                  <img
+                    src={offer}
+                    alt=""
+                    className="w-[19px] h-[19px] object-contain brightness-0 invert"
+                  />
                 ) : link.to === "/chat" ? (
-                  <img src={chat} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
+                  <img
+                    src={chat}
+                    alt=""
+                    className="w-[19px] h-[19px] object-contain brightness-0 invert"
+                  />
                 ) : link.to === "/marketplace" ? (
-                  <img src={marketPlace} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
+                  <img
+                    src={marketPlace}
+                    alt=""
+                    className="w-[19px] h-[19px] object-contain brightness-0 invert"
+                  />
                 ) : link.to === "/notifications" ? (
-                  <img src={notificationBell} alt="" className="w-[19px] h-[19px] object-contain brightness-0 invert" />
+                  <img
+                    src={notificationBell}
+                    alt=""
+                    className="w-[19px] h-[19px] object-contain brightness-0 invert"
+                  />
                 ) : (
                   <UserRound size={19} />
                 )}

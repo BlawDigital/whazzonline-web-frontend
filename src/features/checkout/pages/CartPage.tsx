@@ -228,11 +228,14 @@ export default function CartPage() {
                   available when the marketplace reconnects.
                 </p>
               ) : null}
-              {items.length > 0 && !quote.currentData && !quote.error && (
-                <p role="status" className="text-sm text-gray-500">
-                  Checking current prices and offers…
-                </p>
-              )}
+              {token &&
+                items.length > 0 &&
+                !quote.currentData &&
+                !quote.error && (
+                  <p role="status" className="text-sm text-gray-500">
+                    Checking current prices and offers…
+                  </p>
+                )}
               {quote.error && (
                 <p role="alert" className="text-sm text-red-600">
                   {getApiErrorMessage(
@@ -339,7 +342,7 @@ export default function CartPage() {
                 !selectedItems.length ||
                 !!catalogError ||
                 !!unavailableItems.length ||
-                !quote.currentData ||
+                (token && !quote.currentData) ||
                 !!quote.error
                   ? undefined
                   : () => navigate("/checkout/delivery-address")

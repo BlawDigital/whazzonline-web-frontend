@@ -21,7 +21,7 @@ export async function sellerRequest<T>(
     method,
     signal,
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body && !(body instanceof FormData)
         ? { "Content-Type": "application/json" }
         : {}),
