@@ -65,11 +65,19 @@ describe("story playback in the viewer", () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
-  async function render(stories: Story[], onClose = vi.fn()) {
+  async function render(
+    stories: Story[],
+    onClose = vi.fn(),
+    viewKind: "story" | "offer" = "story",
+  ) {
     await act(() =>
       root.render(
         <MemoryRouter>
-          <StoryViewer stories={stories} onClose={onClose} />
+          <StoryViewer
+            stories={stories}
+            onClose={onClose}
+            viewKind={viewKind}
+          />
         </MemoryRouter>,
       ),
     );
@@ -112,6 +120,35 @@ describe("story playback in the viewer", () => {
       media().dispatchEvent(new Event("error"));
     });
     expect(localStorage.getItem("whazzonline:views:guest")).toBeNull();
+  });
+  it.each(["story", "offer"] as const)(
+    "resumes at the next unseen %s after closing and lets the user navigate back",
+    async (viewKind) => {
+      const stories = [post("one"), post("two"), post("three")];
+      await render(stories, vi.fn(), viewKind);
+      await loaded();
+      await act(() => root.render(null));
+      await render(stories, vi.fn(), viewKind);
+      expect(media().alt).toBe("two");
+      await act(() =>
+        window.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowLeft" }),
+        ),
+      );
+      expect(media().alt).toBe("one");
+    },
+  );
+  it("replays a merchant from the beginning when every story has been viewed", async () => {
+    const stories = [post("one"), post("two")];
+    localStorage.setItem(
+      "whazzonline:views:guest",
+      JSON.stringify({
+        "story:one": Date.now() + 60000,
+        "story:two": Date.now() + 60000,
+      }),
+    );
+    await render(stories);
+    expect(media().alt).toBe("one");
   });
   it("marks a video only after playback starts", async () => {
     await render([post("clip", "a", "VIDEO")]);

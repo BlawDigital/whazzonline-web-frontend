@@ -19,6 +19,7 @@ import { naira } from "../seller/api/sellerApi";
 import {
   offerLabels,
   offerMediaUrls,
+  representativeOffer,
   offerTime,
   type Offer,
   type OfferType,
@@ -275,6 +276,7 @@ export function OfferStory({
   onClick: () => void;
 }) {
   const { isViewed } = useStatusViews("offer");
+  offer = representativeOffer(offers, now) ?? offer;
   const segments = offers.flatMap((item) =>
     offerMediaUrls(item).map((url, index) => ({
       id: `${item.id}:${index}`,

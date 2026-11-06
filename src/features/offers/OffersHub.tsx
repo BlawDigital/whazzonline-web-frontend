@@ -112,26 +112,41 @@ function OffersHubContent({
     return () => abort.abort();
   }, [token, revision]);
   const requestedOffer = searchParams.get("offer") || "";
-  const allOffers = [...(ownOffers ?? []), ...savedOffers, ...explore];
+  const ownIds = new Set(ownOffers?.map((offer) => offer.id));
+  const visibleOffer = (offer: Offer) =>
+    ownIds.has(offer.id)
+      ? status === "ENDED"
+        ? offerStatus(offer, now) === "ENDED"
+        : offerStatus(offer, now) !== "ENDED"
+      : offerStatus(offer, now) === "ACTIVE";
+  const allOffers = [...(ownOffers ?? []), ...savedOffers, ...explore].filter(
+    visibleOffer,
+  );
   const deepOffer =
     requestedOffer !== dismissedOffer
       ? allOffers.find((offer) => offer.id === requestedOffer)
       : undefined;
-  const view = selectedView ?? deepOffer ?? null;
-  const viewOffers = selectedGroup.some((offer) => offer.id === view?.id)
+  const candidate = selectedView ?? deepOffer ?? null;
+  const rawGroup = selectedGroup.some((offer) => offer.id === candidate?.id)
     ? selectedGroup
-    : view
+    : candidate
       ? Array.from(
           new Map(
             allOffers
               .filter(
                 (offer) =>
-                  offer.vendorProfile?.userId === view.vendorProfile?.userId,
+                  offer.vendorProfile?.userId ===
+                  candidate.vendorProfile?.userId,
               )
               .map((offer) => [offer.id, offer]),
           ).values(),
         )
       : [];
+  const viewOffers = rawGroup.filter(visibleOffer);
+  const view =
+    viewOffers.find((offer) => offer.id === candidate?.id) ??
+    viewOffers[0] ??
+    null;
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view?.id]);
@@ -144,7 +159,11 @@ function OffersHubContent({
     (o) => matches(o) && offerStatus(o, now) === "ACTIVE",
   );
   const mine = ownOffers?.filter(
-    (o) => matches(o) && (status === "ALL" || offerStatus(o, now) === status),
+    (o) =>
+      matches(o) &&
+      (status === "ALL"
+        ? offerStatus(o, now) !== "ENDED"
+        : offerStatus(o, now) === status),
   );
   const discovery = [
     ...new Map(
@@ -503,6 +522,7 @@ function OffersHubContent({
       </section>
       {view && (
         <OfferStoryViewer
+          includeInactive={viewOffers.every((offer) => ownIds.has(offer.id))}
           offers={viewOffers}
           selectedId={view.id}
           onClose={() => {

@@ -624,6 +624,7 @@ export function MerchantStoryControl({
       )}
       {mode === "manage" && viewing !== null && (
         <StoryViewer
+          resumeUnseen={false}
           stories={ownStories}
           initial={Math.max(
             0,

@@ -3,6 +3,7 @@ import {
   chronologicalStories,
   storyGesture,
   storyPlaylist,
+  firstUnseenStory,
 } from "./storyPlayback";
 import type { Story } from "./storyModels";
 const now = Date.parse("2026-11-02T12:00:00Z");
@@ -35,6 +36,13 @@ describe("WhatsApp-style story playlist", () => {
       chronologicalStories([...posts, posts[0]]).map((story) => story.id),
     ).toEqual(["expired", "a-old", "b-new", "a-new"]);
     expect(posts[0].id).toBe("a-new");
+  });
+  it("resumes only the clicked merchant at their first unseen update, or replays when all are seen", () => {
+    const { stories } = storyPlaylist(posts, "a", now);
+    expect(firstUnseenStory(stories, 0, (id) => id === "a-old")).toBe(1);
+    expect(firstUnseenStory(stories, 0, () => true)).toBe(0);
+    expect(firstUnseenStory(stories, 2, () => false)).toBe(2);
+    expect(firstUnseenStory(stories, 0, (id) => id.startsWith("a"))).toBe(0);
   });
   it("uses tap sides and horizontal swipes while keeping holds and vertical gestures paused", () => {
     const press = { x: 200, y: 100, at: 0 },

@@ -5,6 +5,7 @@ import { OfferPrice } from "./OfferShared";
 import {
   offerLabels,
   offerMediaUrls,
+  activeOffers,
   offerStatus,
   offerSummary,
   offerTime,
@@ -38,13 +39,18 @@ export function OfferStoryViewer({
   selectedId,
   onClose,
   onShop,
+  includeInactive = false,
 }: {
   offers: Offer[];
   selectedId: string;
   onClose: () => void;
   onShop: (offer: Offer) => void;
+  includeInactive?: boolean;
 }) {
-  const stories = useMemo(() => offerStories(offers), [offers]);
+  const stories = useMemo(
+    () => offerStories(includeInactive ? offers : activeOffers(offers)),
+    [offers, includeInactive],
+  );
   return (
     <StoryViewer
       viewKind="offer"

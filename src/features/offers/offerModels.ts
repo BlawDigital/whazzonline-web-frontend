@@ -45,6 +45,12 @@ export function offerMediaUrls(offer: Offer) {
           "",
       ];
 }
+export function activeOffers(offers: Offer[], now = Date.now()) {
+  return offers.filter((offer) => offerStatus(offer, now) === "ACTIVE");
+}
+export function representativeOffer(offers: Offer[], now = Date.now()) {
+  return activeOffers(offers, now)[0] ?? offers[0];
+}
 export const offerLabels: Record<OfferType, string> = {
   PRICE_DISCOUNT: "Price discount",
   BUNDLE_DEAL: "Bundle deal",
