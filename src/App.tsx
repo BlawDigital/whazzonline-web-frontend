@@ -328,9 +328,9 @@ export default function App() {
               element={<ResetPasswordNewPage />}
             />
             <Route path="/marketplace" element={<MarketplacePage />} />
+          <Route path="/faqs/question" element={<Faq />} />
           </Routes>
         </BuyerCompletionGate>
-          <Route path="/faqs/question" element={<Faq />} />
       </BrowserRouter>
     </CartProvider>
   );
