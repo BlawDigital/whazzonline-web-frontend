@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../core/api/config";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { sessionFetch } from "../core/api/sessionFetch";
 
@@ -11,7 +12,7 @@ export const messagingApi = createApi({
   reducerPath: "messagingApi",
   baseQuery: fetchBaseQuery({
     fetchFn: sessionFetch,
-    baseUrl: import.meta.env.VITE_API_URL,
+    baseUrl: API_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as { auth: { accessToken: string | null } })
         .auth.accessToken;

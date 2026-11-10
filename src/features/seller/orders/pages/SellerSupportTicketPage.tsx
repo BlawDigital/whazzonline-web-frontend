@@ -1,3 +1,5 @@
+import { apiFetch } from "../../../../core/api/apiFetch";
+import { API_BASE_URL } from "../../../../core/api/config";
 import { LoadingSkeleton } from "../../../../shared/components/LoadingSkeleton";
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -46,8 +48,8 @@ export default function SellerSupportTicketPage() {
   async function download(path: string, name: string) {
     setError("");
     try {
-      const result = await fetch(
-        `${import.meta.env.VITE_API_URL?.replace(/\/$/, "") || ""}${path}`,
+      const result = await apiFetch(
+        `${API_BASE_URL}${path}`,
         { headers: { Authorization: `Bearer ${state.token}` } },
       );
       if (!result.ok) throw new Error("Unable to download the attachment.");
