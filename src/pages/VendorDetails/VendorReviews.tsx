@@ -1,3 +1,5 @@
+import { apiFetch } from "../../core/api/apiFetch";
+import { API_BASE_URL } from "../../core/api/config";
 import { Check, Search, ShieldCheck } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -5,7 +7,7 @@ import { useGetCartQuery } from "../../api/commerce.api";
 import { useAppSelector } from "../../app/hooks";
 import { MediaImage } from "../../shared/media/MediaImage";
 import type { Vendor, VendorTrustReview } from "../../types/vendor";
-const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const apiBase = API_BASE_URL;
 export default function VendorReviews({ vendor }: { vendor: Vendor }) {
   const navigate = useNavigate();
   const token = useAppSelector((state) => state.auth.accessToken);
@@ -53,7 +55,7 @@ export default function VendorReviews({ vendor }: { vendor: Vendor }) {
     setSubmitting(true);
     setError("");
     try {
-      const response = await fetch(`${apiBase}/buyer/trust-reviews`, {
+      const response = await apiFetch(`${apiBase}/buyer/trust-reviews`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

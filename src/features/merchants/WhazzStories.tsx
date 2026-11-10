@@ -1,4 +1,5 @@
 import { StoryComposer } from "./StoryComposer";
+import { getApiErrorMessage } from "../../core/api/getApiErrorMessage";
 import { StatusRing } from "../../shared/components/StatusRing";
 import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
 import { useStatusViews } from "../../shared/media/statusViews";
@@ -85,9 +86,9 @@ function useStories(merchantId?: string) {
           setError("");
         }
       })
-      .catch(() => {
+      .catch((cause: unknown) => {
         if (!controller.signal.aborted)
-          setError("We couldn’t load Stories. Please try again.");
+          setError(getApiErrorMessage(cause, "We couldn’t load Stories. Please try again."));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
