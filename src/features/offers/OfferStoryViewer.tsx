@@ -87,9 +87,6 @@ export function OfferStoryViewer({
               offer.type !== "DELIVERY" && (
                 <OfferPrice offer={offer} price={offer.products[0].unitPrice} />
               )}
-            <p className="mt-1 font-medium">
-              {offer.name || offerLabels[offer.type]}
-            </p>
             <p className="mt-1 text-sm">
               {offer.description ||
                 offer.products.map((product) => product.name).join(", ")}
