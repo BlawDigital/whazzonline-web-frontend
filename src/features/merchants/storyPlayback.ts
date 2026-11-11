@@ -1,5 +1,18 @@
 import { activeStory, groupStories, type Story } from "./storyModels";
 
+export function firstUnseenStory(
+  stories: Story[],
+  initial: number,
+  isViewed: (id: string) => boolean,
+) {
+  const start = Math.max(0, Math.min(initial, stories.length - 1));
+  const merchantId = stories[start]?.merchant.userId;
+  const unseen = stories.findIndex(
+    (story) => story.merchant.userId === merchantId && !isViewed(story.id),
+  );
+  return unseen >= 0 ? unseen : start;
+}
+
 export function chronologicalStories(stories: Story[]) {
   return [...new Map(stories.map((story) => [story.id, story])).values()].sort(
     (a, b) =>

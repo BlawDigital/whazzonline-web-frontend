@@ -12,7 +12,13 @@ import { FloatingNotifications } from "./features/merchants/FloatingNotification
 import SellerOffersPage from "./features/seller/pages/SellerOffersPage";
 import SellerNotificationsPage from "./features/seller/pages/SellerNotificationsPage";
 import SellerProductPage from "./features/seller/pages/SellerProductPage";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import VendorsPage from "./pages/Vendors/VendorsPage";
 import VendorDetailsPage from "./pages/VendorDetails/VendorDetailsPage";
@@ -67,6 +73,10 @@ import AddProductPhotosPage from "./features/seller/pages/AddProductPhotosPage";
 import Faq from "./features/faqs/FAQ"; 
            
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
+  const location = useLocation();
+  const from = (
+    location.state as { from?: { pathname?: string; search?: string } } | null
+  )?.from;
   const accessToken = useAppSelector((state) => state.auth.accessToken);
   const { data, isLoading, error, refetch } = useGetCurrentUserQuery(
     undefined,
@@ -90,7 +100,14 @@ function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
       </main>
     );
   return accessToken ? (
-    <Navigate to={accountDestination(user)} replace />
+    <Navigate
+      to={accountDestination(user, {
+        returnTo: from?.pathname
+          ? `${from.pathname}${from.search ?? ""}`
+          : undefined,
+      })}
+      replace
+    />
   ) : (
     <OnboardingFlow entry={entry} />
   );
@@ -106,7 +123,9 @@ export default function App() {
         <FloatingNotifications />
         <BuyerCompletionGate>
           <Routes>
-            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/notifications" element={<NotificationsPage />} />
+            </Route>
             <Route path="/seller/setup" element={<StoreSetupPage />} />
             <Route element={<SellerLayout />}>
               <Route path="/seller/shop" element={<SellerShopPage />} />
@@ -161,7 +180,9 @@ export default function App() {
 
             <Route path="/onboarding" element={<GuestOnboarding />} />
             {/* Offers */}
-            <Route path="/offers" element={<ProductsPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/offers" element={<ProductsPage />} />
+            </Route>
             <Route path="/support" element={<SupportPage />} />
             {/* Vendors */}
             <Route path="/vendors" element={<VendorsPage />} />
@@ -181,12 +202,14 @@ export default function App() {
             />
 
             <Route path="/cart" element={<CartPage />} />
-            <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
-            <Route
-              path="/checkout/wallet/:orderId"
-              element={<WalletCheckoutPage />}
-            />
-            <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/invoices/:invoiceId" element={<InvoicePage />} />
+              <Route
+                path="/checkout/wallet/:orderId"
+                element={<WalletCheckoutPage />}
+              />
+              <Route path="/checkout/invoices" element={<InvoiceBatchPage />} />
+            </Route>
 
             <Route
               path="/auth/login"
@@ -214,17 +237,17 @@ export default function App() {
               path="/auth/register/email/verify"
               element={<EmailVerificationFormPage />}
             />
-            {/* These routes are public now for guest purchase */}
-
-            <Route
-              path="/checkout/delivery-address"
-              element={<DeliveryAddressPage />}
-            />
-            <Route
-              path="/checkout/delivery-location"
-              element={<DeliveryLocationPage />}
-            />
-            <Route path="/checkout/payment" element={<CheckoutPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route
+                path="/checkout/delivery-address"
+                element={<DeliveryAddressPage />}
+              />
+              <Route
+                path="/checkout/delivery-location"
+                element={<DeliveryLocationPage />}
+              />
+              <Route path="/checkout/payment" element={<CheckoutPage />} />
+            </Route>
 
             {/* paystack callback */}
             <Route
@@ -305,9 +328,9 @@ export default function App() {
               element={<ResetPasswordNewPage />}
             />
             <Route path="/marketplace" element={<MarketplacePage />} />
+          <Route path="/faqs/question" element={<Faq />} />
           </Routes>
         </BuyerCompletionGate>
-          <Route path="/faqs/question" element={<Faq />} />
       </BrowserRouter>
     </CartProvider>
   );

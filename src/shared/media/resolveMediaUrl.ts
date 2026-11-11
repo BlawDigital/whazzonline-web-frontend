@@ -1,4 +1,5 @@
-const apiBase = (import.meta.env.VITE_API_URL || "").trim();
+import { API_BASE_URL } from "../../core/api/config";
+const apiBase = API_BASE_URL;
 
 /** Resolve upload paths returned by the API against the API host. */
 export function resolveMediaUrl(value?: string | null): string {

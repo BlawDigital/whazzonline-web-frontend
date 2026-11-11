@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../../core/api/config";
 import type { AuthUser } from "../../../types/auth/auth";
 import { sessionFetch } from "../../../core/api/sessionFetch";
 
@@ -15,13 +16,13 @@ export async function sellerRequest<T>(
   body?: object | FormData,
   signal?: AbortSignal,
 ): Promise<T> {
-  const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+  const base = API_BASE_URL;
   if (!base) throw new Error("The API connection is not configured.");
   const response = await sessionFetch(`${base}${path}`, {
     method,
     signal,
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body && !(body instanceof FormData)
         ? { "Content-Type": "application/json" }
         : {}),
@@ -29,19 +30,22 @@ export async function sellerRequest<T>(
     body:
       body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
   });
-  const data = await response.json().catch(() => null);
+  const data = await response.json().catch((error: unknown) => {
+    if (response.ok) throw error;
+    return null;
+  });
   if (!response.ok)
-    throw new Error(
+    throw Object.assign(new Error(
       Array.isArray(data?.message)
         ? data.message.join(" ")
         : data?.message || "Unable to complete this request. Please try again.",
-    );
+    ), { status: response.status });
   return data;
 }
 export function assetUrl(path?: string) {
   if (!path) return undefined;
   if (/^(https?:|blob:|data:)/.test(path)) return path;
-  return new URL(path, import.meta.env.VITE_API_URL).href;
+  return new URL(path, API_BASE_URL).href;
 }
 export function isSeller(user?: AuthUser | null) {
   return (

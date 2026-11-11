@@ -58,7 +58,9 @@ export function getApiErrorMessage(error: unknown, fallback: string) {
   const candidate = error as ApiErrorShape;
 
   if (candidate.status === "FETCH_ERROR") {
-    return "We could not connect to Whazzonline. Check your internet connection and try again.";
+    if (candidate.error?.includes("taking longer than expected"))
+      return "The connection is taking longer than expected. Please try again.";
+    return "We could not connect to Whazzonline. Please try again in a moment.";
   }
   if (candidate.status === "TIMEOUT_ERROR") {
     return "The connection is taking longer than expected. Please try again.";

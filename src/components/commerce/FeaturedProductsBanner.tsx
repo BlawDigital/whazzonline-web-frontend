@@ -19,6 +19,7 @@ export function FeaturedProductsBanner({ products }: { products: Product[] }) {
     return () => window.clearInterval(timer);
   }, [products.length]);
   const featured = products[index % products.length];
+  if (!featured) return null;
   return (
     <section
       aria-label="Featured products"

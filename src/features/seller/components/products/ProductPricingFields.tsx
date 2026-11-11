@@ -188,7 +188,7 @@ export function ProductPricingFields({
                 setError("");
                 setCroppedFiles([]);
                 setEditingImage(null);
-                change("images", [...draft.images, ...files]);
+                setCropQueue(files);
                 event.target.value = "";
               }}
             />
@@ -231,8 +231,8 @@ export function ProductPricingFields({
         onError={setError}
       />
       <p className="mt-3 text-xs text-gray-500">
-        Add up to five images, 50 MB each. Images fit the whole frame. Cropping
-        is optional.
+        Add up to five images, 50 MB each. Crop each photo to choose exactly
+        what appears in product listings.
       </p>
     </section>
   );

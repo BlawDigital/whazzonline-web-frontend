@@ -13,7 +13,8 @@ import { StoreImagesEditor } from "./StoreImagesEditor";
 import { assetUrl, type Storefront } from "../../api/sellerApi";
 import { useEffect, useId, useRef, useState } from "react";
 import { profileMenuPosition } from "./profileMenuPosition";
-export function StoreHero({store,
+export function StoreHero({
+  store,
   token,
   onSaved,
   onAbout,

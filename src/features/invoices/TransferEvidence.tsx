@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../../core/api/config";
 import { useState } from "react";
 import { useAppSelector } from "../../app/hooks";
 import { sessionFetch } from "../../core/api/sessionFetch";
@@ -19,7 +20,7 @@ export function TransferEvidence({
     try {
       const guest = invoiceToken(invoiceId);
       const response = await sessionFetch(
-        `${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}/invoices/${encodeURIComponent(invoiceId)}/evidence/${encodeURIComponent(file.id)}`,
+        `${API_BASE_URL}/invoices/${encodeURIComponent(invoiceId)}/evidence/${encodeURIComponent(file.id)}`,
         {
           headers: {
             ...(token ? { Authorization: `Bearer ${token}` } : {}),

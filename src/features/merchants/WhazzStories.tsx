@@ -1,8 +1,8 @@
 import { StoryComposer } from "./StoryComposer";
-import {
-  StatusRing,
-  statusRingBackground,
-} from "../../shared/components/StatusRing";
+import { getApiErrorMessage } from "../../core/api/getApiErrorMessage";
+import { StatusRing } from "../../shared/components/StatusRing";
+import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
+import { useStatusViews } from "../../shared/media/statusViews";
 import { StoryViewer } from "./StoryViewer";
 import { activeStory, groupStories, type Story } from "./storyModels";
 import { chronologicalStories, storyPlaylist } from "./storyPlayback";
@@ -86,8 +86,9 @@ function useStories(merchantId?: string) {
           setError("");
         }
       })
-      .catch((cause) => {
-        if (!controller.signal.aborted) setError(cause.message);
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted)
+          setError(getApiErrorMessage(cause, "We couldn’t load Stories. Please try again."));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -231,6 +232,10 @@ export function PublicMerchantStoryAvatar({
 }) {
   const feed = useStories(merchantId);
   const [viewing, setViewing] = useState<Story[] | null>(null);
+  const { isViewed } = useStatusViews();
+  const ordered = chronologicalStories(feed.items);
+  const latest = ordered.at(-1);
+  const ids = latest?.activeStoryIds ?? ordered.map((story) => story.id);
   return (
     <>
       <button
@@ -247,10 +252,18 @@ export function PublicMerchantStoryAvatar({
         className="block h-full w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-600 disabled:cursor-default"
       >
         <StatusRing
-          count={feed.items.length || 1}
+          count={ids.length || 1}
+          viewed={ids.map(isViewed)}
           className="h-full w-full [&_img]:h-full [&_img]:w-full [&_img]:rounded-full [&_img]:border-[3px] [&_img]:border-white [&_img]:object-cover"
         >
-          <MediaImage src={logo} kind="avatar" alt="" />
+          {latest ? (
+            <StatusThumbnail
+              src={latest.mediaUrl}
+              video={latest.mediaType === "VIDEO"}
+            />
+          ) : (
+            <MediaImage src={logo} kind="avatar" alt="" />
+          )}
         </StatusRing>
       </button>
       {viewing && (
@@ -265,6 +278,7 @@ export function PublicMerchantStoryAvatar({
 
 export function WhazzStories() {
   const feed = useStories();
+  const { isViewed } = useStatusViews();
   const [viewing, setViewing] = useState<ReturnType<
     typeof storyPlaylist
   > | null>(null);
@@ -290,7 +304,9 @@ export function WhazzStories() {
       )}
       <div className="whazz-story-row flex gap-[18px] overflow-x-auto [padding:2px_0_6px]">
         {groups.map((group) => {
-          const post = group[0];
+          const ordered = chronologicalStories(group);
+          const post = ordered[ordered.length - 1];
+          const ids = post.activeStoryIds ?? ordered.map((story) => story.id);
           return (
             <button
               key={post.id}
@@ -307,18 +323,13 @@ export function WhazzStories() {
             >
               <StatusRing
                 count={post.activeStoryCount ?? group.length}
+                viewed={ids.map(isViewed)}
                 className="h-[88px] w-[88px] max-[700px]:h-[72px] max-[700px]:w-[72px] [&_img]:h-full [&_img]:w-full [&_img]:rounded-full [&_img]:border-[3px] [&_img]:border-white [&_img]:object-cover [&_video]:h-full [&_video]:w-full [&_video]:rounded-full [&_video]:object-cover"
               >
-                {post.mediaType === "VIDEO" ? (
-                  <video
-                    src={assetUrl(post.mediaUrl)}
-                    muted
-                    playsInline
-                    preload="metadata"
-                  />
-                ) : (
-                  <img src={assetUrl(post.mediaUrl)} alt="" loading="lazy" />
-                )}
+                <StatusThumbnail
+                  src={post.mediaUrl}
+                  video={post.mediaType === "VIDEO"}
+                />
               </StatusRing>
               <span>{post.merchant.storeName}</span>
             </button>
@@ -483,8 +494,9 @@ export function MerchantStoryControl({
   const [viewing, setViewing] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const latest = feed.items[0];
   const ownStories = chronologicalStories(feed.items);
+  const latest = ownStories.at(-1);
+  const { isViewed } = useStatusViews();
   const close = () => {
     setEditing(undefined);
     setViewing(null);
@@ -518,27 +530,20 @@ export function MerchantStoryControl({
         >
           <button
             className="merchant-story-avatar grid place-items-center w-[100%] h-[100%] p-[3px] [color:#22b162] [background:#f5f5f5] [border:0] rounded-[50%] overflow-hidden [&_img]:w-[100%] [&_img]:h-[100%] [&_img]:object-cover [&_video]:w-[100%] [&_video]:h-[100%] [&_video]:object-cover max-[700px]:[border-width:3px]"
-            style={
-              latest
-                ? {
-                    background: statusRingBackground(feed.items.length),
-                  }
-                : { background: "#f5f5f5", border: "3px solid #22b162" }
-            }
             aria-label={latest ? "View your Stories" : "Add Story"}
             onClick={() => onModeChange(latest ? "view" : "create")}
           >
             {latest ? (
-              latest.mediaType === "VIDEO" ? (
-                <video
-                  src={assetUrl(latest.mediaUrl)}
-                  muted
-                  playsInline
-                  preload="metadata"
+              <StatusRing
+                count={ownStories.length}
+                viewed={ownStories.map((story) => isViewed(story.id))}
+                className="h-full w-full"
+              >
+                <StatusThumbnail
+                  src={latest.mediaUrl}
+                  video={latest.mediaType === "VIDEO"}
                 />
-              ) : (
-                <img src={assetUrl(latest.mediaUrl)} alt="Your latest Story" />
-              )
+              </StatusRing>
             ) : (
               <Plus aria-hidden size={52} strokeWidth={2.5} />
             )}
@@ -620,6 +625,7 @@ export function MerchantStoryControl({
       )}
       {mode === "manage" && viewing !== null && (
         <StoryViewer
+          resumeUnseen={false}
           stories={ownStories}
           initial={Math.max(
             0,

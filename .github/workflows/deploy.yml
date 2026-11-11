@@ -27,6 +27,9 @@ jobs:
           VITE_API_URL: https://api.whazzonline.com
         run: npm run build
 
+      - name: Verify API connection regressions
+        run: node node_modules/vitest/vitest.mjs run src/core/api --maxWorkers=1
+
       - name: Deploy to Namecheap
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

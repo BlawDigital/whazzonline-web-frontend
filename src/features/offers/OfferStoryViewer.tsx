@@ -4,6 +4,8 @@ import type { Story } from "../merchants/storyModels";
 import { OfferPrice } from "./OfferShared";
 import {
   offerLabels,
+  offerMediaUrls,
+  activeOffers,
   offerStatus,
   offerSummary,
   offerTime,
@@ -11,14 +13,7 @@ import {
 } from "./offerModels";
 export function offerStories(offers: Offer[]): Story[] {
   return offers.flatMap((offer) =>
-    (offer.mediaUrls?.length
-      ? offer.mediaUrls
-      : [
-          offer.vendorProfile?.bannerUrl ||
-            offer.products[0]?.imageUrls?.[0] ||
-            "",
-        ]
-    ).map((mediaUrl, index) => {
+    offerMediaUrls(offer).map((mediaUrl, index) => {
       return {
         id: `${offer.id}:${index}`,
         title: offer.name || offerLabels[offer.type],
@@ -44,15 +39,21 @@ export function OfferStoryViewer({
   selectedId,
   onClose,
   onShop,
+  includeInactive = false,
 }: {
   offers: Offer[];
   selectedId: string;
   onClose: () => void;
   onShop: (offer: Offer) => void;
+  includeInactive?: boolean;
 }) {
-  const stories = useMemo(() => offerStories(offers), [offers]);
+  const stories = useMemo(
+    () => offerStories(includeInactive ? offers : activeOffers(offers)),
+    [offers, includeInactive],
+  );
   return (
     <StoryViewer
+      viewKind="offer"
       stories={stories}
       initial={Math.max(
         0,
@@ -86,9 +87,6 @@ export function OfferStoryViewer({
               offer.type !== "DELIVERY" && (
                 <OfferPrice offer={offer} price={offer.products[0].unitPrice} />
               )}
-            <p className="mt-1 font-medium">
-              {offer.name || offerLabels[offer.type]}
-            </p>
             <p className="mt-1 text-sm">
               {offer.description ||
                 offer.products.map((product) => product.name).join(", ")}

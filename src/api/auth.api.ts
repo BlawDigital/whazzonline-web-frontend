@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../core/api/config";
 import type { PasswordResetContact } from "../features/onboarding/passwordReset";
 import {
   referralRegistration,
@@ -21,7 +22,7 @@ import type {
   UserInterest,
 } from "../types/auth/auth";
 
-console.log("VITE_API_URL =", import.meta.env.VITE_API_URL);
+
 
 export interface ProductLikeListResponse {
   productIds: string[];
@@ -52,7 +53,7 @@ export const authApi = createApi({
 
   baseQuery: fetchBaseQuery({
     fetchFn: sessionFetch,
-    baseUrl: import.meta.env.VITE_API_URL,
+    baseUrl: API_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
       const state = getState() as {
         auth?: {

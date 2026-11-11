@@ -1,3 +1,6 @@
+import { apiFetch } from "../core/api/apiFetch";
+import { getApiErrorMessage } from "../core/api/getApiErrorMessage";
+import { API_BASE_URL } from "../core/api/config";
 import type { ProductVariant } from "../shared/products/productOptions";
 import { readStorefrontDetails } from "../features/merchants/storefrontDetails";
 import { useEffect, useState } from "react";
@@ -55,7 +58,7 @@ type CatalogVendor = {
 type CatalogResponse = { products: CatalogProduct[]; vendors: CatalogVendor[] };
 type Catalog = { products: Product[]; vendors: Vendor[] };
 
-const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const apiBase = API_BASE_URL;
 
 function amount(value: string) {
   return Number(value.replace(/[^\d.]/g, ""));
@@ -157,32 +160,41 @@ export function useMarketplaceCatalog() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${apiBase}/buyer/marketplace`, { signal: controller.signal })
+    apiFetch(`${apiBase}/buyer/marketplace`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok)
-          throw new Error("Marketplace is temporarily unavailable.");
+          throw { status: response.status };
         return (await response.json()) as CatalogResponse;
       })
       .then((response) => {
+        if (controller.signal.aborted) return;
         setCatalog(mapMarketplaceCatalog(response));
         setError(null);
       })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         setError(
-          cause instanceof Error
-            ? cause.message
-            : "Marketplace is temporarily unavailable.",
+          getApiErrorMessage(cause, "We couldn’t load the products and vendors. Please try again."),
         );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [revision]);
 
-  return { ...catalog, loading, error };
+  return {
+    ...catalog,
+    loading,
+    error,
+    retry: () => {
+      setLoading(true);
+      setError(null);
+      setRevision((value) => value + 1);
+    },
+  };
 }

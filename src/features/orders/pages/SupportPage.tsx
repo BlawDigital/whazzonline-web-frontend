@@ -1,3 +1,5 @@
+import { apiFetch } from "../../../core/api/apiFetch";
+import { API_BASE_URL } from "../../../core/api/config";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CommerceLayout } from "../../checkout/components/CommerceLayout";
@@ -7,8 +9,8 @@ export default function SupportPage() {
   );
   useEffect(() => {
     const abort = new AbortController();
-    void fetch(
-      `${import.meta.env.VITE_API_URL?.replace(/\/$/, "")}/support/contact`,
+    void apiFetch(
+      `${API_BASE_URL}/support/contact`,
       { signal: abort.signal },
     )
       .then((response) => (response.ok ? response.json() : {}))

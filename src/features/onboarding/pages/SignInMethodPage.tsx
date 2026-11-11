@@ -1,5 +1,6 @@
 import { Mail, Phone } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Button } from "../../../shared/components/Button";
 import { ErrorMessage } from "../../../shared/components/ErrorMessage";
 import { TextLink } from "../../../shared/components/TextLink";
@@ -22,19 +23,29 @@ export function SignInMethodPage({
   onSignUp,
 }: SignInMethodPageProps) {
   const [message, setMessage] = useState<string | null>(null);
+  const location = useLocation();
   const unavailable = () =>
     setMessage(
       "This sign-in option will be available soon. Please use your phone for now.",
     );
   return (
-    <div className="grid min-h-dvh flex-1 place-items-center px-5 py-14 sm:min-h-[calc(100dvh-24px)]">
-      <section className="w-full max-w-102.5 rounded-[18px] bg-surface-subtle p-8 shadow-card sm:p-10">
+    <div className="grid min-h-dvh w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] place-items-center px-4 py-8 sm:min-h-[calc(100dvh-24px)] sm:px-5 sm:py-14">
+      <section className="w-full min-w-0 max-w-102.5 rounded-[18px] bg-surface-subtle p-5 shadow-card sm:p-10">
         <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
           Welcome back.
         </h1>
         <p className="mt-2 text-[15px] text-ink-muted">
           How would you like to sign in?
         </p>
+        {(location.state as { loginRequired?: boolean } | null)
+          ?.loginRequired && (
+          <p
+            role="status"
+            className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-[#085E55]"
+          >
+            Please sign in to continue. You can keep browsing as a guest.
+          </p>
+        )}
 
         <div className="mt-5 space-y-3">
           <SocialAuthButton

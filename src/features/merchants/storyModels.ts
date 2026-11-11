@@ -9,6 +9,7 @@ export type Story = {
   createdAt: string;
   expiresAt?: string | null;
   activeStoryCount?: number;
+  activeStoryIds?: string[];
   merchant: { userId: string; storeName: string; logoUrl?: string | null };
 };
 export const STORY_LIFETIME = 24 * 60 * 60 * 1000;

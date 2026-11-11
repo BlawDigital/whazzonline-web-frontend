@@ -187,7 +187,7 @@ export function EmailSignupPage({
   };
 
   return (
-    <div className="box-border grid min-h-dvh w-full min-w-0 flex-1 place-items-center px-4 py-10 sm:min-h-[calc(100dvh-24px)] sm:px-5 sm:py-14">
+    <div className="box-border grid min-h-dvh w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] place-items-center px-4 py-10 sm:min-h-[calc(100dvh-24px)] sm:px-5 sm:py-14">
       <section className="box-border mx-auto w-full min-w-0 max-w-112.5 rounded-[18px] bg-surface-subtle p-6 shadow-card sm:p-10">
         <h1 className="text-[22px] font-medium tracking-[-0.04em] text-ink">
           Create account with email
