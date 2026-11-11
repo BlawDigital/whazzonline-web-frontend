@@ -29,7 +29,7 @@ export function CartItemCard({
           src={item.product.image}
           kind="product"
           alt=""
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
         />
       </div>
 

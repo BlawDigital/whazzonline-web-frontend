@@ -29,13 +29,13 @@ export function ProductMediaGallery({
             controls
             muted
             playsInline
-            className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
           />
         ) : (
           <MediaImage
             alt={product.name}
             kind="product"
-            className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
             src={activeImage.src}
           />
         )}
@@ -55,7 +55,7 @@ export function ProductMediaGallery({
               <MediaImage
                 alt=""
                 kind="product"
-                className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
                 src={image.src}
               />
             </button>

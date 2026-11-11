@@ -407,7 +407,7 @@ export default function CartPage() {
                       src={product.image}
                       alt={product.name}
                       kind="product"
-                      className="h-40 w-full rounded-lg bg-[#f8f8f8] object-contain"
+                  className="h-40 w-full rounded-lg bg-[#f8f8f8] object-cover"
                     />
                     <strong className="mt-3 block">
                       {formatNaira(product.price)}
