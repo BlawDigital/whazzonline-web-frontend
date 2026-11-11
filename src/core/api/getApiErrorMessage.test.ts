@@ -10,7 +10,7 @@ describe("getApiErrorMessage", () => {
         "Try again.",
       ),
     ).toBe(
-      "We could not connect to Whazzonline. Check your internet connection and try again.",
+      "We could not connect to Whazzonline. Please try again in a moment.",
     );
     expect(getApiErrorMessage({ status: "TIMEOUT_ERROR" }, "Try again.")).toBe(
       "The connection is taking longer than expected. Please try again.",

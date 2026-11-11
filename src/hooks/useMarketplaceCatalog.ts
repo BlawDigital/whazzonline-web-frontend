@@ -1,3 +1,6 @@
+import { apiFetch } from "../core/api/apiFetch";
+import { getApiErrorMessage } from "../core/api/getApiErrorMessage";
+import { API_BASE_URL } from "../core/api/config";
 import type { ProductVariant } from "../shared/products/productOptions";
 import { readStorefrontDetails } from "../features/merchants/storefrontDetails";
 import { useEffect, useState } from "react";
@@ -55,7 +58,7 @@ type CatalogVendor = {
 type CatalogResponse = { products: CatalogProduct[]; vendors: CatalogVendor[] };
 type Catalog = { products: Product[]; vendors: Vendor[] };
 
-const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const apiBase = API_BASE_URL;
 
 function amount(value: string) {
   return Number(value.replace(/[^\d.]/g, ""));
@@ -161,20 +164,21 @@ export function useMarketplaceCatalog() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${apiBase}/buyer/marketplace`, { signal: controller.signal })
+    apiFetch(`${apiBase}/buyer/marketplace`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok)
-          throw new Error("Marketplace is temporarily unavailable.");
+          throw { status: response.status };
         return (await response.json()) as CatalogResponse;
       })
       .then((response) => {
+        if (controller.signal.aborted) return;
         setCatalog(mapMarketplaceCatalog(response));
         setError(null);
       })
-      .catch(() => {
+      .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
         setError(
-          "We couldn’t load the products and vendors. Please try again.",
+          getApiErrorMessage(cause, "We couldn’t load the products and vendors. Please try again."),
         );
       })
       .finally(() => {
