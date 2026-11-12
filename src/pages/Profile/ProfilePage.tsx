@@ -16,6 +16,8 @@ import {
   Gift,
   ShieldHalf,
   X,
+  Mail,
+  Phone,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import {
@@ -31,7 +33,12 @@ import {
   authApi,
   useGetCurrentUserQuery,
   useUpdateProfileMutation,
+  useUpdateUserDetailsMutation,
   useUploadAvatarMutation,
+  useRequestEmailChangeMutation,
+  useConfirmEmailChangeMutation,
+  useRequestPhoneChangeMutation,
+  useConfirmPhoneChangeMutation,
 } from "../../api/auth.api";
 import { logout } from "../../store/authSlice";
 import { MediaImage } from "../../shared/media/MediaImage";
@@ -265,7 +272,12 @@ export default function ProfilePage() {
   const dispatch = useDispatch();
   const { data, isLoading, isError, refetch } = useGetCurrentUserQuery();
   const [updateProfile, { isLoading: saving }] = useUpdateProfileMutation();
+  const [updateUserDetails, { isLoading: savingAddress }] = useUpdateUserDetailsMutation();
   const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
+  const [requestEmailChange, { isLoading: requestingEmail }] = useRequestEmailChangeMutation();
+  const [confirmEmailChange, { isLoading: confirmingEmail }] = useConfirmEmailChangeMutation();
+  const [requestPhoneChange, { isLoading: requestingPhone }] = useRequestPhoneChangeMutation();
+  const [confirmPhoneChange, { isLoading: confirmingPhone }] = useConfirmPhoneChangeMutation();
   const requestedSection = params.get("section");
   const section: Section = location.pathname.startsWith("/referrals")
     ? "referrals"
@@ -288,6 +300,13 @@ export default function ProfilePage() {
     );
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<UpdateProfileRequest>({});
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [streetAddress, setStreetAddress] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [phoneCode, setPhoneCode] = useState("");
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
+  const [phoneCodeSent, setPhoneCodeSent] = useState(false);
   const [notice, setNotice] = useState("");
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [mobileNavigation, setMobileNavigation] = useState(false);
@@ -308,13 +327,67 @@ export default function ProfilePage() {
       state: user.state || "",
       city: user.city || "",
     });
+    setContactEmail(user.email || "");
+    setContactPhone(user.phone || "");
+    setStreetAddress(user.address || "");
+    setEmailCode("");
+    setPhoneCode("");
+    setEmailCodeSent(false);
+    setPhoneCodeSent(false);
     setNotice("");
     setEditing(true);
+  };
+  const sendEmailChangeCode = async () => {
+    if (!user) return;
+    try {
+      await requestEmailChange({ userId: user.id, email: contactEmail.trim() }).unwrap();
+      setEmailCodeSent(true);
+      setNotice("We sent a verification code to your new email address.");
+    } catch {
+      setNotice("We couldn't send an email verification code. Check the address and try again.");
+    }
+  };
+  const verifyEmailChange = async () => {
+    if (!user) return;
+    try {
+      await confirmEmailChange({ userId: user.id, email: contactEmail.trim(), code: emailCode.trim() }).unwrap();
+      await refetch();
+      setEmailCodeSent(false);
+      setEmailCode("");
+      setNotice("Email address updated.");
+    } catch {
+      setNotice("We couldn't verify that email code. Check it and try again.");
+    }
+  };
+  const sendPhoneChangeCode = async () => {
+    if (!user) return;
+    try {
+      await requestPhoneChange({ userId: user.id, phone: contactPhone.trim() }).unwrap();
+      setPhoneCodeSent(true);
+      setNotice("We sent a verification code to your new phone number.");
+    } catch {
+      setNotice("We couldn't send a phone verification code. Check the number and try again.");
+    }
+  };
+  const verifyPhoneChange = async () => {
+    if (!user) return;
+    try {
+      await confirmPhoneChange({ userId: user.id, phone: contactPhone.trim(), code: phoneCode.trim() }).unwrap();
+      await refetch();
+      setPhoneCodeSent(false);
+      setPhoneCode("");
+      setNotice("Phone number updated.");
+    } catch {
+      setNotice("We couldn't verify that phone code. Check it and try again.");
+    }
   };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
       await updateProfile(form).unwrap();
+      if (user && streetAddress.trim() !== (user.address || "").trim()) {
+        await updateUserDetails({ userId: user.id, address: streetAddress.trim() }).unwrap();
+      }
       await refetch();
       setEditing(false);
       setNotice("Your profile has been updated.");
@@ -667,7 +740,7 @@ export default function ProfilePage() {
       )}
       {editing && (
         <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold">Edit Profile</h2>
               <button
@@ -711,13 +784,13 @@ export default function ProfilePage() {
                   />
                 </label>
               ))}
-              <p className="sm:col-span-2 text-xs text-gray-500">
-                Email, phone and street address cannot be changed from this
-                form.
-              </p>
+              <label className="text-xs font-medium text-gray-600 sm:col-span-2">
+                Full street address
+                <textarea rows={2} value={streetAddress} onChange={(event) => setStreetAddress(event.target.value)} className="mt-1 block w-full resize-y rounded-lg border border-gray-200 p-3 text-sm outline-none focus:border-green-500" />
+              </label>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || savingAddress}
                 className="rounded-lg bg-[#27ae60] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2"
               >
                 {saving ? (
@@ -727,6 +800,40 @@ export default function ProfilePage() {
                 )}
               </button>
             </form>
+            {notice && (
+              <p role="status" className="mt-3 rounded-lg bg-[#f3faf6] px-3 py-2 text-sm leading-5 text-[#147a45]">
+                {notice}
+              </p>
+            )}
+            <div className="mt-6 border-t border-gray-100 pt-5">
+              <h3 className="text-sm font-semibold text-gray-900">Contact details</h3>
+              <p className="mt-1 text-xs leading-5 text-gray-500">
+                Email and phone changes are saved after you verify a code sent to the new contact.
+              </p>
+              <div className="mt-4 grid gap-4">
+                <div className="min-w-0 rounded-xl bg-gray-50 p-4">
+                  <label className="flex items-center gap-2 text-xs font-medium text-gray-600">
+                    <Mail size={15} /> Email address
+                  </label>
+                  <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
+                    <input type="email" autoComplete="email" value={contactEmail} onChange={(event) => { setContactEmail(event.target.value); setEmailCodeSent(false); }} className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-500" />
+                    <button type="button" disabled={requestingEmail || !contactEmail.trim() || contactEmail.trim().toLowerCase() === user?.email?.toLowerCase()} onClick={sendEmailChangeCode} className="min-h-11 w-full whitespace-normal rounded-lg bg-[#e8f5ee] px-4 py-2 text-sm font-semibold leading-5 text-[#147a45] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">{requestingEmail ? "Sending…" : emailCodeSent ? "Code sent" : "Send code"}</button>
+                  </div>
+                  {emailCodeSent && <div className="mt-2 flex flex-col gap-2 sm:flex-row"><input inputMode="numeric" autoComplete="one-time-code" aria-label="Email verification code" value={emailCode} onChange={(event) => setEmailCode(event.target.value)} placeholder="Verification code" className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-500" /><button type="button" disabled={confirmingEmail || !emailCode.trim()} onClick={verifyEmailChange} className="min-h-11 w-full rounded-lg bg-[#085e55] px-4 py-2 text-sm font-semibold leading-5 text-white disabled:opacity-50 sm:w-auto">{confirmingEmail ? "Verifying…" : "Verify email"}</button></div>}
+                </div>
+                <div className="min-w-0 rounded-xl bg-gray-50 p-4">
+                  <label className="flex items-center gap-2 text-xs font-medium text-gray-600">
+                    <Phone size={15} /> Phone number
+                  </label>
+                  <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
+                    <input type="tel" autoComplete="tel" value={contactPhone} onChange={(event) => { setContactPhone(event.target.value); setPhoneCodeSent(false); }} className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-500" />
+                    <button type="button" disabled={requestingPhone || !contactPhone.trim() || contactPhone.trim() === user?.phone} onClick={sendPhoneChangeCode} className="min-h-11 w-full whitespace-normal rounded-lg bg-[#e8f5ee] px-4 py-2 text-sm font-semibold leading-5 text-[#147a45] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">{requestingPhone ? "Sending…" : phoneCodeSent ? "Code sent" : "Send code"}</button>
+                  </div>
+                  {phoneCodeSent && <div className="mt-2 flex flex-col gap-2 sm:flex-row"><input inputMode="numeric" autoComplete="one-time-code" aria-label="Phone verification code" value={phoneCode} onChange={(event) => setPhoneCode(event.target.value)} placeholder="Verification code" className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-500" /><button type="button" disabled={confirmingPhone || !phoneCode.trim()} onClick={verifyPhoneChange} className="min-h-11 w-full rounded-lg bg-[#085e55] px-4 py-2 text-sm font-semibold leading-5 text-white disabled:opacity-50 sm:w-auto">{confirmingPhone ? "Verifying…" : "Verify phone"}</button></div>}
+                </div>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-gray-500">Your saved profile address is separate from the delivery address chosen at checkout.</p>
+            </div>
           </div>
         </div>
       )}

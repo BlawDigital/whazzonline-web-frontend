@@ -150,6 +150,14 @@ export const authApi = createApi({
       }),
       invalidatesTags: ["CurrentUser", "MyInterests"],
     }),
+    updateUserDetails: builder.mutation<any, { userId: string; address: string }>({
+      query: ({ userId, address }) => ({
+        url: `/users/${userId}`,
+        method: "PATCH",
+        body: { address },
+      }),
+      invalidatesTags: ["CurrentUser"],
+    }),
     requestEmailChange: builder.mutation<
       { message: string },
       { userId: string; email: string }
@@ -168,6 +176,27 @@ export const authApi = createApi({
         url: `/auth/users/${userId}/email/confirm-change`,
         method: "POST",
         body: { email, code },
+      }),
+      invalidatesTags: ["CurrentUser"],
+    }),
+    requestPhoneChange: builder.mutation<
+      { message: string },
+      { userId: string; phone: string }
+    >({
+      query: ({ userId, phone }) => ({
+        url: `/auth/users/${userId}/phone/request-change`,
+        method: "POST",
+        body: { phone },
+      }),
+    }),
+    confirmPhoneChange: builder.mutation<
+      any,
+      { userId: string; phone: string; code: string }
+    >({
+      query: ({ userId, phone, code }) => ({
+        url: `/auth/users/${userId}/phone/confirm-change`,
+        method: "POST",
+        body: { phone, code },
       }),
       invalidatesTags: ["CurrentUser"],
     }),
@@ -329,8 +358,11 @@ export const {
   useLoginMutation,
   useGetCurrentUserQuery,
   useUpdateProfileMutation,
+  useUpdateUserDetailsMutation,
   useRequestEmailChangeMutation,
   useConfirmEmailChangeMutation,
+  useRequestPhoneChangeMutation,
+  useConfirmPhoneChangeMutation,
   useLazyGetInterestsQuery,
   useLazyGetMyInterestsQuery,
   useUploadAvatarMutation,

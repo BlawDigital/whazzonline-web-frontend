@@ -43,7 +43,7 @@ export default function OfferCard({
           src={image}
           kind="product"
           alt={imageAlt}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
         />
 
         {badge && (
