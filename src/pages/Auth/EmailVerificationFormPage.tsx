@@ -277,7 +277,7 @@ export default function EmailVerificationFormPage() {
       });
     } catch (err: unknown) {
       const apiError = err as ApiError;
-      console.error("Email verification/registration/login failed:", apiError);
+      console.error("Email verification, registration, or login failed:", apiError);
       const message = apiError.data?.message;
       if (Array.isArray(message)) {
         setError(message.join(", "));

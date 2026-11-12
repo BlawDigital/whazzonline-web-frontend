@@ -203,7 +203,7 @@ describe("story playback in the viewer", () => {
     }
     expect(close).toHaveBeenCalledTimes(1);
   });
-  it("supports right/left taps, swipes, and hold-to-pause without dismissing the viewer", async () => {
+  it("supports taps on both sides, swipes, and hold-to-pause without dismissing the viewer", async () => {
     const close = await render([post("a1"), post("a2"), post("b1", "b")]);
     await pointer("pointerdown", 250);
     await pointer("pointerup", 250);

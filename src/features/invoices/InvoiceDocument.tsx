@@ -184,7 +184,7 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
       )}
       {invoice.status === "VOID" && (
         <p className="mt-7 text-sm text-red-600">
-          Cancelled / expired. Do not send payment.
+          Cancelled or expired. Do not send payment.
         </p>
       )}
       {invoice.paymentIssue && (

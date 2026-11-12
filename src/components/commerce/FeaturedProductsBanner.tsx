@@ -68,7 +68,7 @@ export function FeaturedProductsBanner({ products }: { products: Product[] }) {
                 <ChevronLeft size={17} />
               </button>
               <span className="text-xs">
-                {index + 1} / {products.length}
+                {index + 1} of {products.length}
               </span>
               <button
                 type="button"

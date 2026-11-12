@@ -180,7 +180,7 @@ export function InvoiceBuyerFlow({ invoice }: { invoice: Invoice }) {
         </h1>
         <p className="mt-2 text-sm text-[#777]">
           Attach your transfer receipt and fill in the transaction
-          description/reference.
+          description or reference.
         </p>
         <form
           onSubmit={(event) => void submit(event)}

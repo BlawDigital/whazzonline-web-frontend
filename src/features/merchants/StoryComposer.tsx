@@ -408,7 +408,7 @@ export function StoryComposer({
             }}
             className="rounded-full border border-white/30 px-5 py-3"
           >
-            Retake / upload again
+            Retake
           </button>
           {music && (
             <button

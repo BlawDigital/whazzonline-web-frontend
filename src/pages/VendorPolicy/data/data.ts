@@ -9,7 +9,7 @@ export const policySections: PolicySection[] = [
 1.2 These Vendor Terms sit alongside the Terms of Service and all Policies. If they conflict on a selling matter, these Vendor Terms prevail.
 
 1.3 Eligibility and KYB: To sell you must provide, and keep current:
-for businesses: CAC certificate and status report, TIN, director/proprietor ID and a business bank account in the registered name;
+for businesses: CAC certificate and status report, TIN, director or proprietor ID and a business bank account in the registered name;
 for individuals and Artisans: valid government ID, NIN, proof of address and a bank account in your own name;
 any licence, permit or certification your category requires (e.g. NAFDAC registration for food, drugs and cosmetics; SON conformity for regulated products).
 
@@ -118,7 +118,7 @@ export const cookieData3Col: CookieRow3Col[] = [
     examples: "Send stock under our inbound rules; pay storage fees; we are responsible for stock while in our custody"
   },
   {
-    model: "Pickup/ walk in (location-based marketplaces)",
+    model: "Pickup or walk-in (location-based marketplaces)",
     description: "Buyer collects",
     examples: "Hold the item for [3] days; verify the pickup code"
   }
@@ -134,12 +134,12 @@ export const cookieData2Col: CookieRow2Col[] = [
     description: "Below 5%"
   },
   {
-    metric: "Valid  return/complain rate ",
+    metric: "Valid return or complaint rate",
     description: "Below 3%"
   },
   {
     metric: "Average rating",
-    description: "4.0/5 or higher"
+    description: "4.0 or higher out of 5"
   },
   {
     metric: "Response time to buyer messages",

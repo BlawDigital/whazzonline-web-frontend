@@ -32,7 +32,7 @@ describe("getApiErrorMessage", () => {
   it("translates known authentication responses", () => {
     expect(
       getApiErrorMessage(
-        { status: 401, data: { message: "Invalid email/phone or password." } },
+        { status: 401, data: { message: "Invalid email, phone number, or password." } },
         "Unable to sign in.",
       ),
     ).toBe(

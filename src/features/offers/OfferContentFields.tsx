@@ -34,7 +34,7 @@ export function OfferContentFields({
           onChange={(e) => onName(e.target.value)}
           placeholder={'e.g. "50% off all ankara fabric this weekend only"'}
         />
-        <span className="mt-2 block text-[11px]">{name.length}/60</span>
+        <span className="mt-2 block text-[11px]">{name.length} of 60 characters</span>
       </label>
       <label className="block text-xs">
         Offer description <span className="text-gray-400">(optional)</span>
@@ -45,7 +45,7 @@ export function OfferContentFields({
           onChange={(e) => onDescription(e.target.value)}
           placeholder="type here"
         />
-        <span className="mt-2 block text-[11px]">{description.length}/200</span>
+        <span className="mt-2 block text-[11px]">{description.length} of 200 characters</span>
       </label>
       <div>
         <h3 className="mb-4 text-xs">Media</h3>

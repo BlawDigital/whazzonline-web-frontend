@@ -89,7 +89,7 @@ export function WalletSection({ userId }: { userId: string }) {
           <button onClick={() => setHistory(false)} className="text-[#24b565]">
             Wallet
           </button>
-          <span className="mx-3 text-gray-400">/</span>
+          <span className="mx-3 text-gray-400">›</span>
           <span className="text-gray-500">Transaction History</span>
         </nav>
       ) : null}
@@ -179,7 +179,7 @@ export function WalletSection({ userId }: { userId: string }) {
             to="/profile/wallet-pin"
             className="mb-6 inline-block rounded-full border border-gray-200 px-5 py-3 text-sm text-[#22b162]"
           >
-            Set / change wallet PIN
+            Wallet PIN settings
           </Link>
         )}
         {history && (
@@ -252,7 +252,7 @@ export function WalletSection({ userId }: { userId: string }) {
               <ChevronLeft size={17} />
             </button>
             <span className="px-3 py-2 text-sm">
-              {page} / {pages}
+              {page} of {pages}
             </span>
             <button
               aria-label="Next page"
