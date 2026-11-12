@@ -7,9 +7,8 @@ import { getApiErrorMessage } from "../../core/api/getApiErrorMessage";
 import { sellerRequest } from "../seller/api/sellerApi";
 import { orderReference } from "../orders/orderPresentation";
 import { notificationTime } from "./notificationModel";
-import {
-  pendingTrustees,
-  TRUSTEE_REASON,
+import {pendingTrustees,
+TRUSTEE_REASON,
   type TrusteePrompt,
 } from "./pendingTrustees";
 import "./trusteePrompts.css";
@@ -204,7 +203,7 @@ export function TrusteePrompts({ token }: { token: string }) {
               {notificationTime(current.confirmedAt)}
             </time>
           </div>
-          <p className="mt-2 max-w-[720px] text-sm leading-snug sm:text-[18px]">
+          <p className="mt-2 max-w-180 text-sm leading-snug sm:text-[18px]">
             You’ve confirmed that your order from {current.merchantName} has
             arrived.
             <br className="hidden sm:block" /> Would you like to add this
