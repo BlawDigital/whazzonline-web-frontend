@@ -3,7 +3,7 @@ import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { BrandLogo } from "../../../../components/branding/BrandLogo";
 const columns = [
   {
-    title: "Marketplace",
+    title: "MARKETPLACE",
     links: [
       ["Buy on Whazzonline", "/vendors"],
       ["Sell on Whazzonline", "/sell"],

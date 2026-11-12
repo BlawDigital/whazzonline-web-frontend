@@ -33,7 +33,7 @@ export function ProductPreview({
               src={images[image]}
               kind="product"
               alt={product.name}
-              className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
             />
           </div>
           <div className="preview-thumbnails flex gap-3 overflow-x-auto py-3 [&_button]:h-16 [&_button]:w-16 [&_button]:shrink-0 [&_button]:overflow-hidden [&_button]:rounded-xl [&_button]:border-2 [&_button]:border-gray-100 [&_button.active]:border-[#22b162] [&_img]:h-full [&_img]:w-full [&_img]:object-contain sm:[&_button]:h-20 sm:[&_button]:w-20">
