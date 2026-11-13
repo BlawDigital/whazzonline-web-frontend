@@ -82,8 +82,8 @@ export function StoryViewer({
   } | null>(null);
   const backdropPress = useRef(false);
   const close = useRef(onClose),
-    advance = useRef(() => {}),
-    previous = useRef(() => {});
+    advance = useRef(() => { }),
+    previous = useRef(() => { });
   const post = stories[index];
   const activeId = useRef(post?.id);
   const currentIndex = useRef(index);
@@ -463,7 +463,11 @@ export function StoryViewer({
             </Link>
           )}
         </div>
-        <p className="sr-only">{post.caption}</p>
+        {post.caption?.trim() && (
+          <div className="whazz-story-caption absolute inset-x-5 bottom-[100px] z-10 mx-auto max-w-[90%] rounded-xl bg-black/55 px-4 py-3 text-center text-sm leading-relaxed text-white whitespace-pre-wrap break-words max-h-[25%] overflow-y-auto">
+            {post.caption}
+          </div>
+        )}
         {!ready && !failed && (
           <p
             role="status"

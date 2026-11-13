@@ -29,8 +29,8 @@ export function OfferBanner({ offer }: { offer: Offer }) {
           kind="vendor"
           src={assetUrl(
             offer.mediaUrls?.[0] ||
-              offer.vendorProfile?.bannerUrl ||
-              offer.products[0]?.imageUrls[0],
+            offer.vendorProfile?.bannerUrl ||
+            offer.products[0]?.imageUrls[0],
           )}
           alt={offer.name || "Offer preview"}
           className="absolute inset-0 h-full w-full object-cover"
@@ -82,15 +82,46 @@ export function OfferProductPreview({
   const status = offerStatus(offer, now);
   return (
     <div className="mx-auto w-full max-w-[540px]">
+
+      {/* Vendor information */}
+      {offer.vendorProfile && (
+        <div className="mb-5 flex items-center gap-3">
+          <MediaImage
+            kind="avatar"
+            src={assetUrl(offer.vendorProfile.logoUrl)}
+            alt={offer.vendorProfile.storeName || "Vendor"}
+            className="h-12 w-12 shrink-0 rounded-full border border-gray-200 bg-white object-cover"
+          />
+
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold uppercase">
+              {offer.vendorProfile.storeName}
+            </p>
+
+            <p className="mt-1 truncate text-xs text-gray-500">
+              {offer.vendorProfile.category}
+              {offer.vendorProfile.city
+                ? ` · ${offer.vendorProfile.city}`
+                : ""}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Offer title */}
       <h2 className="mb-4 text-2xl font-medium">
         {offer.name || offerLabels[offer.type]}
       </h2>
-      <MediaImage
-        kind="product"
-        src={assetUrl(images[imageIndex] || images[0])}
-        alt={product.name}
-        className="aspect-[1.25] w-full rounded-[24px] border border-[#f0f0f0] bg-[#f7f7f7] object-contain p-8"
-      />
+
+      {/* Product image */}
+      <div className="relative aspect-[1.25] w-full overflow-hidden rounded-[24px] border border-[#f0f0f0] bg-[#f7f7f7]">
+        <MediaImage
+          kind="product"
+          src={assetUrl(images[imageIndex] || images[0])}
+          alt={product.name}
+          className="h-full w-full object-cover"
+        />
+      </div>
       {images.length > 1 && (
         <div className="mx-auto mt-3 grid max-w-[480px] grid-cols-4 gap-3">
           {images.map((src, i) => (
@@ -106,7 +137,7 @@ export function OfferProductPreview({
                 kind="product"
                 src={assetUrl(src)}
                 alt=""
-                className="h-full w-full object-contain p-3"
+                className="h-full w-full object-cover"
               />
             </button>
           ))}
@@ -164,9 +195,9 @@ export function OfferProductPreview({
             {status === "DRAFT"
               ? "Starts after publishing"
               : offerCountdown(
-                  status === "SCHEDULED" ? offer.startsAt : offer.endsAt,
-                  now,
-                )}
+                status === "SCHEDULED" ? offer.startsAt : offer.endsAt,
+                now,
+              )}
           </p>
         </div>
       </div>
