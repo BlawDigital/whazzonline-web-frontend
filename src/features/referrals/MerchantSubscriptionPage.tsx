@@ -189,7 +189,7 @@ export default function MerchantSubscriptionPage() {
                 onClick={() => window.print()}
                 className="mt-6 rounded-full bg-[#22b162] px-5 py-3 text-sm text-white print:hidden"
               >
-                Print / Save receipt as PDF
+                Print receipt
               </button>
             </section>
           )}

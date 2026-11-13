@@ -87,7 +87,7 @@ export function OfferProductPicker({
         filters={["All", "In Stock", "Best Sellers", "Low Stock"]}
       >
         <div className="ml-auto flex items-center gap-4 text-xs text-[#748090]">
-          <span aria-live="polite">{selected.length}/50</span>
+          <span aria-live="polite">{selected.length} of 50 selected</span>
           <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"

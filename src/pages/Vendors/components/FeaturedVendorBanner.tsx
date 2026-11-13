@@ -65,7 +65,7 @@ export function FeaturedVendorBanner({ vendors }: { vendors: Vendor[] }) {
                 <ChevronLeft size={17} />
               </button>
               <span className="text-xs">
-                {index + 1} / {vendors.length}
+                {index + 1} of {vendors.length}
               </span>
               <button
                 type="button"

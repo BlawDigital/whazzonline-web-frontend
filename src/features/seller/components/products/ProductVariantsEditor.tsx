@@ -53,7 +53,7 @@ export function ProductVariantsEditor({
               />
             </label>
             <label>
-              Size / dimensions
+              Size or dimensions
               <input
                 maxLength={80}
                 placeholder="6.7 inches, 120 cm, XL…"
@@ -62,7 +62,7 @@ export function ProductVariantsEditor({
               />
             </label>
             <label>
-              Option / add-on
+              Option or add-on
               <input
                 maxLength={80}
                 placeholder="With charger, gift box…"
