@@ -20,8 +20,8 @@ function knownSafeMessage(message: string) {
   const value = message.toLowerCase();
 
   if (
-    value.includes("invalid email/phone") ||
-    value.includes("invalid email or password")
+    value.includes("invalid email") &&
+    (value.includes("phone") || value.includes("password"))
   ) {
     return "Those login details do not match an account. Check them and try again.";
   }

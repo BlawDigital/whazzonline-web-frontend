@@ -671,7 +671,7 @@ export default function ProfilePage() {
                   className="mt-6 flex items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm"
                 >
                   <LockKeyhole size={20} />
-                  <span className="flex-1">Set / change wallet PIN</span>
+                  <span className="flex-1">Wallet PIN settings</span>
                   <ChevronRight size={18} />
                 </Link>
               )}

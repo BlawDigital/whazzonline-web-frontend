@@ -35,7 +35,7 @@ export function MessageBubble({
               to={`/invoices/${message.invoiceId}`}
               className="mb-3 block rounded-lg border border-current/20 px-3 py-2 text-sm font-semibold"
             >
-              View invoice / receipt ›
+              Invoice ›
             </Link>
           )}
           {message.orderId && (
