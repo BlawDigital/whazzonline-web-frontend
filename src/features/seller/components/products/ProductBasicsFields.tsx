@@ -26,6 +26,36 @@ export function ProductBasicsFields({ draft, change }: Props) {
           onChange={(event) => change("name", event.target.value)}
         />
       </label>
+      <div className="grid grid-cols-2 gap-[18px] max-[800px]:gap-[10px]">
+        <label className="seller-field block mt-[22px] text-[13px] leading-[1.5]">
+          Brand (optional)
+          <input
+            maxLength={80}
+            placeholder="e.g. Apple"
+            value={draft.brand}
+            onChange={(event) => change("brand", event.target.value)}
+            className="mt-2 w-full rounded-[9px] px-3 py-3"
+          />
+        </label>
+        <label className="seller-field block mt-[22px] text-[13px] leading-[1.5]">
+          Condition
+          <select
+            value={draft.condition}
+            onChange={(event) =>
+              change(
+                "condition",
+                event.target.value as ProductDraft["condition"],
+              )
+            }
+            className="mt-2 w-full rounded-[9px] px-3 py-3"
+          >
+            <option value="">Not specified</option>
+            <option value="NEW">New</option>
+            <option value="USED">Used</option>
+            <option value="REFURBISHED">Refurbished</option>
+          </select>
+        </label>
+      </div>
       <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
         Description
         <textarea
