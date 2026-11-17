@@ -33,21 +33,48 @@ export default function SellerProductPage() {
     quantity: 0,
     variants: [] as Variant[],
   });
-  async function act(action: "save" | "archive" | "delete" | "activate") {
+  async function act(
+    action: "save" | "delete" | "publish" | "unpublish" | "draft",
+  ) {
     if (!product) return;
     setBusy(true);
     setError("");
     try {
-      await sellerRequest(
-        `/vendors/${user.id}/products/${product.id}${action === "archive" ? "/archive" : action === "activate" ? "/activate" : ""}`,
-        token,
-        action === "save" ? "PATCH" : action === "delete" ? "DELETE" : "POST",
-        action === "save" ? form : undefined,
-      );
-      if (action !== "save") navigate("/seller/shop");
-      else {
-        setEditing(false);
+      if (
+        action === "publish" ||
+        action === "unpublish" ||
+        action === "draft"
+      ) {
+        await sellerRequest(
+          `/vendors/${user.id}/products/bulk`,
+          token,
+          "PATCH",
+          {
+            action:
+              action === "publish"
+                ? "PUBLISH"
+                : action === "unpublish"
+                  ? "UNPUBLISH"
+                  : "DRAFT",
+            productIds: [product.id],
+          },
+        );
         reload();
+      } else {
+        await sellerRequest(
+          `/vendors/${user.id}/products/${product.id}`,
+          token,
+          action === "save" ? "PATCH" : "DELETE",
+          action === "save" ? form : undefined,
+        );
+        if (action === "delete") navigate("/seller/shop");
+        else {
+          setEditing(false);
+          reload();
+        }
+      }
+      if (action === "save") {
+        setEditing(false);
       }
     } catch (cause) {
       setError(
@@ -85,7 +112,11 @@ export default function SellerProductPage() {
       <Link to="/seller/shop">← Back to shop</Link>
       <div className="my-5 flex items-center justify-between gap-3">
         <span className="text-sm text-gray-500">
-          {product.status === "ARCHIVED" ? "Archived product" : "Live product"}
+          {product.status === "ACTIVE"
+            ? "Published product"
+            : product.status === "ARCHIVED"
+              ? "Unpublished product"
+              : "Draft product"}
         </span>
         <details
           className="relative"
@@ -129,17 +160,33 @@ export default function SellerProductPage() {
             >
               {editing ? "Cancel editing" : "Edit product"}
             </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() =>
-                void act(product.status === "ARCHIVED" ? "activate" : "archive")
-              }
-            >
-              {product.status === "ARCHIVED"
-                ? "Restore product"
-                : "Archive product"}
-            </button>
+            {product.status !== "ACTIVE" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void act("publish")}
+              >
+                Publish product
+              </button>
+            )}
+            {product.status !== "DRAFT" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void act("draft")}
+              >
+                Save as draft
+              </button>
+            )}
+            {product.status !== "ARCHIVED" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void act("unpublish")}
+              >
+                Unpublish product
+              </button>
+            )}
             <button
               type="button"
               className="text-red-700"
