@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { sellerRequest } from "../../api/sellerApi";
 import type { SellerProduct } from "../../types/seller";
+
 export function ProductOfferEditor({
   product,
   userId,
@@ -21,31 +22,49 @@ export function ProductOfferEditor({
   const [internalEditing, setInternalEditing] = useState(false);
   const editing = open ?? internalEditing;
   const setEditing = onOpenChange ?? setInternalEditing;
-  const [price, setPrice] = useState(String(product.promoPrice ?? ""));
+  const [price, setPrice] = useState(String(product.unitPrice));
   const [duration, setDuration] = useState(24);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
+
     try {
+      const offerPrice = Number(price);
+      if (!Number.isFinite(offerPrice) || offerPrice < 1) {
+        throw new Error("Enter a valid offer price.");
+      }
+      if (offerPrice >= product.unitPrice) {
+        throw new Error("The offer price must be lower than the normal price.");
+      }
+
       await sellerRequest(
-        `/vendors/${userId}/products/${product.id}/offer`,
+        `/vendors/${userId}/offers`,
         token,
         "POST",
-        { promoPrice: Number(price), durationHours: duration },
+        {
+          productIds: [product.id],
+          type: "PRICE_DISCOUNT",
+          discountType: "FIXED_AMOUNT",
+          discountValue: product.unitPrice - offerPrice,
+          durationHours: duration,
+          intent: "PUBLISH",
+        },
       );
       setEditing(false);
       onSaved();
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Unable to update promotion.",
+        cause instanceof Error ? cause.message : "Unable to create this offer.",
       );
     } finally {
       setBusy(false);
     }
   }
+
   return (
     <section>
       {!hideTrigger && (
@@ -53,16 +72,12 @@ export function ProductOfferEditor({
           className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] button-outline"
           disabled={product.status !== "ACTIVE"}
           onClick={() => {
-            setPrice(String(product.promoPrice ?? ""));
+            setPrice(String(product.unitPrice));
             setEditing(!editing);
             setError("");
           }}
         >
-          {editing
-            ? "Cancel promotion editing"
-            : product.promoPrice
-              ? "Edit promotion"
-              : "Add promotion"}
+          {editing ? "Cancel offer editing" : "Create offer"}
         </button>
       )}
       {editing && (
@@ -71,7 +86,7 @@ export function ProductOfferEditor({
           onSubmit={(e) => void save(e)}
         >
           <label>
-            Promo price (₦)
+            Offer price (₦)
             <input
               type="number"
               required
@@ -97,7 +112,7 @@ export function ProductOfferEditor({
             className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] green"
             disabled={busy}
           >
-            {busy ? "Saving…" : "Save promotion"}
+            {busy ? "Creating…" : "Create offer"}
           </button>
         </form>
       )}

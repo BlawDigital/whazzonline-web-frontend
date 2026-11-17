@@ -21,9 +21,6 @@ const emptyDraft: ProductDraft = {
   description: "",
   price: "",
   quantity: 3,
-  promoEnabled: false,
-  promoPrice: "",
-  promoDuration: 24,
   specifications: [],
   variants: [],
   images: [],
@@ -185,7 +182,6 @@ export default function AddProductPage() {
     category: draft.subCategory2 || draft.subCategory1,
     description: draft.description,
     unitPrice: Number(draft.price),
-    promoPrice: draft.promoEnabled ? Number(draft.promoPrice) : undefined,
     quantity: draft.quantity,
     variants: draft.variants,
     specifications: Object.fromEntries(

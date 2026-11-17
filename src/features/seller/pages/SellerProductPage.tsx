@@ -24,7 +24,6 @@ export default function SellerProductPage() {
     (p) => p.id === productId && p.status !== "DELETED",
   );
   const [editing, setEditing] = useState(false);
-  const [promotionEditing, setPromotionEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -125,7 +124,6 @@ export default function SellerProductPage() {
                       imageIndexes: v.imageIndexes ?? [],
                     })),
                   });
-                setPromotionEditing(false);
                 setEditing(!editing);
               }}
             >
@@ -141,20 +139,6 @@ export default function SellerProductPage() {
               {product.status === "ARCHIVED"
                 ? "Restore product"
                 : "Archive product"}
-            </button>
-            <button
-              type="button"
-              disabled={busy || product.status !== "ACTIVE"}
-              onClick={() => {
-                setEditing(false);
-                setPromotionEditing(!promotionEditing);
-              }}
-            >
-              {promotionEditing
-                ? "Cancel promotion editing"
-                : product.promoPrice
-                  ? "Edit promotion"
-                  : "Add promotion"}
             </button>
             <button
               type="button"
@@ -175,9 +159,6 @@ export default function SellerProductPage() {
         userId={user.id}
         token={token}
         onSaved={reload}
-        open={promotionEditing}
-        onOpenChange={setPromotionEditing}
-        hideTrigger
       />
       {error && (
         <p
