@@ -82,7 +82,7 @@ export function OfferProductPreview({
   const status = offerStatus(offer, now);
   return (
     <div className="mx-auto w-full max-w-135">
-
+{/* Pushing */}
       {offer.vendorProfile && (
         <Link
           to={`/vendors/${encodeURIComponent(offer.vendorProfile.userId)}`}
