@@ -15,7 +15,7 @@ import { OfferPrice } from "./OfferShared";
 export function OfferBanner({ offer }: { offer: Offer }) {
   const now = useOfferClock();
   return (
-    <article className="mx-auto w-full max-w-[680px] overflow-hidden rounded-[18px] bg-[#0a785e] text-white">
+    <article className="mx-auto w-full max-w-170 overflow-hidden rounded-[18px] bg-[#0a785e] text-white">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <h3 className="text-lg font-medium">
           {offer.name || offerLabels[offer.type]}
@@ -24,7 +24,7 @@ export function OfferBanner({ offer }: { offer: Offer }) {
           {offerTime(offer, now)}
         </span>
       </div>
-      <div className="relative flex min-h-[185px] flex-col justify-between bg-[#666] p-4">
+      <div className="relative flex min-h-46.25 flex-col justify-between bg-[#666] p-4">
         <MediaImage
           kind="vendor"
           src={assetUrl(
@@ -114,7 +114,7 @@ export function OfferProductPreview({
       </h2>
 
       {/* Product image */}
-      <div className="relative aspect-[1.25] w-full overflow-hidden rounded-[24px] border border-[#f0f0f0] bg-[#f7f7f7]">
+      <div className="relative aspect-[1.25] w-full overflow-hidden rounded-3xl border border-[#f0f0f0] bg-[#f7f7f7]">
         <MediaImage
           kind="product"
           src={assetUrl(images[imageIndex] || images[0])}
@@ -123,7 +123,7 @@ export function OfferProductPreview({
         />
       </div>
       {images.length > 1 && (
-        <div className="mx-auto mt-3 grid max-w-[480px] grid-cols-4 gap-3">
+        <div className="mx-auto mt-3 grid max-w-120 grid-cols-4 gap-3">
           {images.map((src, i) => (
             <button
               key={`${src}-${i}`}
