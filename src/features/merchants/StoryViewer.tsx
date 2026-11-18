@@ -396,10 +396,12 @@ export function StoryViewer({
               alt=""
               className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
             />
-            <div className="min-w-0">
+
+            <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-semibold">
                 {post.merchant.storeName}
               </p>
+
               <time
                 dateTime={post.createdAt}
                 className="block text-sm text-white/85"
@@ -408,6 +410,15 @@ export function StoryViewer({
               </time>
             </div>
           </div>
+
+          {/* Story title: left-aligned, below store details */}
+          {post.title?.trim() && (
+            <div className="mt-6 px-1">
+              <p className="text-left text-lg font-semibold leading-snug text-white whitespace-pre-wrap break-words">
+                {post.title}
+              </p>
+            </div>
+          )}
         </div>
         {renderDetails && (
           <div

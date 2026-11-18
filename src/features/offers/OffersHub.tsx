@@ -398,7 +398,7 @@ function OffersHubContent({
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
         <h2 className="text-xl font-semibold sm:text-2xl">
-          For Merchants saved as contact
+          For saved Merchants
         </h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Check out other offers from your saved contacts

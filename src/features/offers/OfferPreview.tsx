@@ -81,11 +81,13 @@ export function OfferProductPreview({
   const images = product.imageUrls || [];
   const status = offerStatus(offer, now);
   return (
-    <div className="mx-auto w-full max-w-[540px]">
+    <div className="mx-auto w-full max-w-135">
 
-      {/* Vendor information */}
       {offer.vendorProfile && (
-        <div className="mb-5 flex items-center gap-3">
+        <Link
+          to={`/vendors/${encodeURIComponent(offer.vendorProfile.userId)}`}
+          className="mb-5 flex items-center gap-3 rounded-xl transition-opacity hover:opacity-75"
+        >
           <MediaImage
             kind="avatar"
             src={assetUrl(offer.vendorProfile.logoUrl)}
@@ -105,7 +107,7 @@ export function OfferProductPreview({
                 : ""}
             </p>
           </div>
-        </div>
+        </Link>
       )}
 
       {/* Offer title */}
