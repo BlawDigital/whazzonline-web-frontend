@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Copy, Share2 } from "lucide-react";
+import { shareUrl } from "../sharing/shareUrl";
 export function ShareLink({ path, title }: { path: string; title: string }) {
   const [message, setMessage] = useState(""),
     [fallback, setFallback] = useState(false);
-  const url = new URL(path, window.location.origin).href;
+  const url = shareUrl(path);
   async function share(copy = false) {
     try {
       if (!copy && navigator.share) await navigator.share({ title, url });

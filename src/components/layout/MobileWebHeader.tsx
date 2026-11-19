@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bell, Menu, Search, ShoppingCart, X, UserRound } from "lucide-react";
+import { Bell, Menu, Search, ShoppingBag, ShoppingCart, X, UserRound } from "lucide-react";
 
 import vendorIcon from "../../assets/images/vendor.png";
 import cart from "../../assets/images/cart.png";
@@ -211,6 +211,8 @@ export function MobileWebHeader({
                     alt=""
                     className="w-[19px] h-[19px] object-contain brightness-0 invert"
                   />
+                ) : link.label === "Your Shop" ? (
+                  <ShoppingBag size={19} />
                 ) : (
                   <UserRound size={19} />
                 )}
