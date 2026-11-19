@@ -63,11 +63,12 @@ export function MobileWebHeader({
       to: "/notifications",
       count: data?.unreadCount ?? 0,
     },
-    {
-      label: "Your profile",
-      to: merchant ? "/seller/shop" : "/profile",
-      count: 0,
-    },
+    ...(merchant
+      ? [
+          { label: "Your Shop", to: "/seller/shop", count: 0 },
+          { label: "Your profile", to: "/profile", count: 0 },
+        ]
+      : [{ label: "Your profile", to: "/profile", count: 0 }]),
   ];
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -95,7 +96,7 @@ export function MobileWebHeader({
           <BrandLogo />
         </Link>
         <Link
-          to={merchant ? "/seller/shop" : "/profile"}
+          to="/profile"
           aria-label="Your profile"
           className="ml-auto grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/15 text-sm font-semibold text-white"
         >
