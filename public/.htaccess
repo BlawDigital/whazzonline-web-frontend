@@ -1,17 +1,10 @@
-# Upload this hidden file with dist. Preserve any host-managed directives.
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ index.html [L]
-</IfModule>
+RewriteEngine On
 
-<IfModule mod_headers.c>
-  # SPA entry must revalidate; hashed Vite assets remain cacheable.
-  <FilesMatch "^(index\.html|site\.webmanifest)$">
-    Header set Cache-Control "no-cache, must-revalidate"
-  </FilesMatch>
-  <FilesMatch "-[A-Za-z0-9_-]{8,}\.(js|css)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-</IfModule>
+# Keeping public links on whazzonline.com. Social crawlers will be redirected to the
+# backend's small HTML preview document, while people continue to receive the
+# SPA for the same canonical URL.
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot) [NC]
+RewriteRule ^vendors/([^/]+)/products/([^/]+)/?$ https://api.whazzonline.com/share/products/$1/$2 [R=302,L,NE]
+
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot) [NC]
+RewriteRule ^vendors/([^/]+)/?$ https://api.whazzonline.com/share/vendors/$1 [R=302,L,NE]

@@ -13,6 +13,7 @@ import { StoreImagesEditor } from "./StoreImagesEditor";
 import { assetUrl, type Storefront } from "../../api/sellerApi";
 import { useEffect, useId, useRef, useState } from "react";
 import { profileMenuPosition } from "./profileMenuPosition";
+import { shareUrl } from "../../../../shared/sharing/shareUrl";
 export function StoreHero({
   store,
   token,
@@ -169,7 +170,7 @@ export function StoreHero({
                   onClick={() => {
                     void (async () => {
                       try {
-                        const url = `${window.location.origin}/vendors/${profile.userId}`;
+                        const url = shareUrl(`/vendors/${profile.userId}`);
                         if (navigator.share)
                           await navigator.share({
                             title: profile.storeName,
