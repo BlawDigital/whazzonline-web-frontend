@@ -8,3 +8,8 @@ RewriteRule ^vendors/([^/]+)/products/([^/]+)/?$ https://api.whazzonline.com/sha
 
 RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot) [NC]
 RewriteRule ^vendors/([^/]+)/?$ https://api.whazzonline.com/share/vendors/$1 [R=302,L,NE]
+
+# Serve the client router for real people opening a shared store or product link.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
