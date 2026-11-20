@@ -154,6 +154,7 @@ export function StoreProducts({
   const selectedVisible = products.filter((product) =>
     selectedIds.has(product.id),
   );
+  const selectionMode = selectedIds.size > 0;
   const allVisibleSelected =
     products.length > 0 && selectedVisible.length === products.length;
   const toggleProduct = (id: string) => {
@@ -390,15 +391,17 @@ export function StoreProducts({
                   longPressOpened.current = false;
                 }}
               >
-                <label className="absolute left-3 top-3 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white shadow-md">
-                  <input
-                    aria-label={`Select ${product.name}`}
-                    type="checkbox"
-                    checked={selectedIds.has(product.id)}
-                    onChange={() => toggleProduct(product.id)}
-                    className="h-5 w-5 cursor-pointer appearance-auto rounded-[5px] accent-[#085e55]"
-                  />
-                </label>
+                {selectionMode && (
+                  <label className="absolute left-3 top-3 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white shadow-md">
+                    <input
+                      aria-label={`Select ${product.name}`}
+                      type="checkbox"
+                      checked={selectedIds.has(product.id)}
+                      onChange={() => toggleProduct(product.id)}
+                      className="h-5 w-5 cursor-pointer appearance-auto rounded-[5px] accent-[#085e55]"
+                    />
+                  </label>
+                )}
                 <Link to={`/seller/products/${product.id}`}>
                   <MediaImage
                     src={product.imageUrls[0]}
@@ -472,6 +475,19 @@ export function StoreProducts({
           {actionMenu.ids.length > 0 && (
             <>
               <div className="my-1 border-t border-gray-100" />
+              {actionMenu.ids.length === 1 &&
+                !selectedIds.has(actionMenu.ids[0]) && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      toggleProduct(actionMenu.ids[0]);
+                      setActionMenu(null);
+                    }}
+                  >
+                    Select product
+                  </button>
+                )}
               {actionMenuItems(actionMenu.ids).map(
                 ({ action, label, danger }) => (
                   <button
