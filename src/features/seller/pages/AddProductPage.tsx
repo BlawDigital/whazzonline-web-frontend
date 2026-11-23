@@ -15,6 +15,8 @@ import {
 } from "../utils/productDraft";
 const emptyDraft: ProductDraft = {
   name: "",
+  brand: "",
+  condition: "",
   mainCategory: "",
   subCategory1: "",
   subCategory2: "",

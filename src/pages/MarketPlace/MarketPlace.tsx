@@ -7,6 +7,13 @@ import { useMarketplaceCatalog } from "../../hooks/useMarketplaceCatalog";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import { MediaImage } from "../../shared/media/MediaImage";
 import type { Product, Vendor } from "../../types/vendor";
+import { ProductFilterPanel } from "./ProductFilterPanel";
+import {
+  activeFilterCount,
+  emptyFilters,
+  filterProducts,
+  type ProductFilters,
+} from "./productFilters";
 
 const labels: Record<string, string> = {
   cars: "Cars",
@@ -76,11 +83,13 @@ export default function MarketplacePage() {
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(4);
+  const [filters, setFilters] = useState<ProductFilters>(emptyFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const categories = useMemo(
     () => ["all", ...new Set([...Object.keys(labels), ...products.map(group)])],
     [products],
   );
-  const selected = useMemo(
+  const searched = useMemo(
     () =>
       products.filter((product) => {
         if (category !== "all" && group(product) !== category) return false;
@@ -91,6 +100,14 @@ export default function MarketplacePage() {
       }),
     [category, products, search, vendors],
   );
+  const selected = useMemo(
+    () => filterProducts(searched, filters),
+    [searched, filters],
+  );
+  const changeFilters = (next: ProductFilters) => {
+    setFilters(next);
+    setVisibleCount(4);
+  };
   function categoryLabel(key: string) {
     if (key === "all") return "All";
     if (labels[key]) return labels[key];
@@ -154,65 +171,91 @@ export default function MarketplacePage() {
             vendors.some((v) => v.featuredProductId === p.id),
           )}
         />
-        {loading && (
-          <LoadingSkeleton
-            variant="cards"
-            count={8}
-            label="Loading products"
-            className="py-10"
-          />
-        )}
-        {error && (
-          <p role="alert" className="py-10 text-sm text-red-600">
-            {error}{" "}
-            <button type="button" className="underline" onClick={retry}>
-              Try again
-            </button>
-          </p>
-        )}
-        {!loading && !error && sections.length === 0 && (
-          <p className="py-10 text-sm text-gray-500">
-            No products are available in this category yet.
-          </p>
-        )}
-        {sections.map(({ key, items }) => (
-          <section
-            key={key}
-            className="mt-9 sm:mt-12"
-            aria-label={categoryLabel(key)}
+        <div className="mt-6 lg:flex lg:gap-8">
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((open) => !open)}
+            className="mb-3 rounded-full border border-gray-200 px-4 py-2 text-xs font-medium lg:hidden"
           >
-            <h2 className="text-xl font-semibold sm:text-2xl">
-              {key === "phones" ? "Smartphone deals" : categoryLabel(key)}
-            </h2>
-            {key === "phones" && (
-              <p className="mt-1 text-xs text-gray-500">
-                Explore the latest phone listings
+            {filtersOpen ? "Hide filters" : "Filters"}
+            {activeFilterCount(filters)
+              ? ` (${activeFilterCount(filters)})`
+              : ""}
+          </button>
+          <aside
+            className={`${filtersOpen ? "block" : "hidden"} mb-4 lg:mb-0 lg:block lg:w-64 lg:shrink-0`}
+          >
+            <ProductFilterPanel
+              products={searched}
+              filters={filters}
+              onChange={changeFilters}
+            />
+          </aside>
+          <div className="min-w-0 flex-1">
+            {loading && (
+              <LoadingSkeleton
+                variant="cards"
+                count={8}
+                label="Loading products"
+                className="py-10"
+              />
+            )}
+            {error && (
+              <p role="alert" className="py-10 text-sm text-red-600">
+                {error}{" "}
+                <button type="button" className="underline" onClick={retry}>
+                  Try again
+                </button>
               </p>
             )}
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
-              {items.slice(0, visibleCount).map((product) => (
-                <ProductTile
-                  key={product.id}
-                  product={product}
-                  vendor={vendors.find(
-                    (vendor) => vendor.id === product.vendorId,
-                  )}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
-        {sections.some(({ items }) => items.length > visibleCount) && (
-          <div className="mt-12 text-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((count) => count + 8)}
-              className="rounded-full border border-gray-200 px-7 py-3 text-xs font-medium hover:bg-gray-50"
-            >
-              View more products
-            </button>
+            {!loading && !error && sections.length === 0 && (
+              <p className="py-10 text-sm text-gray-500">
+                {activeFilterCount(filters)
+                  ? "No products match your filters."
+                  : "No products are available in this category yet."}
+              </p>
+            )}
+            {sections.map(({ key, items }) => (
+              <section
+                key={key}
+                className="mt-9 sm:mt-12"
+                aria-label={categoryLabel(key)}
+              >
+                <h2 className="text-xl font-semibold sm:text-2xl">
+                  {key === "phones" ? "Smartphone deals" : categoryLabel(key)}
+                </h2>
+                {key === "phones" && (
+                  <p className="mt-1 text-xs text-gray-500">
+                    Explore the latest phone listings
+                  </p>
+                )}
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+                  {items.slice(0, visibleCount).map((product) => (
+                    <ProductTile
+                      key={product.id}
+                      product={product}
+                      vendor={vendors.find(
+                        (vendor) => vendor.id === product.vendorId,
+                      )}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+            {sections.some(({ items }) => items.length > visibleCount) && (
+              <div className="mt-12 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((count) => count + 8)}
+                  className="rounded-full border border-gray-200 px-7 py-3 text-xs font-medium hover:bg-gray-50"
+                >
+                  View more products
+                </button>
+              </div>
+            )}
           </div>
-        )}
+        </div>
         <div className="mt-4 text-center">
           <button
             type="button"

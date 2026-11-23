@@ -33,15 +33,24 @@ export default function ReferralInvitationPage() {
               You’re invited to Whazzonline
             </h1>
             <p className="mt-3 text-sm leading-6 text-gray-500">
-              {data?.name} invited you to open your merchant store. Your first
-              subscription month is free.
+              {data?.name} invited you to Whazzonline. Shop with a free account,
+              or open a merchant store and get your first subscription month
+              free.
             </p>
-            <Link
-              to="/sell"
-              className="mt-6 inline-block rounded-full bg-[#21b163] px-8 py-3 text-sm font-semibold text-white"
-            >
-              Create a merchant account
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/onboarding"
+                className="inline-block rounded-full bg-[#21b163] px-8 py-3 text-sm font-semibold text-white"
+              >
+                Join as a shopper
+              </Link>
+              <Link
+                to="/sell"
+                className="inline-block rounded-full border border-[#21b163] px-8 py-3 text-sm font-semibold text-[#21b163]"
+              >
+                Create a merchant account
+              </Link>
+            </div>
           </div>
         )}
       </main>
