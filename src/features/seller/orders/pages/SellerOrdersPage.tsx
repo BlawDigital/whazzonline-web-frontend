@@ -5,8 +5,10 @@ import type { SellerOrder } from "../types";
 import { useSellerResource } from "../useSellerResource";
 import {
   matchesOrder,
+  itemsSummary,
   normalizeSellerOrder,
   orderDate,
+  statusLabels,
 } from "../orderPresentation";
 import {
   OrderError,
@@ -53,19 +55,25 @@ export default function SellerOrdersPage() {
         status={filter}
         onStatus={setFilter}
         statuses={[
-          { value: "pending", label: "Pending" },
+          { value: "pending", label: "Pending Fulfillment" },
           { value: "accepted", label: "Accepted" },
           { value: "rejected", label: "Rejected" },
         ]}
         exportDisabled={!orders.length}
         onExport={() =>
           downloadOrdersCsv([
-            ["Order", "Customer", "Date", "Status", "Total (NGN)"],
+            ["Order", "Customer", "Date", "Items", "Status", "Total (NGN)"],
             ...orders.map((order) => [
               order.displayId,
               order.customer.name,
-              order.createdAt,
-              order.status,
+              orderDate(order.createdAt),
+              order.items
+                .map(
+                  (item) =>
+                    `${item.quantity} x ${item.name}${item.variant ? ` (${item.variant})` : ""}`,
+                )
+                .join("; "),
+              statusLabels[order.status] ?? order.status,
               order.total,
             ]),
           ])
@@ -86,6 +94,9 @@ export default function SellerOrdersPage() {
               <div>
                 <span>Order #{order.displayId}</span>
                 <strong>{order.customer.name}</strong>
+                <small className="mt-1 block text-[12px] text-[#777]">
+                  {itemsSummary(order)}
+                </small>
               </div>
               <StatusPill status={order.status} />
               <footer>

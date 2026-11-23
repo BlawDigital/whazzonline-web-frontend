@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { useGetCurrentUserQuery } from "../../api/auth.api";
+import type { RootState } from "../../store/store";
 import { useResolveReferralQuery } from "../profile/api/profileFinanceApi";
 import { isValidReferralCode, storeInvitation } from "./referralInvitation";
 
@@ -12,8 +15,15 @@ export function ReferralCapture() {
   const code = new URLSearchParams(search).get("ref")?.trim() ?? "";
   const valid = isValidReferralCode(code);
   const { data } = useResolveReferralQuery(code, { skip: !valid });
+  const token = useSelector((state: RootState) => state.auth.accessToken);
+  const { data: me } = useGetCurrentUserQuery(undefined, { skip: !token });
+  const ownCode = (
+    (me?.user ?? me) as { referralCode?: string | null } | undefined
+  )?.referralCode;
   useEffect(() => {
-    if (data?.code) storeInvitation(data.code);
-  }, [data]);
+    // Never keep a member's own code as the code they "signed up with".
+    if (data?.code && data.code.toLowerCase() !== ownCode?.toLowerCase())
+      storeInvitation(data.code);
+  }, [data, ownCode]);
   return null;
 }
