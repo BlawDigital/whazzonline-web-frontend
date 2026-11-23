@@ -6,9 +6,7 @@ export function referralRegistration(
   const valid = code && /^[a-zA-Z0-9_-]{8,64}$/.test(code);
   return {
     ...body,
-    ...(body.registrationType !== "BUYER" && valid
-      ? { referralCode: code }
-      : {}),
+    ...(valid ? { referralCode: code } : {}),
   };
 }
 export function readInvitation() {
