@@ -1,3 +1,4 @@
+export type ProductCondition = "NEW" | "USED" | "REFURBISHED";
 import type { ProductVariant } from "../shared/products/productOptions";
 import type { StorefrontDetails } from "../features/merchants/storefrontDetails";
 export interface Vendor {
@@ -62,4 +63,6 @@ export interface Product {
   likeCount?: number;
   commentCount?: number;
   salesCount?: number;
+  brand?: string | null;
+  condition?: ProductCondition | null;
 }

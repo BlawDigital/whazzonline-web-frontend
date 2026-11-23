@@ -6,6 +6,8 @@ import {
 import type { Variant } from "../api/sellerApi";
 export type ProductDraft = {
   name: string;
+  brand: string;
+  condition: "" | "NEW" | "USED" | "REFURBISHED";
   mainCategory: string;
   subCategory1: string;
   subCategory2: string;
@@ -96,6 +98,8 @@ export function productFormData(draft: ProductDraft) {
   const form = new FormData();
   const values = {
     name: draft.name.trim(),
+    ...(draft.brand.trim() ? { brand: draft.brand.trim() } : {}),
+    ...(draft.condition ? { condition: draft.condition } : {}),
     mainCategory: draft.mainCategory,
     category: draft.subCategory2 || draft.subCategory1,
     subCategories: JSON.stringify(
