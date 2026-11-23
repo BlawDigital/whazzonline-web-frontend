@@ -3,11 +3,12 @@ import { useEffect } from "react";
 import { useResolveReferralQuery } from "../profile/api/profileFinanceApi";
 import { CommerceLayout } from "../checkout/components/CommerceLayout";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
+import { storeInvitation } from "./referralInvitation";
 export default function ReferralInvitationPage() {
   const { code = "" } = useParams();
   const { data, isLoading, isError, refetch } = useResolveReferralQuery(code);
   useEffect(() => {
-    if (data) sessionStorage.setItem("whazz-referral-code", data.code);
+    if (data) storeInvitation(data.code);
   }, [data]);
   return (
     <CommerceLayout>

@@ -51,6 +51,7 @@ export type Referral = {
   }[];
 };
 export type ReferralOverview = {
+  referralCode?: string | null;
   referralLink: string;
   eligible: boolean;
   summary: {

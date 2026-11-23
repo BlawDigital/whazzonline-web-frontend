@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { referralShareLink } from "./referralShareLink";
+import { copyToClipboard } from "./copyToClipboard";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -72,15 +73,29 @@ const date = (value: string) =>
     hour: "numeric",
     minute: "2-digit",
   });
-function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
+function ShareCard({
+  link,
+  eligible,
+  code,
+}: {
+  link: string;
+  eligible: boolean;
+  code?: string | null;
+}) {
   link = referralShareLink(link);
   eligible = eligible && !!link;
   const [message, setMessage] = useState("");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setMessage("Link copied");
-    } catch {
+  const [toast, setToast] = useState("");
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 2500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  async function copy(text = link, done = "Link copied!") {
+    if (await copyToClipboard(text)) {
+      setMessage("");
+      setToast(done);
+    } else {
       setMessage("Copy unavailable. Select and copy the link above.");
     }
   }
@@ -131,13 +146,42 @@ function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
           className="min-w-0 flex-1 bg-transparent text-xs text-[#5c6779] outline-none"
         />
         <button
+          type="button"
           onClick={() => void copy()}
           disabled={!eligible}
-          className="rounded-md bg-[#21b163] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+          className="shrink-0 rounded-md bg-[#21b163] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
         >
-          Copy
+          Copy Link
         </button>
       </div>
+      {code && (
+        <div className="mt-3 flex min-w-0 items-center gap-2 text-xs text-[#5c6779]">
+          <span>Your code:</span>
+          <strong
+            aria-label="Your referral code"
+            className="select-all rounded-md bg-[#f5f5f5] px-3 py-1.5 font-mono text-sm tracking-widest text-[#242424]"
+          >
+            {code}
+          </strong>
+          <button
+            type="button"
+            onClick={() => void copy(code, "Code copied!")}
+            disabled={!eligible}
+            className="font-semibold text-[#21b163] disabled:opacity-40"
+          >
+            Copy code
+          </button>
+        </div>
+      )}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-[#242424] px-5 py-3 text-xs font-medium text-white shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
       <div className="mt-7 flex justify-between gap-3">
         {shares.map(({ label, Icon, url, color }) => (
           <a
@@ -318,7 +362,11 @@ function Overview({ userId }: { userId: string }) {
       </section>
       <div className="mt-7 grid gap-7 md:grid-cols-2 lg:gap-20">
         <section className={`${card} p-5`}>
-          <ShareCard link={data.referralLink} eligible={data.eligible} />
+          <ShareCard
+            link={data.referralLink}
+            eligible={data.eligible}
+            code={data.referralCode}
+          />
           <nav className="mt-8 space-y-3">
             {[
               { path: "status", label: "Referral Status Details" },
