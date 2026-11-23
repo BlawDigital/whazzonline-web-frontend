@@ -27,6 +27,7 @@ import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
 import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
+import { ReferralCapture } from "./features/referrals/ReferralCapture";
 import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -70,8 +71,8 @@ import { PageMetadata } from "./shared/seo/RouteMetadata";
 import { accountDestination } from "./features/onboarding/authDestination";
 import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 import AddProductPhotosPage from "./features/seller/pages/AddProductPhotosPage";
-import Faq from "./features/faqs/FAQ"; 
-           
+import Faq from "./features/faqs/FAQ";
+
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const location = useLocation();
   const from = (
@@ -118,6 +119,7 @@ export default function App() {
     <CartProvider>
       <BrowserRouter>
         <SessionGuard />
+        <ReferralCapture />
         <RouteScrollReset />
         <PageMetadata />
         <FloatingNotifications />
@@ -328,7 +330,7 @@ export default function App() {
               element={<ResetPasswordNewPage />}
             />
             <Route path="/marketplace" element={<MarketplacePage />} />
-          <Route path="/faqs/question" element={<Faq />} />
+            <Route path="/faqs/question" element={<Faq />} />
           </Routes>
         </BuyerCompletionGate>
       </BrowserRouter>
