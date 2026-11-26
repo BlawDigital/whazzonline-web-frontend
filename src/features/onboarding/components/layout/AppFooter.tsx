@@ -24,7 +24,7 @@ const columns = [
     title: "LEGAL",
     links: [
       ["Privacy Policy", "/privacy-policy"],
-      ["Terms of service", "/terms-of-service"],
+      ["Terms of Service", "/terms-of-service"],
       ["Cookie Policy", "/cookie-policy"],
     ],
   },
@@ -34,7 +34,7 @@ const columns = [
       ["Support Center", "/support"],
       ["Shipping & Returns", "/shipping-returns"],
       ["FAQs", "/faqs/question"],
-      ["Payment method", "/payment-methods"],
+      ["Payment methods", "/payment-methods"],
       ["Contact Us", "/contact"],
     ],
   },

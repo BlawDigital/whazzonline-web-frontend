@@ -276,8 +276,15 @@ export function StoreSetupFields({
                 checked={accepted === true}
                 onChange={() => setAccepted(accepted === true ? null : true)}
               />{" "}
-              Accept
+              I agree to the Vendor Terms and Conditions
             </label>
+            <p>
+              Please read the{" "}
+              <Link to="/vendor-terms" target="_blank" rel="noreferrer">
+                complete Vendor Terms and Conditions
+              </Link>{" "}
+              before accepting.
+            </p>
             <label>
               <input
                 type="checkbox"
