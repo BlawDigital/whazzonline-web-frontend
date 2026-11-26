@@ -72,6 +72,11 @@ import { accountDestination } from "./features/onboarding/authDestination";
 import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 import AddProductPhotosPage from "./features/seller/pages/AddProductPhotosPage";
 import Faq from "./features/faqs/FAQ";
+import { FooterContentPage } from "./pages/FooterPages/FooterContentPage";
+import {
+  PolicyPage,
+  ShippingReturnsPage,
+} from "./pages/FooterPages/PolicyPage";
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const location = useLocation();
@@ -177,7 +182,31 @@ export default function App() {
               />
             </Route>
             <Route path="/ref/:code" element={<ReferralInvitationPage />} />
-            <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
+            <Route path="/sell" element={<FooterContentPage />} />
+            <Route path="/business" element={<FooterContentPage />} />
+            <Route path="/brand-protection" element={<FooterContentPage />} />
+            <Route path="/about" element={<FooterContentPage />} />
+            <Route path="/careers" element={<FooterContentPage />} />
+            <Route path="/sustainability" element={<FooterContentPage />} />
+            <Route path="/contact" element={<FooterContentPage />} />
+            <Route path="/payment-methods" element={<FooterContentPage />} />
+            <Route
+              path="/privacy-policy"
+              element={<PolicyPage documentKey="privacy" />}
+            />
+            <Route
+              path="/terms-of-service"
+              element={<PolicyPage documentKey="terms" />}
+            />
+            <Route
+              path="/cookie-policy"
+              element={<PolicyPage documentKey="cookie" />}
+            />
+            <Route
+              path="/vendor-terms"
+              element={<PolicyPage documentKey="vendor" />}
+            />
+            <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
             <Route path="/" element={<GuestOnboarding />} />
 
             <Route path="/onboarding" element={<GuestOnboarding />} />
