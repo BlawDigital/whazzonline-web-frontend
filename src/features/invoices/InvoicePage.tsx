@@ -188,52 +188,62 @@ export default function InvoicePage() {
     <div className="print:[&_header]:hidden print:[&_footer]:hidden">
       <CommerceLayout>
         <main className="commerce-design print:max-w-none print:p-0">
-          <div className="mb-6 flex items-center justify-between gap-4 print:hidden">
-            <Link
-              to={
-                invoice
-                  ? invoice.isMerchant
-                    ? "/seller/orders"
-                    : `/orders/${invoice.orderId}`
-                  : "/chat"
-              }
-              className="text-xs"
-            >
-              ‹ BACK TO ORDER
-            </Link>
-            <div className="flex flex-wrap gap-3">
-              <button
-                onClick={() => window.print()}
-                className="flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-sm"
-              >
-                <Printer size={16} />
-                Print Invoice
-              </button>
-              <button
-                onClick={() => invoice && downloadInvoicePdf(invoice)}
-                className="flex items-center gap-2 rounded-lg bg-[#22b162] px-4 py-3 text-xs font-semibold text-white"
-              >
-                <Download size={16} /> Download PDF
-              </button>
-            </div>
-          </div>
-          {!ready || query.isLoading || (query.isFetching && !invoice) ? (
-            <LoadingSkeleton label="Loading invoice" />
-          ) : query.isError || !invoice ? (
-            <div
-              role="alert"
-              className="rounded-2xl border border-gray-100 p-8 text-sm text-gray-500"
-            >
-              Invoice unavailable. Sign in to the account associated with this
-              invoice, or use your guest invoice link.
-              <button
-                onClick={() => query.refetch()}
-                className="ml-2 text-[#21b163]"
-              >
-                Try again
-              </button>
-            </div>
-          ) : (
+         <div className="mb-6 flex flex-nowrap items-center justify-between gap-2 print:hidden sm:gap-4">
+  <Link
+    to={
+      invoice
+        ? invoice.isMerchant
+          ? "/seller/orders"
+          : `/orders/${invoice.orderId}`
+        : "/chat"
+    }
+    className="shrink-0 whitespace-nowrap text-[10px] sm:text-xs"
+  >
+    ‹ BACK TO ORDER
+  </Link>
+
+  <div className="flex min-w-0 flex-nowrap justify-end gap-2 sm:gap-3">
+    <button
+      onClick={() => window.print()}
+      className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-gray-200 px-3 py-2 text-xs sm:gap-2 sm:px-4 sm:text-sm"
+    >
+      <Printer size={14} className="shrink-0 sm:h-4 sm:w-4" />
+      <span className="truncate">
+        <span className="sm:hidden">Print</span>
+        <span className="hidden sm:inline">Print Invoice</span>
+      </span>
+    </button>
+
+    <button
+      onClick={() => invoice && downloadInvoicePdf(invoice)}
+      className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#22b162] px-3 py-2 text-xs font-semibold text-white sm:gap-2 sm:px-4 sm:py-3"
+    >
+      <Download size={14} className="shrink-0 sm:h-4 sm:w-4" />
+      <span className="truncate">
+        <span className="sm:hidden">PDF</span>
+        <span className="hidden sm:inline">Download PDF</span>
+      </span>
+    </button>
+  </div>
+</div>
+
+{!ready || query.isLoading || (query.isFetching && !invoice) ? (
+  <LoadingSkeleton label="Loading invoice" />
+) : query.isError || !invoice ? (
+  <div
+    role="alert"
+    className="rounded-2xl border border-gray-100 p-6 text-sm text-gray-500 sm:p-8"
+  >
+    Invoice unavailable. Sign in to the account associated with this
+    invoice, or use your guest invoice link.
+    <button
+      onClick={() => query.refetch()}
+      className="ml-2 whitespace-nowrap text-[#21b163]"
+    >
+      Try again
+    </button>
+  </div>
+) : (
             <>
               <InvoiceDocument invoice={invoice} />
               {invoice.walletPaymentAvailable && !invoice.isMerchant && (
