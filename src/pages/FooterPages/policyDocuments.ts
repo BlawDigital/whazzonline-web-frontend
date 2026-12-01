@@ -939,7 +939,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "4.3 You are responsible for keeping your login details and one-time passwords confidential and for all activity on your account. Tell us immediately at …………………………(email address) if you suspect unauthorised access."
+        "text": "4.3 You are responsible for keeping your login details and one-time passwords confidential and for all activity on your account. Tell us immediately at mena@blawdigital.com if you suspect unauthorised access."
       },
       {
         "kind": "paragraph",
@@ -1118,7 +1118,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "11.5 Contact: ………………………….(address); …………………………………. (email address); ………………………… phone number."
+        "text": "11.5 Contact: Lekki, Lagos, Nigeria; mena@blawdigital.com; 09161031080."
       },
       {
         "kind": "paragraph",
