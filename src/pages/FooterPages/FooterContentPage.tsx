@@ -94,7 +94,7 @@ const pages = {
     sections: [
       {
         title: "Current opportunities",
-        body: "There are no verified open positions or published application process available on the platform right now.",
+        body: "There are no published application process available on the platform right now.",
       },
       {
         title: "Make an enquiry",
@@ -112,11 +112,11 @@ const pages = {
     sections: [
       {
         title: "Our published commitments",
-        body: "Whazzonline’s available company information does not currently set out specific environmental targets, programmes, certifications or partnerships. We therefore do not claim achievements or quantified environmental impact.",
+        body: "We do not currently set out specific environmental targets, programmes, certifications or partnerships. Once, they are available, they will be added.",
       },
       {
         title: "Questions and proposals",
-        body: "For questions or proposals related to sustainability, please contact Whazzonline. We will update this page if verified initiatives or commitments are formally published.",
+        body: "For questions or proposals related to sustainability, please contact Whazzonline. We will update this page when initiatives or commitments are formally published.",
       },
     ],
     action: { label: "Contact Whazzonline", to: "/contact" },
