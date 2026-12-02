@@ -60,14 +60,14 @@ export const policyDocuments = {
           [
             "Analytics",
             "Count visits and measure how features perform, so we can improve the Platform",
-            "[e.g. Google Analytics, Firebase Analytics]",
+            "e.g. Google Analytics, Firebase Analytics",
             "Yes",
             "Up to 13 months"
           ],
           [
             "Advertising and marketing",
             "Show relevant Whazzonline ads on other sites and measure campaigns",
-            "[e.g. Meta Pixel, Google Ads, TikTok Pixel]",
+            "e.g. Meta Pixel, Google Ads, TikTok Pixel",
             "Yes",
             "Up to 13 months"
           ]
@@ -84,7 +84,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "3.1 Consent: On your first visit, a banner lets you Accept all, Reject non-essential or Manage preferences by category. Rejecting is as easy as accepting, and no non-essential cookie is set before you choose. We record your choice and ask again every [12] months or when we add a new category."
+        "text": "3.1 Consent: On your first visit, a banner lets you Accept all, Reject non-essential or Manage preferences by category. Rejecting is as easy as accepting, and no non-essential cookie is set before you choose. We record your choice and ask again every 12 months or when we add a new category."
       },
       {
         "kind": "paragraph",
@@ -105,7 +105,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "We will update this Policy when our use of cookies changes and show the date below. Send your questions to legal@blawdigital.com."
+        "text": "We will update this Policy when our use of cookies changes and show the date below. Send your questions to legal@blawdigital.com · Hon Idowu Eletu, Lekki, Lagos State."
       },
       {
         "kind": "paragraph",
@@ -182,7 +182,7 @@ export const policyDocuments = {
           [
             "Same city / same marketplace zone",
             "1–2",
-            "Same day (orders before [12 noon])"
+            "Same day (orders before 12 noon)"
           ],
           [
             "Within the same geopolitical zone",
@@ -317,7 +317,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "1.4 Data Protection Officer: Abdullah Tijani, abdullah@blawdigital.com."
+        "text": "1.4 Data Protection Officer: Abdullah Tijani, legal@blawdigital.com."
       },
       {
         "kind": "heading",
@@ -496,23 +496,23 @@ export const policyDocuments = {
           ],
           [
             "Account data",
-            "Life of the account, then [2] years after closure"
+            "Life of the account, then 2 years after closure"
           ],
           [
             "Transaction, invoice and payout records",
-            "[6] years after the transaction, for tax and accounting"
+            "6 years after the transaction, for tax and accounting"
           ],
           [
             "Verification (KYC/KYB) records",
-            "[5] years after the relationship ends, or as required by law"
+            "5 years after the relationship ends, or as required by law"
           ],
           [
             "Liveness selfie",
-            "Deleted within [30] days after verification; only the match result is kept"
+            "Deleted within 30 days after verification; only the match result is kept"
           ],
           [
             "Support chats and call recordings",
-            "[2] years"
+            "2 years"
           ],
           [
             "Marketing preferences",
@@ -604,7 +604,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "Contact:  Lekki, Lagos, Nigeria; mena@blawdigital.com; 09161031080."
+        "text": "Contact: Lekki Lagos state; legal@blawdigital.com; +2349161031080."
       },
       {
         "kind": "paragraph",
@@ -784,7 +784,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "5.2 Whazzonline business tools and subscriptions (POS, visibility, content tools). Monthly plans can be cancelled at any time and run to the end of the paid period; no partial refunds except where a service failure was our fault. Annual plans cancelled within [14] days of purchase are refunded in full if the service has not been substantially used. POS hardware follows the returns rules in section 3."
+        "text": "5.2 Whazzonline business tools and subscriptions (POS, visibility, content tools). Monthly plans can be cancelled at any time and run to the end of the paid period; no partial refunds except where a service failure was our fault. Annual plans cancelled within 14 days of purchase are refunded in full if the service has not been substantially used. POS hardware follows the returns rules in section 3."
       },
       {
         "kind": "paragraph",
@@ -800,7 +800,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "Contact: support@blawdigital.com · 09161031080"
+        "text": "Contact: support@blawdigital.com · +2349161031080"
       },
       {
         "kind": "paragraph",
@@ -939,7 +939,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "4.3 You are responsible for keeping your login details and one-time passwords confidential and for all activity on your account. Tell us immediately at mena@blawdigital.com if you suspect unauthorised access."
+        "text": "4.3 You are responsible for keeping your login details and one-time passwords confidential and for all activity on your account. Tell us immediately at support@blawdigital.com if you suspect unauthorised access."
       },
       {
         "kind": "paragraph",
@@ -1081,7 +1081,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "10.1 Talk to us first: Raise any complaint at support@blawdigital.com, 09161031080 or in-app. We will acknowledge within 2 business days and aim to resolve within 14 days."
+        "text": "10.1 Talk to us first: Raise any complaint at support@blawdigital.com, +2349161031080 or in-app. We will acknowledge within 2 business days and aim to resolve within 14 days."
       },
       {
         "kind": "paragraph",
@@ -1118,7 +1118,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "11.5 Contact: Lekki, Lagos, Nigeria; mena@blawdigital.com; 09161031080."
+        "text": "11.5 Contact: Hon Idowu Eletu, Lekki, Lagos State; support@blawdigital.com; +2349161031080."
       },
       {
         "kind": "paragraph",
@@ -1255,7 +1255,7 @@ export const policyDocuments = {
           [
             "Pickup / walk-in (location-based marketplaces)",
             "Buyer collects",
-            "Hold the item for [3] days; verify the pickup code"
+            "Hold the item for 3 days; verify the pickup code"
           ]
         ]
       },
@@ -1278,11 +1278,11 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "4.1 Fees: You pay the fees in the Fee Schedule on the Seller Centre, which may include: a commission of …..% of the item price (by category); a payment processing fee; logistics and storage fees where you use our services; and optional fees for visibility, POS and business tools. We will give at least 30 days' notice of fee increases."
+        "text": "4.1 Fees: You pay the fees in the Fee Schedule on the Seller Centre, which may include: a commission on the item price, at the rate set for the Product's category in the Fee Schedule; a payment processing fee; logistics and storage fees where you use our services; and optional fees for visibility, POS and business tools. We will give at least 30 days' notice of fee increases."
       },
       {
         "kind": "paragraph",
-        "text": "4.2 Payouts: Buyer payments are collected by our Payment Partner and held under payment protection. We release the Order value, less fees, refunds and other sums owed, to your verified bank account within …… business days after the inspection window in the Delivery Policy closes without a valid complaint."
+        "text": "4.2 Payouts: Buyer payments are collected by our Payment Partner and held under payment protection. We release the Order value, less fees, refunds and other sums owed, to your verified bank account within three (3) business days after the inspection window in the Delivery Policy closes without a valid complaint."
       },
       {
         "kind": "paragraph",
@@ -1352,7 +1352,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "5.4 Buyer data: Buyer personal data you receive is ours to protect and yours only to use for fulfilling the Order and after-sales support. You must: comply with the Nigeria Data Protection Act 2023; keep data secure and confidential; not use it for your own marketing without the Buyer's separate consent; delete it when no longer needed; and tell us within [24] hours of any breach affecting it."
+        "text": "5.4 Buyer data: Buyer personal data you receive is ours to protect and yours only to use for fulfilling the Order and after-sales support. You must: comply with the Nigeria Data Protection Act 2023; keep data secure and confidential; not use it for your own marketing without the Buyer's separate consent; delete it when no longer needed; and tell us within 24 hours of any breach affecting it."
       },
       {
         "kind": "paragraph",
@@ -1365,11 +1365,11 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "6.1 Suspension: We may suspend listings, payouts or your store if you breach these Vendor Terms, miss performance targets after a warning, are subject to credible fraud or counterfeit complaints, or if a regulator or court requires it. Except in urgent or fraud cases, we will give notice, the reason and [7] days to fix the problem or respond."
+        "text": "6.1 Suspension: We may suspend listings, payouts or your store if you breach these Vendor Terms, miss performance targets after a warning, are subject to credible fraud or counterfeit complaints, or if a regulator or court requires it. Except in urgent or fraud cases, we will give notice, the reason and 7 days to fix the problem or respond."
       },
       {
         "kind": "paragraph",
-        "text": "6.2 Termination: Either party may end this agreement on [30] days' written notice. We may terminate immediately for serious or repeated breach, fraud, counterfeit sales or insolvency. On termination you must complete or cancel open Orders and honour returns; we will pay remaining sums owed, less deductions, after the last return window closes."
+        "text": "6.2 Termination: Either party may end this agreement on 30 days' written notice. We may terminate immediately for serious or repeated breach, fraud, counterfeit sales or insolvency. On termination you must complete or cancel open Orders and honour returns; we will pay remaining sums owed, less deductions, after the last return window closes."
       },
       {
         "kind": "paragraph",
@@ -1397,7 +1397,7 @@ export const policyDocuments = {
       },
       {
         "kind": "paragraph",
-        "text": "Contact: support@blawdigital.com · 09161031080"
+        "text": "Contact: support@blawdigital.com · +2349161031080"
       },
       {
         "kind": "paragraph",
