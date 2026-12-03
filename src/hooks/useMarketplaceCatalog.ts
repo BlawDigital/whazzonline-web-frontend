@@ -29,6 +29,8 @@ type CatalogProduct = {
   likeCount?: number;
   commentCount?: number;
   salesCount?: number;
+  brand?: string | null;
+  condition?: "NEW" | "USED" | "REFURBISHED" | null;
   dateListed?: string;
   offerEndsAt?: string;
 };
@@ -90,6 +92,8 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
       likeCount: item.likeCount ?? 0,
       commentCount: item.commentCount ?? 0,
       salesCount: item.salesCount,
+      brand: item.brand,
+      condition: item.condition,
       specification:
         typeof item.specifications === "string"
           ? item.specifications

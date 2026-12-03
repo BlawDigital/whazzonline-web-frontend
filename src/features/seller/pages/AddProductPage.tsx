@@ -15,6 +15,8 @@ import {
 } from "../utils/productDraft";
 const emptyDraft: ProductDraft = {
   name: "",
+  brand: "",
+  condition: "",
   mainCategory: "",
   subCategory1: "",
   subCategory2: "",
@@ -290,67 +292,67 @@ export default function AddProductPage() {
             )}
           </div>
 
-          <div className="mt-auto flex justify-between gap-3 border-t border-gray-200 pt-6">
-            {formStep === 2 ? (
-              <button
-                type="button"
-                className="seller-button subtle"
-                disabled={busy}
-                onClick={() => {
-                  setFormStep(1);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              >
-                <ArrowLeft size={16} className="mr-2 inline" />
-                Back
-              </button>
-            ) : (
-              <Link
-                to="/seller/shop"
-                className="seller-button subtle inline-flex items-center justify-center text-red-500"
-              >
-                Cancel
-              </Link>
-            )}
+       <div className="mt-auto flex flex-nowrap items-center justify-between gap-2 border-t border-gray-200 pt-6 sm:gap-3">
+  {formStep === 2 ? (
+    <button
+      type="button"
+      className="seller-button subtle inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-2 text-sm sm:px-4 sm:text-base"
+      disabled={busy}
+      onClick={() => {
+        setFormStep(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
+    >
+      <ArrowLeft size={16} className="mr-1 sm:mr-2" />
+      Back
+    </button>
+  ) : (
+    <Link
+      to="/seller/shop"
+      className="seller-button subtle inline-flex shrink-0 items-center justify-center whitespace-nowrap px-3 py-2 text-sm text-red-500 sm:px-4 sm:text-base"
+    >
+      Cancel
+    </Link>
+  )}
 
-            {formStep === 1 ? (
-              <button
-                type="submit"
-                className="seller-button bg-[#22b162] text-white px-8 py-3 rounded-lg hover:bg-[#199653] transition-colors"
-                disabled={busy}
-              >
-                Next
-              </button>
-            ) : (
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  className="seller-button bg-white text-[#22b162] border border-[#22b162] px-6 py-3 rounded-lg hover:bg-[#f0fff5] transition-colors disabled:opacity-50"
-                  disabled={busy}
-                  onClick={() => void saveAndPostLater()}
-                >
-                  {busy ? "Saving…" : "Save and post later"}
-                </button>
+  {formStep === 1 ? (
+    <button
+      type="submit"
+      className="seller-button whitespace-nowrap rounded-lg bg-[#22b162] px-5 py-2 text-sm text-white transition-colors hover:bg-[#199653] sm:px-8 sm:py-3 sm:text-base"
+      disabled={busy}
+    >
+      Next
+    </button>
+  ) : (
+    <div className="flex min-w-0 flex-1 flex-nowrap justify-end gap-2 sm:gap-3">
+      <button
+        type="button"
+        className="seller-button min-w-0 flex-1 truncate whitespace-nowrap rounded-lg border border-[#22b162] bg-white px-2 py-2 text-xs text-[#22b162] transition-colors hover:bg-[#f0fff5] disabled:opacity-50 sm:flex-none sm:px-6 sm:py-3 sm:text-base"
+        disabled={busy}
+        onClick={() => void saveAndPostLater()}
+      >
+        {busy ? "Saving…" : "Save and post later"}
+      </button>
 
-                <button
-                  type="button"
-                  className="seller-button bg-[#22b162] text-white px-8 py-3 rounded-lg hover:bg-[#199653] transition-colors"
-                  disabled={busy}
-                  onClick={() => {
-                    const issue = validateProduct(draft);
-                    setError(issue ?? "");
+      <button
+        type="button"
+        className="seller-button min-w-0 flex-1 truncate whitespace-nowrap rounded-lg bg-[#22b162] px-2 py-2 text-xs text-white transition-colors hover:bg-[#199653] sm:flex-none sm:px-8 sm:py-3 sm:text-base"
+        disabled={busy}
+        onClick={() => {
+          const issue = validateProduct(draft);
+          setError(issue ?? "");
 
-                    if (!issue) {
-                      setPreview(true);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                  }}
-                >
-                  Preview Product
-                </button>
-              </div>
-            )}
-          </div>
+          if (!issue) {
+            setPreview(true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }}
+      >
+        Preview Product
+      </button>
+    </div>
+  )}
+</div>
         </form>
       )}
       {error && (

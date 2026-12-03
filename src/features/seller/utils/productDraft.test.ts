@@ -7,6 +7,8 @@ import {
 
 const valid = (): ProductDraft => ({
   name: "Leather watch",
+  brand: "",
+  condition: "",
   mainCategory: "Fashion & Accessories",
   subCategory1: "Jewellery",
   subCategory2: "Watches",

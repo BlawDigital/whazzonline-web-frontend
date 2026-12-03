@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { referralShareLink } from "./referralShareLink";
+import { copyToClipboard } from "./copyToClipboard";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -10,6 +11,7 @@ import {
   Gift,
   Search,
   Phone,
+  RefreshCw,
   MessageCircleMore,
   MoreHorizontal,
   Share2,
@@ -31,6 +33,7 @@ import { formatMoney } from "../profile/components/TransactionList";
 import {
   useGetReferralsQuery,
   useGetReferralDetailQuery,
+  type ReferralStatus,
   useGetReferralHistoryQuery,
   useGetReferralStatusQuery,
   useGetReferralRulesQuery,
@@ -38,6 +41,30 @@ import {
 } from "../profile/api/profileFinanceApi";
 
 const card = "rounded-[20px] border border-[#ececec] bg-white";
+// Statuses refresh on their own so referrers see progress without reloading.
+const LIVE_REFRESH_MS = 30_000;
+const statusTabs: { label: string; value: ReferralStatus | "" }[] = [
+  { label: "All", value: "" },
+  { label: "Pending", value: "PENDING" },
+  { label: "Qualified", value: "QUALIFIED" },
+  { label: "Reward Sent", value: "REWARDED" },
+  { label: "Ineligible", value: "INELIGIBLE" },
+  { label: "Voided", value: "VOIDED" },
+];
+const statusFilters: ReferralStatus[] = [
+  "PENDING",
+  "QUALIFIED",
+  "REWARDED",
+  "COMPLETED",
+  "INELIGIBLE",
+  "VOIDED",
+];
+function statusTone(status: ReferralStatus) {
+  if (status === "REWARDED" || status === "COMPLETED") return "text-[#24cb59]";
+  if (status === "QUALIFIED") return "text-[#21b163]";
+  if (status === "INELIGIBLE" || status === "VOIDED") return "text-[#e5484d]";
+  return "text-[#888]";
+}
 const date = (value: string) =>
   new Date(value).toLocaleString("en-GB", {
     day: "numeric",
@@ -46,15 +73,29 @@ const date = (value: string) =>
     hour: "numeric",
     minute: "2-digit",
   });
-function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
+function ShareCard({
+  link,
+  eligible,
+  code,
+}: {
+  link: string;
+  eligible: boolean;
+  code?: string | null;
+}) {
   link = referralShareLink(link);
   eligible = eligible && !!link;
   const [message, setMessage] = useState("");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setMessage("Link copied");
-    } catch {
+  const [toast, setToast] = useState("");
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 2500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  async function copy(text = link, done = "Link copied!") {
+    if (await copyToClipboard(text)) {
+      setMessage("");
+      setToast(done);
+    } else {
       setMessage("Copy unavailable. Select and copy the link above.");
     }
   }
@@ -105,13 +146,42 @@ function ShareCard({ link, eligible }: { link: string; eligible: boolean }) {
           className="min-w-0 flex-1 bg-transparent text-xs text-[#5c6779] outline-none"
         />
         <button
+          type="button"
           onClick={() => void copy()}
           disabled={!eligible}
-          className="rounded-md bg-[#21b163] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+          className="shrink-0 rounded-md bg-[#21b163] px-5 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
         >
-          Copy
+          Copy Link
         </button>
       </div>
+      {code && (
+        <div className="mt-3 flex min-w-0 items-center gap-2 text-xs text-[#5c6779]">
+          <span>Your code:</span>
+          <strong
+            aria-label="Your referral code"
+            className="select-all rounded-md bg-[#f5f5f5] px-3 py-1.5 font-mono text-sm tracking-widest text-[#242424]"
+          >
+            {code}
+          </strong>
+          <button
+            type="button"
+            onClick={() => void copy(code, "Code copied!")}
+            disabled={!eligible}
+            className="font-semibold text-[#21b163] disabled:opacity-40"
+          >
+            Copy code
+          </button>
+        </div>
+      )}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-[#242424] px-5 py-3 text-xs font-medium text-white shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
       <div className="mt-7 flex justify-between gap-3">
         {shares.map(({ label, Icon, url, color }) => (
           <a
@@ -193,9 +263,11 @@ function ShareModal({
   );
 }
 function Overview({ userId }: { userId: string }) {
-  const { data, isLoading, isError, refetch } = useGetReferralsQuery(userId, {
-    refetchOnFocus: true,
-  });
+  const { data, isLoading, isError, refetch, isFetching } =
+    useGetReferralsQuery(userId, {
+      refetchOnFocus: true,
+      pollingInterval: LIVE_REFRESH_MS,
+    });
   const [hidden, setHidden] = useState(false);
   if (isLoading) return <LoadingSkeleton label="Loading referrals" />;
   if (isError || !data) return <ErrorMessage retry={refetch} />;
@@ -209,15 +281,28 @@ function Overview({ userId }: { userId: string }) {
     },
     {
       value: data.summary.successful,
-      title: "Successful",
-      text: "Converted into merchants",
+      title: "Rewarded",
+      text: "Qualified and paid out",
     },
     {
       value: data.summary.pending,
       title: "Pending",
       text: "Awaiting qualifying activity",
     },
+    ...(data.summary.ineligible
+      ? [
+          {
+            value: data.summary.ineligible,
+            title: "Did not qualify",
+            text: "Ineligible or voided referrals",
+          },
+        ]
+      : []),
   ];
+  const qualifiedCount = data.summary.qualified ?? data.summary.successful;
+  const qualifiedShare = data.summary.total
+    ? Math.round((qualifiedCount / data.summary.total) * 100)
+    : 0;
   return (
     <div className="mx-auto max-w-[1024px]">
       <section className="relative flex min-h-[220px] items-center overflow-hidden rounded-[20px] border border-[#d6eeea] bg-[#eef9f8] px-6 py-9 sm:px-16 lg:px-24">
@@ -241,9 +326,47 @@ function Overview({ userId }: { userId: string }) {
           />
         </div>
       </section>
+      <section
+        aria-label="Referral progress"
+        className={`${card} mt-7 flex items-center gap-4 p-5`}
+      >
+        <div className="min-w-0 flex-1">
+          <p role="status" className="text-sm font-semibold">
+            You have referred {data.summary.total}{" "}
+            {data.summary.total === 1 ? "friend" : "friends"}, {qualifiedCount}{" "}
+            {qualifiedCount === 1 ? "has" : "have"} qualified.
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Qualified referrals"
+            aria-valuemin={0}
+            aria-valuemax={data.summary.total}
+            aria-valuenow={qualifiedCount}
+            className="mt-3 h-2 overflow-hidden rounded-full bg-[#eef3f1]"
+          >
+            <div
+              className="h-full rounded-full bg-[#21b163] transition-all"
+              style={{ width: `${qualifiedShare}%` }}
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          disabled={isFetching}
+          aria-label="Refresh referral status"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f4f4f4] text-[#606c7f] disabled:opacity-50"
+        >
+          <RefreshCw size={16} className={isFetching ? "animate-spin" : ""} />
+        </button>
+      </section>
       <div className="mt-7 grid gap-7 md:grid-cols-2 lg:gap-20">
         <section className={`${card} p-5`}>
-          <ShareCard link={data.referralLink} eligible={data.eligible} />
+          <ShareCard
+            link={data.referralLink}
+            eligible={data.eligible}
+            code={data.referralCode}
+          />
           <nav className="mt-8 space-y-3">
             {[
               { path: "status", label: "Referral Status Details" },
@@ -376,31 +499,50 @@ function Pagination({
 function ReferralDetail({ userId, id }: { userId: string; id: string }) {
   const { data, isLoading, isError, refetch } = useGetReferralDetailQuery(
     { userId, referralId: id },
-    { refetchOnFocus: true },
+    { refetchOnFocus: true, pollingInterval: LIVE_REFRESH_MS },
   );
   if (isLoading) return <LoadingSkeleton label="Loading referral progress" />;
   if (isError || !data) return <ErrorMessage retry={refetch} />;
-  const complete = data.status === "COMPLETED";
+  const complete = ["COMPLETED", "REWARDED"].includes(data.status);
+  const failed = data.status === "INELIGIBLE" || data.status === "VOIDED";
   return (
     <aside className={`${card} p-5 sm:p-6`}>
       <div
-        className={`flex items-center gap-3 rounded-2xl p-4 ${complete ? "bg-[#f2faf5]" : "bg-[#fff6ef]"}`}
+        className={`flex items-center gap-3 rounded-2xl p-4 ${failed ? "bg-[#fff1f1]" : complete ? "bg-[#f2faf5]" : "bg-[#fff6ef]"}`}
       >
         <span
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-white ${complete ? "bg-[#29c95b]" : "bg-[#ff8c21]"}`}
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-white ${failed ? "bg-[#e5484d]" : complete ? "bg-[#29c95b]" : "bg-[#ff8c21]"}`}
         >
-          {complete ? <Check size={21} /> : <MoreHorizontal size={22} />}
+          {failed ? (
+            <X size={21} />
+          ) : complete ? (
+            <Check size={21} />
+          ) : (
+            <MoreHorizontal size={22} />
+          )}
         </span>
         <div>
           <h3
-            className={`text-xs font-semibold ${complete ? "text-[#29c95b]" : "text-[#ff8c21]"}`}
+            className={`text-xs font-semibold ${failed ? "text-[#e5484d]" : complete ? "text-[#29c95b]" : "text-[#ff8c21]"}`}
           >
-            {complete ? "Completed (In Progress)" : "Pending"}
+            {data.kind === "BUYER"
+              ? (data.statusLabel ?? data.status)
+              : complete
+                ? "Completed (In Progress)"
+                : "Pending"}
           </h3>
           <p className="mt-1 text-[11px] leading-4 text-[#969696]">
-            {complete
-              ? "Your next reward follows 12 further standard payments."
-              : "Your reward will be credited once the merchant completes the qualifying activity."}
+            {failed
+              ? (data.failureReason ?? "This referral did not qualify.")
+              : data.kind === "BUYER"
+                ? complete
+                  ? "Your reward has been added to your wallet."
+                  : data.status === "QUALIFIED"
+                    ? "Qualified. Your reward is being processed."
+                    : "Your reward will be sent once your friend's first order is delivered."
+                : complete
+                  ? "Your next reward follows 12 further standard payments."
+                  : "Your reward will be credited once the merchant completes the qualifying activity."}
           </p>
         </div>
       </div>
@@ -413,7 +555,9 @@ function ReferralDetail({ userId, id }: { userId: string; id: string }) {
         />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-xs font-medium">{data.vendor.name}</h3>
-          <p className="mt-1 text-[10px] text-gray-400">Merchant</p>
+          <p className="mt-1 text-[10px] text-gray-400">
+            {data.kind === "BUYER" ? "Customer" : "Merchant"}
+          </p>
         </div>
         {data.vendor.id && (
           <Link
@@ -446,10 +590,12 @@ function ReferralDetail({ userId, id }: { userId: string; id: string }) {
                 />
               )}
               <span
-                className={`relative z-10 grid h-5 w-5 shrink-0 place-items-center rounded-full ${step.state === "complete" ? "bg-[#21b163] text-white" : step.state === "current" ? "border-2 border-[#21b163] bg-white" : "border border-gray-200 bg-white"}`}
+                className={`relative z-10 grid h-5 w-5 shrink-0 place-items-center rounded-full ${step.state === "complete" ? "bg-[#21b163] text-white" : step.state === "failed" ? "bg-[#e5484d] text-white" : step.state === "current" ? "border-2 border-[#21b163] bg-white" : "border border-gray-200 bg-white"}`}
               >
                 {step.state === "complete" ? (
                   <Check size={12} />
+                ) : step.state === "failed" ? (
+                  <X size={12} />
                 ) : step.state === "current" ? (
                   <span className="h-2 w-2 rounded-full bg-[#21b163]" />
                 ) : null}
@@ -485,12 +631,7 @@ function Records({ userId, history }: { userId: string; history: boolean }) {
     ),
     selected = params.get("referral");
   const [search, setSearch] = useState(params.get("q") || "");
-  const status: "COMPLETED" | "PENDING" | undefined =
-    params.get("status") === "COMPLETED"
-      ? "COMPLETED"
-      : params.get("status") === "PENDING"
-        ? "PENDING"
-        : undefined;
+  const status = statusFilters.find((item) => item === params.get("status"));
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (search === (params.get("q") || "")) return;
@@ -506,6 +647,7 @@ function Records({ userId, history }: { userId: string; history: boolean }) {
   const statusResult = useGetReferralStatusQuery(query, {
     skip: history,
     refetchOnFocus: true,
+    pollingInterval: LIVE_REFRESH_MS,
   });
   const historyResult = useGetReferralHistoryQuery(query, {
     skip: !history,
@@ -524,12 +666,8 @@ function Records({ userId, history }: { userId: string; history: boolean }) {
     <>
       <div className="mb-5 flex flex-wrap items-center gap-5 sm:gap-28">
         {!history && (
-          <div className="flex gap-2">
-            {[
-              { label: "All", value: "" },
-              { label: "Completed", value: "COMPLETED" },
-              { label: "Pending", value: "PENDING" },
-            ].map((tab) => (
+          <div className="flex flex-wrap gap-2">
+            {statusTabs.map((tab) => (
               <button
                 key={tab.label}
                 onClick={() => change("status", tab.value)}
@@ -622,13 +760,14 @@ function Records({ userId, history }: { userId: string; history: boolean }) {
                         Referral Bonus - {item.refereeName}
                       </p>
                       <p className="mt-1 text-[11px] text-[#969696]">
-                        {date(item.createdAt)}
+                        {item.failureReason ?? date(item.createdAt)}
                       </p>
                     </div>
                     <strong
-                      className={`shrink-0 text-xs ${item.status === "COMPLETED" ? "text-[#24cb59]" : "text-[#888]"}`}
+                      className={`shrink-0 text-xs ${statusTone(item.status)}`}
                     >
-                      {item.status === "COMPLETED" ? "Completed" : "Pending"}
+                      {item.statusLabel ??
+                        (item.status === "COMPLETED" ? "Completed" : "Pending")}
                     </strong>
                   </button>
                 ))}

@@ -134,6 +134,9 @@ export default function VendorsPage() {
         </div>
       </div>
       <main className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-10">
+        <h1 className="mb-6 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+          Browse vendors and products
+        </h1>
         <WhazzStories />
         <FeaturedProductsBanner
           products={products.filter((p) =>
@@ -162,9 +165,9 @@ export default function VendorsPage() {
           <section className="mb-10">
             <div className="flex flex-col gap-5 rounded-2xl bg-[#EAF7EF] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
               <div>
-                <h1 className="mt-1 text-[20px] font-semibold leading-7 tracking-tight text-gray-900 sm:text-[24px] sm:leading-8">
+                <h2 className="mt-1 text-[20px] font-semibold leading-7 tracking-tight text-gray-900 sm:text-[24px] sm:leading-8">
                   Complete your profile
-                </h1>
+                </h2>
 
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
                   Set up your profile to unlock more personalized experience and

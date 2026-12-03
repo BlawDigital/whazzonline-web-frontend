@@ -22,8 +22,6 @@ import type {
   UserInterest,
 } from "../types/auth/auth";
 
-
-
 export interface ProductLikeListResponse {
   productIds: string[];
 }
@@ -46,6 +44,39 @@ export interface ProductComment {
     lastName: string | null;
     avatarUrl: string | null;
   };
+}
+
+export interface ProductReview {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  mediaUrl?: string | null;
+  mediaType?: string | null;
+  user: {
+    firstName: string | null;
+    lastName?: string | null;
+    avatarUrl: string | null;
+  };
+  helpfulCount: number;
+  notHelpfulCount: number;
+}
+
+export interface ProductReviewsResponse {
+  items: ProductReview[];
+  average: number;
+  total: number;
+  filteredTotal: number;
+  distribution: Record<string, number>;
+  hasMore: boolean;
+}
+
+export interface ProductReviewViewer {
+  isOwner: boolean;
+  canReview: boolean;
+  ownReviewId: string | null;
+  reportedReviewIds: string[];
+  votes: Record<string, boolean>;
 }
 
 export const authApi = createApi({
@@ -71,7 +102,13 @@ export const authApi = createApi({
     },
   }),
 
-  tagTypes: ["CurrentUser", "MyInterests", "ProductLikes", "ProductComments"],
+  tagTypes: [
+    "CurrentUser",
+    "MyInterests",
+    "ProductLikes",
+    "ProductComments",
+    "ProductReviews",
+  ],
   endpoints: (builder) => ({
     sendPhoneOtp: builder.mutation<OtpResponse, SendPhoneOtpRequest>({
       query: (body) => ({
@@ -150,7 +187,10 @@ export const authApi = createApi({
       }),
       invalidatesTags: ["CurrentUser", "MyInterests"],
     }),
-    updateUserDetails: builder.mutation<any, { userId: string; address: string }>({
+    updateUserDetails: builder.mutation<
+      any,
+      { userId: string; address: string }
+    >({
       query: ({ userId, address }) => ({
         url: `/users/${userId}`,
         method: "PATCH",
@@ -333,6 +373,52 @@ export const authApi = createApi({
       ],
     }),
 
+    getProductReviews: builder.query<
+      ProductReviewsResponse,
+      { productId: string; limit?: number }
+    >({
+      query: ({ productId, limit = 10 }) => ({
+        url: `/merchants/products/${encodeURIComponent(productId)}/reviews`,
+        params: { limit },
+      }),
+      providesTags: (_r, _e, { productId }) => [
+        { type: "ProductReviews", id: productId },
+      ],
+    }),
+    getProductReviewViewer: builder.query<ProductReviewViewer, string>({
+      query: (productId) =>
+        `/merchants/products/${encodeURIComponent(productId)}/reviews/viewer`,
+      providesTags: (_r, _e, productId) => [
+        { type: "ProductReviews", id: productId },
+      ],
+    }),
+    createProductReview: builder.mutation<
+      { id: string },
+      { productId: string; rating: number; comment?: string }
+    >({
+      query: ({ productId, ...body }) => ({
+        url: `/merchants/products/${encodeURIComponent(productId)}/reviews`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_r, _e, { productId }) => [
+        { type: "ProductReviews", id: productId },
+      ],
+    }),
+    reportProductReview: builder.mutation<
+      { reported: boolean },
+      { productId: string; reviewId: string; reason?: string }
+    >({
+      query: ({ productId, reviewId, reason }) => ({
+        url: `/merchants/products/${encodeURIComponent(productId)}/reviews/${encodeURIComponent(reviewId)}/report`,
+        method: "POST",
+        body: reason ? { reason } : {},
+      }),
+      invalidatesTags: (_r, _e, { productId }) => [
+        { type: "ProductReviews", id: productId },
+      ],
+    }),
+
     createProductComment: builder.mutation<
       ProductComment,
       { productId: string; content: string; parentId?: string }
@@ -350,6 +436,10 @@ export const authApi = createApi({
 });
 
 export const {
+  useGetProductReviewsQuery,
+  useGetProductReviewViewerQuery,
+  useCreateProductReviewMutation,
+  useReportProductReviewMutation,
   useSendPhoneOtpMutation,
   useVerifyPhoneOtpMutation,
   useSendEmailOtpMutation,

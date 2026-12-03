@@ -19,11 +19,18 @@ export type WalletTransaction = {
   createdAt: string;
   referralReward?: { referralId: string } | null;
 };
+export type ReferralStatus =
+  "PENDING" | "QUALIFIED" | "REWARDED" | "COMPLETED" | "INELIGIBLE" | "VOIDED";
 export type Referral = {
   id: string;
+  kind?: "BUYER" | "MERCHANT";
+  statusLabel?: string;
+  failureReason?: string | null;
+  qualifiedAt?: string | null;
+  payoutStatus?: string | null;
   refereeName: string;
   rewardAmount: number;
-  status: "COMPLETED" | "PENDING";
+  status: ReferralStatus;
   createdAt: string;
   completedAt: string | null;
   paidPayments: number;
@@ -44,11 +51,14 @@ export type Referral = {
   }[];
 };
 export type ReferralOverview = {
+  referralCode?: string | null;
   referralLink: string;
   eligible: boolean;
   summary: {
     pending: number;
     successful: number;
+    qualified?: number;
+    ineligible?: number;
     total: number;
     totalRewards: number;
     thisWeek: number;
@@ -73,7 +83,7 @@ type ListQuery = {
   userId: string;
   page: number;
   q: string;
-  status?: "COMPLETED" | "PENDING";
+  status?: ReferralStatus;
 };
 export type Subscription = {
   canPay: boolean;

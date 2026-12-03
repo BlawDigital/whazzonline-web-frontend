@@ -20,6 +20,7 @@ import {
 } from "../../api/auth.api";
 import type { RootState } from "../../store/store";
 import type { AuthUser } from "../../types/auth/auth";
+import { ProductRatingReviews } from "./ProductRatingReviews";
 import { MediaImage } from "../../shared/media/MediaImage";
 
 function nameOf(comment: ProductComment) {
@@ -245,146 +246,152 @@ export function ProductReviews({
     }
   }
   return (
-    <section
-      id="product-comments"
-      aria-labelledby="product-comments-heading"
-      className="mx-auto mt-12 max-w-3xl border-t border-gray-200 pt-6"
-    >
-      <div className="mb-3 flex items-center justify-between">
-        <h2 id="product-comments-heading" className="text-lg font-semibold">
-          Comments
-        </h2>
-        <MessageCircle size={20} className="text-gray-500" />
-      </div>
-      <div className="max-h-[560px] overflow-y-auto overscroll-contain pr-1">
-        {query.isLoading && (
-          <p role="status" className="py-10 text-center text-sm text-gray-500">
-            Loading comments…
-          </p>
-        )}
-        {query.isError && (
-          <p role="alert" className="py-5 text-sm text-red-600">
-            Could not load comments.{" "}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => void query.refetch()}
+    <>
+      <ProductRatingReviews productId={productId} />
+      <section
+        id="product-comments"
+        aria-labelledby="product-comments-heading"
+        className="mx-auto mt-12 max-w-3xl border-t border-gray-200 pt-6"
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <h2 id="product-comments-heading" className="text-lg font-semibold">
+            Comments
+          </h2>
+          <MessageCircle size={20} className="text-gray-500" />
+        </div>
+        <div className="max-h-[560px] overflow-y-auto overscroll-contain pr-1">
+          {query.isLoading && (
+            <p
+              role="status"
+              className="py-10 text-center text-sm text-gray-500"
             >
-              Retry
-            </button>
-          </p>
-        )}
-        {!query.isLoading && !query.isError && !comments.length && (
-          <div className="py-12 text-center">
-            <h3 className="text-xl font-bold">No comments yet.</h3>
-            <p className="mt-2 text-sm text-gray-500">
-              Start the conversation.
+              Loading comments…
             </p>
-          </div>
-        )}
-        {comments.map((comment) => (
-          <CommentRow
-            key={comment.id}
-            productId={productId}
-            comment={comment}
-            userId={user?.id}
-            canInteract={!!token && allowReview}
-            liked={liked}
-            onReply={onReply}
-            onError={setError}
-          />
-        ))}
-        {query.hasNextPage && (
-          <button
-            type="button"
-            disabled={query.isFetchingNextPage}
-            className="mx-auto block py-4 text-sm font-semibold text-gray-500"
-            onClick={() => void query.fetchNextPage()}
-          >
-            {query.isFetchingNextPage ? "Loading…" : "View more comments"}
-          </button>
-        )}
-      </div>
-      {error && (
-        <p role="alert" className="py-3 text-sm text-red-600">
-          {error}
-        </p>
-      )}
-      {allowReview &&
-        (token ? (
-          <form
-            onSubmit={submit}
-            className="mt-4 border-t border-gray-100 pt-4"
-          >
-            {reply && (
-              <div className="mb-3 flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-                Replying to {nameOf(reply)}
-                <button
-                  type="button"
-                  aria-label="Cancel reply"
-                  onClick={() => setReply(null)}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            {emojiOpen && (
-              <div className="mb-3 flex gap-2">
-                {["❤️", "🙌", "🔥", "👏", "😍", "😊"].map((emoji) => (
-                  <button
-                    type="button"
-                    key={emoji}
-                    aria-label={`Add ${emoji}`}
-                    className="p-2 text-xl"
-                    onClick={() => {
-                      setContent((c) => (c + emoji).slice(0, 2000));
-                      input.current?.focus();
-                    }}
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="flex items-center gap-3">
-              <Avatar src={user?.avatarUrl} />
-              <textarea
-                ref={input}
-                aria-label={reply ? "Write a reply" : "Add a comment"}
-                rows={1}
-                maxLength={2000}
-                disabled={posting}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder={reply ? "Add a reply…" : "Add a comment…"}
-                className="max-h-32 min-h-11 min-w-0 flex-1 resize-y bg-transparent py-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-green-600"
-              />
+          )}
+          {query.isError && (
+            <p role="alert" className="py-5 text-sm text-red-600">
+              Could not load comments.{" "}
               <button
                 type="button"
-                aria-label="Choose an emoji"
-                aria-expanded={emojiOpen}
-                onClick={() => setEmojiOpen(!emojiOpen)}
-                className="p-1 text-gray-500"
+                className="underline"
+                onClick={() => void query.refetch()}
               >
-                <Smile size={23} />
+                Retry
               </button>
-              <button
-                type="submit"
-                disabled={posting || !content.trim()}
-                className="min-h-11 font-semibold text-[#27AE60] disabled:opacity-35"
-              >
-                {posting ? "Posting…" : "Post"}
-              </button>
+            </p>
+          )}
+          {!query.isLoading && !query.isError && !comments.length && (
+            <div className="py-12 text-center">
+              <h3 className="text-xl font-bold">No comments yet.</h3>
+              <p className="mt-2 text-sm text-gray-500">
+                Start the conversation.
+              </p>
             </div>
-          </form>
-        ) : (
-          <p className="mt-4 border-t border-gray-100 py-5 text-sm text-gray-500">
-            <Link to="/auth/login" className="font-semibold text-green-700">
-              Sign in
-            </Link>{" "}
-            to like or join the conversation.
+          )}
+          {comments.map((comment) => (
+            <CommentRow
+              key={comment.id}
+              productId={productId}
+              comment={comment}
+              userId={user?.id}
+              canInteract={!!token && allowReview}
+              liked={liked}
+              onReply={onReply}
+              onError={setError}
+            />
+          ))}
+          {query.hasNextPage && (
+            <button
+              type="button"
+              disabled={query.isFetchingNextPage}
+              className="mx-auto block py-4 text-sm font-semibold text-gray-500"
+              onClick={() => void query.fetchNextPage()}
+            >
+              {query.isFetchingNextPage ? "Loading…" : "View more comments"}
+            </button>
+          )}
+        </div>
+        {error && (
+          <p role="alert" className="py-3 text-sm text-red-600">
+            {error}
           </p>
-        ))}
-    </section>
+        )}
+        {allowReview &&
+          (token ? (
+            <form
+              onSubmit={submit}
+              className="mt-4 border-t border-gray-100 pt-4"
+            >
+              {reply && (
+                <div className="mb-3 flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
+                  Replying to {nameOf(reply)}
+                  <button
+                    type="button"
+                    aria-label="Cancel reply"
+                    onClick={() => setReply(null)}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+              {emojiOpen && (
+                <div className="mb-3 flex gap-2">
+                  {["❤️", "🙌", "🔥", "👏", "😍", "😊"].map((emoji) => (
+                    <button
+                      type="button"
+                      key={emoji}
+                      aria-label={`Add ${emoji}`}
+                      className="p-2 text-xl"
+                      onClick={() => {
+                        setContent((c) => (c + emoji).slice(0, 2000));
+                        input.current?.focus();
+                      }}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-center gap-3">
+                <Avatar src={user?.avatarUrl} />
+                <textarea
+                  ref={input}
+                  aria-label={reply ? "Write a reply" : "Add a comment"}
+                  rows={1}
+                  maxLength={2000}
+                  disabled={posting}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  placeholder={reply ? "Add a reply…" : "Add a comment…"}
+                  className="max-h-32 min-h-11 min-w-0 flex-1 resize-y bg-transparent py-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-green-600"
+                />
+                <button
+                  type="button"
+                  aria-label="Choose an emoji"
+                  aria-expanded={emojiOpen}
+                  onClick={() => setEmojiOpen(!emojiOpen)}
+                  className="p-1 text-gray-500"
+                >
+                  <Smile size={23} />
+                </button>
+                <button
+                  type="submit"
+                  disabled={posting || !content.trim()}
+                  className="min-h-11 font-semibold text-[#27AE60] disabled:opacity-35"
+                >
+                  {posting ? "Posting…" : "Post"}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="mt-4 border-t border-gray-100 py-5 text-sm text-gray-500">
+              <Link to="/auth/login" className="font-semibold text-green-700">
+                Sign in
+              </Link>{" "}
+              to like or join the conversation.
+            </p>
+          ))}
+      </section>
+    </>
   );
 }

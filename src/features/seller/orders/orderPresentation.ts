@@ -1,6 +1,6 @@
 import type { OrderStatus, SellerOrder } from "./types";
 export const statusLabels: Record<OrderStatus, string> = {
-  pending: "Pending",
+  pending: "Pending Fulfillment",
   processing: "Accepted",
   ready: "Ready for Pickup",
   out_for_delivery: "Out for Delivery",
@@ -59,6 +59,15 @@ export function matchesOrder(
       .toLowerCase()
       .includes(search.trim().toLowerCase())
   );
+}
+/** "2 x Leather bag, 1 x Sandals": a one line view of what was ordered. */
+export function itemsSummary(order: SellerOrder, limit = 3) {
+  const parts = order.items.map(
+    (item) =>
+      `${item.quantity} x ${item.name}${item.variant ? ` (${item.variant})` : ""}`,
+  );
+  if (parts.length <= limit) return parts.join(", ");
+  return `${parts.slice(0, limit).join(", ")} +${parts.length - limit} more`;
 }
 export function orderDate(value: string) {
   return new Date(value).toLocaleString("en-GB", {

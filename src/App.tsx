@@ -27,6 +27,7 @@ import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
 import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
+import { ReferralCapture } from "./features/referrals/ReferralCapture";
 import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -70,8 +71,13 @@ import { PageMetadata } from "./shared/seo/RouteMetadata";
 import { accountDestination } from "./features/onboarding/authDestination";
 import PaystackCallbackPage from "./features/checkout/pages/PaystackCallbackPage";
 import AddProductPhotosPage from "./features/seller/pages/AddProductPhotosPage";
-import Faq from "./features/faqs/FAQ"; 
-           
+import Faq from "./features/faqs/FAQ";
+import { FooterContentPage } from "./pages/FooterPages/FooterContentPage";
+import {
+  PolicyPage,
+  ShippingReturnsPage,
+} from "./pages/FooterPages/PolicyPage";
+
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const location = useLocation();
   const from = (
@@ -118,6 +124,7 @@ export default function App() {
     <CartProvider>
       <BrowserRouter>
         <SessionGuard />
+        <ReferralCapture />
         <RouteScrollReset />
         <PageMetadata />
         <FloatingNotifications />
@@ -175,7 +182,31 @@ export default function App() {
               />
             </Route>
             <Route path="/ref/:code" element={<ReferralInvitationPage />} />
-            <Route path="/sell" element={<GuestOnboarding entry="signup" />} />
+            <Route path="/sell" element={<FooterContentPage />} />
+            <Route path="/business" element={<FooterContentPage />} />
+            <Route path="/brand-protection" element={<FooterContentPage />} />
+            <Route path="/about" element={<FooterContentPage />} />
+            <Route path="/careers" element={<FooterContentPage />} />
+            <Route path="/sustainability" element={<FooterContentPage />} />
+            <Route path="/contact" element={<FooterContentPage />} />
+            <Route path="/payment-methods" element={<FooterContentPage />} />
+            <Route
+              path="/privacy-policy"
+              element={<PolicyPage documentKey="privacy" />}
+            />
+            <Route
+              path="/terms-of-service"
+              element={<PolicyPage documentKey="terms" />}
+            />
+            <Route
+              path="/cookie-policy"
+              element={<PolicyPage documentKey="cookie" />}
+            />
+            <Route
+              path="/vendor-terms"
+              element={<PolicyPage documentKey="vendor" />}
+            />
+            <Route path="/shipping-returns" element={<ShippingReturnsPage />} />
             <Route path="/" element={<GuestOnboarding />} />
 
             <Route path="/onboarding" element={<GuestOnboarding />} />
@@ -328,7 +359,7 @@ export default function App() {
               element={<ResetPasswordNewPage />}
             />
             <Route path="/marketplace" element={<MarketplacePage />} />
-          <Route path="/faqs/question" element={<Faq />} />
+            <Route path="/faqs/question" element={<Faq />} />
           </Routes>
         </BuyerCompletionGate>
       </BrowserRouter>

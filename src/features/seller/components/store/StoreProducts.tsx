@@ -301,13 +301,13 @@ export function StoreProducts({
             <SlidersHorizontal size={16} /> Filters
           </button>
         </div>
-        <div className="store-product-sort flex items-center gap-[18px] shrink-0 whitespace-nowrap max-[700px]:w-[100%] max-[700px]:justify-between">
+        <div className="store-product-sort flex items-center gap-[18px] shrink-0 whitespace-nowrap max-[700px]:grid max-[700px]:w-[100%] max-[700px]:grid-cols-[minmax(0,1fr)_auto] max-[700px]:gap-x-2 max-[700px]:gap-y-2">
           <span>{products.length} items found</span>
-          <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">
+          <label className="ml-auto flex min-w-0 items-center gap-2 text-xs text-gray-500">
             Sort by:
             <select
               aria-label="Sort products"
-              className="rounded-md border border-gray-200 px-3 py-2"
+              className="min-w-0 rounded-md border border-gray-200 px-3 py-2"
               value={filters.sort}
               onChange={(event) =>
                 setFilters({ ...filters, sort: event.target.value })
@@ -322,7 +322,7 @@ export function StoreProducts({
             type="button"
             aria-haspopup="menu"
             aria-expanded={Boolean(actionMenu)}
-            className="flex h-[38px] items-center gap-1.5 rounded-[8px] border border-[#085e55] px-3 text-xs font-semibold text-[#085e55] hover:bg-[#f5fbf8]"
+            className="flex h-[38px] items-center gap-1.5 rounded-[8px] border border-[#085e55] px-3 text-xs font-semibold text-[#085e55] hover:bg-[#f5fbf8] max-[700px]:col-span-2 max-[700px]:justify-self-end"
             onClick={(event) => {
               event.stopPropagation();
               const rect = event.currentTarget.getBoundingClientRect();
