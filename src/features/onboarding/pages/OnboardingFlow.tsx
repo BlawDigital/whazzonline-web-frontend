@@ -1,236 +1,13 @@
-// import { useEffect, useState } from "react";
-// import { useLocation, useNavigate } from "react-router-dom";
-
-// import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-// import { INTRO_STEPS } from "../constants/onboarding";
-// import {
-//   resetOnboarding,
-//   selectRole,
-//   setAuthMode,
-//   setPhone,
-//   setStep,
-// } from "../store/onboardingSlice";
-// import { OnboardingShell } from "../components/layout/OnboardingShell";
-// import { AccountMethodPage } from "./AccountMethodPage";
-// import { AuthSuccessPage } from "./AuthSuccessPage";
-// import { EmailLoginPage } from "./EmailLoginPage";
-// import { EmailSignupPage } from "./EmailSignupPage";
-// import { EmailVerificationPage } from "./EmailVerificationPage";
-// import { IntroPage } from "./IntroPage";
-// import { PhoneEntryPage } from "./PhoneEntryPage";
-// import { ProfilePromptPage } from "./ProfilePromptPage";
-// import { RoleSelectionPage } from "./RoleSelectionPage";
-// import { SignInMethodPage } from "./SignInMethodPage";
-// import { VerificationPage } from "./VerificationPage";
-
-// type OnboardingFlowProps = {
-//   entry?: "intro" | "signin" | "signup";
-// };
-
-// export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
-//   const dispatch = useAppDispatch();
-//   const navigate = useNavigate();
-//   const location = useLocation();
-//   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
-//     new URLSearchParams(window.location.search).get("method") === "email"
-//       ? "email"
-//       : "phone",
-//   );
-//   const [emailDraft, setEmailDraft] = useState({ email: "", password: "" });
-//   const { authMode, phone, role, step } = useAppSelector(
-//     (state) => state.onboarding,
-//   );
-
-//   useEffect(() => {
-//     if (authMode !== "signin" || step !== 4) return;
-//     if (base) void fetch(`${base}/buyer/marketplace`).catch(() => {});
-//   }, [authMode, step]);
-
-//   useEffect(() => {
-//     dispatch(resetOnboarding());
-//     if (entry === "signin") {
-//       dispatch(setAuthMode("signin"));
-//       dispatch(setStep(4));
-//       return;
-//     }
-//     if (entry === "signup") {
-//       dispatch(setAuthMode("signup"));
-//       dispatch(setStep(3));
-//       return;
-//     }
-
-//     const search = new URLSearchParams(window.location.search);
-//     const requestedStep = search.get("screen");
-//     if (search.get("mode") === "signin") dispatch(setAuthMode("signin"));
-//     if (requestedStep && /^\d$/.test(requestedStep))
-//       dispatch(setStep(Number(requestedStep) - 1));
-//   }, [dispatch, entry]);
-
-//   useEffect(() => {
-//     const onKeyDown = (event: KeyboardEvent) => {
-//       if (event.key === "Escape" && step > 0) dispatch(setStep(step - 1));
-//     };
-//     window.addEventListener("keydown", onKeyDown);
-//     return () => window.removeEventListener("keydown", onKeyDown);
-//   }, [dispatch, step]);
-
-//   const signIn = () => {
-//     setAuthMethod("phone");
-//     setEmailDraft({ email: "", password: "" });
-//     dispatch(setAuthMode("signin"));
-//     dispatch(setPhone(""));
-//     dispatch(setStep(4));
-//   };
-
-//   const signUp = () => {
-//     setAuthMethod("phone");
-//     setEmailDraft({ email: "", password: "" });
-//     dispatch(resetOnboarding());
-//     dispatch(setAuthMode("signup"));
-//     dispatch(setStep(3));
-//   };
-
-//   const returnPath = (() => {
-//     const from = (
-//       location.state as { from?: { pathname?: string; search?: string } } | null
-//     )?.from;
-//     return from?.pathname ? `${from.pathname}${from.search ?? ""}` : "/vendors";
-//   })();
-
-//   const enterExperience = (destination = "/vendors") => {
-//     dispatch(resetOnboarding());
-//     navigate(destination, { replace: true });
-//   };
-
-//   if (step <= 2) {
-//     return (
-//       <OnboardingShell progress={step}>
-//         <IntroPage
-//           index={step}
-//           onNext={() => dispatch(setStep(step + 1))}
-//           onSignIn={signIn}
-//           onSkip={() => dispatch(setStep(3))}
-//           step={INTRO_STEPS[step]}
-//         />
-//       </OnboardingShell>
-//     );
-//   }
-
-//   if (step === 3) {
-//     return (
-//       <OnboardingShell progress={3}>
-//         <RoleSelectionPage
-//           onContinue={() => {
-//             dispatch(setAuthMode("signup"));
-//             dispatch(setStep(4));
-//           }}
-//           onSelect={(value) => dispatch(selectRole(value))}
-//           onSignIn={signIn}
-//           selectedRole={role}
-//         />
-//       </OnboardingShell>
-//     );
-//   }
-
-//   return (
-//     <OnboardingShell compact showHeader={false}>
-//       {step === 4 && authMode === "signup" ? (
-//         <AccountMethodPage
-//           allowEmail={role === "buyer"}
-//           onEmail={() => {
-//             setAuthMethod("email");
-//             dispatch(setStep(5));
-//           }}
-//           onGuest={() => enterExperience()}
-//           onPhone={() => {
-//             setAuthMethod("phone");
-//             dispatch(setStep(5));
-//           }}
-//           onSignIn={signIn}
-//         />
-//       ) : null}
-//       {step === 4 && authMode === "signin" ? (
-//         <SignInMethodPage
-//           onEmail={() => {
-//             setAuthMethod("email");
-//             dispatch(setStep(5));
-//           }}
-//           onGuest={() => enterExperience()}
-//           onPhone={() => {
-//             setAuthMethod("phone");
-//             dispatch(setStep(5));
-//           }}
-//           onSignUp={signUp}
-//         />
-//       ) : null}
-//       {step === 5 && authMethod === "phone" ? (
-//         <PhoneEntryPage
-//           initialPhone={phone}
-//           onContinue={(value) => {
-//             dispatch(setPhone(value));
-//             dispatch(setStep(6));
-//           }}
-//           onSignIn={signIn}
-//         />
-//       ) : null}
-//       {step === 5 && authMethod === "email" && authMode === "signup" ? (
-//         <EmailSignupPage
-//           onContinue={(email, password) => {
-//             setEmailDraft({ email, password });
-//             dispatch(setStep(6));
-//           }}
-//         />
-//       ) : null}
-//       {step === 5 && authMethod === "email" && authMode === "signin" ? (
-//         <EmailLoginPage />
-//       ) : null}
-//       {step === 6 && authMethod === "phone" ? (
-//         <VerificationPage
-//           authMode={authMode}
-//           onVerified={() => dispatch(setStep(7))}
-//           phone={phone}
-//           role={role}
-//         />
-//       ) : null}
-//       {step === 6 && authMethod === "email" && authMode === "signup" ? (
-//         <EmailVerificationPage
-//           email={emailDraft.email}
-//           onVerified={() => dispatch(setStep(7))}
-//           password={emailDraft.password}
-//         />
-//       ) : null}
-//       {step === 7 && authMode === "signup" ? (
-//         <ProfilePromptPage
-//           onCompleteProfile={() => navigate("/profile/complete")}
-//           onSkip={() => enterExperience(returnPath)}
-//         />
-//       ) : null}
-//       {step === 7 && authMode === "signin" ? (
-//         <AuthSuccessPage onContinue={() => enterExperience(returnPath)} />
-//       ) : null}
-//     </OnboardingShell>
-//   );
-// }
-
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { useRegisterMutation } from "../../../api/auth.api";
-import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
+import { useRegisterMutation, useSendEmailOtpMutation } from "../../../api/auth.api";
 import { setCredentials } from "../../../store/authSlice";
 import { accountDestination } from "../authDestination";
-import type { RegisterResponse } from "../../../types/auth/auth";
-// import { PhonePasswordPage } from "./PhonePasswordPage";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
+import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { INTRO_STEPS } from "../constants/onboarding";
-import {
-  resetOnboarding,
-  selectRole,
-  setAuthMode,
-  setPhone,
-  setStep,
-} from "../store/onboardingSlice";
-
+import { resetOnboarding, selectRole, setAuthMode, setPhone, setStep, } from "../store/onboardingSlice";
+import { EmailVerificationPage } from "./EmailVerificationPage";
 import { OnboardingShell } from "../components/layout/OnboardingShell";
 import { AccountMethodPage } from "./AccountMethodPage";
 import { AuthSuccessPage } from "./AuthSuccessPage";
@@ -241,8 +18,6 @@ import { PhoneEntryPage } from "./PhoneEntryPage";
 import { ProfilePromptPage } from "./ProfilePromptPage";
 import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
-// import { VerificationPage } from "./VerificationPage";
-import { PhonePasswordPage } from "./PhonePasswordPage";
 
 type OnboardingFlowProps = {
   entry?: "intro" | "signin" | "signup";
@@ -259,16 +34,20 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
 
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
-    new URLSearchParams(window.location.search).get("method") === "email"
-      ? "email"
-      : "phone",
-  );
-  const [pendingRegistration, setPendingRegistration] =
-    useState<RegisterResponse | null>(null);
+
+    new URLSearchParams(window.location.search).get("method") === "email" ? "email" : "phone",);
+
+  const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
+
+  const [sendEmailOtp] = useSendEmailOtpMutation();
+
   const [registrationError, setRegistrationError] = useState("");
+  const [emailDraft, setEmailDraft] = useState({
+    email: "",
+    password: "",
+  });
 
   const { authMode, phone, role, step } = useAppSelector(
     (state) => state.onboarding,
@@ -384,47 +163,25 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       );
     }
   };
-
-  const registerEmailAccount = async (
+  const sendEmailVerificationCode = async (
     email: string,
     password: string,
   ): Promise<void> => {
-    try {
-      const registration = await registerAccount({
-        email,
-        password,
-        registrationType: "BUYER",
-      }).unwrap();
+    // Keep the credentials temporarily so registration can happen
+    // after the OTP has been verified.
+    setEmailDraft({ email, password });
 
-      // Keep the credentials pending until the user acknowledges success.
-      setPendingRegistration(registration);
+    try {
+      await sendEmailOtp({ email }).unwrap();
     } catch (requestError) {
       const message = getApiErrorMessage(
         requestError,
-        "We could not create your account. Please try again.",
+        "We could not send the verification code. Please try again.",
       );
 
-      console.error("Email registration failed:", message);
-
-      // Pass the failure back to EmailSignupPage.
+      console.error("Email OTP request failed:", message);
       throw new Error(message, { cause: requestError });
     }
-  };
-
-  const completeEmailRegistration = () => {
-    if (!pendingRegistration) return;
-
-    dispatch(
-      setCredentials({
-        accessToken: pendingRegistration.accessToken,
-      }),
-    );
-
-    navigate(
-      accountDestination(pendingRegistration.user, { registration: true }),
-      { replace: true },
-    );
-    setPendingRegistration(null);
   };
 
   if (step <= 2) {
@@ -532,8 +289,8 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       {step === 5 && authMethod === "email" && authMode === "signup" ? (
         <div className="flex w-full min-w-0 flex-1 justify-center">
           <EmailSignupPage
-            onContinue={registerEmailAccount}
-            onSuccessContinue={completeEmailRegistration}
+            onContinue={sendEmailVerificationCode}
+            onSuccessContinue={() => dispatch(setStep(6))}
           />
         </div>
       ) : null}
@@ -542,19 +299,14 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         <EmailLoginPage />
       ) : null}
 
-      {/* {step === 6 && authMethod === "phone" && authMode === "signin" ? (
-        <VerificationPage
-          authMode={authMode}
+      {step === 6 &&
+        authMethod === "email" &&
+        authMode === "signup" &&
+        emailDraft.email ? (
+        <EmailVerificationPage
+          email={emailDraft.email}
+          password={emailDraft.password}
           onVerified={() => dispatch(setStep(7))}
-          phone={phone}
-          role={role}
-        />
-      ) : null} */}
-      {step === 6 && authMethod === "phone" && authMode === "signin" ? (
-        <PhonePasswordPage
-          phone={phone}
-          onBack={() => dispatch(setStep(5))}
-          onSuccess={() => dispatch(setStep(7))}
         />
       ) : null}
 

@@ -3,15 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { assetUrl, naira } from "../seller/api/sellerApi";
 import { MediaImage } from "../../shared/media/MediaImage";
-import {
-  offerCountdown,
-  offerLabels,
-  offerStatus,
-  offerTime,
-  type Offer,
-} from "./offerModels";
+import {offerCountdown,offerLabels,offerStatus,offerTime,type Offer,} from "./offerModels";
 import { useOfferClock } from "./useOfferClock";
 import { OfferPrice } from "./OfferShared";
+
 export function OfferBanner({ offer }: { offer: Offer }) {
   const now = useOfferClock();
   return (
@@ -82,7 +77,7 @@ export function OfferProductPreview({
   const status = offerStatus(offer, now);
   return (
     <div className="mx-auto w-full max-w-135">
-{/* Pushing */}
+      {/* Pushing */}
       {offer.vendorProfile && (
         <Link
           to={`/vendors/${encodeURIComponent(offer.vendorProfile.userId)}`}

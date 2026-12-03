@@ -175,7 +175,7 @@ export function EmailSignupPage({
     try {
       await onContinue(normalizedEmail, password);
 
-      setStatus("success");
+      onSuccessContinue();
     } catch (requestError) {
       setError(
         requestError instanceof Error

@@ -44,7 +44,7 @@ function LocationPicker({
   const dialog = useRef<HTMLDialogElement>(null);
   const [search, setSearch] = useState("");
   return (
-    <label className="mt-5 block text-sm sm:mt-[22px] [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
+    <label className="mt-5 block text-sm sm:mt-5.5 [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
       {label}
       <button
         type="button"
@@ -61,7 +61,7 @@ function LocationPicker({
       </button>
       <dialog
         ref={dialog}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] rounded-[20px] border border-[#eee] bg-white p-6 shadow-[0_10px_50px_#0002] [&::backdrop]:bg-black/40"
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(420px,calc(100vw-32px))] rounded-[20px] border border-[#eee] bg-white p-6 shadow-[0_10px_50px_#0002] backdrop:bg-black/40"
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close();
         }}
@@ -85,7 +85,7 @@ function LocationPicker({
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <div className="max-h-[min(400px,50dvh)] overflow-auto [&_button]:flex [&_button]:min-h-[54px] [&_button]:w-full [&_button]:items-center [&_button]:justify-between [&_button]:border-b [&_button]:border-[#eee] [&_button]:py-3 [&_button]:text-left [&_button]:text-base">
+        <div className="max-h-[min(400px,50dvh)] overflow-auto [&_button]:flex [&_button]:min-h-13.5 [&_button]:w-full [&_button]:items-center [&_button]:justify-between [&_button]:border-b [&_button]:border-[#eee] [&_button]:py-3 [&_button]:text-left [&_button]:text-base">
           {options
             .filter((option) =>
               option.toLowerCase().includes(search.toLowerCase()),
@@ -183,7 +183,7 @@ export default function BuyerOnboarding() {
   if (isError || !user)
     return (
       <main className="min-h-dvh bg-white text-[#1d1d1b]">
-        <div className="w-full max-w-[560px] rounded-[20px] bg-white px-5 py-7 shadow-[0_12px_40px_#00000009] sm:rounded-[26px] sm:p-12">
+        <div className="w-full max-w-140 rounded-[20px] bg-white px-5 py-7 shadow-[0_12px_40px_#00000009] sm:rounded-[26px] sm:p-12">
           <h1 className="text-[clamp(24px,6vw,30px)] font-semibold leading-tight tracking-[-.7px] sm:text-[32px] sm:tracking-[-1px]">
             We couldn't load your profile
           </h1>
@@ -204,6 +204,28 @@ export default function BuyerOnboarding() {
     await refetch().unwrap();
     navigate(paths[next]);
   };
+
+  async function resendEmailOtp() {
+    if (submitLock.current || busy) return;
+
+    submitLock.current = true;
+    setError("");
+
+    try {
+      await requestEmail({
+        userId: user.id,
+        email: email.trim().toLowerCase(),
+      }).unwrap();
+
+      setCode("");
+      setOtpSent(true);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      submitLock.current = false;
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (submitLock.current || busy) return;
@@ -289,12 +311,12 @@ export default function BuyerOnboarding() {
   }
   return (
     <div className="min-h-dvh bg-white text-[#1d1d1b]">
-      <header className="flex h-[72px] items-center justify-between gap-6 bg-[#085e55] px-6 py-5 sm:h-[88px] sm:px-[6.7vw]">
+      <header className="flex h-18 items-center justify-between gap-6 bg-[#085e55] px-6 py-5 sm:h-22 sm:px-[6.7vw]">
         <BrandLogo />
         <ProgressDots currentStep={Math.min(step + 1, 4)} />
       </header>
       {step === 4 ? (
-        <main className="mx-auto max-w-[1240px] px-6 py-[clamp(32px,8vw,130px)] [&>p]:mb-8 [&>p]:mt-5 [&>p]:text-base [&>p]:leading-relaxed [&>p]:text-[#777] min-[1001px]:[&>p]:mb-[100px] sm:[&>p]:text-lg">
+        <main className="mx-auto max-w-310 px-6 py-[clamp(32px,8vw,130px)] [&>p]:mb-8 [&>p]:mt-5 [&>p]:text-base [&>p]:leading-relaxed [&>p]:text-[#777] min-[1001px]:[&>p]:mb-25 sm:[&>p]:text-lg">
           <h1 className="text-[clamp(24px,6vw,30px)] font-semibold leading-tight tracking-[-.7px] sm:text-[32px] sm:tracking-[-1px]">
             You're in,{" "}
             {[user.firstName, user.lastName].filter(Boolean).join(" ")} 🎉
@@ -334,7 +356,7 @@ export default function BuyerOnboarding() {
               },
             ].map((card) => (
               <article
-                className={`relative min-h-[188px] overflow-hidden rounded-[20px] bg-cover bg-center p-5 sm:min-h-[200px] min-[1001px]:min-h-[172px] min-[1001px]:p-4 [&_h2]:max-w-[70%] [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:leading-[1.05] [&_h2]:tracking-[-.7px] min-[1001px]:[&_h2]:text-2xl [&_p]:mb-6 [&_p]:mt-2 [&_p]:max-w-[68%] [&_p]:text-sm [&_p]:leading-relaxed [&_button]:min-h-11 [&_button]:rounded-full [&_button]:bg-[#1e1e1e] [&_button]:px-5 [&_button]:py-2 [&_button]:text-[13px] [&_button]:text-white ${card.color === "market" ? "bg-[#22b162] text-[#f7d14d] [&_p]:text-[#e0f2e6]" : card.color === "offers" ? "bg-[#f3cd49]" : "bg-[#3187ff] text-white"}`}
+                className={`relative min-h-47 overflow-hidden rounded-[20px] bg-cover bg-center p-5 sm:min-h-50 min-[1001px]:min-h-43 min-[1001px]:p-4 [&_h2]:max-w-[70%] [&_h2]:text-[26px] [&_h2]:font-medium [&_h2]:leading-[1.05] [&_h2]:tracking-[-.7px] min-[1001px]:[&_h2]:text-2xl [&_p]:mb-6 [&_p]:mt-2 [&_p]:max-w-[68%] [&_p]:text-sm [&_p]:leading-relaxed [&_button]:min-h-11 [&_button]:rounded-full [&_button]:bg-[#1e1e1e] [&_button]:px-5 [&_button]:py-2 [&_button]:text-[13px] [&_button]:text-white ${card.color === "market" ? "bg-[#22b162] text-[#f7d14d] [&_p]:text-[#e0f2e6]" : card.color === "offers" ? "bg-[#f3cd49]" : "bg-[#3187ff] text-white"}`}
                 key={card.path}
                 style={{ backgroundImage: `url(${card.image})` }}
               >
@@ -347,7 +369,7 @@ export default function BuyerOnboarding() {
             ))}
           </div>
           <button
-            className="mt-8 block min-h-14 w-full rounded-full bg-black px-5 py-3.5 text-base text-white disabled:cursor-wait disabled:opacity-50 sm:mt-10 mt-9 sm:mt-[100px] sm:max-w-[320px]"
+            className="mt-8 block min-h-14 w-full rounded-full bg-black px-5 py-3.5 text-base text-white disabled:cursor-wait disabled:opacity-50 sm:mt-10 sm:max-w-[320px]"
             onClick={() => navigate("/vendors", { replace: true })}
           >
             Go Home
@@ -356,7 +378,7 @@ export default function BuyerOnboarding() {
       ) : (
         <main className="flex min-h-[calc(100dvh-72px)] items-start justify-center px-4 py-6 sm:min-h-[calc(100dvh-88px)] sm:items-center sm:py-[clamp(24px,6vw,100px)]">
           <form
-            className="w-full max-w-[560px] rounded-[20px] bg-white px-5 py-7 shadow-[0_12px_40px_#00000009] sm:rounded-[26px] sm:p-12"
+            className="w-full max-w-140 rounded-[20px] bg-white px-5 py-7 shadow-[0_12px_40px_#00000009] sm:rounded-[26px] sm:p-12"
             onSubmit={(event) => void submit(event)}
           >
             <h1 className="text-[clamp(24px,6vw,30px)] font-semibold leading-tight tracking-[-.7px] sm:text-[32px] sm:tracking-[-1px]">
@@ -387,7 +409,7 @@ export default function BuyerOnboarding() {
                   Your name will only be visible to vendors when you place an
                   order.
                 </div>
-                <label className="mt-5 block text-sm sm:mt-[22px] [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
+                <label className="mt-5 block text-sm sm:mt-5.5 [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
                   Full Name
                   <input
                     autoComplete="name"
@@ -398,7 +420,7 @@ export default function BuyerOnboarding() {
                     placeholder="Enter your full name"
                   />
                 </label>
-                <fieldset className="mt-5 block text-sm sm:mt-[22px] [&>div]:grid [&>div]:grid-cols-3 [&>div]:gap-2 [&_span]:text-[#999] [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
+                <fieldset className="mt-5 block text-sm sm:mt-5.5 [&>div]:grid [&>div]:grid-cols-3 [&>div]:gap-2 [&_span]:text-[#999] [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
                   <legend>
                     Date of birth <span>(Optional)</span>
                   </legend>
@@ -407,7 +429,7 @@ export default function BuyerOnboarding() {
                       <input
                         aria-label={
                           ["Day of birth", "Month of birth", "Year of birth"][
-                            index
+                          index
                           ]
                         }
                         key={placeholder}
@@ -452,7 +474,7 @@ export default function BuyerOnboarding() {
             {step === 1 && (
               <>
                 {!otpSent ? (
-                  <label className="mt-5 block text-sm sm:mt-[22px] [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
+                  <label className="mt-5 block text-sm sm:mt-5.5 [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
                     Email Address
                     <input
                       autoComplete="email"
@@ -465,7 +487,7 @@ export default function BuyerOnboarding() {
                   </label>
                 ) : (
                   <>
-                    <label className="mt-5 block text-sm sm:mt-[22px] [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
+                    <label className="mt-5 block text-sm sm:mt-5.5 [&_input]:mt-2.5 [&_input]:min-h-14 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-[10px] [&_input]:border-0 [&_input]:bg-[#fafafa] [&_input]:px-3 [&_input]:py-3.5 [&_input]:text-base [&_input]:outline-offset-3">
                       Verification code
                       <input
                         autoComplete="one-time-code"
@@ -484,12 +506,9 @@ export default function BuyerOnboarding() {
                       className="mx-auto mt-3 block min-h-11 text-sm text-[#555]"
                       type="button"
                       disabled={busy}
-                      onClick={() => {
-                        setOtpSent(false);
-                        setCode("");
-                      }}
+                      onClick={() => void resendEmailOtp()}
                     >
-                      Change email or resend code
+                      {sending.isLoading ? "Resending code..." : "Resend verification code"}
                     </button>
                   </>
                 )}
@@ -499,7 +518,7 @@ export default function BuyerOnboarding() {
               <>
                 <button
                   type="button"
-                  className="mx-auto mt-9 block size-[200px] overflow-hidden rounded-full [&_img]:size-full [&_img]:object-cover"
+                  className="mx-auto mt-9 block size-50 overflow-hidden rounded-full [&_img]:size-full [&_img]:object-cover"
                   aria-label="Choose profile photo"
                   onClick={() => photoDialog.current?.showModal()}
                 >
@@ -525,7 +544,7 @@ export default function BuyerOnboarding() {
                 />
                 <dialog
                   ref={photoDialog}
-                  className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(516px,calc(100vw-32px))] rounded-[20px] border border-[#eee] bg-white px-6 py-9 shadow-[0_10px_50px_#0002] sm:p-12 [&::backdrop]:bg-black/40 [&>button:not(:first-child)]:my-3 [&>button:not(:first-child)]:min-h-14 [&>button:not(:first-child)]:w-full [&>button:not(:first-child)]:rounded-xl [&>button:not(:first-child)]:bg-[#f8f9fa] [&>button:not(:first-child)]:text-base"
+                  className="fixed inset-0 m-auto max-h-[calc(100dvh-32px)] w-[min(516px,calc(100vw-32px))] rounded-[20px] border border-[#eee] bg-white px-6 py-9 shadow-[0_10px_50px_#0002] sm:p-12 backdrop:bg-black/40 [&>button:not(:first-child)]:my-3 [&>button:not(:first-child)]:min-h-14 [&>button:not(:first-child)]:w-full [&>button:not(:first-child)]:rounded-xl [&>button:not(:first-child)]:bg-[#f8f9fa] [&>button:not(:first-child)]:text-base"
                 >
                   <button
                     type="button"
@@ -568,7 +587,7 @@ export default function BuyerOnboarding() {
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-8 flex flex-wrap gap-2.5 sm:gap-3 [&>button]:inline-flex [&>button]:min-h-[50px] [&>button]:items-center [&>button]:gap-3.5 [&>button]:rounded-full [&>button]:bg-[#f6f6f6] [&>button]:px-3.5 [&>button]:py-3 [&>button]:text-left [&>button]:text-sm sm:[&>button]:px-4 sm:[&>button]:py-3.5 [&_span]:grid [&_span]:size-6 [&_span]:shrink-0 [&_span]:place-items-center [&_span]:rounded-full [&_span]:bg-[#22b162] [&_span]:text-white">
+                  <div className="mt-8 flex flex-wrap gap-2.5 sm:gap-3 [&>button]:inline-flex [&>button]:min-h-12.5 [&>button]:items-center [&>button]:gap-3.5 [&>button]:rounded-full [&>button]:bg-[#f6f6f6] [&>button]:px-3.5 [&>button]:py-3 [&>button]:text-left [&>button]:text-sm sm:[&>button]:px-4 sm:[&>button]:py-3.5 [&_span]:grid [&_span]:size-6 [&_span]:shrink-0 [&_span]:place-items-center [&_span]:rounded-full [&_span]:bg-[#22b162] [&_span]:text-white">
                     {interestsQuery.data?.map((interest) => (
                       <button
                         type="button"
@@ -578,8 +597,8 @@ export default function BuyerOnboarding() {
                           setSelected(
                             selected.includes(interest.slug)
                               ? selected.filter(
-                                  (slug) => slug !== interest.slug,
-                                )
+                                (slug) => slug !== interest.slug,
+                              )
                               : [...selected, interest.slug],
                           )
                         }

@@ -90,7 +90,7 @@ export const authApi = createApi({
         body,
       }),
     }),
-    sendEmailOtp: builder.mutation<{ message: string }, { email: string }>({
+    sendEmailOtp: builder.mutation<{ message: string; expiresIn: number }, { email: string }>({
       query: (body) => ({
         url: "/auth/email/send-otp",
         method: "POST",
