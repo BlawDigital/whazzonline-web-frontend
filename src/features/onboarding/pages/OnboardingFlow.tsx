@@ -18,7 +18,7 @@ import { PhoneEntryPage } from "./PhoneEntryPage";
 import { ProfilePromptPage } from "./ProfilePromptPage";
 import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
-
+import { PhonePasswordPage } from "./PhonePasswordPage";
 type OnboardingFlowProps = {
   entry?: "intro" | "signin" | "signup";
 };
@@ -310,6 +310,16 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
         />
       ) : null}
 
+      {step === 6 &&
+        authMethod === "phone" &&
+        authMode === "signin" ? (
+        <PhonePasswordPage
+          phone={phone}
+          onBack={() => dispatch(setStep(5))}
+          onSuccess={() => dispatch(setStep(7))}
+        />
+      ) : null}
+      
       {step === 7 && authMode === "signup" ? (
         <ProfilePromptPage
           onCompleteProfile={() => navigate("/profile/complete")}
