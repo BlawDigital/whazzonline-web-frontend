@@ -48,9 +48,6 @@ export type SellerProduct = {
   description?: string;
   specifications?: Record<string, string>;
   unitPrice: number;
-  promoPrice?: number;
-  promoStartsAt?: string;
-  promoEndsAt?: string;
   quantity: number;
   imageUrls: string[];
   variants: Variant[];

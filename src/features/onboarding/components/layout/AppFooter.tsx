@@ -24,17 +24,19 @@ const columns = [
     title: "LEGAL",
     links: [
       ["Privacy Policy", "/privacy-policy"],
-      ["Terms of service", "/terms-of-service"],
+      ["Terms of Service", "/terms-of-service"],
       ["Cookie Policy", "/cookie-policy"],
+      ["Delivery & Shipping Policy", "/shipping-returns#delivery-policy"],
+      ["Returns & Refunds Policy", "/shipping-returns#returns-policy"],
+      ["Vendor Terms & Conditions", "/vendor-terms"],
     ],
   },
   {
     title: "RESOURCES",
     links: [
       ["Support Center", "/support"],
-      ["Shipping & Returns", "/shipping-returns"],
       ["FAQs", "/faqs/question"],
-      ["Payment method", "/payment-methods"],
+      ["Payment methods", "/payment-methods"],
       ["Contact Us", "/contact"],
     ],
   },
@@ -72,7 +74,7 @@ export default function AppFooter() {
         </div>
         <div className="mt-8 flex flex-col items-start gap-5 border-t border-white/15 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-xs leading-5">
-            © {new Date().getFullYear()} Whazzonline Inc. All rights reserved.
+            © {new Date().getFullYear()} Whazzonline, a division of Blawdigital LTD. All rights reserved.
           </p>
           <nav aria-label="Social networks" className="flex gap-3">
             {[

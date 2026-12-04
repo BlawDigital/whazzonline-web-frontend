@@ -18,7 +18,7 @@ import {
   Pagination,
   primaryButton,
 } from "./OfferShared";
-import { OfferBanner, OfferProductPreview } from "./OfferPreview";
+import {  OfferProductPreview } from "./OfferPreview";
 import { OfferStoryViewer } from "./OfferStoryViewer";
 import { StatusRing } from "../../shared/components/StatusRing";
 import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
@@ -276,7 +276,6 @@ function OffersHubContent({
             />
           ))}
         </div>
-        <OfferBanner offer={view} />
         <div className="mt-9">
           <OfferProductPreview
             key={view.id}
@@ -399,7 +398,7 @@ function OffersHubContent({
       )}
       <section className={ownOffers ? "mt-12" : "mt-9"}>
         <h2 className="text-xl font-semibold sm:text-2xl">
-          Saved Merchants
+          For saved Merchants
         </h2>
         <p className="mt-1 text-xs text-[#8d8d8d]">
           Check out other offers from your saved contacts
@@ -455,8 +454,12 @@ function OffersHubContent({
             );
             const thumbnail = segments.at(-1)?.url;
             return (
-              <article
+              <button
+                type="button"
                 key={offer.id}
+                onClick={() => {
+                  open(group);
+                }}
                 className="w-72 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-[#f5f5f5] text-left transition hover:border-green-400"
               >
                 <MediaImage
@@ -480,14 +483,10 @@ function OffersHubContent({
                       video={/\.(mp4|webm|mov)(?:\?|$)/i.test(thumbnail ?? "")}
                     />
                   </StatusRing>
-                  {offer.vendorProfile?.userId ? (
-                    <Link to={`/vendors/${offer.vendorProfile.userId}`} className="block truncate font-semibold text-[#1c1c1c] hover:text-green-700 hover:underline">
-                      {offer.vendorProfile.storeName}
-                    </Link>
-                  ) : (
-                    <p className="truncate font-semibold text-[#1c1c1c]">{offer.vendorProfile?.storeName}</p>
-                  )}
-                  <p className="mt-2 line-clamp-2 text-sm leading-5 text-gray-500">
+                  <p className="font-semibold">
+                    {offer.vendorProfile?.storeName}
+                  </p>
+                  <p className="mt-2 text-sm text-gray-500">
                     {offer.vendorProfile?.description ||
                       offer.name ||
                       offerLabels[offer.type]}
@@ -507,11 +506,8 @@ function OffersHubContent({
                       Trustees
                     </p>
                   )}
-                  <button type="button" onClick={() => open(group)} className="mt-3 min-h-10 w-full rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#147a45] hover:bg-[#e8f5ee]">
-                    View offer
-                  </button>
                 </div>
-              </article>
+              </button>
             );
           })}
         </div>

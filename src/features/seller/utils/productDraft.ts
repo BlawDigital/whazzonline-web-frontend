@@ -14,9 +14,6 @@ export type ProductDraft = {
   description: string;
   price: string;
   quantity: number;
-  promoEnabled: boolean;
-  promoPrice: string;
-  promoDuration: 24 | 72;
   specifications: { name: string; value: string }[];
   variants: Variant[];
   images: File[];
@@ -30,13 +27,6 @@ export function validateProduct(draft: ProductDraft): string | null {
     return "Enter a price in whole naira greater than zero.";
   if (!Number.isInteger(draft.quantity) || draft.quantity < 0)
     return "Stock must be a non-negative whole number.";
-  if (
-    draft.promoEnabled &&
-    (!Number.isInteger(Number(draft.promoPrice)) ||
-      Number(draft.promoPrice) < 1 ||
-      Number(draft.promoPrice) >= Number(draft.price))
-  )
-    return "Promo price must be greater than zero and lower than the actual price.";
   if (draft.images.length < 1 || draft.images.length > 5)
     return "Add between one and five product images.";
   if (
@@ -119,10 +109,6 @@ export function productFormData(draft: ProductDraft) {
     variants: JSON.stringify(draft.variants),
   };
   Object.entries(values).forEach(([key, value]) => form.append(key, value));
-  if (draft.promoEnabled) {
-    form.append("promoPrice", draft.promoPrice);
-    form.append("promoDurationHours", String(draft.promoDuration));
-  }
   if (draft.video) form.append("video", draft.video);
   draft.images.forEach((file) => form.append("images", file));
   return form;

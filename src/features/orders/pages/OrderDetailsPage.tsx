@@ -66,7 +66,7 @@ export default function OrderDetailsPage() {
   const banner = {
     new: {
       title: "New Order",
-      description: "Orders awaiting processing/confirmation.",
+      description: "Orders awaiting confirmation.",
       color: "bg-orange-50/60 text-orange-500",
     },
     ongoing: {
@@ -227,7 +227,7 @@ export default function OrderDetailsPage() {
                         className="text-xs text-[#168847] underline"
                       >
                         {invoice.status === "PAID"
-                          ? "Invoice / Receipt"
+                          ? "Invoice"
                           : "View invoice"}
                         {order.invoices!.length > 1 ? ` ${index + 1}` : ""}
                       </Link>

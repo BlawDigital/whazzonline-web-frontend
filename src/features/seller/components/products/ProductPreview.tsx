@@ -61,13 +61,7 @@ export function ProductPreview({
               : "Assigned when published"}{" "}
             · <span>{stock ? "In Stock" : "Out of stock"}</span>
           </p>
-          <h2>
-            {naira(
-              product.status === "DRAFT"
-                ? (product.promoPrice ?? product.unitPrice)
-                : priceOf(product),
-            )}
-          </h2>
+          <h2>{naira(priceOf(product))}</h2>
           <ProductOptionSelector
             variants={product.variants}
             selected={variant}
@@ -104,13 +98,7 @@ export function ProductPreview({
               title="Cart is available to buyers after publication"
             >
               Add to Cart{" "}
-              <strong>
-                {naira(
-                  (product.status === "DRAFT"
-                    ? (product.promoPrice ?? product.unitPrice)
-                    : priceOf(product)) * quantity,
-                )}
-              </strong>
+              <strong>{naira(priceOf(product) * quantity)}</strong>
             </button>
           </div>
           <div className="preview-store [background:#fafafa] [border:1px_solid_#eee] rounded-[20px] flex items-center flex-wrap gap-[10px] p-[18px] max-w-[390px] [&_>_img]:w-[38px] [&_>_img]:h-[38px] [&_>_img]:rounded-[10px] [&_>_img]:object-contain [&_strong]:flex [&_strong]:items-center [&_strong]:gap-[5px] [&_strong]:text-[12px] [&_small]:block [&_small]:text-[9px] [&_small]:[color:#818181] [&_>_span]:ml-[auto] [&_>_span]:text-[10px] [&_>_span]:[color:#22b162] [&_>_span]:font-semibold [&_p]:flex [&_p]:items-center [&_p]:gap-[5px] [&_p]:[border-top:1px_solid_#eee] [&_p]:w-[100%] [&_p]:pt-[12px] [&_p]:mt-[3px] [&_p]:text-[9px] [&_p]:[color:#818181] [&_>_a]:text-[11px] [&_>_a]:[color:#23b264] [&_>_a]:ml-[auto]">

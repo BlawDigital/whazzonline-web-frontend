@@ -5,6 +5,7 @@ import type { ActiveCategory, FaqItem } from "./types/faqTypes";
 import AppHeader from "../../components/layout/AppHeader";
 import AppFooter from "../onboarding/components/layout/AppFooter";
 import { Search, X } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface FaqRowProps {
   item: FaqItem;
@@ -219,11 +220,12 @@ export default function Faq() {
     <>
       <AppHeader />
 
-      <section
-        aria-labelledby="faq-heading"
-        className="bg-white px-5 py-16 font-['Poppins',sans-serif] sm:px-8 sm:py-24"
-      >
-        <div className="mx-auto max-w-3xl">
+      <main>
+        <section
+          aria-labelledby="faq-heading"
+          className="bg-white px-5 py-16 font-['Poppins',sans-serif] sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-3xl">
 
           {/* Centered headings */}
           <div className="text-center">
@@ -231,12 +233,12 @@ export default function Faq() {
               FAQs
             </p>
 
-            <h2
+            <h1
               id="faq-heading"
               className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl"
             >
               Frequently asked questions
-            </h2>
+            </h1>
 
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-slate-600">
               Quick answers about ordering, delivery, payments and returns on
@@ -328,20 +330,20 @@ export default function Faq() {
             </p>
 
             <p className="mt-2 text-sm leading-relaxed text-white/75">
-              Our support team replies within a few hours, every day of the
-              week.
+              For an order-specific question, open Support Center. The Contact
+              page shows the current public support channels when configured.
             </p>
 
-            <a
-              href="/contact"
-              className="mt-5 inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1E8449] transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#27AE60]"
+            <Link
+              to="/contact"
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1E8449] transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#27AE60]"
             >
               Contact support
-            </a>
+            </Link>
           </div>
-
-        </div>
-      </section>
+          </div>
+        </section>
+      </main>
 
       <AppFooter />
     </>

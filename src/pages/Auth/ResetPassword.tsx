@@ -31,7 +31,7 @@ export default function ResetPasswordPage() {
           <p className="mt-2 text-sm leading-6 text-gray-500">
             Use the email address or phone number linked to your account.
           </p>
-        </div>
+        </div> 
         <form
           className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
           onSubmit={async (event) => {

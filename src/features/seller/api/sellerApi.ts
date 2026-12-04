@@ -53,13 +53,7 @@ export function isSeller(user?: AuthUser | null) {
   );
 }
 export function priceOf(product: SellerProduct) {
-  return product.promoPrice &&
-    product.promoStartsAt &&
-    product.promoEndsAt &&
-    Date.parse(product.promoStartsAt) <= Date.now() &&
-    Date.parse(product.promoEndsAt) > Date.now()
-    ? product.promoPrice
-    : product.unitPrice;
+  return product.unitPrice;
 }
 export const naira = (price: number) =>
   new Intl.NumberFormat("en-NG", {

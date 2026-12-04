@@ -1,6 +1,6 @@
 import { LoadingSkeleton } from "../../../../shared/components/LoadingSkeleton";
-import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MediaImage } from "../../../../shared/media/MediaImage";
 import {
@@ -21,10 +21,13 @@ type Offer = {
     id: string;
   }[];
 };
+type ProductAction = "PUBLISH" | "UNPUBLISH" | "DRAFT" | "DELETE";
+type ActionMenu = { ids: string[]; x: number; y: number };
 export function StoreProducts({
   tab,
   store,
   token,
+  onChanged,
   aisleNames = [],
   selectedCategories = [],
 }: {
@@ -33,6 +36,7 @@ export function StoreProducts({
   tab: string;
   store: Storefront;
   token: string;
+  onChanged: () => void;
 }) {
   const [search, setSearch] = useState("");
   const [searchDraft, setSearchDraft] = useState("");
@@ -42,6 +46,12 @@ export function StoreProducts({
   const [offers, setOffers] = useState<Offer[]>([]);
   const [error, setError] = useState("");
   const [loadingOffers, setLoadingOffers] = useState(tab === "Offers");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [actionMenu, setActionMenu] = useState<ActionMenu | null>(null);
+  const [categoryMenu, setCategoryMenu] = useState<ActionMenu | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const longPress = useRef<number | undefined>(undefined);
+  const longPressOpened = useRef(false);
   useEffect(() => {
     if (tab !== "Offers") return;
     const controller = new AbortController();
@@ -141,6 +151,115 @@ export function StoreProducts({
     !!filters.category ||
     filters.status !== "ACTIVE" ||
     filters.stock !== "all";
+  const selectedVisible = products.filter((product) =>
+    selectedIds.has(product.id),
+  );
+  const selectionMode = selectedIds.size > 0;
+  const allVisibleSelected =
+    products.length > 0 && selectedVisible.length === products.length;
+  const toggleProduct = (id: string) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  const selectVisible = () =>
+    setSelectedIds(
+      (current) => new Set([...current, ...products.map((p) => p.id)]),
+    );
+  const clearSelection = () => setSelectedIds(new Set());
+  const selectedProducts = (ids: string[]) =>
+    store.products.filter((product) => ids.includes(product.id));
+  const eligibleIds = (action: ProductAction, ids: string[]) =>
+    selectedProducts(ids)
+      .filter((product) => {
+        if (action === "PUBLISH")
+          return product.status !== "ACTIVE" && product.status !== "DELETED";
+        if (action === "UNPUBLISH") return product.status === "ACTIVE";
+        if (action === "DRAFT") return product.status === "ARCHIVED";
+        return product.status !== "DELETED";
+      })
+      .map((product) => product.id);
+  const openActionMenu = (ids: string[], x: number, y: number) => {
+    setCategoryMenu(null);
+    setActionMenu({ ids, x, y });
+  };
+  useEffect(() => {
+    if (!actionMenu && !categoryMenu) return;
+    const close = () => {
+      setActionMenu(null);
+      setCategoryMenu(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    window.addEventListener("click", close);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("click", close);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [actionMenu, categoryMenu]);
+  const applyBulkAction = async (
+    action: ProductAction | "CATEGORY",
+    productIds: string[],
+    category?: string,
+  ) => {
+    const ids =
+      action === "CATEGORY" ? productIds : eligibleIds(action, productIds);
+    if (!ids.length) return;
+    if (
+      action === "DELETE" &&
+      !window.confirm(
+        `Delete ${ids.length} product${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
+      )
+    )
+      return;
+    setBulkBusy(true);
+    setError("");
+    try {
+      await sellerRequest(
+        `/vendors/${store.profile.userId}/products/bulk`,
+        token,
+        "PATCH",
+        {
+          action,
+          productIds: ids,
+          ...(action === "CATEGORY" ? { category } : {}),
+        },
+      );
+      clearSelection();
+      setActionMenu(null);
+      setCategoryMenu(null);
+      onChanged();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update selected products.",
+      );
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+  const actionMenuItems = (ids: string[]) => {
+    const actions: {
+      action: ProductAction;
+      label: string;
+      danger?: boolean;
+    }[] = [];
+    if (eligibleIds("PUBLISH", ids).length === ids.length)
+      actions.push({ action: "PUBLISH", label: "Publish" });
+    if (eligibleIds("UNPUBLISH", ids).length === ids.length)
+      actions.push({ action: "UNPUBLISH", label: "Unpublish" });
+    if (eligibleIds("DRAFT", ids).length === ids.length)
+      actions.push({ action: "DRAFT", label: "Save as draft" });
+    if (eligibleIds("DELETE", ids).length === ids.length)
+      actions.push({ action: "DELETE", label: "Delete", danger: true });
+    return actions;
+  };
   return (
     <section
       className={`store-products [&:not(.with-feature)_.store-empty-products]:min-h-[410px] [&:not(.with-feature)_.store-empty-products]:justify-end [&:not(.with-feature)_.store-empty-products]:[padding:90px_0_8px] max-[700px]:[&:not(.with-feature)_.store-empty-products]:min-h-[370px] ${tab === "All Products" ? "with-feature" : ""}`}
@@ -182,13 +301,13 @@ export function StoreProducts({
             <SlidersHorizontal size={16} /> Filters
           </button>
         </div>
-        <div className="store-product-sort flex items-center gap-[18px] shrink-0 whitespace-nowrap max-[700px]:w-[100%] max-[700px]:justify-between">
+        <div className="store-product-sort flex items-center gap-[18px] shrink-0 whitespace-nowrap max-[700px]:grid max-[700px]:w-[100%] max-[700px]:grid-cols-[minmax(0,1fr)_auto] max-[700px]:gap-x-2 max-[700px]:gap-y-2">
           <span>{products.length} items found</span>
-          <label className="ml-auto flex items-center gap-2 text-xs text-gray-500">
+          <label className="ml-auto flex min-w-0 items-center gap-2 text-xs text-gray-500">
             Sort by:
             <select
               aria-label="Sort products"
-              className="rounded-md border border-gray-200 px-3 py-2"
+              className="min-w-0 rounded-md border border-gray-200 px-3 py-2"
               value={filters.sort}
               onChange={(event) =>
                 setFilters({ ...filters, sort: event.target.value })
@@ -199,8 +318,30 @@ export function StoreProducts({
               <option value="high">Price: high to low</option>
             </select>
           </label>
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={Boolean(actionMenu)}
+            className="flex h-[38px] items-center gap-1.5 rounded-[8px] border border-[#085e55] px-3 text-xs font-semibold text-[#085e55] hover:bg-[#f5fbf8] max-[700px]:col-span-2 max-[700px]:justify-self-end"
+            onClick={(event) => {
+              event.stopPropagation();
+              const rect = event.currentTarget.getBoundingClientRect();
+              openActionMenu(
+                [...selectedIds],
+                rect.right - 208,
+                rect.bottom + 6,
+              );
+            }}
+          >
+            Actions <ChevronDown size={15} aria-hidden="true" />
+          </button>
         </div>
       </form>
+      {selectedIds.size > 0 && (
+        <p className="mb-2 text-xs text-[#085e55]" role="status">
+          {selectedIds.size} product{selectedIds.size === 1 ? "" : "s"} selected
+        </p>
+      )}
       {error && (
         <p
           role="alert"
@@ -220,16 +361,65 @@ export function StoreProducts({
         <>
           <section className="seller-product-grid grid [grid-template-columns:repeat(4,_1fr)] gap-[22px] mt-[30px] [&_button]:text-left [&_button]:min-w-0 [&_img]:w-[100%] [&_img]:[aspect-ratio:1] [&_img]:object-cover [&_img]:[background:#f8f8f8] [&_img]:rounded-[15px] [&_h2]:text-[14px] [&_h2]:mt-[15px] [&_p]:text-[16px] [&_p]:font-semibold [&_small]:text-[11px] [&_small]:[color:#818181] max-[800px]:[grid-template-columns:repeat(2,_1fr)]">
             {products.slice(0, visible).map((product) => (
-              <Link key={product.id} to={`/seller/products/${product.id}`}>
-                <MediaImage
-                  src={product.imageUrls[0]}
-                  kind="product"
-                  alt={product.name}
-                />
-                <h2>{product.name}</h2>
-                <p>{naira(priceOf(product))}</p>
-                <small>{product.quantity} in stock</small>
-              </Link>
+              <article
+                key={product.id}
+                className="relative"
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  openActionMenu([product.id], event.clientX, event.clientY);
+                }}
+                onPointerDown={(event) => {
+                  if (event.pointerType !== "touch") return;
+                  longPressOpened.current = false;
+                  longPress.current = window.setTimeout(() => {
+                    longPressOpened.current = true;
+                    openActionMenu([product.id], event.clientX, event.clientY);
+                  }, 550);
+                }}
+                onPointerUp={() => {
+                  if (longPress.current) window.clearTimeout(longPress.current);
+                  longPress.current = undefined;
+                }}
+                onPointerCancel={() => {
+                  if (longPress.current) window.clearTimeout(longPress.current);
+                  longPress.current = undefined;
+                }}
+                onClickCapture={(event) => {
+                  if (!longPressOpened.current) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  longPressOpened.current = false;
+                }}
+              >
+                {selectionMode && (
+                  <label className="absolute left-3 top-3 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white shadow-md">
+                    <input
+                      aria-label={`Select ${product.name}`}
+                      type="checkbox"
+                      checked={selectedIds.has(product.id)}
+                      onChange={() => toggleProduct(product.id)}
+                      className="h-5 w-5 cursor-pointer appearance-auto rounded-[5px] accent-[#085e55]"
+                    />
+                  </label>
+                )}
+                <Link to={`/seller/products/${product.id}`}>
+                  <MediaImage
+                    src={product.imageUrls[0]}
+                    kind="product"
+                    alt={product.name}
+                  />
+                  <h2>{product.name}</h2>
+                  <p>{naira(priceOf(product))}</p>
+                  <small>
+                    {product.quantity} in stock ·{" "}
+                    {product.status === "ACTIVE"
+                      ? "Published"
+                      : product.status === "ARCHIVED"
+                        ? "Unpublished"
+                        : "Draft"}
+                  </small>
+                </Link>
+              </article>
             ))}
           </section>
           {tab === "Offers" && (
@@ -259,6 +449,110 @@ export function StoreProducts({
           }}
           onClose={() => setOpen(false)}
         />
+      )}
+      {actionMenu && (
+        <div
+          role="menu"
+          aria-label="Product actions"
+          className="fixed z-50 w-52 overflow-hidden rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl [&_button]:block [&_button]:w-full [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-sm [&_button:hover]:bg-gray-50 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:text-gray-400"
+          style={{
+            left: Math.max(12, Math.min(actionMenu.x, window.innerWidth - 220)),
+            top: Math.max(12, Math.min(actionMenu.y, window.innerHeight - 280)),
+          }}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              if (allVisibleSelected) clearSelection();
+              else selectVisible();
+              setActionMenu(null);
+            }}
+          >
+            {allVisibleSelected ? "Deselect all" : "Select all"}
+          </button>
+          {actionMenu.ids.length > 0 && (
+            <>
+              <div className="my-1 border-t border-gray-100" />
+              {actionMenu.ids.length === 1 &&
+                !selectedIds.has(actionMenu.ids[0]) && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      toggleProduct(actionMenu.ids[0]);
+                      setActionMenu(null);
+                    }}
+                  >
+                    Select product
+                  </button>
+                )}
+              {actionMenuItems(actionMenu.ids).map(
+                ({ action, label, danger }) => (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={bulkBusy}
+                    className={
+                      danger ? "text-red-700 hover:!bg-red-50" : undefined
+                    }
+                    key={action}
+                    onClick={() => void applyBulkAction(action, actionMenu.ids)}
+                  >
+                    {label}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                disabled={bulkBusy}
+                onClick={() => {
+                  setCategoryMenu(actionMenu);
+                  setActionMenu(null);
+                }}
+              >
+                Update category
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {categoryMenu && (
+        <div
+          role="menu"
+          aria-label="Choose a category"
+          className="fixed z-50 max-h-72 w-60 overflow-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl [&_button]:block [&_button]:w-full [&_button]:rounded-lg [&_button]:px-3 [&_button]:py-2.5 [&_button]:text-left [&_button]:text-sm [&_button:hover]:bg-gray-50"
+          style={{
+            left: Math.max(
+              12,
+              Math.min(categoryMenu.x, window.innerWidth - 268),
+            ),
+            top: Math.max(
+              12,
+              Math.min(categoryMenu.y, window.innerHeight - 300),
+            ),
+          }}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <p className="px-3 py-2 text-xs font-semibold text-gray-500">
+            Update category
+          </p>
+          {categories.map((category) => (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={bulkBusy}
+              key={category}
+              onClick={() =>
+                void applyBulkAction("CATEGORY", categoryMenu.ids, category)
+              }
+            >
+              {category}
+            </button>
+          ))}
+        </div>
       )}
     </section>
   );

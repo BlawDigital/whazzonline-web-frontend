@@ -30,7 +30,7 @@ export function OrderBreadcrumb({
   return (
     <p className="order-breadcrumb flex gap-[12px] text-[14px] [color:#777] [margin:38px_0_46px] [&_a]:[color:#22b162] max-[600px]:[margin:24px_0_30px] max-[600px]:text-[12px] max-[600px]:gap-[8px] max-[600px]:flex-wrap">
       <Link to={`/seller/orders/${order.id}`}>Order #{order.displayId}</Link>
-      <span>/</span>
+      <span>›</span>
       {label}
     </p>
   );

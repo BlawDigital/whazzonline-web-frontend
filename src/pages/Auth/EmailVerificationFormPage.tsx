@@ -91,10 +91,10 @@ export default function EmailVerificationFormPage() {
   /*
    * Show the OTP boxes on this same page.
    */
-  const showOtpInput = (normalizedEmail: string) => {
+  const showOtpInput = (normalizedEmail: string, expiresIn: number,) => {
     setEmail(normalizedEmail);
     setShowOtp(true);
-    setSecondsLeft(120);
+    setSecondsLeft(Math.max(0, expiresIn));
     setError("");
     setTimeout(() => {
       inputRefs.current[0]?.focus();
@@ -115,12 +115,8 @@ export default function EmailVerificationFormPage() {
     }
     try {
       setError("");
-      console.log("Sending email OTP to:", normalizedEmail);
-      await sendEmailOtp({
-        email: normalizedEmail,
-      }).unwrap();
-      console.log("Email OTP sent successfully.");
-      showOtpInput(normalizedEmail);
+      const response = await sendEmailOtp({email: normalizedEmail,}).unwrap();
+      showOtpInput(normalizedEmail, response.expiresIn);
     } catch (err: unknown) {
       const apiError = err as ApiError;
       console.error("Failed to send email OTP:", apiError);
@@ -133,7 +129,7 @@ export default function EmailVerificationFormPage() {
        * to enter the existing OTP.
        */
       if (messageText.toLowerCase().includes("already been sent")) {
-        showOtpInput(normalizedEmail);
+        showOtpInput(normalizedEmail,600);
         return;
       }
       setError(
@@ -277,7 +273,7 @@ export default function EmailVerificationFormPage() {
       });
     } catch (err: unknown) {
       const apiError = err as ApiError;
-      console.error("Email verification/registration/login failed:", apiError);
+      console.error("Email verification, registration, or login failed:", apiError);
       const message = apiError.data?.message;
       if (Array.isArray(message)) {
         setError(message.join(", "));
@@ -298,11 +294,11 @@ export default function EmailVerificationFormPage() {
     }
     try {
       setError("");
-      await sendEmailOtp({
-        email,
-      }).unwrap();
-      setOtp(["", "", "", "", "", ""]);
-      setSecondsLeft(120);
+      const response = await sendEmailOtp({email,}).unwrap();
+
+      setOtp(["","","","","",""]);
+      setSecondsLeft(Math.max(0, response.expiresIn));
+
       setTimeout(() => {
         inputRefs.current[0]?.focus();
       }, 100);

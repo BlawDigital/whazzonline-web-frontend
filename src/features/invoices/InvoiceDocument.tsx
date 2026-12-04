@@ -2,7 +2,32 @@ import { MediaImage } from "../../shared/media/MediaImage";
 import { PaymentDocumentBrand } from "../../shared/components/PaymentDocumentBrand";
 import type { Invoice } from "./invoiceApi";
 import { formatNaira } from "../checkout/utils/currency";
+
+
+const DISPLAY_TIME_ZONE = "Africa/Lagos";
+
+const formatDate = (value: string | Date) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: DISPLAY_TIME_ZONE,
+  });
+
+const formatDateTime = (value: string | Date) =>
+  new Date(value).toLocaleString("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: DISPLAY_TIME_ZONE,
+  });
+
 export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
+  const isPaid = invoice.status === "PAID";
+  const paidWithWallet = invoice.paymentMethod === "wallet" && isPaid;
+
+
+  const purchaseDate = isPaid && invoice.paidAt ? invoice.paidAt : invoice.createdAt;
+
   return (
     <section className="mx-auto max-w-[1180px] rounded-[22px] border border-gray-200 bg-white p-5 sm:p-12 print:max-w-none print:border-0 print:p-4">
       <div className="flex justify-between gap-5 border-b border-gray-100 pb-8">
@@ -11,25 +36,21 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
             <PaymentDocumentBrand />
           </div>
           <h1 className="mt-2 text-2xl font-bold">
-            {invoice.status === "PAID" ? "Receipt" : "Invoice"}
+            {isPaid ? "Receipt" : "Invoice"}
           </h1>
         </div>
         <div className="max-w-[55%] text-right">
           <p className="text-[10px] tracking-widest text-gray-400">
-            {invoice.status === "PAID" ? "RECEIPT NUMBER" : "INVOICE NUMBER"}
+            {isPaid ? "RECEIPT NUMBER" : "INVOICE NUMBER"}
           </p>
           <strong className="mt-2 block break-all text-base">
             {invoice.receiptNumber ?? invoice.number}
           </strong>
           <p className="mt-4 text-[10px] tracking-widest text-gray-400">
-            ORDER DATE
+            {isPaid ? "DATE OF PURCHASE" : "ORDER DATE"}
           </p>
           <strong className="mt-1 block text-sm">
-            {new Date(invoice.createdAt).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
+            {formatDate(purchaseDate)}
           </strong>
         </div>
       </div>
@@ -123,11 +144,9 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
       <div className="mt-12 grid gap-8 sm:grid-cols-[1fr_340px]">
         <section className="p-3">
           <h2 className="text-[10px] font-semibold tracking-widest text-gray-400">
-            {invoice.paymentMethod === "wallet" && invoice.status === "PAID"
-              ? "PAYMENT DETAILS"
-              : "ACCOUNT DETAILS"}
+            {paidWithWallet ? "PAYMENT DETAILS" : "ACCOUNT DETAILS"}
           </h2>
-          {invoice.paymentMethod === "wallet" && invoice.status === "PAID" ? (
+          {paidWithWallet ? (
             <>
               <strong className="mt-5 block text-sm">Paid from Wallet</strong>
               <p className="mt-2 break-all text-xs text-gray-500">
@@ -173,18 +192,15 @@ export function InvoiceDocument({ invoice }: { invoice: Invoice }) {
           </div>
         </section>
       </div>
-      {invoice.status === "PAID" && (
+      {isPaid && (
         <p className="mt-7 text-xs text-[#22b162]">
-          Paid{" "}
-          {invoice.paidAt
-            ? new Date(invoice.paidAt).toLocaleString("en-GB")
-            : ""}{" "}
-          · {invoice.confirmationReference}
+          Paid {invoice.paidAt ? formatDateTime(invoice.paidAt) : ""} ·{" "}
+          {invoice.confirmationReference}
         </p>
       )}
       {invoice.status === "VOID" && (
         <p className="mt-7 text-sm text-red-600">
-          Cancelled / expired. Do not send payment.
+          Cancelled or expired. Do not send payment.
         </p>
       )}
       {invoice.paymentIssue && (

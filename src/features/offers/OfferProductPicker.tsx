@@ -87,7 +87,7 @@ export function OfferProductPicker({
         filters={["All", "In Stock", "Best Sellers", "Low Stock"]}
       >
         <div className="ml-auto flex items-center gap-4 text-xs text-[#748090]">
-          <span aria-live="polite">{selected.length}/50</span>
+          <span aria-live="polite">{selected.length} of 50 selected</span>
           <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
@@ -129,12 +129,12 @@ export function OfferProductPicker({
             }
             className={`relative min-w-0 rounded-lg border bg-white p-2.5 pb-6 text-left shadow-[0_2px_5px_#0000001a] ${selected.includes(p.id) ? "border-[#22b162]" : "border-[#f0f0f0]"}`}
           >
-            <div className="relative aspect-[1.13] overflow-hidden rounded-md bg-[#f7f7f7]">
+            <div className="relative aspect-square overflow-hidden rounded-md bg-[#f7f7f7]">
               <MediaImage
                 src={assetUrl(p.imageUrls[0])}
                 kind="product"
                 alt={p.name}
-                className="h-full w-full object-contain p-4 sm:p-6"
+                className="h-full w-full object-cover"
               />
               {selected.includes(p.id) && (
                 <span className="absolute left-4 top-4 h-3.5 w-3.5 rounded-full border-[4px] border-[#bce8cd] bg-[#22b162]" />

@@ -54,7 +54,7 @@ export function OrderDecisionDialog({
   return (
     <dialog
       ref={ref}
-      className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] max-w-[calc(100vw-32px)] order-dialog fixed m-auto [border:0] rounded-[18px] p-[20px] w-[480px] [max-width:calc(100%_-_32px)] overflow-auto [color:#222] [font-family:Poppins,_sans-serif] [&::backdrop]:[background:#0007] [&_header]:flex [&_header]:justify-between [&_header]:items-center [&_header]:[margin:0_0_24px] [&_h2]:text-[18px] [&_h2]:font-medium [&_h2]:m-[0] [&_header_button]:grid [&_header_button]:place-items-center [&_header_button]:[background:none] [&_>_p]:[color:#999] [&_>_p]:text-[14px] [&_>_p]:[margin:0_0_16px] [&_.order-options]:mb-[24px] [&_.danger]:[background:#e82e35] [&_.danger]:[color:white] [&_.danger]:[border-color:#e82e35]"
+      className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] max-w-[calc(100vw-32px)] order-dialog fixed m-auto [border:0] rounded-[18px] p-[20px] w-[480px] [max-width:calc(100%_-_32px)] overflow-auto [color:#222] [font-family:Poppins,_sans-serif] [&::backdrop]:[background:#0007] [&_header]:flex [&_header]:justify-between [&_header]:items-center [&_header]:[margin:0_0_24px] [&_h2]:text-[18px] [&_h2]:font-medium [&_h2]:m-[0] [&_header_button]:grid [&_header_button]:place-items-center [&_header_button]:[background:none] [&_>_p]:[color:#999] [&_>_p]:text-[14px] [&_>_p]:[margin:0_0_16px] [&_.order-options]:mb-[24px] [&_.order-decision-actions]:gap-[48px] [&_.danger]:[background:#e82e35] [&_.danger]:[color:white] [&_.danger]:[border-color:#e82e35] max-[600px]:[&_.order-decision-actions]:gap-[16px] "
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) onClose();
@@ -138,7 +138,7 @@ export function OrderDecisionDialog({
             </>
           )}
           <OrderError error={error} />
-      <div className="order-decision-actions flex gap-[50px] justify-center [margin:24px_0_0] [&_.seller-button]:min-w-[170px] [&_.seller-button]:rounded-[5px] [&_.seller-button]:[border:1px_solid_#eaeaea] [&_.primary]:[border-color:#22b162] max-[600px]:flex-col max-[600px]:gap-[10px] max-[600px]:[&_.seller-button]:w-full max-[600px]:[&_.seller-button]:min-w-0 max-[600px]:[&_.seller-button]:text-[13px]">
+      <div className="order-decision-actions flex gap-[50px] justify-center [margin:24px_0_0] [&_.seller-button]:min-w-[170px] [&_.seller-button]:rounded-[5px] [&_.seller-button]:[border:1px_solid_#eaeaea] [&_.primary]:[border-color:#22b162] max-[600px]:gap-[16px] max-[600px]:[&_.seller-button]:min-w-0 max-[600px]:[&_.seller-button]:[flex:1] max-[600px]:[&_.seller-button]:text-[13px]">
             <button
               disabled={busy}
               className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] secondary"

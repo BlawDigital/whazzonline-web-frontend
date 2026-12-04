@@ -33,7 +33,7 @@ export function MerchantAisles({
     if (seen.has(row.id)) return row.name;
     seen.add(row.id);
     const parent = rows.find((item) => item.id === row.parentId);
-    return parent ? `${path(parent, seen)} / ${row.name}` : row.name;
+    return parent ? `${path(parent, seen)} › ${row.name}` : row.name;
   }
   function select(row: Aisle) {
     const ids = new Set([row.id]);

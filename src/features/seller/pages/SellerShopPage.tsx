@@ -108,6 +108,7 @@ export default function SellerShopPage() {
               tab={tab}
               store={store}
               token={token}
+              onChanged={reload}
               selectedCategories={selectedCategories}
             />
           </>

@@ -10,6 +10,7 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppSelector } from "../../app/hooks";
 import { sellerRequest } from "../seller/api/sellerApi";
+import { shareUrl } from "../../shared/sharing/shareUrl";
 
 export function BuyerMerchantMenu({
   merchantId,
@@ -131,10 +132,7 @@ function BuyerMerchantMenuContent({
     }
   }
   async function share() {
-    const url = new URL(
-      `/vendors/${encodeURIComponent(merchantId)}`,
-      window.location.origin,
-    ).href;
+    const url = shareUrl(`/vendors/${merchantId}`);
     setMessage("");
     setFallback("");
     try {

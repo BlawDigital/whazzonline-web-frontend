@@ -53,8 +53,8 @@ export function StoreProductFilters({
             onChange({ ...value, status: event.target.value })
           }
         >
-          <option value="ACTIVE">Live products</option>
-          <option value="ARCHIVED">Archived products</option>
+          <option value="ACTIVE">Published products</option>
+          <option value="ARCHIVED">Unpublished products</option>
           <option value="DRAFT">Draft products</option>
           <option value="DELETED">Deleted products</option>
         </select>
