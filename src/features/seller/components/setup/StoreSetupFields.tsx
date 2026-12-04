@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BankPicker } from "./BankPicker";
+import type { Bank } from "./BankPicker";
 import { VENDOR_CATEGORIES, subCategoriesFor } from "../../data/storeOptions";
 import locations from "../../data/locations.json";
 import type { StoreProfile } from "../../types/seller";
@@ -47,6 +48,10 @@ type Props = {
   setBank: (value: BankDetails) => void;
   confirmBank: boolean;
   setConfirmBank: (value: boolean) => void;
+  banks: Bank[];
+  banksLoading: boolean;
+  banksError: string;
+  retryBanks: () => void;
   sellerType: string;
   setSellerType: (value: string) => void;
   accepted: boolean | null;
@@ -65,6 +70,10 @@ export function StoreSetupFields({
   setBank,
   confirmBank,
   setConfirmBank,
+  banks,
+  banksLoading,
+  banksError,
+  retryBanks,
   sellerType,
   setSellerType,
   accepted,
@@ -182,6 +191,10 @@ export function StoreSetupFields({
           </label>
           <BankPicker
             value={bank.bankCode}
+            banks={banks}
+            loading={banksLoading}
+            error={banksError}
+            onRetry={retryBanks}
             onChange={(selected) => {
               setConfirmBank(false);
               setBank({
