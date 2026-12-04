@@ -27,6 +27,7 @@ import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
 import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
+import AdminReferralReviewPage from "./features/referrals/AdminReferralReviewPage";
 import { ReferralCapture } from "./features/referrals/ReferralCapture";
 import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
 import ProfilePage from "./pages/Profile/ProfilePage";
@@ -215,6 +216,9 @@ export default function App() {
               <Route path="/offers" element={<ProductsPage />} />
             </Route>
             <Route path="/support" element={<SupportPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/admin/referrals" element={<AdminReferralReviewPage />} />
+            </Route>
             {/* Vendors */}
             <Route path="/vendors" element={<VendorsPage />} />
 
