@@ -37,13 +37,12 @@ export type FeedOffer = Omit<Offer, "products"> & {
   products: { product: OfferProduct }[];
 };
 export function offerMediaUrls(offer: Offer) {
-  return offer.mediaUrls?.length
-    ? offer.mediaUrls
-    : [
-        offer.vendorProfile?.bannerUrl ||
-          offer.products[0]?.imageUrls?.[0] ||
-          "",
-      ];
+  const uploaded = offer.mediaUrls?.filter((url) => url.trim()) ?? [];
+  if (uploaded.length) return uploaded;
+  const productImage = offer.products
+    .flatMap((product) => product.imageUrls ?? [])
+    .find((url) => url.trim());
+  return [productImage || ""];
 }
 export function activeOffers(offers: Offer[], now = Date.now()) {
   return offers.filter((offer) => offerStatus(offer, now) === "ACTIVE");

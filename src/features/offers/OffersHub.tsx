@@ -466,11 +466,7 @@ function OffersHubContent({
                 className="w-72 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-[#f5f5f5] text-left transition hover:border-green-400"
               >
                 <MediaImage
-                  src={
-                    offer.vendorProfile?.bannerUrl ||
-                    offer.mediaUrls?.[0] ||
-                    offer.products[0]?.imageUrls?.[0]
-                  }
+                  src={offerMediaUrls(offer)[0]}
                   kind="product"
                   alt=""
                   className="h-24 w-full object-cover"

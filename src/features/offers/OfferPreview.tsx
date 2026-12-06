@@ -3,7 +3,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { assetUrl, naira } from "../seller/api/sellerApi";
 import { MediaImage } from "../../shared/media/MediaImage";
-import {offerCountdown,offerLabels,offerStatus,offerTime,type Offer,} from "./offerModels";
+import {
+  offerCountdown,
+  offerLabels,
+  offerMediaUrls,
+  offerStatus,
+  offerTime,
+  type Offer,
+} from "./offerModels";
 import { useOfferClock } from "./useOfferClock";
 import { OfferPrice } from "./OfferShared";
 
@@ -21,12 +28,8 @@ export function OfferBanner({ offer }: { offer: Offer }) {
       </div>
       <div className="relative flex min-h-46.25 flex-col justify-between bg-[#666] p-4">
         <MediaImage
-          kind="vendor"
-          src={assetUrl(
-            offer.mediaUrls?.[0] ||
-            offer.vendorProfile?.bannerUrl ||
-            offer.products[0]?.imageUrls[0],
-          )}
+          kind="product"
+          src={assetUrl(offerMediaUrls(offer)[0])}
           alt={offer.name || "Offer preview"}
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -97,9 +100,7 @@ export function OfferProductPreview({
 
             <p className="mt-1 truncate text-xs text-gray-500">
               {offer.vendorProfile.category}
-              {offer.vendorProfile.city
-                ? ` · ${offer.vendorProfile.city}`
-                : ""}
+              {offer.vendorProfile.city ? ` · ${offer.vendorProfile.city}` : ""}
             </p>
           </div>
         </Link>
@@ -192,9 +193,9 @@ export function OfferProductPreview({
             {status === "DRAFT"
               ? "Starts after publishing"
               : offerCountdown(
-                status === "SCHEDULED" ? offer.startsAt : offer.endsAt,
-                now,
-              )}
+                  status === "SCHEDULED" ? offer.startsAt : offer.endsAt,
+                  now,
+                )}
           </p>
         </div>
       </div>
