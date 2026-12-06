@@ -18,7 +18,7 @@ import {
   Pagination,
   primaryButton,
 } from "./OfferShared";
-import {  OfferProductPreview } from "./OfferPreview";
+import { OfferProductPreview } from "./OfferPreview";
 import { OfferStoryViewer } from "./OfferStoryViewer";
 import { StatusRing } from "../../shared/components/StatusRing";
 import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
@@ -132,7 +132,7 @@ function OffersHubContent({
     : candidate
       ? Array.from(
           new Map(
-            allOffers
+            [...allOffers, candidate]
               .filter(
                 (offer) =>
                   offer.vendorProfile?.userId ===
@@ -142,11 +142,14 @@ function OffersHubContent({
           ).values(),
         )
       : [];
-  const viewOffers = rawGroup.filter(visibleOffer);
-  const view =
-    viewOffers.find((offer) => offer.id === candidate?.id) ??
-    viewOffers[0] ??
-    null;
+  const viewOffers = rawGroup.filter(
+    (offer) =>
+      visibleOffer(offer) || (showProduct && offer.id === candidate?.id),
+  );
+  // Keep the shopping destination pinned even if this offer expires while open.
+  const view = showProduct
+    ? candidate
+    : (viewOffers.find((offer) => offer.id === candidate?.id) ?? null);
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view?.id]);
@@ -521,6 +524,7 @@ function OffersHubContent({
       </section>
       {view && (
         <OfferStoryViewer
+          resumeUnseen={!deepOffer}
           includeInactive={viewOffers.every((offer) => ownIds.has(offer.id))}
           offers={viewOffers}
           selectedId={view.id}
