@@ -1,23 +1,29 @@
 import { useState } from "react";
 import { Landmark } from "lucide-react";
-import catalogue from "../../data/nigerian-banks.json";
 export type Bank = {
   code: string;
   name: string;
-  logo: string;
 };
 export function BankPicker({
   value,
   onChange,
+  banks,
+  loading,
+  error,
+  onRetry,
 }: {
   value: string;
   onChange: (bank: Bank) => void;
+  banks: Bank[];
+  loading: boolean;
+  error?: string;
+  onRetry: () => void;
 }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
-  const selected = catalogue.banks.find((bank) => bank.code === value);
-  const banks = catalogue.banks.filter((bank) =>
-    `${bank.name} ${bank.code} ${bank.aliases?.join(" ") ?? ""}`
+  const selected = banks.find((bank) => bank.code === value);
+  const matchingBanks = banks.filter((bank) =>
+    `${bank.name} ${bank.code}`
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
@@ -32,11 +38,7 @@ export function BankPicker({
       >
         {selected ? (
           <>
-            {selected.logo ? (
-              <img src={selected.logo} alt="" />
-            ) : (
-              <Landmark aria-label="Bank logo unavailable" />
-            )}
+            <Landmark aria-hidden="true" />
             {selected.name}
           </>
         ) : (
@@ -70,7 +72,13 @@ export function BankPicker({
             onChange={(event) => setSearch(event.target.value)}
           />
           <div>
-            {banks.map((bank) => (
+            {loading && <p>Loading available banks…</p>}
+            {error && (
+              <p>
+                {error} <button type="button" onClick={onRetry}>Try again</button>
+              </p>
+            )}
+            {!loading && !error && matchingBanks.map((bank) => (
               <button
                 key={bank.code}
                 type="button"
@@ -81,15 +89,11 @@ export function BankPicker({
                   setSearch("");
                 }}
               >
-                {bank.logo ? (
-                  <img src={bank.logo} alt="" loading="lazy" />
-                ) : (
-                  <Landmark aria-label="Bank logo unavailable" />
-                )}
+                <Landmark aria-hidden="true" />
                 {bank.name}
               </button>
             ))}
-            {!banks.length && <p>No banks found. Try another name.</p>}
+            {!loading && !error && !matchingBanks.length && <p>No banks found. Try another name.</p>}
           </div>
         </section>
       )}

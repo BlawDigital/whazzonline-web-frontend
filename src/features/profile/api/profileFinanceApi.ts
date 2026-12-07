@@ -50,6 +50,26 @@ export type Referral = {
     description: string | null;
   }[];
 };
+export type FlaggedReferral = {
+  id: string;
+  createdAt: string;
+  flaggedAt: string | null;
+  flagReason: string | null;
+  refereeName: string;
+  status: ReferralStatus;
+  referrer: {
+    id: string;
+    firstName: string | null;
+    email: string | null;
+    phone: string | null;
+  };
+  referee: {
+    id: string;
+    firstName: string | null;
+    email: string | null;
+    phone: string | null;
+  } | null;
+};
 export type ReferralOverview = {
   referralCode?: string | null;
   referralLink: string;
@@ -117,7 +137,7 @@ export const profileFinanceApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["Referrals", "Wallet", "Subscription"],
+  tagTypes: ["Referrals", "Wallet", "Subscription", "AdminReferralReview"],
   endpoints: (builder) => ({
     getWallet: builder.query<WalletSummary, string>({
       query: (id) => `/users/${encodeURIComponent(id)}/wallet`,
@@ -163,6 +183,21 @@ export const profileFinanceApi = createApi({
     getReferralRules: builder.query<ReferralRules, string>({
       query: (id) => `${base(id)}/rules`,
     }),
+    getFlaggedReferrals: builder.query<FlaggedReferral[], void>({
+      query: () => "/referrals/admin/flagged",
+      providesTags: ["AdminReferralReview"],
+    }),
+    reviewFlaggedReferral: builder.mutation<
+      { status: "APPROVED" | "REJECTED"; qualification: unknown },
+      { referralId: string; decision: "approve" | "reject"; reason?: string }
+    >({
+      query: ({ referralId, ...body }) => ({
+        url: `/referrals/admin/${encodeURIComponent(referralId)}/review`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["AdminReferralReview", "Referrals", "Wallet"],
+    }),
     resolveReferral: builder.query<{ code: string; name: string }, string>({
       query: (code) => `/referrals/invitations/${encodeURIComponent(code)}`,
     }),
@@ -194,6 +229,8 @@ export const {
   useGetReferralStatusQuery,
   useGetReferralHistoryQuery,
   useGetReferralRulesQuery,
+  useGetFlaggedReferralsQuery,
+  useReviewFlaggedReferralMutation,
   useResolveReferralQuery,
   useGetSubscriptionQuery,
   useSubscriptionCheckoutMutation,

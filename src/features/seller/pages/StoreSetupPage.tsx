@@ -10,6 +10,7 @@ import type { AuthUser } from "../../../types/auth/auth";
 import { isSeller, sellerRequest, type StoreProfile } from "../api/sellerApi";
 import { IdentityUpload } from "../components/setup/IdentityUpload";
 import { BrandMark } from "../../../components/branding/BrandMark";
+import type { Bank } from "../components/setup/BankPicker";
 
 type Step =
   | "intro"
@@ -64,6 +65,10 @@ export default function StoreSetupPage() {
   const [restoring, setRestoring] = useState(true);
   const [restoreFailed, setRestoreFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [banks, setBanks] = useState<Bank[]>([]);
+  const [banksLoading, setBanksLoading] = useState(false);
+  const [banksError, setBanksError] = useState("");
+  const [bankRetry, setBankRetry] = useState(0);
   useEffect(() => {
     if (!user?.id || !token) return;
     const controller = new AbortController();
@@ -121,6 +126,23 @@ export default function StoreSetupPage() {
     })();
     return () => controller.abort();
   }, [user?.id, user?.registrationType, token, retry]);
+  useEffect(() => {
+    if (!token || step !== "bank") return;
+    const controller = new AbortController();
+    setBanksLoading(true);
+    setBanksError("");
+    void sellerRequest<Bank[]>("/vendors/banks", token, "GET", undefined, controller.signal)
+      .then(setBanks)
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) {
+          setBanksError(cause instanceof Error ? cause.message : "Unable to load available banks.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setBanksLoading(false);
+      });
+    return () => controller.abort();
+  }, [bankRetry, step, token]);
   const update = (name: keyof typeof initial, value: string) =>
     setDetails((old) => ({
       ...old,
@@ -435,6 +457,10 @@ export default function StoreSetupPage() {
               setBank={setBank}
               confirmBank={confirmBank}
               setConfirmBank={setConfirmBank}
+              banks={banks}
+              banksLoading={banksLoading}
+              banksError={banksError}
+              retryBanks={() => setBankRetry((value) => value + 1)}
               sellerType={sellerType}
               setSellerType={setSellerType}
               accepted={accepted}
