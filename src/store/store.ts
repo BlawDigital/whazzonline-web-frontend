@@ -10,7 +10,7 @@ import onboardingReducer from "../features/onboarding/store/onboardingSlice";
 import { commerceApi } from "../api/commerce.api";
 import { messagingApi } from "../api/messaging.api";
 import { profileFinanceApi } from "../features/profile/api/profileFinanceApi";
-
+import { vendorFinanceApi } from "../features/seller/api/vendorFinanceApi";
 const sessionListener = createListenerMiddleware();
 sessionListener.startListening({
   matcher: isAnyOf(setCredentials, logout),
@@ -19,6 +19,7 @@ sessionListener.startListening({
     api.dispatch(commerceApi.util.resetApiState());
     api.dispatch(messagingApi.util.resetApiState());
     api.dispatch(profileFinanceApi.util.resetApiState());
+    api.dispatch(vendorFinanceApi.util.resetApiState());
   },
 });
 export const store = configureStore({
@@ -30,6 +31,7 @@ export const store = configureStore({
     [commerceApi.reducerPath]: commerceApi.reducer,
     [messagingApi.reducerPath]: messagingApi.reducer,
     [profileFinanceApi.reducerPath]: profileFinanceApi.reducer,
+    [vendorFinanceApi.reducerPath]: vendorFinanceApi.reducer,
   },
 
   middleware: (getDefaultMiddleware) =>
@@ -40,6 +42,7 @@ export const store = configureStore({
         commerceApi.middleware,
         messagingApi.middleware,
         profileFinanceApi.middleware,
+        vendorFinanceApi.middleware,
       ),
 });
 

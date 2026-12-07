@@ -48,6 +48,7 @@ import { ReferralsSection } from "../../features/profile/components/ReferralsSec
 import { SignOutDialog } from "../../features/profile/components/SignOutDialog";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
 import type { UpdateProfileRequest } from "../../types/auth/auth";
+import { VendorWalletSection } from "../../features/seller/components/wallet/VendorWalletSection";
 type ProfileUser = {
   id: string;
   firstName?: string | null;
@@ -77,29 +78,29 @@ const groups: {
     label: string;
   }[];
 }[] = [
-  {
-    title: "Personal",
-    links: [
-      { key: "profile", label: "Profile" },
-      { key: "address", label: "Address" },
-      { key: "wallet", label: "Wallet" },
-      { key: "referrals", label: "Referrals" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      { key: "about", label: "About Whazzonline" },
-      { key: "faqs", label: "FAQs" },
-    ],
-  },
-];
+    {
+      title: "Personal",
+      links: [
+        { key: "profile", label: "Profile" },
+        { key: "address", label: "Address" },
+        { key: "wallet", label: "Wallet" },
+        { key: "referrals", label: "Referrals" },
+      ],
+    },
+    {
+      title: "Support",
+      links: [
+        { key: "about", label: "About Whazzonline" },
+        { key: "faqs", label: "FAQs" },
+      ],
+    },
+  ];
 const display = (value?: string | null) => value?.trim() || "Not provided";
 function Info({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
       <dt className="text-xs text-gray-400">{label}</dt>
-      <dd className="mt-1 break-words text-sm font-medium text-gray-800">
+      <dd className="mt-1 wrap-break-word text-sm font-medium text-gray-800">
         {display(value)}
       </dd>
     </div>
@@ -125,7 +126,7 @@ function ProfileMain({
       : null;
   return (
     <>
-      <div className="rounded-[22px] border border-[#e3eee8] bg-gradient-to-br from-[#eef8f3] to-white p-5 sm:p-8">
+      <div className="rounded-[22px] border border-[#e3eee8] bg-linear-to-br from-[#eef8f3] to-white p-5 sm:p-8">
         <div className="flex items-center gap-4 sm:gap-8">
           <div className="relative shrink-0">
             <MediaImage
@@ -146,7 +147,7 @@ function ProfileMain({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-lg font-semibold leading-snug text-gray-900 sm:text-3xl">
+            <h1 className="wrap-break-word text-lg font-semibold leading-snug text-gray-900 sm:text-3xl">
               {name}
             </h1>
 
@@ -284,14 +285,14 @@ export default function ProfilePage() {
     : location.pathname === "/profile/wallet-pin"
       ? "wallet-pin"
       : [
-            "profile",
-            "address",
-            "wallet",
-            "about",
-            "faqs",
-            "settings",
-            "referrals",
-          ].includes(requestedSection ?? "")
+        "profile",
+        "address",
+        "wallet",
+        "about",
+        "faqs",
+        "settings",
+        "referrals",
+      ].includes(requestedSection ?? "")
         ? (requestedSection as Section)
         : "profile";
   const setSection = (value: Section) =>
@@ -640,6 +641,7 @@ export default function ProfilePage() {
                   Merchant subscription
                 </button>
               )}
+
               {user.registrationType !== "BUYER" && (
                 <Link
                   to="/merchant/payments"
@@ -648,7 +650,12 @@ export default function ProfilePage() {
                   Merchant payment account
                 </Link>
               )}
-              <WalletSection userId={user.id} />
+
+              {user.registrationType === "BUYER" ? (
+                <WalletSection userId={user.id} />
+              ) : (
+                <VendorWalletSection userId={user.id} />
+              )}
             </div>
           ) : section === "referrals" ? (
             <ReferralsSection />

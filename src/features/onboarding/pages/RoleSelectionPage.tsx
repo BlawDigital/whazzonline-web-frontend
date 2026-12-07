@@ -4,13 +4,13 @@ import { Button } from "../../../shared/components/Button";
 import { TextLink } from "../../../shared/components/TextLink";
 import { ROLE_OPTIONS } from "../constants/onboarding";
 import type { OnboardingRole, RoleOption } from "../types/onboarding";
+
 type RoleSelectionPageProps = {
   onContinue: () => void;
   onSelect: (role: OnboardingRole) => void;
   onSignIn: () => void;
   selectedRole: OnboardingRole | null;
 };
-
 const icons = { bag: ShoppingBag, tag: Tag, store: Store };
 function RoleCard({
   option,
