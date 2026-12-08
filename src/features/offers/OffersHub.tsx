@@ -18,7 +18,7 @@ import {
   Pagination,
   primaryButton,
 } from "./OfferShared";
-import {  OfferProductPreview } from "./OfferPreview";
+import { OfferProductPreview } from "./OfferPreview";
 import { OfferStoryViewer } from "./OfferStoryViewer";
 import { StatusRing } from "../../shared/components/StatusRing";
 import { StatusThumbnail } from "../../shared/media/StatusThumbnail";
@@ -132,7 +132,7 @@ function OffersHubContent({
     : candidate
       ? Array.from(
           new Map(
-            allOffers
+            [...allOffers, candidate]
               .filter(
                 (offer) =>
                   offer.vendorProfile?.userId ===
@@ -142,11 +142,14 @@ function OffersHubContent({
           ).values(),
         )
       : [];
-  const viewOffers = rawGroup.filter(visibleOffer);
-  const view =
-    viewOffers.find((offer) => offer.id === candidate?.id) ??
-    viewOffers[0] ??
-    null;
+  const viewOffers = rawGroup.filter(
+    (offer) =>
+      visibleOffer(offer) || (showProduct && offer.id === candidate?.id),
+  );
+  // Keep the shopping destination pinned even if this offer expires while open.
+  const view = showProduct
+    ? candidate
+    : (viewOffers.find((offer) => offer.id === candidate?.id) ?? null);
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [view?.id]);
@@ -463,11 +466,7 @@ function OffersHubContent({
                 className="w-72 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-[#f5f5f5] text-left transition hover:border-green-400"
               >
                 <MediaImage
-                  src={
-                    offer.vendorProfile?.bannerUrl ||
-                    offer.mediaUrls?.[0] ||
-                    offer.products[0]?.imageUrls?.[0]
-                  }
+                  src={offerMediaUrls(offer)[0]}
                   kind="product"
                   alt=""
                   className="h-24 w-full object-cover"
@@ -521,6 +520,7 @@ function OffersHubContent({
       </section>
       {view && (
         <OfferStoryViewer
+          resumeUnseen={!deepOffer}
           includeInactive={viewOffers.every((offer) => ownIds.has(offer.id))}
           offers={viewOffers}
           selectedId={view.id}

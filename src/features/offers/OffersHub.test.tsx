@@ -10,6 +10,10 @@ vi.mock("../seller/api/sellerApi", () => ({
   sellerRequest: async (path: string) =>
     path === "/merchants/offers" ? data.offers : [],
   naira: (value: number) => String(value),
+  assetUrl: (value?: string) => value,
+}));
+vi.mock("../../context/CartContext", () => ({
+  useCart: () => ({ addCartItems: vi.fn() }),
 }));
 vi.mock("../../app/hooks", () => ({
   useAppSelector: (
@@ -35,9 +39,86 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   localStorage.clear();
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+  };
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
+});
+async function click(selector: string) {
+  const button = host.querySelector<HTMLButtonElement>(selector)!;
+  expect(button).not.toBeNull();
+  await act(() => button.click());
+}
+it("shops the displayed offer after moving between a merchant's offers", async () => {
+  data.offers = [offer("first", 120000), offer("second", 120000)];
+  for (const item of data.offers)
+    item.products = [
+      {
+        product: {
+          id: `${item.id}-product`,
+          name: `${item.id} product`,
+          unitPrice: 1000,
+          quantity: 10,
+          status: "ACTIVE",
+          category: "Fashion",
+          imageUrls: [`/${item.id}-product.jpg`],
+        },
+      },
+    ];
+  await render();
+  await click("[data-segments] button, button:has([data-segments])");
+  await click('[aria-label="Next story"]');
+  expect(
+    host.querySelector(".whazz-story-media")?.getAttribute("src"),
+  ).toContain("second.jpg");
+  await click(".whazz-story-shop");
+  expect(host.querySelector("h2")?.textContent).toBe("second");
+  expect(host.querySelector("h3")?.textContent).toBe("second product");
+  expect(
+    host.querySelector('a[href$="/products/second-product"]'),
+  ).not.toBeNull();
+  await click('[aria-label="Previous offer"]');
+  expect(host.querySelector("h3")?.textContent).toBe("first product");
+  await click('[aria-label="Next offer"]');
+  expect(host.querySelector("h3")?.textContent).toBe("second product");
+});
+it("opens the exact linked offer even when another offer from that merchant is unseen", async () => {
+  data.offers = [offer("first", 120000), offer("second", 120000)];
+  await render("/offers?offer=second");
+  expect(
+    host.querySelector(".whazz-story-media")?.getAttribute("src"),
+  ).toContain("second.jpg");
+});
+it("does not replace the shopped offer with another when it expires", async () => {
+  data.offers = [offer("short", 60000), offer("long", 180000)];
+  data.offers[0].products = [
+    {
+      product: {
+        id: "short-product",
+        name: "Short product",
+        unitPrice: 1000,
+        quantity: 10,
+        status: "ACTIVE",
+        category: "Fashion",
+        imageUrls: ["/short-product.jpg"],
+      },
+    },
+  ];
+  await render("/offers?offer=short");
+  await click(".whazz-story-shop");
+  await act(() => vi.advanceTimersByTime(61000));
+  expect(host.querySelector("h2")?.textContent).toBe("short");
+  expect(host.querySelector("h3")?.textContent).toBe("Short product");
+  expect(host.textContent).toContain("Offer ended");
+  const addToCart = Array.from(host.querySelectorAll("button")).find(
+    (button) => button.textContent === "Add to cart",
+  );
+  expect(addToCart?.disabled).toBe(true);
 });
 afterEach(async () => {
   await act(() => root.unmount());

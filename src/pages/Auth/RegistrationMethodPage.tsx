@@ -1,3 +1,4 @@
+import { LegalNotice } from "../../shared/legal/LegalNotice";
 import { SiApple, SiFacebook } from "react-icons/si";
 import { Mail, Phone } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -99,23 +100,7 @@ export default function RegistrationMethodPage() {
         </button>
 
         {/* Terms */}
-        <p className="mt-6 text-center text-xs leading-5 text-gray-400">
-          By continuing, you agree to our{" "}
-          <button
-            type="button"
-            className="font-medium text-gray-600 hover:underline"
-          >
-            Terms of Use
-          </button>{" "}
-          and{" "}
-          <button
-            type="button"
-            className="font-medium text-gray-600 hover:underline cursor-pointer"
-          >
-            Privacy Policy
-          </button>
-          .
-        </p>
+        <LegalNotice className="mt-6 text-center text-xs leading-5 text-gray-400" />
 
         {/* Back */}
         <button
