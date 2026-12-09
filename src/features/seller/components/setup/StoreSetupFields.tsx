@@ -89,7 +89,10 @@ export function StoreSetupFields({
             Your store is your professional presence on Whazzonline. Let’s start
             with the basics.
           </p>
-          {field("storeName", "Store name", "Oden Store", 120)}
+          {field("storeName", "Store name", "Oden Store", 32)}
+          <p className="mt-2 text-[11px] text-[#828282]">
+            Use a store name customers know
+          </p>
           {select(
             "category",
             "Business category",

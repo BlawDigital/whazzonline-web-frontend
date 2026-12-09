@@ -31,6 +31,10 @@ const initial = {
   landmark: "",
   description: "",
 };
+const isValidStoreName = (name: string) => {
+  const length = name.trim().length;
+  return length >= 3 && length <= 32;
+};
 export default function StoreSetupPage() {
   const token = useAppSelector((state) => state.auth.accessToken);
   const {
@@ -175,6 +179,7 @@ export default function StoreSetupPage() {
       {label}
       <input
         required={required}
+        minLength={name === "storeName" ? 3 : undefined}
         maxLength={maxLength}
         placeholder={placeholder}
         value={details[name]}
@@ -347,6 +352,14 @@ export default function StoreSetupPage() {
               event.preventDefault();
               void run(async () => {
                 if (step === "business") {
+                  if (!isValidStoreName(details.storeName))
+                    throw new Error(
+                      "Enter a business name between 3 and 32 characters.",
+                    );
+                  setDetails((current) => ({
+                    ...current,
+                    storeName: current.storeName.trim(),
+                  }));
                   setStep("location");
                   return;
                 }
