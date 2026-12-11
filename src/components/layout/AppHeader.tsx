@@ -12,6 +12,8 @@ import { useRef, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import profileImage from "../../assets/images/avatar.png";
 import { useGetCurrentUserQuery } from "../../api/auth.api";
+import { skipToken } from "@reduxjs/toolkit/query";
+import { isMerchantAccount, useGetMerchantProfileQuery } from "../../features/profile/api/merchantProfileApi";
 import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
@@ -53,12 +55,14 @@ export default function AppHeader({
   const { data: currentUser, isLoading: isLoadingUser } =
     useGetCurrentUserQuery(undefined, { skip: !token });
   const user = currentUser?.user ?? currentUser;
-  const accountName =
-    (isSeller(user) && user?.merchantStoreName) ||
-    user?.fullName ||
-    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
-    (token ? "User" : "Guest");
-  const accountType = isSeller(user)
+  const merchant = isMerchantAccount(user);
+  const { currentData: storeProfile } = useGetMerchantProfileQuery(merchant && user?.id && token ? user.id : skipToken);
+  const accountName = merchant
+    ? storeProfile?.storeName?.trim() || user?.merchantStoreName?.trim() || "Your store"
+    : user?.fullName ||
+      [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+      (token ? "User" : "Guest");
+  const accountType = merchant
     ? "Merchant"
     : user?.registrationType === "BUYER" || user?.role === "CUSTOMER"
       ? "Buyer"
@@ -271,16 +275,10 @@ export default function AppHeader({
           >
             <MediaImage
               src={
-                currentUser?.user?.avatarUrl ||
-                currentUser?.avatarUrl ||
-                profileImage
+                merchant ? storeProfile?.logoUrl : user?.avatarUrl || profileImage
               }
-              kind="avatar"
-              alt={
-                currentUser?.user?.fullName ||
-                currentUser?.fullName ||
-                "Profile"
-              }
+              kind={merchant ? "vendor" : "avatar"}
+              alt=""
               className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
             />
 
