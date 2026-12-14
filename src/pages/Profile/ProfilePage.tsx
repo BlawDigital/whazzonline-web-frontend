@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { skipToken } from "@reduxjs/toolkit/query";
 import {
   Ban,
   Camera,
@@ -47,6 +48,14 @@ import { WalletSection } from "../../features/profile/components/WalletSection";
 import { ReferralsSection } from "../../features/profile/components/ReferralsSection";
 import { SignOutDialog } from "../../features/profile/components/SignOutDialog";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
+import { useAppSelector } from "../../app/hooks";
+import {
+  isMerchantAccount,
+  type MerchantAccountProfile,
+  useGetMerchantProfileQuery,
+} from "../../features/profile/api/merchantProfileApi";
+import { EditMerchantProfileDialog } from "../../features/profile/components/EditMerchantProfileDialog";
+import { StoreImagesEditor } from "../../features/seller/components/store/StoreImagesEditor";
 import type { UpdateProfileRequest } from "../../types/auth/auth";
 type ProfileUser = {
   id: string;
@@ -60,6 +69,7 @@ type ProfileUser = {
   address?: string | null;
   avatarUrl?: string | null;
   registrationType?: string | null;
+  role?: string | null;
 };
 type Section =
   | "profile"
@@ -107,17 +117,21 @@ function Info({ label, value }: { label: string; value?: string | null }) {
 }
 function ProfileMain({
   user,
+  store,
   onEdit,
   onAvatar,
+  onEditSignIn,
 }: {
   user: ProfileUser;
+  store?: MerchantAccountProfile;
   onEdit: () => void;
   onAvatar: () => void;
+  onEditSignIn?: () => void;
 }) {
   const navigate = useNavigate();
-  const name =
-    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
-    "Whazzonline member";
+  const name = store
+    ? store.storeName?.trim() || "Your store"
+    : [user.firstName, user.lastName].filter(Boolean).join(" ") || "Whazzonline member";
   const date = user.dateOfBirth ? new Date(user.dateOfBirth) : null;
   const dateText =
     date && !Number.isNaN(date.getTime())
@@ -129,15 +143,15 @@ function ProfileMain({
         <div className="flex items-center gap-4 sm:gap-8">
           <div className="relative shrink-0">
             <MediaImage
-              src={user.avatarUrl}
-              kind="avatar"
-              alt={name}
+              src={store ? store.logoUrl : user.avatarUrl}
+              kind={store ? "vendor" : "avatar"}
+              alt={store ? name + " logo" : name}
               className="h-20 w-20 rounded-full object-cover sm:h-28 sm:w-28"
             />
 
             <button
               type="button"
-              aria-label="Upload profile photo"
+              aria-label={store ? "Change store logo" : "Upload profile photo"}
               onClick={onAvatar}
               className="absolute -bottom-1 -right-1 rounded-full border-4 border-white bg-[#f4f4f4] p-2 text-gray-600 hover:bg-gray-200"
             >
@@ -164,14 +178,14 @@ function ProfileMain({
           onClick={onEdit}
           className="mt-5 w-full rounded-full bg-[#085e55] px-6 py-3 text-sm font-medium text-white hover:bg-[#064c45] sm:mt-6 sm:w-auto"
         >
-          Edit Profile
+          {store ? "Edit store profile" : "Edit Profile"}
         </button>
       </div>
       <div className="mt-7 grid gap-7 lg:grid-cols-2 xl:gap-12">
         <section className="min-w-0 rounded-[20px] border border-gray-200 p-5 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold sm:text-lg">
-              Personal Information
+              {store ? "Store information" : "Personal Information"}
             </h2>
             <button
               type="button"
@@ -182,15 +196,15 @@ function ProfileMain({
             </button>
           </div>
           <dl className="mt-7 space-y-5">
-            <Info label="Full Name" value={name} />
-            <Info label="Email Address" value={user.email} />
-            <Info label="Phone Number" value={user.phone} />
-            <Info label="Date of Birth" value={dateText} />
+            <Info label={store ? "Store name" : "Full Name"} value={store ? store.storeName : name} />
+            <Info label={store ? "Store email" : "Email Address"} value={store ? store.storefrontDetails?.email : user.email} />
+            <Info label={store ? "Store phone" : "Phone Number"} value={store ? store.storefrontDetails?.phone : user.phone} />
+            {!store && <Info label="Date of Birth" value={dateText} />}
             <div className="grid grid-cols-2 gap-4">
-              <Info label="State" value={user.state} />
-              <Info label="City" value={user.city} />
+              <Info label="State" value={store ? store.state : user.state} />
+              <Info label="City" value={store ? store.city : user.city} />
             </div>
-            <Info label="Address" value={user.address} />
+            <Info label={store ? "Store address" : "Address"} value={store ? store.address : user.address} />
           </dl>
         </section>
         <section className="h-fit rounded-[20px] border border-gray-200 p-6 sm:p-8">
@@ -201,6 +215,16 @@ function ProfileMain({
             </span>
           </div>
           <div className="mt-6 space-y-3">
+            {onEditSignIn && (
+              <button type="button" onClick={onEditSignIn} className="flex w-full items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-left hover:bg-gray-100">
+                <Mail size={20} />
+                <span className="flex-1">
+                  <strong className="block text-sm font-medium">Sign-in details</strong>
+                  <small className="text-xs text-gray-500">Manage your sign-in email and phone</small>
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            )}
             <Link
               to="/profile/wallet-pin"
               className="flex w-full items-center gap-4 rounded-2xl bg-[#fafafa] p-4 text-left hover:bg-gray-100"
@@ -270,6 +294,7 @@ export default function ProfilePage() {
   const location = useLocation();
   const [params] = useSearchParams();
   const dispatch = useDispatch();
+  const token = useAppSelector((state) => state.auth.accessToken);
   const { data, isLoading, isError, refetch } = useGetCurrentUserQuery();
   const [updateProfile, { isLoading: saving }] = useUpdateProfileMutation();
   const [updateUserDetails, { isLoading: savingAddress }] = useUpdateUserDetailsMutation();
@@ -299,6 +324,8 @@ export default function ProfilePage() {
       value === "referrals" ? "/referrals" : `/profile?section=${value}`,
     );
   const [editing, setEditing] = useState(false);
+  const [editingStore, setEditingStore] = useState(false);
+  const [editingStorePhotos, setEditingStorePhotos] = useState(false);
   const [form, setForm] = useState<UpdateProfileRequest>({});
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
@@ -312,6 +339,16 @@ export default function ProfilePage() {
   const [mobileNavigation, setMobileNavigation] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const user = (data?.user ?? data) as ProfileUser | undefined;
+  const merchant = isMerchantAccount(user);
+  const {
+    currentData: storeProfile,
+    isFetching: storeLoading,
+    refetch: refetchStore,
+  } = useGetMerchantProfileQuery(merchant && user && token ? user.id : skipToken);
+  const openStoreEditor = () => {
+    setNotice("");
+    setEditingStore(true);
+  };
   const signOut = () => {
     dispatch(logout());
     dispatch(authApi.util.resetApiState());
@@ -468,7 +505,7 @@ export default function ProfilePage() {
                 className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl text-[11px] ${(section === "wallet-pin" ? "wallet" : section) === key ? "bg-[#eef8f3] font-semibold text-[#168a4c]" : "text-gray-500"}`}
               >
                 <Icon size={19} />
-                {label}
+                {merchant && key === "profile" ? "Store profile" : merchant && key === "address" ? "Store address" : label}
               </button>
             ))}
           </nav>
@@ -517,7 +554,7 @@ export default function ProfilePage() {
           {groups.map((group) => (
             <div key={group.title} className="shrink-0 lg:shrink">
               <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                {group.title}
+                {merchant && group.title === "Personal" ? "My store" : group.title}
               </p>
               <div className="flex gap-1 lg:block">
                 {group.links.map((link) => (
@@ -532,7 +569,7 @@ export default function ProfilePage() {
                     className={`flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-3 py-3 text-left text-sm ${section === link.key ? "bg-[#f5f5f5] font-semibold text-gray-900" : "text-gray-500 hover:bg-gray-50"}`}
                   >
                     <ChevronDown size={13} />
-                    {link.label}
+                    {merchant && link.key === "profile" ? "Store profile" : merchant && link.key === "address" ? "Store address" : link.label}
                   </button>
                 ))}
               </div>
@@ -652,6 +689,37 @@ export default function ProfilePage() {
             </div>
           ) : section === "referrals" ? (
             <ReferralsSection />
+          ) : merchant && (section === "profile" || section === "address") ? (
+            storeProfile ? (
+              section === "profile" ? (
+                <ProfileMain
+                  user={user}
+                  store={storeProfile}
+                  onEdit={openStoreEditor}
+                  onAvatar={() => setEditingStorePhotos(true)}
+                  onEditSignIn={beginEdit}
+                />
+              ) : (
+                <section className="space-y-5 rounded-[20px] border border-gray-200 p-6 sm:p-8">
+                  <h1 className="text-2xl font-semibold">Store address</h1>
+                  <dl className="space-y-5">
+                    <Info label="Store address" value={storeProfile.address} />
+                    <Info label="City" value={storeProfile.city} />
+                    <Info label="State" value={storeProfile.state} />
+                  </dl>
+                  <button type="button" onClick={openStoreEditor} className="text-sm font-semibold text-[#085e55] hover:underline">
+                    Edit store address
+                  </button>
+                </section>
+              )
+            ) : storeLoading ? (
+              <LoadingSkeleton variant="profile" label="Loading your store profile" />
+            ) : (
+              <div role="alert" className="rounded-xl border border-gray-200 p-6">
+                <p>We couldn't load your store profile.</p>
+                <button type="button" onClick={() => void refetchStore()} className="mt-3 text-green-600">Try again</button>
+              </div>
+            )
           ) : section === "profile" ? (
             <ProfileMain
               user={user}
@@ -738,20 +806,41 @@ export default function ProfilePage() {
           onConfirm={signOut}
         />
       )}
+      {editingStore && user && storeProfile && (
+        <EditMerchantProfileDialog
+          userId={user.id}
+          profile={storeProfile}
+          onClose={() => setEditingStore(false)}
+          onSaved={() => setNotice("Your store profile has been updated.")}
+        />
+      )}
+      {editingStorePhotos && user && token && storeProfile && (
+        <StoreImagesEditor
+          userId={user.id}
+          token={token}
+          logoUrl={storeProfile.logoUrl ?? undefined}
+          bannerUrl={storeProfile.bannerUrl ?? undefined}
+          onClose={() => setEditingStorePhotos(false)}
+          onSaved={() => {
+            setNotice("Your store photos have been updated.");
+            void refetchStore();
+          }}
+        />
+      )}
       {editing && (
         <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/45 p-4">
           <div className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">Edit Profile</h2>
+              <h2 className="text-xl font-semibold">{merchant ? "Sign-in details" : "Edit Profile"}</h2>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                aria-label="Close edit profile"
+                aria-label={merchant ? "Close sign-in details" : "Close edit profile"}
               >
                 <X size={20} />
               </button>
             </div>
-            <form onSubmit={save} className="mt-5 grid gap-4 sm:grid-cols-2">
+            {!merchant && <form onSubmit={save} className="mt-5 grid gap-4 sm:grid-cols-2">
               {(
                 [
                   "firstName",
@@ -799,7 +888,7 @@ export default function ProfilePage() {
                   "Save changes"
                 )}
               </button>
-            </form>
+            </form>}
             {notice && (
               <p role="status" className="mt-3 rounded-lg bg-[#f3faf6] px-3 py-2 text-sm leading-5 text-[#147a45]">
                 {notice}
@@ -832,7 +921,7 @@ export default function ProfilePage() {
                   {phoneCodeSent && <div className="mt-2 flex flex-col gap-2 sm:flex-row"><input inputMode="numeric" autoComplete="one-time-code" aria-label="Phone verification code" value={phoneCode} onChange={(event) => setPhoneCode(event.target.value)} placeholder="Verification code" className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-500" /><button type="button" disabled={confirmingPhone || !phoneCode.trim()} onClick={verifyPhoneChange} className="min-h-11 w-full rounded-lg bg-[#085e55] px-4 py-2 text-sm font-semibold leading-5 text-white disabled:opacity-50 sm:w-auto">{confirmingPhone ? "Verifying…" : "Verify phone"}</button></div>}
                 </div>
               </div>
-              <p className="mt-3 text-xs leading-5 text-gray-500">Your saved profile address is separate from the delivery address chosen at checkout.</p>
+              {!merchant && <p className="mt-3 text-xs leading-5 text-gray-500">Your saved profile address is separate from the delivery address chosen at checkout.</p>}
             </div>
           </div>
         </div>

@@ -12,6 +12,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "../branding/BrandLogo";
 import { MediaImage } from "../../shared/media/MediaImage";
 import { useNotifications } from "../../features/notifications/useNotifications";
+import { skipToken } from "@reduxjs/toolkit/query";
+import { isMerchantAccount, useGetMerchantProfileQuery } from "../../features/profile/api/merchantProfileApi";
 
 export function MobileWebHeader({
   searchValue,
@@ -27,6 +29,7 @@ export function MobileWebHeader({
   activityCount: number;
   user:
     | {
+        id?: string;
         avatarUrl?: string | null;
         firstName?: string | null;
         role?: string;
@@ -42,11 +45,8 @@ export function MobileWebHeader({
   const open = menuPath === location.pathname;
   const dialog = useRef<HTMLDialogElement>(null);
   const { feed: data } = useNotifications(token || "", "all", 5);
-  const merchant =
-    user?.registrationType === "SELLER" ||
-    user?.registrationType === "BUSINESS" ||
-    user?.role === "VENDOR" ||
-    user?.role === "BUSINESS";
+  const merchant = isMerchantAccount(user);
+  const { currentData: storeProfile } = useGetMerchantProfileQuery(merchant && user?.id && token ? user.id : skipToken);
   useEffect(() => {
     const node = dialog.current;
     if (open && !node?.open) node?.showModal();
@@ -100,7 +100,9 @@ export function MobileWebHeader({
           aria-label="Your profile"
           className="ml-auto grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/15 text-sm font-semibold text-white"
         >
-          {user?.avatarUrl ? (
+          {merchant ? (
+            <MediaImage src={storeProfile?.logoUrl} kind="vendor" alt="" className="h-full w-full object-cover" />
+          ) : user?.avatarUrl ? (
             <MediaImage
               src={user.avatarUrl}
               kind="avatar"
