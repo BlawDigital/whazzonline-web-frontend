@@ -1,5 +1,11 @@
 RewriteEngine On
 
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterestbot|Googlebot|bingbot) [NC]
+RewriteRule ^ref/([^/]+)/?$ https://api.whazzonline.com/share/referrals/$1 [R=302,L,NE]
+
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterestbot|Googlebot|bingbot) [NC]
+RewriteRule ^scrolls/([^/]+)/?$ https://api.whazzonline.com/share/scrolls/$1 [R=302,L,NE]
+
 # Keeping public links on whazzonline.com. Social crawlers will be redirected to the
 # backend's small HTML preview document, while people continue to receive the
 # SPA for the same canonical URL.

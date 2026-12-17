@@ -168,6 +168,30 @@ export default function StoreSetupPage() {
     }
   };
   const path = `/vendors/${user?.id}`;
+  const openSavedCac = async () => {
+    if (!token) return;
+    const documentWindow = window.open("about:blank", "_blank");
+    if (!documentWindow) {
+      setError("Allow pop-ups to open your CAC certificate.");
+      return;
+    }
+    documentWindow.opener = null;
+    setError("");
+    try {
+      const { url } = await sellerRequest<{ url: string }>(
+        `${path}/cac-download`,
+        token,
+      );
+      documentWindow.location.replace(url);
+    } catch (cause) {
+      documentWindow.close();
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to open your CAC certificate. Please try again.",
+      );
+    }
+  };
   const field = (
     name: keyof typeof initial,
     label: string,
@@ -254,16 +278,33 @@ export default function StoreSetupPage() {
       label={label}
       file={files[name]}
       saved={profile?.[`${name}Url`]}
+      onOpenSavedPdf={name === "cac" ? () => void openSavedCac() : undefined}
       onChange={(file) => {
+        const isPdf =
+          name === "cac" &&
+          (file.type === "application/pdf" ||
+            ((!file.type || file.type === "application/octet-stream") &&
+              /\.pdf$/i.test(file.name)));
         if (
-          !["image/png", "image/jpeg"].includes(file.type) ||
-          file.size > 2 * 1024 * 1024
+          (!isPdf && !["image/png", "image/jpeg"].includes(file.type)) ||
+          file.size > (name === "cac" ? 5 : 2) * 1024 * 1024
         ) {
-          setError("Choose a PNG or JPEG no larger than 2MB.");
+          setError(
+            name === "cac"
+              ? "Choose a PDF, PNG or JPEG no larger than 5MB."
+              : "Choose a PNG or JPEG no larger than 2MB.",
+          );
           return;
         }
         setError("");
-        setFiles((old) => ({ ...old, [name]: file }));
+        const selected =
+          isPdf && file.type !== "application/pdf"
+            ? new File([file], file.name, {
+                type: "application/pdf",
+                lastModified: file.lastModified,
+              })
+            : file;
+        setFiles((old) => ({ ...old, [name]: selected }));
       }}
     />
   );

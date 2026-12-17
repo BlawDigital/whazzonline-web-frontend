@@ -6,7 +6,7 @@ import type { RootState } from "../../store/store";
 import { useResolveReferralQuery } from "../profile/api/profileFinanceApi";
 import { CommerceLayout } from "../checkout/components/CommerceLayout";
 import { LoadingSkeleton } from "../../shared/components/LoadingSkeleton";
-import { storeInvitation } from "./referralInvitation";
+import { referralSignupPath, storeInvitation } from "./referralInvitation";
 export default function ReferralInvitationPage() {
   const { code = "" } = useParams();
   const { data, isLoading, isError, refetch } = useResolveReferralQuery(code);
@@ -65,13 +65,13 @@ export default function ReferralInvitationPage() {
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
-                to="/onboarding"
+                to={referralSignupPath(data?.code ?? code, "buyer")}
                 className="inline-block rounded-full bg-[#21b163] px-8 py-3 text-sm font-semibold text-white"
               >
                 Join as a shopper
               </Link>
               <Link
-                to="/sell"
+                to={referralSignupPath(data?.code ?? code, "seller")}
                 className="inline-block rounded-full border border-[#21b163] px-8 py-3 text-sm font-semibold text-[#21b163]"
               >
                 Create a merchant account
