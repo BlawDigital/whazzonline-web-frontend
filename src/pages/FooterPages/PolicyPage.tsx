@@ -1,6 +1,10 @@
 import type { JSX, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CommerceLayout } from "../../features/checkout/components/CommerceLayout";
+import {
+  VendorPolicyDownload,
+  VendorPolicyHeader,
+} from "../../shared/legal/VendorPolicyPresentation";
 import { policyDocuments } from "./policyDocuments";
 
 type PolicyKey = keyof typeof policyDocuments;
@@ -37,7 +41,8 @@ function PolicyBlocks({
       );
     } else if (block.kind === "heading") {
       const level = Math.min(4, block.level + headingOffset);
-      const Heading = (`h${level}` as "h2" | "h3" | "h4") satisfies keyof JSX.IntrinsicElements;
+      const Heading = `h${level}` as
+        "h2" | "h3" | "h4" satisfies keyof JSX.IntrinsicElements;
       rendered.push(
         <Heading
           key={`heading-${index}`}
@@ -154,6 +159,23 @@ function PolicyDocumentSection({
 }
 
 export function PolicyPage({ documentKey }: { documentKey: PolicyKey }) {
+  if (documentKey === "vendor") {
+    return (
+      <CommerceLayout>
+        <main className="vendor-policy">
+          <div className="vendor-policy__content">
+            <VendorPolicyHeader />
+            <article className="vendor-policy__card [&>p:first-child]:mt-0">
+              <PolicyDocumentSection documentKey="vendor" />
+            </article>
+            <div className="vendor-policy__footer">
+              <VendorPolicyDownload />
+            </div>
+          </div>
+        </main>
+      </CommerceLayout>
+    );
+  }
   const document = policyDocuments[documentKey];
   return (
     <CommerceLayout>

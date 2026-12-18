@@ -1,4 +1,5 @@
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
+import { StoreSetupTerms } from "../components/setup/StoreSetupTerms";
 import { RepresentativePhotoField } from "../../merchants/RepresentativePhotoField";
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ type Step =
   | "identity"
   | "bank"
   | "terms"
+  | "representative"
   | "submitted";
 const initial = {
   storeName: "",
@@ -63,7 +65,7 @@ export default function StoreSetupPage() {
   });
   const [confirmBank, setConfirmBank] = useState(false);
   const [sellerType, setSellerType] = useState("RETAILER");
-  const [accepted, setAccepted] = useState<boolean | null>(null);
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(true);
@@ -86,6 +88,7 @@ export default function StoreSetupPage() {
           controller.signal,
         );
         setProfile(saved);
+        setSellerType(saved.sellerType || "RETAILER");
         setRepresentativeName(saved.representativeName || "");
         setRepresentativeRole(
           saved.representativeRole || "Authorized representative",
@@ -135,11 +138,21 @@ export default function StoreSetupPage() {
     const controller = new AbortController();
     setBanksLoading(true);
     setBanksError("");
-    void sellerRequest<Bank[]>("/vendors/banks", token, "GET", undefined, controller.signal)
+    void sellerRequest<Bank[]>(
+      "/vendors/banks",
+      token,
+      "GET",
+      undefined,
+      controller.signal,
+    )
       .then(setBanks)
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setBanksError(cause instanceof Error ? cause.message : "Unable to load available banks.");
+          setBanksError(
+            cause instanceof Error
+              ? cause.message
+              : "Unable to load available banks.",
+          );
         }
       })
       .finally(() => {
@@ -263,6 +276,22 @@ export default function StoreSetupPage() {
         </button>
       </main>
     );
+  if (step === "terms") {
+    return (
+      <StoreSetupTerms
+        accepted={accepted}
+        onAcceptanceChange={setAccepted}
+        onBack={() => {
+          setError("");
+          setStep("bank");
+        }}
+        onContinue={() => {
+          setError("");
+          setStep("representative");
+        }}
+      />
+    );
+  }
   const stage =
     step === "intro" ||
     step === "business" ||
@@ -313,7 +342,7 @@ export default function StoreSetupPage() {
     location: "business",
     identity: "location",
     bank: "identity",
-    terms: "bank",
+    representative: "terms",
   };
   return (
     <div className="seller-app text-[#202020] [background:#fff] min-h-screen font-[Poppins,sans-serif] [&_button]:[font:inherit] [&_input]:[font:inherit] [&_select]:[font:inherit] [&_textarea]:[font:inherit] [&_button:not(:disabled)]:cursor-pointer [&_summary]:cursor-pointer [&_label:has(input[type='file'])]:cursor-pointer [&_button:disabled]:opacity-[0.5] [&_button:disabled]:cursor-wait [&_button:focus-visible]:[outline:2px_solid_#23b363] [&_button:focus-visible]:outline-offset-[3px] [&_a:focus-visible]:[outline:2px_solid_#23b363] [&_a:focus-visible]:outline-offset-[3px] [&_input:focus-visible]:[outline:2px_solid_#23b363] [&_input:focus-visible]:outline-offset-[3px] [&_select:focus-visible]:[outline:2px_solid_#23b363] [&_select:focus-visible]:outline-offset-[3px] [&_textarea:focus-visible]:[outline:2px_solid_#23b363] [&_textarea:focus-visible]:outline-offset-[3px] setup-app">
@@ -347,9 +376,7 @@ export default function StoreSetupPage() {
           </button>
         </p>
       ) : null}
-      <main
-        className={`setup-main min-h-[calc(100dvh-100px)] flex items-center justify-center p-[24px_20px_70px] min-[1700px]:pb-25 max-[800px]:pt-7.5 max-[800px]:items-start ${step === "terms" ? "setup-terms-main block p-[45px_5.8%_70px]" : ""}`}
-      >
+      <main className="setup-main min-h-[calc(100dvh-100px)] flex items-center justify-center p-[24px_20px_70px] min-[1700px]:pb-25 max-[800px]:pt-7.5 max-[800px]:items-start">
         {step === "intro" && (
           <section className="setup-card w-full p-12 rounded-3xl [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:text-[#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:m-[16px_0_32px] [&_>_.seller-button]:w-full [&_>_.seller-button]:mt-7.5 [&_>_.seller-button]:min-h-14 [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-160 min-[1700px]:p-13.75 min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-6 min-[1700px]:[&_.seller-field_input]:min-h-16 min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-16 min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-16 min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:p-[30px_24px] max-[800px]:[&_h1]:text-[26px] setup-intro grid grid-cols-[1.15fr_1fr] gap-11.25 max-w-210 items-center [&_>_img]:w-full [&_>_img]:max-h-82.5 [&_>_img]:object-contain [&_div]:text-center [&_h1]:whitespace-nowrap [&_p]:text-[16px] [&_p]:leading-[1.6] [&_p]:text-[#828282] [&_p]:m-[14px_0_30px] [&_.seller-button]:w-full [&_.seller-button]:min-h-14 [&_.seller-button]:text-[16px] min-[1700px]:[&_p]:text-[19px] min-[1700px]:[&_>_img]:max-h-[390px] min-[1700px]:[&_.seller-button]:min-h-[64px] max-[800px]:grid-cols-[1fr] max-[800px]:max-w-[500px] max-[800px]:gap-[20px] max-[800px]:[&_>_img]:max-h-[240px] max-[800px]:[&_h1]:[white-space:normal]">
             <img src="/amico.png" alt="Illustration of a store" />
@@ -384,11 +411,7 @@ export default function StoreSetupPage() {
         )}
         {!["intro", "submitted"].includes(step) && (
           <form
-            className={
-              step === "terms"
-                ? "setup-terms [&_h1]:text-[22px] [&_h1]:font-bold [&_>_.seller-button]:flex [&_>_.seller-button]:w-[350px] [&_>_.seller-button]:max-w-[100%] [&_>_.seller-button]:[margin:40px_auto_0] [&_>_.seller-button]:min-h-[64px] [&_>_.seller-button]:font-semibold [&_>_.seller-button]:text-[20px]"
-                : "setup-card w-[100%] max-w-[560px] p-[48px] rounded-[24px] [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:[color:#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:[margin:16px_0_32px] [&_>_.seller-button]:w-[100%] [&_>_.seller-button]:mt-[30px] [&_>_.seller-button]:min-h-[56px] [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-[640px] min-[1700px]:p-[55px] min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-[24px] min-[1700px]:[&_.seller-field_input]:min-h-[64px] min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-[64px] min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-[64px] min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:[padding:30px_24px] max-[800px]:[&_h1]:text-[26px]"
-            }
+            className="setup-card w-[100%] max-w-[560px] p-[48px] rounded-[24px] [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:[color:#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:[margin:16px_0_32px] [&_>_.seller-button]:w-[100%] [&_>_.seller-button]:mt-[30px] [&_>_.seller-button]:min-h-[56px] [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-[640px] min-[1700px]:p-[55px] min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-[24px] min-[1700px]:[&_.seller-field_input]:min-h-[64px] min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-[64px] min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-[64px] min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:[padding:30px_24px] max-[800px]:[&_h1]:text-[26px]"
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
@@ -461,9 +484,13 @@ export default function StoreSetupPage() {
                   setStep("terms");
                   return;
                 }
-                if (step === "terms") {
+                if (step === "representative") {
                   if (!accepted)
                     throw new Error("Accept the terms to submit your store.");
+                  if (representativeName.trim().length < 2)
+                    throw new Error(
+                      "Enter the name of your CEO or authorized representative.",
+                    );
                   if (representativePhoto) {
                     const upload = new FormData();
                     upload.append("photo", representativePhoto);
@@ -501,7 +528,6 @@ export default function StoreSetupPage() {
             <StoreSetupFields
               step={step}
               details={details}
-              profile={profile}
               user={user}
               field={field}
               select={select}
@@ -517,10 +543,8 @@ export default function StoreSetupPage() {
               retryBanks={() => setBankRetry((value) => value + 1)}
               sellerType={sellerType}
               setSellerType={setSellerType}
-              accepted={accepted}
-              setAccepted={setAccepted}
             />
-            {step === "terms" && (
+            {step === "representative" && (
               <div className="my-5 grid gap-4">
                 <RepresentativePhotoField
                   file={representativePhoto}
@@ -570,7 +594,7 @@ export default function StoreSetupPage() {
             )}
             <button
               className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
-              disabled={busy || (step === "terms" && !accepted)}
+              disabled={busy || (step === "representative" && !accepted)}
             >
               {busy
                 ? "Saving…"
@@ -578,7 +602,7 @@ export default function StoreSetupPage() {
                   ? confirmBank
                     ? "Confirm bank"
                     : "Add bank"
-                  : step === "terms"
+                  : step === "representative"
                     ? "Submit"
                     : "Continue"}
             </button>

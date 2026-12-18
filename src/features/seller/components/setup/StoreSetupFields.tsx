@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { BankPicker } from "./BankPicker";
 import type { Bank } from "./BankPicker";
 import { VENDOR_CATEGORIES, subCategoriesFor } from "../../data/storeOptions";
 import locations from "../../data/locations.json";
-import type { StoreProfile } from "../../types/seller";
 type Details = {
   storeName: string;
   category: string;
@@ -25,7 +23,6 @@ type BankDetails = {
 type Props = {
   step: string;
   details: Details;
-  profile: StoreProfile | null;
   user?: {
     registrationType?: string | null;
   };
@@ -54,13 +51,10 @@ type Props = {
   retryBanks: () => void;
   sellerType: string;
   setSellerType: (value: string) => void;
-  accepted: boolean | null;
-  setAccepted: (value: boolean | null) => void;
 };
 export function StoreSetupFields({
   step,
   details,
-  profile,
   user,
   field,
   select,
@@ -76,8 +70,6 @@ export function StoreSetupFields({
   retryBanks,
   sellerType,
   setSellerType,
-  accepted,
-  setAccepted,
 }: Props) {
   const currentLocation = locations.find((item) => item.name === details.state);
   return (
@@ -227,89 +219,31 @@ export function StoreSetupFields({
           )}
         </>
       )}
-      {step === "terms" && (
+      {step === "representative" && (
         <>
-          <h1>Vendor Terms and Policy</h1>
-          <div className="terms-content [background:#fafafa] rounded-[28px] p-[20px] mt-[38px] [color:#818181] leading-[1.65] text-[16px] [&_p]:mb-[8px] [&_label]:block [&_label]:mt-[7px] [&_input]:[accent-color:#22b162] [&_input]:mr-[7px] [&_a]:[overflow-wrap:anywhere] max-[800px]:text-[14px]">
-            <p>
-              Set up your store.
-              <br />
-              Your store is your professional presence on Whazzonline. Let’s
-              start with the basics.
-            </p>
-            <p>
-              Store name *<br />
-              {details.storeName}
-              <br />
-              Tip: Use your business name or a name your customers already know
-              you by.
-            </p>
-            <p>
-              Store URL
-              <br />
-              <Link to={`/vendors/${profile?.userId}`}>
-                {window.location.origin}/vendors/{profile?.userId}
-              </Link>
-            </p>
-            <p>
-              Business category *<br />
-              {details.category}
-            </p>
-            <p>
-              Sub-category
-              <br />
-              {details.subCategory}
-            </p>
-            <p>
-              Location
-              <br />
-              {details.address}, {details.city}, {details.state}
-            </p>
-            <fieldset>
-              <legend>Are you a wholesaler or retailer? *</legend>
-              {[
-                ["RETAILER", "Retailer — I sell directly to end buyers"],
-                [
-                  "WHOLESALER",
-                  "Wholesaler — I sell in bulk to other businesses",
-                ],
-                ["BOTH", "Both"],
-              ].map(([value, label]) => (
-                <label key={value}>
-                  <input
-                    type="radio"
-                    name="sellerType"
-                    checked={sellerType === value}
-                    onChange={() => setSellerType(value)}
-                  />{" "}
-                  {label}
-                </label>
-              ))}
-            </fieldset>
-            <label>
-              <input
-                type="checkbox"
-                checked={accepted === true}
-                onChange={() => setAccepted(accepted === true ? null : true)}
-              />{" "}
-              I agree to the Vendor Terms and Conditions
-            </label>
-            <p>
-              Please read the{" "}
-              <Link to="/vendor-terms" target="_blank" rel="noreferrer">
-                complete Vendor Terms and Conditions
-              </Link>{" "}
-              before accepting.
-            </p>
-            <label>
-              <input
-                type="checkbox"
-                checked={accepted === false}
-                onChange={() => setAccepted(accepted === false ? null : false)}
-              />{" "}
-              Decline
-            </label>
-          </div>
+          <h1>Finalize your store</h1>
+          <p>Tell us how you sell and who represents your business.</p>
+          <fieldset className="text-sm">
+            <legend className="font-semibold">
+              Are you a wholesaler or retailer? *
+            </legend>
+            {[
+              ["RETAILER", "Retailer — I sell directly to end buyers"],
+              ["WHOLESALER", "Wholesaler — I sell in bulk to other businesses"],
+              ["BOTH", "Both"],
+            ].map(([value, label]) => (
+              <label key={value} className="mt-3 flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="sellerType"
+                  checked={sellerType === value}
+                  onChange={() => setSellerType(value)}
+                  className="accent-[#085e55]"
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
         </>
       )}
     </>
