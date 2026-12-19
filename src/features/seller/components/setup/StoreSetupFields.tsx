@@ -221,29 +221,71 @@ export function StoreSetupFields({
       )}
       {step === "representative" && (
         <>
-          <h1>Finalize your store</h1>
-          <p>Tell us how you sell and who represents your business.</p>
-          <fieldset className="text-sm">
-            <legend className="font-semibold">
-              Are you a wholesaler or retailer? *
-            </legend>
-            {[
-              ["RETAILER", "Retailer — I sell directly to end buyers"],
-              ["WHOLESALER", "Wholesaler — I sell in bulk to other businesses"],
-              ["BOTH", "Both"],
-            ].map(([value, label]) => (
-              <label key={value} className="mt-3 flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="sellerType"
-                  checked={sellerType === value}
-                  onChange={() => setSellerType(value)}
-                  className="accent-[#085e55]"
-                />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <div className="mb-7">
+            <h1>Finalize your store</h1>
+            <p>One last step before your store goes live.</p>
+          </div>
+          <section className="rounded-2xl border border-[#e1eee8] bg-[#f7fbf8] p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#dff2e7] text-[#085e55]">
+                <span aria-hidden="true" className="text-base font-semibold">
+                  1
+                </span>
+              </span>
+              <div>
+                <h2 className="text-[15px] font-semibold text-[#202020]">
+                  How do you sell?
+                </h2>
+                <p className="mt-1 text-[12px] leading-[1.5] text-[#6f7d76]">
+                  Choose the option that best describes your business.
+                </p>
+              </div>
+            </div>
+            <fieldset className="mt-4 grid gap-2" aria-label="How do you sell?">
+              {[
+                ["RETAILER", "Retailer", "I sell directly to end buyers"],
+                [
+                  "WHOLESALER",
+                  "Wholesaler",
+                  "I sell in bulk to other businesses",
+                ],
+                ["BOTH", "Both", "I sell to buyers and businesses"],
+              ].map(([value, title, description]) => {
+                const selected = sellerType === value;
+                return (
+                  <label
+                    key={value}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${selected ? "border-[#22b162] bg-white shadow-[0_3px_12px_#085e5512]" : "border-[#e5ebe7] bg-white/70 hover:border-[#b8d7c4]"}`}
+                  >
+                    <input
+                      type="radio"
+                      name="sellerType"
+                      value={value}
+                      checked={selected}
+                      onChange={() => setSellerType(value)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border ${selected ? "border-[#085e55]" : "border-[#b8c2bc]"}`}
+                    >
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full bg-[#085e55] ${selected ? "opacity-100" : "opacity-0"}`}
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-medium text-[#202020]">
+                        {title}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] leading-[1.45] text-[#748078]">
+                        {description}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </fieldset>
+          </section>
         </>
       )}
     </>

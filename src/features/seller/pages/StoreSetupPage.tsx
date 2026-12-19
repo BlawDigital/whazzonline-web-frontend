@@ -173,8 +173,16 @@ export default function StoreSetupPage() {
     try {
       await action();
     } catch (cause) {
+      const status =
+        typeof cause === "object" && cause !== null && "status" in cause
+          ? cause.status
+          : undefined;
       setError(
-        cause instanceof Error ? cause.message : "Unable to save your store.",
+        step === "identity" && status === 413
+          ? "Each file must be 5 MB or smaller. Choose a smaller file and try again."
+          : cause instanceof Error
+            ? cause.message
+            : "Unable to save your store.",
       );
     } finally {
       setBusy(false);
@@ -322,6 +330,14 @@ export default function StoreSetupPage() {
             name === "cac"
               ? "Choose a PDF, PNG or JPEG no larger than 5MB."
               : "Choose a PNG or JPEG no larger than 2MB.",
+          );
+          return;
+        }
+        if (file.size === 0) {
+          setError(
+            name === "cac"
+              ? "This certificate is empty. Choose another file."
+              : "This image is empty. Choose another image.",
           );
           return;
         }
@@ -545,43 +561,66 @@ export default function StoreSetupPage() {
               setSellerType={setSellerType}
             />
             {step === "representative" && (
-              <div className="my-5 grid gap-4">
-                <RepresentativePhotoField
-                  file={representativePhoto}
-                  saved={profile?.representativePhotoUrl}
-                  disabled={busy}
-                  onChange={setRepresentativePhoto}
-                />
-                <label>
-                  CEO or authorized representative
-                  <input
-                    className="mt-2 block w-full rounded-lg border border-gray-200 p-3"
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    value={representativeName}
-                    onChange={(event) =>
-                      setRepresentativeName(event.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  Role
-                  <select
-                    className="ml-3 rounded border border-gray-200 p-2"
-                    value={representativeRole}
-                    onChange={(event) =>
-                      setRepresentativeRole(event.target.value)
-                    }
-                  >
-                    <option>CEO</option>
-                    <option>Authorized representative</option>
-                  </select>
-                </label>
-                <p className="text-sm text-gray-500">
-                  Every merchant must name a CEO or authorized representative.
-                  These details appear in About.
-                </p>
+              <div className="mt-5 grid gap-4">
+                <section className="rounded-2xl border border-[#e1eee8] bg-[#f7fbf8] p-4 sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#dff2e7] text-[#085e55]">
+                      <span
+                        aria-hidden="true"
+                        className="text-base font-semibold"
+                      >
+                        2
+                      </span>
+                    </span>
+                    <div>
+                      <h2 className="text-[15px] font-semibold text-[#202020]">
+                        Who represents your business?
+                      </h2>
+                      <p className="mt-1 text-[12px] leading-[1.5] text-[#6f7d76]">
+                        This profile helps customers know who is behind the
+                        store.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 rounded-xl border border-[#e5ebe7] bg-white p-3">
+                    <RepresentativePhotoField
+                      file={representativePhoto}
+                      saved={profile?.representativePhotoUrl}
+                      disabled={busy}
+                      onChange={setRepresentativePhoto}
+                    />
+                  </div>
+                  <label className="mt-4 block text-[13px] text-[#303a35]">
+                    Full name
+                    <input
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-[#e5ebe7] bg-white px-3 py-3 text-[13px] text-[#202020] outline-none transition focus:border-[#22b162] focus:ring-2 focus:ring-[#22b162]/15"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      placeholder="Enter their full name"
+                      value={representativeName}
+                      onChange={(event) =>
+                        setRepresentativeName(event.target.value)
+                      }
+                    />
+                  </label>
+                  <label className="mt-4 block text-[13px] text-[#303a35]">
+                    Role in the business
+                    <select
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-[#e5ebe7] bg-white px-3 py-3 text-[13px] text-[#202020] outline-none transition focus:border-[#22b162] focus:ring-2 focus:ring-[#22b162]/15"
+                      value={representativeRole}
+                      onChange={(event) =>
+                        setRepresentativeRole(event.target.value)
+                      }
+                    >
+                      <option>CEO</option>
+                      <option>Authorized representative</option>
+                    </select>
+                  </label>
+                  <p className="mt-3 text-[11px] leading-[1.5] text-[#748078]">
+                    These details will appear in your store’s About section.
+                  </p>
+                </section>
               </div>
             )}
             {error && (
@@ -603,7 +642,7 @@ export default function StoreSetupPage() {
                     ? "Confirm bank"
                     : "Add bank"
                   : step === "representative"
-                    ? "Submit"
+                    ? "Finish store setup"
                     : "Continue"}
             </button>
             <button
