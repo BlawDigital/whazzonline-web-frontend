@@ -103,11 +103,13 @@ export function offerCountdown(value: string, now = Date.now()) {
   const remaining = Date.parse(value) - now;
   if (!Number.isFinite(remaining)) return "Time unavailable";
   if (remaining <= 0) return "Ended";
-  const totalMinutes = Math.max(1, Math.ceil(remaining / 60000));
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  return `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m`;
+  const totalSeconds = Math.max(1, Math.ceil(remaining / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const prefix = days > 0 ? `${days}d ` : "";
+  return `${prefix}${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 }
 export function offerSummary(offer: Offer) {
   if (offer.type === "BUNDLE_DEAL") return "Bundle deal";

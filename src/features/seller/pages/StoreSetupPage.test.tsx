@@ -233,6 +233,35 @@ describe("store signup CAC documents", () => {
     expect(uploaded()).toBeUndefined();
   });
 
+  it("rejects an empty CAC certificate before uploading", async () => {
+    await choose(
+      "cac",
+      new File([], "empty.pdf", { type: "application/pdf" }),
+    );
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+      "This certificate is empty. Choose another file.",
+    );
+    await submit();
+    expect(uploaded()).toBeUndefined();
+  });
+
+  it("explains a server-side CAC size rejection without losing the selected file", async () => {
+    const file = new File(["%PDF-1.7\ncertificate"], "certificate.pdf", {
+      type: "application/pdf",
+    });
+    await choose("cac", file);
+    api.request.mockRejectedValueOnce(
+      Object.assign(new Error("File too large"), { status: 413 }),
+    );
+    await submit();
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+      "Each file must be 5 MB or smaller. Choose a smaller file and try again.",
+    );
+    expect(host.textContent).toContain("Store identity");
+    expect(host.textContent).toContain(file.name);
+    expect(uploaded()).toBeInstanceOf(FormData);
+  });
+
   it("accepts CAC PDFs up to the backend limit of 5MB", async () => {
     const size = 5 * 1024 * 1024;
     await choose(

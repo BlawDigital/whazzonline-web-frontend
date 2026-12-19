@@ -10,5 +10,9 @@ export function remainingOfferTime(
   const minutes = Math.max(1, Math.ceil(milliseconds / 60000));
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
-  return `Offer ${action} in ${days}d ${String(hours).padStart(2, "0")}h ${String(minutes % 60).padStart(2, "0")}m`;
+  if (days > 0)
+    return `Offer ${action} in ${days} day${days === 1 ? "" : "s"}`;
+  if (hours > 0)
+    return `Offer ${action} in ${hours} hour${hours === 1 ? "" : "s"}`;
+  return `Offer ${action} in ${minutes} ${minutes === 1 ? "min" : "minutes"}`;
 }
