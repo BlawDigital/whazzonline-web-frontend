@@ -3,7 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { INTRO_STEPS } from "../constants/onboarding";
-import { resetOnboarding, selectRole, setAuthMode, setPhone, setStep, } from "../store/onboardingSlice";
+import {
+  resetOnboarding,
+  selectRole,
+  setAuthMode,
+  setPhone,
+  setStep,
+} from "../store/onboardingSlice";
 import { EmailVerificationPage } from "./EmailVerificationPage";
 import { OnboardingShell } from "../components/layout/OnboardingShell";
 import { AccountMethodPage } from "./AccountMethodPage";
@@ -29,10 +35,11 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
-
   const [authMethod, setAuthMethod] = useState<"phone" | "email">(() =>
-
-    new URLSearchParams(window.location.search).get("method") === "email" ? "email" : "phone",);
+    new URLSearchParams(window.location.search).get("method") === "email"
+      ? "email"
+      : "phone",
+  );
 
   const [sendPhoneOtp, { isLoading: isSendingPhoneOtp }] = useSendPhoneOtpMutation();
 
@@ -49,7 +56,6 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     (state) => state.onboarding,
   );
 
-
   useEffect(() => {
     dispatch(resetOnboarding());
 
@@ -60,8 +66,16 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     }
 
     if (entry === "signup") {
+      const requestedRole = new URLSearchParams(location.search).get("role");
+      const role =
+        requestedRole === "buyer" ||
+        requestedRole === "seller" ||
+        requestedRole === "business"
+          ? requestedRole
+          : null;
       dispatch(setAuthMode("signup"));
-      dispatch(setStep(3));
+      if (role) dispatch(selectRole(role));
+      dispatch(setStep(role ? 4 : 3));
       return;
     }
 
@@ -75,7 +89,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     if (requestedStep && /^\d$/.test(requestedStep)) {
       dispatch(setStep(Number(requestedStep) - 1));
     }
-  }, [dispatch, entry]);
+  }, [dispatch, entry, location.search]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -279,9 +293,9 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
       ) : null}
 
       {step === 6 &&
-        authMethod === "email" &&
-        authMode === "signup" &&
-        emailDraft.email ? (
+      authMethod === "email" &&
+      authMode === "signup" &&
+      emailDraft.email ? (
         <EmailVerificationPage
           email={emailDraft.email}
           password={emailDraft.password}

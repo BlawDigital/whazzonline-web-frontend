@@ -1,3 +1,4 @@
+import { LegalNotice } from "../../../shared/legal/LegalNotice";
 import { Mail, Phone } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -82,10 +83,7 @@ export function SignInMethodPage({
         </Button>
         <ErrorMessage message={message} />
 
-        <p className="mx-auto mt-5 max-w-72.5 text-center text-[12px] leading-relaxed text-ink-muted">
-          By continuing, you agree to our <TextLink>Terms of Use</TextLink> and{" "}
-          <TextLink>Privacy Policy</TextLink>.
-        </p>
+        <LegalNotice className="mx-auto mt-5 max-w-72.5 text-center text-[12px] leading-relaxed text-ink-muted" />
         <p className="mt-5 text-center text-[12px] text-ink">
           Do not have an account?{" "}
           <TextLink onClick={onSignUp}>Sign up</TextLink>

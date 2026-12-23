@@ -10,7 +10,9 @@ import { Link } from "react-router-dom";
 import { MerchantStoryControl } from "../../../merchants/WhazzStories";
 import { FeaturedProductPanel } from "./FeaturedProductPanel";
 import { StoreImagesEditor } from "./StoreImagesEditor";
-import { assetUrl, type Storefront } from "../../api/sellerApi";
+import { assetUrl, sellerRequest } from "../../api/sellerApi";
+import type { StoreProfile, Storefront } from "../../api/sellerApi";
+import type { FormEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { profileMenuPosition } from "./profileMenuPosition";
 import { shareUrl } from "../../../../shared/sharing/shareUrl";
@@ -28,6 +30,10 @@ export function StoreHero({
   const profile = store.profile;
   const [message, setMessage] = useState("");
   const [editingPhotos, setEditingPhotos] = useState(false);
+  const [editingStoreName, setEditingStoreName] = useState(false);
+  const [storeNameDraft, setStoreNameDraft] = useState(profile.storeName);
+  const [savingStoreName, setSavingStoreName] = useState(false);
+  const [storeNameError, setStoreNameError] = useState("");
   const [storyMode, setStoryMode] = useState<
     "create" | "manage" | "view" | null
   >(null);
@@ -40,6 +46,34 @@ export function StoreHero({
     maxHeight: 320,
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const saveStoreName = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const storeName = storeNameDraft.trim();
+    if (storeName.length < 3 || storeName.length > 32) {
+      setStoreNameError("Enter a business name between 3 and 32 characters.");
+      return;
+    }
+    setSavingStoreName(true);
+    setStoreNameError("");
+    try {
+      await sellerRequest<StoreProfile>(
+        `/vendors/${profile.userId}/storefront`,
+        token,
+        "PATCH",
+        { storeName },
+      );
+      setEditingStoreName(false);
+      onSaved();
+    } catch (cause) {
+      setStoreNameError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update your business name.",
+      );
+    } finally {
+      setSavingStoreName(false);
+    }
+  };
   useEffect(() => {
     const close = (event: Event) => {
       // Scrolling the menu itself must keep lower menu actions reachable.
@@ -155,6 +189,17 @@ export function StoreHero({
                 <button
                   popoverTarget={menuId}
                   popoverTargetAction="hide"
+                  onClick={() => {
+                    setStoreNameDraft(profile.storeName);
+                    setStoreNameError("");
+                    setEditingStoreName(true);
+                  }}
+                >
+                  Edit business name
+                </button>
+                <button
+                  popoverTarget={menuId}
+                  popoverTargetAction="hide"
                   onClick={() => setStoryMode("manage")}
                 >
                   Manage Stories
@@ -254,6 +299,67 @@ export function StoreHero({
         >
           {message}
         </p>
+      )}
+      {editingStoreName && (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-black/40 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !savingStoreName)
+              setEditingStoreName(false);
+          }}
+        >
+          <form
+            aria-labelledby="edit-store-name-title"
+            aria-modal="true"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onSubmit={(event) => void saveStoreName(event)}
+            role="dialog"
+          >
+            <h2 className="text-lg font-semibold text-[#242424]" id="edit-store-name-title">
+              Edit business name
+            </h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Use the name customers know
+            </p>
+            <label className="mt-5 block text-sm text-[#242424]">
+              Business name
+              <input
+                autoFocus
+                className="mt-2 min-h-12 w-full rounded-lg border border-gray-200 px-3"
+                maxLength={32}
+                minLength={3}
+                onChange={(event) => setStoreNameDraft(event.target.value)}
+                value={storeNameDraft}
+              />
+            </label>
+            {storeNameError && (
+              <p className="mt-2 text-sm text-[#b42318]" role="alert">
+                {storeNameError}
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                className="rounded-full px-4 py-2 text-sm text-gray-600"
+                disabled={savingStoreName}
+                onClick={() => setEditingStoreName(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="rounded-full bg-[#085e55] px-5 py-2 text-sm text-white disabled:opacity-50"
+                disabled={
+                  savingStoreName ||
+                  storeNameDraft.trim().length < 3 ||
+                  storeNameDraft.trim().length > 32
+                }
+                type="submit"
+              >
+                {savingStoreName ? "Saving…" : "Save name"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </>
   );

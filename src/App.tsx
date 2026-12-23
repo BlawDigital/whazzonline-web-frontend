@@ -27,6 +27,7 @@ import PhoneRegistrationPage from "./pages/Auth/PhoneRegistrationFormPage";
 import EmailRegistrationPage from "./pages/Auth/EmailRegistrationFormPage";
 import EmailVerificationFormPage from "./pages/Auth/EmailVerificationFormPage";
 import ReferralInvitationPage from "./features/referrals/ReferralInvitationPage";
+import ScrollWatchPage from "./features/scrolls/ScrollWatchPage";
 import AdminReferralReviewPage from "./features/referrals/AdminReferralReviewPage";
 import { ReferralCapture } from "./features/referrals/ReferralCapture";
 import MerchantSubscriptionPage from "./features/referrals/MerchantSubscriptionPage";
@@ -183,6 +184,7 @@ export default function App() {
               />
             </Route>
             <Route path="/ref/:code" element={<ReferralInvitationPage />} />
+            <Route path="/scrolls/:id" element={<ScrollWatchPage />} />
             <Route path="/sell" element={<FooterContentPage />} />
             <Route path="/business" element={<FooterContentPage />} />
             <Route path="/brand-protection" element={<FooterContentPage />} />
@@ -217,7 +219,10 @@ export default function App() {
             </Route>
             <Route path="/support" element={<SupportPage />} />
             <Route element={<ProtectedRoute />}>
-              <Route path="/admin/referrals" element={<AdminReferralReviewPage />} />
+              <Route
+                path="/admin/referrals"
+                element={<AdminReferralReviewPage />}
+              />
             </Route>
             {/* Vendors */}
             <Route path="/vendors" element={<VendorsPage />} />

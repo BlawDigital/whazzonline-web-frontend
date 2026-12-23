@@ -37,13 +37,12 @@ export type FeedOffer = Omit<Offer, "products"> & {
   products: { product: OfferProduct }[];
 };
 export function offerMediaUrls(offer: Offer) {
-  return offer.mediaUrls?.length
-    ? offer.mediaUrls
-    : [
-        offer.vendorProfile?.bannerUrl ||
-          offer.products[0]?.imageUrls?.[0] ||
-          "",
-      ];
+  const uploaded = offer.mediaUrls?.filter((url) => url.trim()) ?? [];
+  if (uploaded.length) return uploaded;
+  const productImage = offer.products
+    .flatMap((product) => product.imageUrls ?? [])
+    .find((url) => url.trim());
+  return [productImage || ""];
 }
 export function activeOffers(offers: Offer[], now = Date.now()) {
   return offers.filter((offer) => offerStatus(offer, now) === "ACTIVE");
@@ -104,11 +103,13 @@ export function offerCountdown(value: string, now = Date.now()) {
   const remaining = Date.parse(value) - now;
   if (!Number.isFinite(remaining)) return "Time unavailable";
   if (remaining <= 0) return "Ended";
-  const totalMinutes = Math.max(1, Math.ceil(remaining / 60000));
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  return `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m`;
+  const totalSeconds = Math.max(1, Math.ceil(remaining / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const prefix = days > 0 ? `${days}d ` : "";
+  return `${prefix}${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 }
 export function offerSummary(offer: Offer) {
   if (offer.type === "BUNDLE_DEAL") return "Bundle deal";

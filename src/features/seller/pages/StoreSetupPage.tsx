@@ -1,4 +1,5 @@
 import { StoreSetupFields } from "../components/setup/StoreSetupFields";
+import { StoreSetupTerms } from "../components/setup/StoreSetupTerms";
 import { RepresentativePhotoField } from "../../merchants/RepresentativePhotoField";
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ type Step =
   | "identity"
   | "bank"
   | "terms"
+  | "representative"
   | "submitted";
 const initial = {
   storeName: "",
@@ -30,6 +32,10 @@ const initial = {
   address: "",
   landmark: "",
   description: "",
+};
+const isValidStoreName = (name: string) => {
+  const length = name.trim().length;
+  return length >= 3 && length <= 32;
 };
 export default function StoreSetupPage() {
   const token = useAppSelector((state) => state.auth.accessToken);
@@ -59,7 +65,7 @@ export default function StoreSetupPage() {
   });
   const [confirmBank, setConfirmBank] = useState(false);
   const [sellerType, setSellerType] = useState("RETAILER");
-  const [accepted, setAccepted] = useState<boolean | null>(null);
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(true);
@@ -82,6 +88,7 @@ export default function StoreSetupPage() {
           controller.signal,
         );
         setProfile(saved);
+        setSellerType(saved.sellerType || "RETAILER");
         setRepresentativeName(saved.representativeName || "");
         setRepresentativeRole(
           saved.representativeRole || "Authorized representative",
@@ -131,11 +138,21 @@ export default function StoreSetupPage() {
     const controller = new AbortController();
     setBanksLoading(true);
     setBanksError("");
-    void sellerRequest<Bank[]>("/vendors/banks", token, "GET", undefined, controller.signal)
+    void sellerRequest<Bank[]>(
+      "/vendors/banks",
+      token,
+      "GET",
+      undefined,
+      controller.signal,
+    )
       .then(setBanks)
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setBanksError(cause instanceof Error ? cause.message : "Unable to load available banks.");
+          setBanksError(
+            cause instanceof Error
+              ? cause.message
+              : "Unable to load available banks.",
+          );
         }
       })
       .finally(() => {
@@ -156,14 +173,46 @@ export default function StoreSetupPage() {
     try {
       await action();
     } catch (cause) {
+      const status =
+        typeof cause === "object" && cause !== null && "status" in cause
+          ? cause.status
+          : undefined;
       setError(
-        cause instanceof Error ? cause.message : "Unable to save your store.",
+        step === "identity" && status === 413
+          ? "Each file must be 5 MB or smaller. Choose a smaller file and try again."
+          : cause instanceof Error
+            ? cause.message
+            : "Unable to save your store.",
       );
     } finally {
       setBusy(false);
     }
   };
   const path = `/vendors/${user?.id}`;
+  const openSavedCac = async () => {
+    if (!token) return;
+    const documentWindow = window.open("about:blank", "_blank");
+    if (!documentWindow) {
+      setError("Allow pop-ups to open your CAC certificate.");
+      return;
+    }
+    documentWindow.opener = null;
+    setError("");
+    try {
+      const { url } = await sellerRequest<{ url: string }>(
+        `${path}/cac-download`,
+        token,
+      );
+      documentWindow.location.replace(url);
+    } catch (cause) {
+      documentWindow.close();
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to open your CAC certificate. Please try again.",
+      );
+    }
+  };
   const field = (
     name: keyof typeof initial,
     label: string,
@@ -175,6 +224,7 @@ export default function StoreSetupPage() {
       {label}
       <input
         required={required}
+        minLength={name === "storeName" ? 3 : undefined}
         maxLength={maxLength}
         placeholder={placeholder}
         value={details[name]}
@@ -234,6 +284,22 @@ export default function StoreSetupPage() {
         </button>
       </main>
     );
+  if (step === "terms") {
+    return (
+      <StoreSetupTerms
+        accepted={accepted}
+        onAcceptanceChange={setAccepted}
+        onBack={() => {
+          setError("");
+          setStep("bank");
+        }}
+        onContinue={() => {
+          setError("");
+          setStep("representative");
+        }}
+      />
+    );
+  }
   const stage =
     step === "intro" ||
     step === "business" ||
@@ -249,16 +315,41 @@ export default function StoreSetupPage() {
       label={label}
       file={files[name]}
       saved={profile?.[`${name}Url`]}
+      onOpenSavedPdf={name === "cac" ? () => void openSavedCac() : undefined}
       onChange={(file) => {
+        const isPdf =
+          name === "cac" &&
+          (file.type === "application/pdf" ||
+            ((!file.type || file.type === "application/octet-stream") &&
+              /\.pdf$/i.test(file.name)));
         if (
-          !["image/png", "image/jpeg"].includes(file.type) ||
-          file.size > 2 * 1024 * 1024
+          (!isPdf && !["image/png", "image/jpeg"].includes(file.type)) ||
+          file.size > (name === "cac" ? 5 : 2) * 1024 * 1024
         ) {
-          setError("Choose a PNG or JPEG no larger than 2MB.");
+          setError(
+            name === "cac"
+              ? "Choose a PDF, PNG or JPEG no larger than 5MB."
+              : "Choose a PNG or JPEG no larger than 2MB.",
+          );
+          return;
+        }
+        if (file.size === 0) {
+          setError(
+            name === "cac"
+              ? "This certificate is empty. Choose another file."
+              : "This image is empty. Choose another image.",
+          );
           return;
         }
         setError("");
-        setFiles((old) => ({ ...old, [name]: file }));
+        const selected =
+          isPdf && file.type !== "application/pdf"
+            ? new File([file], file.name, {
+                type: "application/pdf",
+                lastModified: file.lastModified,
+              })
+            : file;
+        setFiles((old) => ({ ...old, [name]: selected }));
       }}
     />
   );
@@ -267,7 +358,7 @@ export default function StoreSetupPage() {
     location: "business",
     identity: "location",
     bank: "identity",
-    terms: "bank",
+    representative: "terms",
   };
   return (
     <div className="seller-app text-[#202020] [background:#fff] min-h-screen font-[Poppins,sans-serif] [&_button]:[font:inherit] [&_input]:[font:inherit] [&_select]:[font:inherit] [&_textarea]:[font:inherit] [&_button:not(:disabled)]:cursor-pointer [&_summary]:cursor-pointer [&_label:has(input[type='file'])]:cursor-pointer [&_button:disabled]:opacity-[0.5] [&_button:disabled]:cursor-wait [&_button:focus-visible]:[outline:2px_solid_#23b363] [&_button:focus-visible]:outline-offset-[3px] [&_a:focus-visible]:[outline:2px_solid_#23b363] [&_a:focus-visible]:outline-offset-[3px] [&_input:focus-visible]:[outline:2px_solid_#23b363] [&_input:focus-visible]:outline-offset-[3px] [&_select:focus-visible]:[outline:2px_solid_#23b363] [&_select:focus-visible]:outline-offset-[3px] [&_textarea:focus-visible]:[outline:2px_solid_#23b363] [&_textarea:focus-visible]:outline-offset-[3px] setup-app">
@@ -301,9 +392,7 @@ export default function StoreSetupPage() {
           </button>
         </p>
       ) : null}
-      <main
-        className={`setup-main min-h-[calc(100dvh-100px)] flex items-center justify-center p-[24px_20px_70px] min-[1700px]:pb-25 max-[800px]:pt-7.5 max-[800px]:items-start ${step === "terms" ? "setup-terms-main block p-[45px_5.8%_70px]" : ""}`}
-      >
+      <main className="setup-main min-h-[calc(100dvh-100px)] flex items-center justify-center p-[24px_20px_70px] min-[1700px]:pb-25 max-[800px]:pt-7.5 max-[800px]:items-start">
         {step === "intro" && (
           <section className="setup-card w-full p-12 rounded-3xl [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:text-[#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:m-[16px_0_32px] [&_>_.seller-button]:w-full [&_>_.seller-button]:mt-7.5 [&_>_.seller-button]:min-h-14 [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-160 min-[1700px]:p-13.75 min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-6 min-[1700px]:[&_.seller-field_input]:min-h-16 min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-16 min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-16 min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:p-[30px_24px] max-[800px]:[&_h1]:text-[26px] setup-intro grid grid-cols-[1.15fr_1fr] gap-11.25 max-w-210 items-center [&_>_img]:w-full [&_>_img]:max-h-82.5 [&_>_img]:object-contain [&_div]:text-center [&_h1]:whitespace-nowrap [&_p]:text-[16px] [&_p]:leading-[1.6] [&_p]:text-[#828282] [&_p]:m-[14px_0_30px] [&_.seller-button]:w-full [&_.seller-button]:min-h-14 [&_.seller-button]:text-[16px] min-[1700px]:[&_p]:text-[19px] min-[1700px]:[&_>_img]:max-h-[390px] min-[1700px]:[&_.seller-button]:min-h-[64px] max-[800px]:grid-cols-[1fr] max-[800px]:max-w-[500px] max-[800px]:gap-[20px] max-[800px]:[&_>_img]:max-h-[240px] max-[800px]:[&_h1]:[white-space:normal]">
             <img src="/amico.png" alt="Illustration of a store" />
@@ -338,15 +427,19 @@ export default function StoreSetupPage() {
         )}
         {!["intro", "submitted"].includes(step) && (
           <form
-            className={
-              step === "terms"
-                ? "setup-terms [&_h1]:text-[22px] [&_h1]:font-bold [&_>_.seller-button]:flex [&_>_.seller-button]:w-[350px] [&_>_.seller-button]:max-w-[100%] [&_>_.seller-button]:[margin:40px_auto_0] [&_>_.seller-button]:min-h-[64px] [&_>_.seller-button]:font-semibold [&_>_.seller-button]:text-[20px]"
-                : "setup-card w-[100%] max-w-[560px] p-[48px] rounded-[24px] [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:[color:#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:[margin:16px_0_32px] [&_>_.seller-button]:w-[100%] [&_>_.seller-button]:mt-[30px] [&_>_.seller-button]:min-h-[56px] [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-[640px] min-[1700px]:p-[55px] min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-[24px] min-[1700px]:[&_.seller-field_input]:min-h-[64px] min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-[64px] min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-[64px] min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:[padding:30px_24px] max-[800px]:[&_h1]:text-[26px]"
-            }
+            className="setup-card w-[100%] max-w-[560px] p-[48px] rounded-[24px] [box-shadow:0_16px_45px_#00000007] [background:white] [&_h1]:text-[30px] [&_h1]:font-medium [&_h1]:leading-[1.2] [&_h1]:tracking-[-1px] [&_>_p]:[color:#828282] [&_>_p]:text-[16px] [&_>_p]:leading-[1.6] [&_>_p]:[margin:16px_0_32px] [&_>_.seller-button]:w-[100%] [&_>_.seller-button]:mt-[30px] [&_>_.seller-button]:min-h-[56px] [&_>_.seller-button]:text-[16px] min-[1700px]:max-w-[640px] min-[1700px]:p-[55px] min-[1700px]:[&_h1]:text-[36px] min-[1700px]:[&_>_p]:text-[19px] min-[1700px]:[&_.seller-field]:text-[16px] min-[1700px]:[&_.seller-field]:mt-[24px] min-[1700px]:[&_.seller-field_input]:min-h-[64px] min-[1700px]:[&_.seller-field_input]:text-[16px] min-[1700px]:[&_.seller-field_select]:min-h-[64px] min-[1700px]:[&_.seller-field_select]:text-[16px] min-[1700px]:[&_>_.seller-button]:min-h-[64px] min-[1700px]:[&_>_.seller-button]:text-[19px] max-[800px]:[padding:30px_24px] max-[800px]:[&_h1]:text-[26px]"
             onSubmit={(event) => {
               event.preventDefault();
               void run(async () => {
                 if (step === "business") {
+                  if (!isValidStoreName(details.storeName))
+                    throw new Error(
+                      "Enter a business name between 3 and 32 characters.",
+                    );
+                  setDetails((current) => ({
+                    ...current,
+                    storeName: current.storeName.trim(),
+                  }));
                   setStep("location");
                   return;
                 }
@@ -407,9 +500,13 @@ export default function StoreSetupPage() {
                   setStep("terms");
                   return;
                 }
-                if (step === "terms") {
+                if (step === "representative") {
                   if (!accepted)
                     throw new Error("Accept the terms to submit your store.");
+                  if (representativeName.trim().length < 2)
+                    throw new Error(
+                      "Enter the name of your CEO or authorized representative.",
+                    );
                   if (representativePhoto) {
                     const upload = new FormData();
                     upload.append("photo", representativePhoto);
@@ -447,7 +544,6 @@ export default function StoreSetupPage() {
             <StoreSetupFields
               step={step}
               details={details}
-              profile={profile}
               user={user}
               field={field}
               select={select}
@@ -463,47 +559,68 @@ export default function StoreSetupPage() {
               retryBanks={() => setBankRetry((value) => value + 1)}
               sellerType={sellerType}
               setSellerType={setSellerType}
-              accepted={accepted}
-              setAccepted={setAccepted}
             />
-            {step === "terms" && (
-              <div className="my-5 grid gap-4">
-                <RepresentativePhotoField
-                  file={representativePhoto}
-                  saved={profile?.representativePhotoUrl}
-                  disabled={busy}
-                  onChange={setRepresentativePhoto}
-                />
-                <label>
-                  CEO or authorized representative
-                  <input
-                    className="mt-2 block w-full rounded-lg border border-gray-200 p-3"
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    value={representativeName}
-                    onChange={(event) =>
-                      setRepresentativeName(event.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  Role
-                  <select
-                    className="ml-3 rounded border border-gray-200 p-2"
-                    value={representativeRole}
-                    onChange={(event) =>
-                      setRepresentativeRole(event.target.value)
-                    }
-                  >
-                    <option>CEO</option>
-                    <option>Authorized representative</option>
-                  </select>
-                </label>
-                <p className="text-sm text-gray-500">
-                  Every merchant must name a CEO or authorized representative.
-                  These details appear in About.
-                </p>
+            {step === "representative" && (
+              <div className="mt-5 grid gap-4">
+                <section className="rounded-2xl border border-[#e1eee8] bg-[#f7fbf8] p-4 sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#dff2e7] text-[#085e55]">
+                      <span
+                        aria-hidden="true"
+                        className="text-base font-semibold"
+                      >
+                        2
+                      </span>
+                    </span>
+                    <div>
+                      <h2 className="text-[15px] font-semibold text-[#202020]">
+                        Who represents your business?
+                      </h2>
+                      <p className="mt-1 text-[12px] leading-[1.5] text-[#6f7d76]">
+                        This profile helps customers know who is behind the
+                        store.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 rounded-xl border border-[#e5ebe7] bg-white p-3">
+                    <RepresentativePhotoField
+                      file={representativePhoto}
+                      saved={profile?.representativePhotoUrl}
+                      disabled={busy}
+                      onChange={setRepresentativePhoto}
+                    />
+                  </div>
+                  <label className="mt-4 block text-[13px] text-[#303a35]">
+                    Full name
+                    <input
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-[#e5ebe7] bg-white px-3 py-3 text-[13px] text-[#202020] outline-none transition focus:border-[#22b162] focus:ring-2 focus:ring-[#22b162]/15"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      placeholder="Enter their full name"
+                      value={representativeName}
+                      onChange={(event) =>
+                        setRepresentativeName(event.target.value)
+                      }
+                    />
+                  </label>
+                  <label className="mt-4 block text-[13px] text-[#303a35]">
+                    Role in the business
+                    <select
+                      className="mt-2 block min-h-12 w-full rounded-xl border border-[#e5ebe7] bg-white px-3 py-3 text-[13px] text-[#202020] outline-none transition focus:border-[#22b162] focus:ring-2 focus:ring-[#22b162]/15"
+                      value={representativeRole}
+                      onChange={(event) =>
+                        setRepresentativeRole(event.target.value)
+                      }
+                    >
+                      <option>CEO</option>
+                      <option>Authorized representative</option>
+                    </select>
+                  </label>
+                  <p className="mt-3 text-[11px] leading-[1.5] text-[#748078]">
+                    These details will appear in your store’s About section.
+                  </p>
+                </section>
               </div>
             )}
             {error && (
@@ -516,7 +633,7 @@ export default function StoreSetupPage() {
             )}
             <button
               className="seller-button inline-flex items-center justify-center gap-[9px] rounded-[999px] min-h-[48px] [padding:12px_28px] text-center text-[14px] leading-[1.5] [&.green]:[background:#22b162] [&.green]:[color:white] [&.dark]:[background:#1e1e1e] [&.dark]:[color:white] [&.button-outline]:[border:1px_solid_#d0d0d0] [&.button-outline]:[background:transparent] [&.subtle]:[background:#f4f4f4] max-[800px]:min-h-[44px] dark"
-              disabled={busy || (step === "terms" && !accepted)}
+              disabled={busy || (step === "representative" && !accepted)}
             >
               {busy
                 ? "Saving…"
@@ -524,8 +641,8 @@ export default function StoreSetupPage() {
                   ? confirmBank
                     ? "Confirm bank"
                     : "Add bank"
-                  : step === "terms"
-                    ? "Submit"
+                  : step === "representative"
+                    ? "Finish store setup"
                     : "Continue"}
             </button>
             <button

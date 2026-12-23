@@ -21,26 +21,49 @@ describe("guest navigation", () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input instanceof Request ? input.url : input);
         requests.push(url);
-        const data = url.includes("marketplace")
-          ? {
-              products: [
-                {
-                  id: "bag",
-                  vendorId: "shop",
-                  name: "Office bag",
-                  category: "Fashion",
-                  imageUri: "/bag.jpg",
-                  price: "35000",
-                  quantity: 5,
+        const data = url.includes("/referrals/invitations/")
+          ? { code: "ABCD2345", name: "Oden Store" }
+          : url.includes("/share/scrolls/")
+            ? {
+                id: "scroll-id",
+                caption: "See our new bag collection",
+                mediaUrl: "https://media.example.com/scroll.mp4",
+                coverUrl: "https://media.example.com/cover.jpg",
+                merchant: {
+                  userId: "shop",
+                  storeName: "Oden Store",
+                  logoUrl: null,
                 },
-              ],
-              vendors: [
-                { id: "shop", name: "Office store", category: "Fashion" },
-              ],
-            }
-          : url.includes("aisles") || url.includes("/comments")
-            ? []
-            : { items: [], hasMore: false };
+                products: [
+                  {
+                    id: "bag",
+                    name: "Office bag",
+                    unitPrice: 35000,
+                    imageUrls: ["/bag.jpg"],
+                  },
+                ],
+                _count: { likes: 12, comments: 3 },
+              }
+            : url.includes("marketplace")
+              ? {
+                  products: [
+                    {
+                      id: "bag",
+                      vendorId: "shop",
+                      name: "Office bag",
+                      category: "Fashion",
+                      imageUri: "/bag.jpg",
+                      price: "35000",
+                      quantity: 5,
+                    },
+                  ],
+                  vendors: [
+                    { id: "shop", name: "Office store", category: "Fashion" },
+                  ],
+                }
+              : url.includes("aisles") || url.includes("/comments")
+                ? []
+                : { items: [], hasMore: false };
         return new Response(JSON.stringify(data), {
           headers: { "Content-Type": "application/json" },
         });
@@ -94,6 +117,42 @@ describe("guest navigation", () => {
       true,
     );
   });
+  it("opens the shared Scroll and links its tagged product to the public product page", async () => {
+    await open("/scrolls/scroll-id");
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(window.location.pathname).toBe("/scrolls/scroll-id");
+    expect(host.querySelector("video")?.getAttribute("src")).toBe(
+      "https://media.example.com/scroll.mp4",
+    );
+    expect(
+      host.querySelector('a[href="/vendors/shop/products/bag"]'),
+    ).not.toBeNull();
+    expect(host.textContent).toContain("12 likes · 3 comments");
+    expect(
+      requests.some((url) => url.endsWith("/share/scrolls/scroll-id/data")),
+    ).toBe(true);
+  });
+  it.each(["buyer", "seller"] as const)(
+    "takes an invited %s directly into signup with their referral",
+    async (role) => {
+      await open("/ref/ABCD2345");
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+      const link = host.querySelector<HTMLAnchorElement>(
+        `a[href="/auth/register?role=${role}&ref=ABCD2345"]`,
+      );
+      expect(link).not.toBeNull();
+      await act(() => link!.click());
+      expect(window.location.pathname).toBe("/auth/register");
+      expect(localStorage.getItem("whazz-referral-code")).toBe("ABCD2345");
+      expect(store.getState().onboarding.role).toBe(role);
+      expect(store.getState().onboarding.step).toBe(4);
+      expect(host.textContent).toContain("How would you like to");
+    },
+  );
   it.each([
     "/vendors",
     "/marketplace",

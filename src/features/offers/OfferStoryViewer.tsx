@@ -40,12 +40,14 @@ export function OfferStoryViewer({
   onClose,
   onShop,
   includeInactive = false,
+  resumeUnseen = true,
 }: {
   offers: Offer[];
   selectedId: string;
   onClose: () => void;
   onShop: (offer: Offer) => void;
   includeInactive?: boolean;
+  resumeUnseen?: boolean;
 }) {
   const stories = useMemo(
     () => offerStories(includeInactive ? offers : activeOffers(offers)),
@@ -54,6 +56,7 @@ export function OfferStoryViewer({
   return (
     <StoryViewer
       viewKind="offer"
+      resumeUnseen={resumeUnseen}
       stories={stories}
       initial={Math.max(
         0,

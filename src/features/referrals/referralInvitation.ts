@@ -7,6 +7,10 @@ export function isValidReferralCode(code: string | null | undefined) {
   return !!code && VALID_CODE.test(code);
 }
 
+export function referralSignupPath(code: string, role: "buyer" | "seller") {
+  return `/auth/register?${new URLSearchParams({ role, ref: code })}`;
+}
+
 export function referralRegistration(
   body: RegisterRequest,
   code: string | null,
