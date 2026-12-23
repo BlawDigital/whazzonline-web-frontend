@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useRegisterMutation, useSendEmailOtpMutation } from "../../../api/auth.api";
-import { setCredentials } from "../../../store/authSlice";
-import { accountDestination } from "../authDestination";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { getApiErrorMessage } from "../../../core/api/getApiErrorMessage";
 import { INTRO_STEPS } from "../constants/onboarding";
@@ -18,16 +15,14 @@ import { PhoneEntryPage } from "./PhoneEntryPage";
 import { ProfilePromptPage } from "./ProfilePromptPage";
 import { RoleSelectionPage } from "./RoleSelectionPage";
 import { SignInMethodPage } from "./SignInMethodPage";
+import { VerificationPage } from "./VerificationPage";
 import { PhonePasswordPage } from "./PhonePasswordPage";
+import { useSendEmailOtpMutation, useSendPhoneOtpMutation, } from "../../../api/auth.api";
 type OnboardingFlowProps = {
   entry?: "intro" | "signin" | "signup";
 };
 
-const registrationTypes = {
-  buyer: "BUYER",
-  seller: "SELLER",
-  business: "BUSINESS",
-} as const;
+
 
 export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
   const dispatch = useAppDispatch();
@@ -39,11 +34,12 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
 
     new URLSearchParams(window.location.search).get("method") === "email" ? "email" : "phone",);
 
-  const [registerAccount, { isLoading: isRegistering }] = useRegisterMutation();
+  const [sendPhoneOtp, { isLoading: isSendingPhoneOtp }] = useSendPhoneOtpMutation();
 
   const [sendEmailOtp] = useSendEmailOtpMutation();
 
-  const [registrationError, setRegistrationError] = useState("");
+  const [phonePassword, setPhonePassword] = useState("");
+  const [phoneOtpError, setPhoneOtpError] = useState("");
   const [emailDraft, setEmailDraft] = useState({
     email: "",
     password: "",
@@ -97,6 +93,9 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
 
   const signIn = () => {
     setAuthMethod("phone");
+    setPhonePassword("");
+    setPhoneOtpError("");
+
     dispatch(setAuthMode("signin"));
     dispatch(setPhone(""));
     dispatch(setStep(4));
@@ -104,6 +103,8 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
 
   const signUp = () => {
     setAuthMethod("phone");
+    setPhonePassword("");
+    setPhoneOtpError("");
 
     dispatch(resetOnboarding());
     dispatch(setAuthMode("signup"));
@@ -128,37 +129,35 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
     navigate(destination, { replace: true });
   };
 
-  const registerPhoneAccount = async (
+  const requestPhoneVerificationCode = async (
     internationalPhone: string,
-    password: string,
+    password?: string,
   ) => {
-    setRegistrationError("");
+    setPhoneOtpError("");
+
     if (!role) {
-      setRegistrationError("Choose your account type before continuing.");
+      setPhoneOtpError("Choose your account type before continuing.");
+      return;
+    }
+
+    if (!password || password.length < 8) {
+      setPhoneOtpError("Your password must contain at least 8 characters.");
       return;
     }
 
     try {
-      const registration = await registerAccount({
-        phone: internationalPhone,
-        password,
-        registrationType: registrationTypes[role],
-      }).unwrap();
+      await sendPhoneOtp({ phone: internationalPhone }).unwrap();
 
-      dispatch(
-        setCredentials({
-          accessToken: registration.accessToken,
-        }),
-      );
+      // Keep the password temporarily until phone verification succeeds.
+      setPhonePassword(password);
 
-      navigate(accountDestination(registration.user, { registration: true }), {
-        replace: true,
-      });
+      dispatch(setPhone(internationalPhone));
+      dispatch(setStep(6));
     } catch (requestError) {
-      setRegistrationError(
+      setPhoneOtpError(
         getApiErrorMessage(
           requestError,
-          "We could not create your account. Please try again.",
+          "We could not send your verification code. Please try again.",
         ),
       );
     }
@@ -246,45 +245,25 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
           onSignUp={signUp}
         />
       ) : null}
-
-      {/* {step === 5 && authMethod === "phone" ? (
-        <PhoneEntryPage
-          initialPhone={phone}
-          sendOtp={authMode === "signin"}
-          onContinue={(value) => {
-            dispatch(setPhone(value));
-
-            if (authMode === "signup") {
-              void registerPhoneAccount(value);
-              return;
-            }
-
-            dispatch(setStep(6));
-          }}
-          onSignIn={signIn}
-        />
-      ) : null} */}
       {step === 5 && authMethod === "phone" ? (
         <PhoneEntryPage
           initialPhone={phone}
           authMode={authMode}
-          isLoading={isRegistering}
-          error={registrationError}
+          isLoading={isSendingPhoneOtp}
+          error={phoneOtpError}
           onContinue={(value, password) => {
-            dispatch(setPhone(value));
-
             if (authMode === "signup") {
-              if (!password) return;
-
-              void registerPhoneAccount(value, password);
+              void requestPhoneVerificationCode(value, password);
               return;
             }
 
+            dispatch(setPhone(value));
             dispatch(setStep(6));
           }}
           onSignIn={signIn}
         />
       ) : null}
+
 
       {step === 5 && authMethod === "email" && authMode === "signup" ? (
         <div className="flex w-full min-w-0 flex-1 justify-center">
@@ -312,6 +291,21 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
 
       {step === 6 &&
         authMethod === "phone" &&
+        authMode === "signup" ? (
+        <VerificationPage
+          authMode="signup"
+          phone={phone}
+          password={phonePassword}
+          role={role}
+          onVerified={() => {
+            setPhonePassword("");
+            dispatch(setStep(7));
+          }}
+        />
+      ) : null}
+
+      {step === 6 &&
+        authMethod === "phone" &&
         authMode === "signin" ? (
         <PhonePasswordPage
           phone={phone}
@@ -319,7 +313,7 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
           onSuccess={() => dispatch(setStep(7))}
         />
       ) : null}
-      
+
       {step === 7 && authMode === "signup" ? (
         <ProfilePromptPage
           onCompleteProfile={() => navigate("/profile/complete")}
@@ -329,14 +323,6 @@ export function OnboardingFlow({ entry = "intro" }: OnboardingFlowProps) {
 
       {step === 7 && authMode === "signin" ? (
         <AuthSuccessPage onContinue={() => enterExperience(returnPath)} />
-      ) : null}
-
-      {isRegistering ? (
-        <div className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-black/10">
-          <div className="rounded-xl bg-white px-6 py-4 shadow-card">
-            <p className="text-sm text-ink">Creating your account...</p>
-          </div>
-        </div>
       ) : null}
     </OnboardingShell>
   );
