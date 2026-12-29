@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import NotificationsPage from "./features/notifications/NotificationsPage";
 import { BuyerCompletionGate } from "./features/onboarding/BuyerCompletionGate";
 import InvoicePage from "./features/invoices/InvoicePage";
@@ -79,6 +80,10 @@ import {
   PolicyPage,
   ShippingReturnsPage,
 } from "./pages/FooterPages/PolicyPage";
+import { Provider as AdminStoreProvider } from "react-redux";
+import { store as adminStore } from "./admin/store/store";
+
+const AdminApp = lazy(() => import("./admin/App"));
 
 function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   const location = useLocation();
@@ -121,17 +126,31 @@ function GuestOnboarding({ entry }: { entry?: "intro" | "signin" | "signup" }) {
   );
 }
 
-export default function App() {
+function AppContent() {
+  const location = useLocation();
+
+  if (
+    location.pathname === "/admin" ||
+    location.pathname.startsWith("/admin/")
+  ) {
+    return (
+      <AdminStoreProvider store={adminStore}>
+        <Suspense fallback={<LoadingSkeleton label="Loading admin console" />}>
+          <AdminApp />
+        </Suspense>
+      </AdminStoreProvider>
+    );
+  }
+
   return (
-    <CartProvider>
-      <BrowserRouter>
-        <SessionGuard />
-        <ReferralCapture />
-        <RouteScrollReset />
-        <PageMetadata />
-        <FloatingNotifications />
-        <BuyerCompletionGate>
-          <Routes>
+  <>
+    <SessionGuard />
+    <ReferralCapture />
+    <RouteScrollReset />
+    <PageMetadata />
+    <FloatingNotifications />
+    <BuyerCompletionGate>
+      <Routes>
             <Route element={<ProtectedRoute />}>
               <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
@@ -369,8 +388,17 @@ export default function App() {
             />
             <Route path="/marketplace" element={<MarketplacePage />} />
             <Route path="/faqs/question" element={<Faq />} />
-          </Routes>
-        </BuyerCompletionGate>
+      </Routes>
+    </BuyerCompletionGate>
+  </>
+  );
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <BrowserRouter>
+        <AppContent />
       </BrowserRouter>
     </CartProvider>
   );
