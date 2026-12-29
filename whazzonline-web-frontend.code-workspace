@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../whazzonline-backend"
+		},
+		{
+			"path": "../BlawDigitalWebsite"
+		},
+		{
+			"path": "../whazzonline-admin-backend"
+		},
+		{
+			"path": "../whazzonline-admin-frontend"
+		}
+	],
+	"settings": {}
+}
