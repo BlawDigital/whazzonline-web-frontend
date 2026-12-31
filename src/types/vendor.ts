@@ -40,6 +40,8 @@ export interface Product {
   quantity?: number;
   selectedVariants?: Record<string, string>;
   categoryPath?: string[];
+  subCategories?: string[];
+  aisleName?: string;
   reviewAverage?: number;
   reviewCount?: number;
   id: string;

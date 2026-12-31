@@ -11,6 +11,8 @@ import { resolveMediaUrl } from "../shared/media/resolveMediaUrl";
 type CatalogProduct = {
   videoUrl?: string | null;
   categoryPath?: string[];
+  subCategories?: string[];
+  aisleName?: string;
   reviewAverage?: number;
   reviewCount?: number;
   id: string;
@@ -74,6 +76,8 @@ export function mapMarketplaceCatalog(response: CatalogResponse): Catalog {
     return {
       videoUrl: item.videoUrl ? resolveMediaUrl(item.videoUrl) : undefined,
       variants,
+      subCategories: item.subCategories,
+      aisleName: item.aisleName,
       quantity: item.quantity,
       categoryPath: item.categoryPath,
       reviewAverage: item.reviewAverage,

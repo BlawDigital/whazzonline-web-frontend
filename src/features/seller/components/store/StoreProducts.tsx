@@ -1,3 +1,4 @@
+import { categoryOptions, standardCategory } from "../../data/productCategories";
 import { LoadingSkeleton } from "../../../../shared/components/LoadingSkeleton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
@@ -50,8 +51,13 @@ export function StoreProducts({
   const [actionMenu, setActionMenu] = useState<ActionMenu | null>(null);
   const [categoryMenu, setCategoryMenu] = useState<ActionMenu | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
-  const longPress = useRef<number | undefined>(undefined);
+  const longPress = useRef<{ timer: number; x: number; y: number } | null>(null);
   const longPressOpened = useRef(false);
+  const cancelLongPress = () => {
+    if (longPress.current) window.clearTimeout(longPress.current.timer);
+    longPress.current = null;
+  };
+  useEffect(() => cancelLongPress, []);
   useEffect(() => {
     if (tab !== "Offers") return;
     const controller = new AbortController();
@@ -82,16 +88,7 @@ export function StoreProducts({
       });
     return () => controller.abort();
   }, [tab, token, store.profile.userId]);
-  const categories = [
-    ...new Set(
-      store.products.flatMap((product) => [
-        product.category,
-        ...(product.subCategories || []),
-      ]),
-    ),
-  ]
-    .filter(Boolean)
-    .sort();
+  const categories = categoryOptions(store.products);
   const products = useMemo(() => {
     const offered = new Set(
       offers.flatMap((offer) => offer.products.map((product) => product.id)),
@@ -101,23 +98,14 @@ export function StoreProducts({
         (product) =>
           product.status === filters.status &&
           (!selectedCategories.length ||
-            selectedCategories.some((name) =>
-              [product.category, ...(product.subCategories || [])].includes(
-                name,
-              ),
-            )) &&
+            selectedCategories.includes(standardCategory(product))) &&
           (!aisleNames.length ||
             aisleNames.includes(product.aisle?.name || "")) &&
           (!search ||
             `${product.name} ${product.mainCategory} ${product.category}`
               .toLowerCase()
               .includes(search.trim().toLowerCase())) &&
-          (!filters.category ||
-            [
-              product.mainCategory,
-              product.category,
-              ...(product.subCategories || []),
-            ].includes(filters.category)) &&
+          (!filters.category || standardCategory(product) === filters.category) &&
           (filters.stock === "all" ||
             (filters.stock === "in"
               ? product.quantity > 0
@@ -363,29 +351,37 @@ export function StoreProducts({
             {products.slice(0, visible).map((product) => (
               <article
                 key={product.id}
-                className="relative"
-                onContextMenu={(event) => {
+                className="relative min-w-0 select-none [-webkit-touch-callout:none] [overflow-wrap:anywhere]"
+                onDragStart={(event) => event.preventDefault()}
+                onContextMenuCapture={(event) => {
                   event.preventDefault();
+                  cancelLongPress();
+                  longPressOpened.current = true;
                   openActionMenu([product.id], event.clientX, event.clientY);
                 }}
-                onPointerDown={(event) => {
-                  if (event.pointerType !== "touch") return;
+                onPointerDownCapture={(event) => {
+                  cancelLongPress();
                   longPressOpened.current = false;
-                  longPress.current = window.setTimeout(() => {
+                  if (!event.isPrimary || event.button !== 0) return;
+                  const { clientX, clientY, pointerId, currentTarget } = event;
+                  const timer = window.setTimeout(() => {
+                    longPress.current = null;
+                    currentTarget.setPointerCapture?.(pointerId);
                     longPressOpened.current = true;
-                    openActionMenu([product.id], event.clientX, event.clientY);
-                  }, 550);
+                    openActionMenu([product.id], clientX, clientY);
+                  }, 500);
+                  longPress.current = { timer, x: clientX, y: clientY };
                 }}
-                onPointerUp={() => {
-                  if (longPress.current) window.clearTimeout(longPress.current);
-                  longPress.current = undefined;
+                onPointerMoveCapture={(event) => {
+                  const start = longPress.current;
+                  if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10)
+                    cancelLongPress();
                 }}
-                onPointerCancel={() => {
-                  if (longPress.current) window.clearTimeout(longPress.current);
-                  longPress.current = undefined;
-                }}
+                onPointerUpCapture={cancelLongPress}
+                onPointerCancelCapture={cancelLongPress}
+                onPointerLeave={cancelLongPress}
                 onClickCapture={(event) => {
-                  if (!longPressOpened.current) return;
+                  if (!longPressOpened.current || event.detail === 0) return;
                   event.preventDefault();
                   event.stopPropagation();
                   longPressOpened.current = false;
@@ -402,7 +398,7 @@ export function StoreProducts({
                     />
                   </label>
                 )}
-                <Link to={`/seller/products/${product.id}`}>
+                <Link draggable={false} className="block h-full" to={`/seller/products/${product.id}`}>
                   <MediaImage
                     src={product.imageUrls[0]}
                     kind="product"

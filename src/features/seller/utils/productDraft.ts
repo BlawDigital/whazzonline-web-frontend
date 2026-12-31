@@ -19,9 +19,18 @@ export type ProductDraft = {
   images: File[];
   video?: File;
 };
-export function validateProduct(draft: ProductDraft): string | null {
+export function validateProductBasics(draft: ProductDraft): string | null {
   if (!draft.name.trim() || !draft.mainCategory || !draft.subCategory1)
     return "Add the product name and categories.";
+  const productType = draft.subCategory2.trim();
+  if (productType.length < 3 || productType.length > 40)
+    return "Enter a product type between 3 and 40 characters.";
+  return null;
+}
+
+export function validateProduct(draft: ProductDraft): string | null {
+  const issue = validateProductBasics(draft);
+  if (issue) return issue;
   if (!draft.description.trim()) return "Add a product description.";
   if (!Number.isInteger(Number(draft.price)) || Number(draft.price) < 1)
     return "Enter a price in whole naira greater than zero.";
@@ -91,10 +100,8 @@ export function productFormData(draft: ProductDraft) {
     ...(draft.brand.trim() ? { brand: draft.brand.trim() } : {}),
     ...(draft.condition ? { condition: draft.condition } : {}),
     mainCategory: draft.mainCategory,
-    category: draft.subCategory2 || draft.subCategory1,
-    subCategories: JSON.stringify(
-      [draft.subCategory1, draft.subCategory2].filter(Boolean),
-    ),
+    category: draft.subCategory2.trim(),
+    subCategories: JSON.stringify([draft.subCategory1, draft.subCategory2.trim()]),
     description: draft.description.trim(),
     unitPrice: draft.price,
     quantity: String(draft.quantity),

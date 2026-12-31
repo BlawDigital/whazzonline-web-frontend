@@ -1,3 +1,4 @@
+import { categoryOptions, productAisle, standardCategory } from "../../features/seller/data/productCategories";
 import { StoreSectionTabs } from "../../shared/components/StoreSectionTabs";
 import { CategoryCheckboxes } from "../../shared/components/CategoryCheckboxes";
 import { FeaturedProductsBanner } from "../../components/commerce/FeaturedProductsBanner";
@@ -37,10 +38,7 @@ export default function VendorDetailsPage() {
     [products, vendorId],
   );
   const categories = useMemo(
-    () => [
-      "All",
-      ...new Set(vendorProducts.map((product) => product.category)),
-    ],
+    () => categoryOptions(vendorProducts),
     [vendorProducts],
   );
   const filteredProducts = useMemo(() => {
@@ -49,16 +47,15 @@ export default function VendorDetailsPage() {
       const matchesSearch =
         !normalizedSearch ||
         product.name.toLowerCase().includes(normalizedSearch) ||
+        standardCategory(product).toLowerCase().includes(normalizedSearch) ||
         product.category.toLowerCase().includes(normalizedSearch);
       const matchesCategory =
         activeTab !== "Category" ||
         !selectedCategories.length ||
-        selectedCategories.includes(product.category);
+        selectedCategories.includes(standardCategory(product));
       const matchesAisle =
         !aisleNames.length ||
-        aisleNames.some((name) =>
-          [product.category, ...(product.categoryPath || [])].includes(name),
-        );
+        aisleNames.includes(productAisle(product));
       return matchesSearch && matchesCategory && matchesAisle;
     });
     if (sort === "Price: Low to High")

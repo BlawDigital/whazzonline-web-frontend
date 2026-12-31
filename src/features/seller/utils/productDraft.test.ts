@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { categoryOptions, standardCategory } from "../data/productCategories";
 import {
   productFormData,
   validateProduct,
@@ -81,4 +82,30 @@ describe("seller publishing contract", () => {
     ];
     expect(validateProduct(draft)).toMatch(/unique/);
   });
+});
+
+it("keeps merchant types out of the standard categories and matches legacy products", () => {
+  const items = [
+    { category: "Boots", subCategories: ["Shoes", "Boots"] },
+    { category: "xx", subCategories: [" shoes ", "xx"] },
+    { category: "Totes", categoryPath: ["Fashion", "Bags", "Totes", "Sale"] },
+    { category: "Merchant label" },
+  ];
+  expect(categoryOptions(items)).toEqual(["Bags", "Shoes"]);
+  expect(items.filter((item) => standardCategory(item) === "Shoes")).toEqual(items.slice(0, 2));
+});
+
+it("validates the trimmed type and sends it in both category fields", () => {
+  const draft = valid();
+  for (const value of ["  ab ", "a".repeat(41)]) {
+    draft.subCategory2 = value;
+    expect(validateProduct(draft)).toMatch(/3 and 40/);
+  }
+  for (const value of ["abc", "a".repeat(40)]) {
+    draft.subCategory2 = " " + value + " ";
+    expect(validateProduct(draft)).toBeNull();
+    const data = productFormData(draft);
+    expect(data.get("category")).toBe(value);
+    expect(JSON.parse(String(data.get("subCategories")))).toEqual([draft.subCategory1, value]);
+  }
 });

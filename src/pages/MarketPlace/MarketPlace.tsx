@@ -15,25 +15,7 @@ import {
   type ProductFilters,
 } from "./productFilters";
 
-const labels: Record<string, string> = {
-  cars: "Cars",
-  fashion: "Fashion",
-  electronics: "Electronics",
-  office: "Office",
-  phones: "Phones & Tablet",
-  home: "Home",
-  computing: "Computing",
-  gaming: "Gaming",
-  appliances: "Appliances",
-  beauty: "Health & Beauty",
-  kids: "Baby Products",
-};
-function group(product: Product) {
-  const text = `${product.category} ${product.name}`.toLowerCase();
-  if (/phone|smartphone|tablet|iphone|samsung/.test(text)) return "phones";
-  if (/television|\btv\b|bed|bedding|duvet|pillow/.test(text)) return "home";
-  return product.category.toLowerCase();
-}
+import { categoryOptions, standardCategory } from "../../features/seller/data/productCategories";
 function ProductTile({
   product,
   vendor,
@@ -80,21 +62,19 @@ function ProductTile({
 
 export default function MarketplacePage() {
   const { products, vendors, loading, error, retry } = useMarketplaceCatalog();
-  const [category, setCategory] = useState("all");
+  const [chosenCategory, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [visibleCount, setVisibleCount] = useState(4);
   const [filters, setFilters] = useState<ProductFilters>(emptyFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const categories = useMemo(
-    () => ["all", ...new Set([...Object.keys(labels), ...products.map(group)])],
-    [products],
-  );
+  const categories = useMemo(() => ["all", ...categoryOptions(products)], [products]);
+  const category = categories.includes(chosenCategory) ? chosenCategory : "all";
   const searched = useMemo(
     () =>
       products.filter((product) => {
-        if (category !== "all" && group(product) !== category) return false;
+        if (category !== "all" && standardCategory(product) !== category) return false;
         const vendor = vendors.find((item) => item.id === product.vendorId);
-        return `${product.name} ${product.category} ${vendor?.name || ""} ${vendor?.location || ""}`
+        return `${product.name} ${product.category} ${standardCategory(product)} ${product.categoryPath?.join(" ") ?? ""} ${vendor?.name || ""} ${vendor?.location || ""}`
           .toLowerCase()
           .includes(search.trim().toLowerCase());
       }),
@@ -108,34 +88,16 @@ export default function MarketplacePage() {
     setFilters(next);
     setVisibleCount(4);
   };
-  function categoryLabel(key: string) {
-    if (key === "all") return "All";
-    if (labels[key]) return labels[key];
-
-    return key
-      .replace(/[-_]+/g, " ")
-      .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
-  }
-
   const sections = useMemo(() => {
-    const ordered =
-      category === "all"
-        ? [
-            "cars",
-            "phones",
-            "beauty",
-            "home",
-            "fashion",
-            ...new Set(selected.map(group)),
-          ]
-        : [category];
-    return [...new Set(ordered)]
-      .map((key) => ({
-        key,
-        items: selected.filter((product) => group(product) === key),
-      }))
-      .filter(({ items }) => items.length > 0);
-  }, [category, selected]);
+    const groups = new Map<string, Product[]>();
+    for (const product of selected) {
+      const label = standardCategory(product) || "Other products";
+      const items = groups.get(label);
+      if (items) items.push(product);
+      else groups.set(label, [product]);
+    }
+    return [...groups].map(([key, items]) => ({ key, items }));
+  }, [selected]);
   return (
     <div className="min-h-screen bg-white font-[Poppins] text-[#242424]">
       <AppHeader
@@ -162,13 +124,13 @@ export default function MarketplacePage() {
               }}
               className={`shrink-0 rounded-full px-4 py-1.5 text-xs transition ${category === key ? "bg-green-50 font-semibold text-green-600" : "bg-[#f5f5f5] text-gray-500 hover:bg-gray-200"}`}
             >
-              {categoryLabel(key)}
+              {key === "all" ? "All" : key}
             </button>
           ))}
         </div>
         <FeaturedProductsBanner
-          products={products.filter((p) =>
-            vendors.some((v) => v.featuredProductId === p.id),
+          products={selected.filter((product) =>
+            vendors.some((vendor) => vendor.id === product.vendorId && vendor.featuredProductId === product.id),
           )}
         />
         <div className="mt-6 lg:flex lg:gap-8">
@@ -220,16 +182,11 @@ export default function MarketplacePage() {
               <section
                 key={key}
                 className="mt-9 sm:mt-12"
-                aria-label={categoryLabel(key)}
+                aria-label={key}
               >
                 <h2 className="text-xl font-semibold sm:text-2xl">
-                  {key === "phones" ? "Smartphone deals" : categoryLabel(key)}
+                  {key}
                 </h2>
-                {key === "phones" && (
-                  <p className="mt-1 text-xs text-gray-500">
-                    Explore the latest phone listings
-                  </p>
-                )}
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
                   {items.slice(0, visibleCount).map((product) => (
                     <ProductTile
