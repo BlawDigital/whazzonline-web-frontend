@@ -83,13 +83,16 @@ export function ProductBasicsFields({ draft, change }: Props) {
           ))}
         </select>
       </label>
-      <div className="product-category-row grid [grid-template-columns:1fr_1fr] gap-[18px] max-[800px]:gap-[10px]">
+      <div className="product-category-row grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
-          Sub-category 1
+          Sub-category
           <select
             required
             value={draft.subCategory1}
-            onChange={(event) => change("subCategory1", event.target.value)}
+            onChange={(event) => {
+              change("subCategory1", event.target.value);
+              change("subCategory2", "");
+            }}
           >
             <option value="">Select category</option>
             {subCategoriesFor(draft.mainCategory).map((name) => (
@@ -98,13 +101,16 @@ export function ProductBasicsFields({ draft, change }: Props) {
           </select>
         </label>
         <label className="seller-field block mt-[22px] text-[13px] leading-[1.5] [&_input]:w-[100%] [&_input]:[border:0] [&_input]:[background:#f8f8f8] [&_input]:rounded-[9px] [&_input]:[padding:13px_12px] [&_input]:mt-[8px] [&_input]:min-h-[48px] [&_input]:[color:#262626] [&_input]:text-[13px] [&_select]:w-[100%] [&_select]:[border:0] [&_select]:[background:#f8f8f8] [&_select]:rounded-[9px] [&_select]:[padding:13px_12px] [&_select]:mt-[8px] [&_select]:min-h-[48px] [&_select]:[color:#262626] [&_select]:text-[13px] [&_textarea]:w-[100%] [&_textarea]:[border:0] [&_textarea]:[background:#f8f8f8] [&_textarea]:rounded-[9px] [&_textarea]:[padding:13px_12px] [&_textarea]:mt-[8px] [&_textarea]:min-h-[110px] [&_textarea]:[color:#262626] [&_textarea]:text-[13px] [&_textarea]:resize-y [&_input::placeholder]:[color:#a8a8a8] [&_textarea::placeholder]:[color:#a8a8a8] [&_small]:block [&_small]:[color:#828282] [&_small]:mt-[8px] [&_small]:text-[11px]">
-          Product Sub-category 2
+          Product type
           <input
-            maxLength={120}
-            placeholder="Enter sub-category"
+            required
+            minLength={3}
+            maxLength={40}
+            placeholder="e.g. Running shoes"
             value={draft.subCategory2}
             onChange={(event) => change("subCategory2", event.target.value)}
           />
+          <small>3–40 characters</small>
         </label>
       </div>
       <datalist id="product-specification-names">

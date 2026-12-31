@@ -11,6 +11,7 @@ import { ProductPreview } from "../components/products/ProductPreview";
 import {
   productFormData,
   validateProduct,
+  validateProductBasics,
   type ProductDraft,
 } from "../utils/productDraft";
 const emptyDraft: ProductDraft = {
@@ -53,6 +54,12 @@ export default function AddProductPage() {
 
   const navigate = useNavigate();
   const saveAndPostLater = async () => {
+    const issue = validateProductBasics(draft);
+    if (issue) {
+      setFormStep(1);
+      setError(issue);
+      return;
+    }
     setBusy(true);
     setError("");
 
@@ -82,9 +89,10 @@ export default function AddProductPage() {
   useEffect(() => {
     const imageUrls = draft.images.map((file) => URL.createObjectURL(file));
 
-    setUrls(imageUrls);
+    const frame = requestAnimationFrame(() => setUrls(imageUrls));
 
     return () => {
+      cancelAnimationFrame(frame);
       imageUrls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [draft.images]);
@@ -181,7 +189,7 @@ export default function AddProductPage() {
     vendorProfileId: store.profile.id,
     name: draft.name,
     mainCategory: draft.mainCategory,
-    category: draft.subCategory2 || draft.subCategory1,
+    category: draft.subCategory2.trim() || draft.subCategory1,
     description: draft.description,
     unitPrice: Number(draft.price),
     quantity: draft.quantity,
@@ -241,8 +249,9 @@ export default function AddProductPage() {
             event.preventDefault();
 
             if (formStep === 1) {
-              // Add basic-information-only validation here.
-              setError("");
+              const issue = validateProductBasics(draft);
+              setError(issue ?? "");
+              if (issue) return;
               setFormStep(2);
               window.scrollTo({ top: 0, behavior: "smooth" });
               return;

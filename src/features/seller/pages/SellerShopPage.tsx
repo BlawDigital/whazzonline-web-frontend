@@ -1,3 +1,4 @@
+import { categoryOptions } from "../data/productCategories";
 import { LoadingSkeleton } from "../../../shared/components/LoadingSkeleton";
 import { useState } from "react";
 import { StoreSectionTabs } from "../../../shared/components/StoreSectionTabs";
@@ -81,16 +82,7 @@ export default function SellerShopPage() {
         }}
         categoryOptions={
           <CategoryCheckboxes
-            categories={[
-              ...new Set(
-                store.products.flatMap((product) => [
-                  product.category,
-                  ...(product.subCategories ?? []),
-                ]),
-              ),
-            ]
-              .filter(Boolean)
-              .sort()}
+            categories={categoryOptions(store.products)}
             selected={selectedCategories}
             onChange={setSelectedCategories}
           />
